@@ -442,6 +442,7 @@ function home(){
       <a class="lk" href="play/mock-schedule/">🗓️ 模擬考時程<small>九年級模擬考日期</small></a>
       <a class="lk" href="play/timer/">⏱️ 課堂漂浮時鐘<small>倒數計時，可浮在 GoodNotes、投影片上</small></a>
       <a class="lk" href="play/g8-2-battle/">⚔️ 八下對戰群島<small>平板搶答對戰，老師開房投影、學生輸入房號加入</small></a>
+      <a class="lk" href="play/g8-2-battle/?practice">📝 八下自主練習<small>不用開房，自己刷題、答錯看解析、錯題本</small></a>
       <a class="lk" href="play/draw/">🎲 抽籤<small>依座號抽學生，可一次抽好幾位</small></a>
       <a class="lk" href="play/float/" onclick="event.preventDefault();ahaoFloat('timer')">📌 懸浮小工具<small>計時＋抽籤浮在投影片上（電腦版 Chrome／Edge）</small></a>
     </div>
@@ -559,6 +560,7 @@ function level(id){
         ${c.game?`<a class="boss game" href="${P(c.game)}"><span class="ico">🎮</span><span>互動小遊戲<small>邊玩邊複習觀念</small></span></a>`:`<div class="boss off"><span class="ico">🎮</span><span>互動小遊戲<small>這座島還沒有</small></span></div>`}
         ${c.quiz?`<a class="boss quiz" href="${P(c.quiz)}"><span class="ico">👑</span><span>基會試煉<small>會考程度的 Boss</small></span></a>`:`<div class="boss off"><span class="ico">👑</span><span>基會試煉<small>這座島還沒有</small></span></div>`}
         ${c.g==="8"&&c.s==="2"?`<a class="boss game" href="play/g8-2-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八下 1～6 章</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="play/g8-2-battle/?practice=${c.c}"><span class="ico">📝</span><span>自己練習<small>這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>
       ${st==="clear"?`<div class="win"><img src="${CHAR.cheer}" alt="阿豪老師歡呼"><div><b>恭喜通關！</b><span class="sub">這座島已經點亮了</span></div></div>`:""}
