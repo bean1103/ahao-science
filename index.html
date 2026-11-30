@@ -131,6 +131,13 @@ section.block{margin-top:32px}
 .vid small{display:block;color:var(--muted);font-size:12px}
 .new{color:var(--glow)}
 .links{display:grid;gap:8px}
+.gcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.gcard{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:linear-gradient(135deg,rgba(255,216,74,.14),transparent 60%),var(--panel2);border:2px solid var(--line);border-radius:20px;padding:18px 18px 16px;transition:transform .15s,border-color .15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--glow)}
+.gcard .gico{font-size:40px;line-height:1}
+.gcard b{font-family:var(--display);font-size:24px;color:var(--glow)}
+.gcard span{color:var(--ink);font-size:15px}
+.gcard small{color:var(--muted);font-size:12px}
 :root[data-layout="d"] .links{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lk{display:block;text-decoration:none;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
 .lk:hover{border-color:var(--sea)}
@@ -414,6 +421,14 @@ function home(){
     <a class="mbtn" href="#tools"><img class="pic" style="width:84px" src="${CHAR.present}" alt=""><b>教室工具</b><span>計時器、抽籤、考試時程</span></a>
   </div>
 
+  <section class="block" id="games">
+    <div class="block-head"><h2>島嶼<mark class="hl yellow">遊戲場</mark></h2><span class="sub">全班對戰、自己練習</span></div>
+    <div class="gcards">
+      <a class="gcard" href="practice/"><span class="gico" aria-hidden="true">🧭</span><b>島嶼自習所</b><span>選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本</span><small>目前開放：八下</small></a>
+      <a class="gcard" href="play/g8-2-battle/"><span class="gico" aria-hidden="true">⚔️</span><b>對戰群島</b><span>老師開房投影，全班用平板輸入房號一起搶答</span><small>上課時用</small></a>
+    </div>
+  </section>
+
   <section class="block" id="map">
     <div class="block-head"><h2>冒險<mark class="hl pink">地圖</mark></h2><span class="sub">每章是一座島</span></div>
     <div class="tabs" role="tablist">${DATA.map(x=>`<button role="tab" id="tab-${x.g}" data-g="${x.g}" aria-selected="${x.g===G.g}">${x.label}</button>`).join("")}</div>
@@ -441,8 +456,6 @@ function home(){
       <a class="lk" href="play/exam-schedule/">🗓️ 考試時程<small>本學期段考日期與範圍</small></a>
       <a class="lk" href="play/mock-schedule/">🗓️ 模擬考時程<small>九年級模擬考日期</small></a>
       <a class="lk" href="play/timer/">⏱️ 課堂漂浮時鐘<small>倒數計時，可浮在 GoodNotes、投影片上</small></a>
-      <a class="lk" href="play/g8-2-battle/">⚔️ 八下對戰群島<small>平板搶答對戰，老師開房投影、學生輸入房號加入</small></a>
-      <a class="lk" href="play/g8-2-battle/?practice">📝 八下自主練習<small>不用開房，自己刷題、答錯看解析、錯題本</small></a>
       <a class="lk" href="play/g8-2-battle/?edit">🛠 題庫管理<small>老師專用：新增、修改題目，或從 Excel 貼上</small></a>
       <a class="lk" href="play/draw/">🎲 抽籤<small>依座號抽學生，可一次抽好幾位</small></a>
       <a class="lk" href="play/float/" onclick="event.preventDefault();ahaoFloat('timer')">📌 懸浮小工具<small>計時＋抽籤浮在投影片上（電腦版 Chrome／Edge）</small></a>
@@ -561,7 +574,7 @@ function level(id){
         ${c.game?`<a class="boss game" href="${P(c.game)}"><span class="ico">🎮</span><span>互動小遊戲<small>邊玩邊複習觀念</small></span></a>`:`<div class="boss off"><span class="ico">🎮</span><span>互動小遊戲<small>這座島還沒有</small></span></div>`}
         ${c.quiz?`<a class="boss quiz" href="${P(c.quiz)}"><span class="ico">👑</span><span>基會試煉<small>會考程度的 Boss</small></span></a>`:`<div class="boss off"><span class="ico">👑</span><span>基會試煉<small>這座島還沒有</small></span></div>`}
         ${c.g==="8"&&c.s==="2"?`<a class="boss game" href="play/g8-2-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八下 1～6 章</small></span></a>`:""}
-        ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="play/g8-2-battle/?practice=${c.c}"><span class="ico">📝</span><span>自己練習<small>這一章的題目，答錯看解析</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="practice/?bank=g8b&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>
       ${st==="clear"?`<div class="win"><img src="${CHAR.cheer}" alt="阿豪老師歡呼"><div><b>恭喜通關！</b><span class="sub">這座島已經點亮了</span></div></div>`:""}
