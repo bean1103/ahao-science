@@ -42,7 +42,7 @@ h1,h2,h3{margin:0}
 .hero .logo{font-size:64px;line-height:1}
 .hero h1{font-size:clamp(28px,5vw,46px);letter-spacing:2px;margin-top:6px}
 .hero p{margin:8px 0 0;font-size:17px}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;width:100%;max-width:760px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:900px}
 .role{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 16px;font-size:22px;border-radius:24px}
 .role .big{font-size:58px;line-height:1}
 .role small{font-size:14px;font-weight:600;color:var(--muted)}
@@ -157,6 +157,28 @@ h1,h2,h3{margin:0}
 .sstat{display:flex;justify-content:space-around;margin-top:14px;text-align:center;font-weight:800}
 .sstat b{display:block;font-size:30px}
 .fs-btn{position:fixed;left:10px;bottom:8px;z-index:30}
+/* practice */
+.role.practice{background:#fff8e6}
+.isle-prog{font-size:12px;color:var(--muted);margin-top:2px}
+.pbox{width:100%;max-width:760px}
+.pq{font-size:clamp(19px,2.6vw,24px);font-weight:800;line-height:1.6;margin-bottom:12px}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.pbtns{grid-template-columns:1fr}}
+.pbtn{min-height:76px;border:3px solid var(--line);border-radius:16px;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:var(--shadow);cursor:pointer;line-height:1.4;text-align:left}
+.pbtn .shape{font-size:28px;flex:none;width:32px;text-align:center}
+.pbtn:disabled{cursor:default}
+.pbtn.dim{opacity:.35}
+.pbtn.right{outline:5px solid #fff;box-shadow:0 0 0 8px var(--good),var(--shadow);opacity:1}
+.pbtn.wrong{outline:5px solid #fff;box-shadow:0 0 0 8px var(--bad),var(--shadow);opacity:1}
+.pfb{margin-top:14px;font-size:17px;line-height:1.75}
+.pfb .head{font-size:24px;font-weight:900;margin-bottom:4px}
+.pfb.ok .head{color:var(--good)}.pfb.no .head{color:var(--bad)}
+.pfb .src{font-size:13px;color:var(--muted);margin-top:4px}
+.pprog{height:12px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden;flex:1;min-width:120px}
+.pprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.wlist .w{padding:10px 0;border-bottom:1px dashed #b9cdd2;font-size:15px;line-height:1.65}
+.wlist .w b{display:block}
+.wlist .w .ans{all:unset;color:var(--good);font-weight:800}
 </style>
 </head>
 <body>
@@ -174,10 +196,64 @@ h1,h2,h3{margin:0}
   <div class="roles">
     <button class="btn role primary" id="goHost" type="button"><span class="big">🧑‍🏫</span>老師開房<small>在電腦或投影幕上開</small></button>
     <button class="btn role" id="goJoin" type="button"><span class="big">🧑‍🎓</span>學生加入<small>在平板或手機上開</small></button>
+    <button class="btn role practice" id="goPractice" type="button"><span class="big">📝</span>自己練習<small>不用開房，答錯看解析</small></button>
   </div>
   <div class="isle-strip" id="isleStrip"></div>
   <div id="demoNote" class="card demo-note hidden"></div>
   <div id="resumeBox" class="card demo-note hidden"></div>
+</section>
+
+<!-- ============ 自己練習：選島 ============ -->
+<section id="sc-pset" class="screen hidden">
+  <div class="top">
+    <button class="btn small" type="button" data-back="home">← 返回</button>
+    <h2>📝 自己練習：選要練的島</h2>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" id="pSelAll">全選</button>
+    <button class="btn small" type="button" id="pSelNone">清除</button>
+  </div>
+  <div class="isles wrap" id="pIsles"></div>
+  <div class="opts wrap">
+    <div class="card"><b>題數</b><div class="seg" id="pSegN"></div></div>
+    <div class="card"><b>練什麼</b><div class="seg" id="pSegK"></div><div class="muted" id="pKindHint" style="font-size:13px;margin-top:6px"></div></div>
+  </div>
+  <div class="setup-foot wrap">
+    <div class="card" style="flex:1;padding:10px 16px" id="pPoolInfo"></div>
+    <button class="btn accent" style="min-height:60px;font-size:20px" id="pStart" type="button">開始練習 ▶</button>
+  </div>
+</section>
+
+<!-- ============ 自己練習：作答 ============ -->
+<section id="sc-prac" class="screen hidden">
+  <div class="pbox">
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn small" type="button" id="pQuit">✕ 結束</button>
+      <span class="pill" id="pNum"></span>
+      <div class="pprog"><i id="pBar"></i></div>
+      <span class="pill" id="pOk"></span>
+    </div>
+    <div class="card pq"><div class="muted" style="font-size:14px;font-weight:700" id="pUnit"></div><div id="pText"></div></div>
+    <div class="pbtns" id="pBtns"></div>
+    <div class="card pfb hidden" id="pFb"><div class="head" id="pFbHead"></div><div id="pFbBody"></div><div class="src" id="pFbSrc"></div>
+      <div style="text-align:right;margin-top:10px"><button class="btn primary" type="button" id="pNext">下一題 ▶</button></div></div>
+  </div>
+</section>
+
+<!-- ============ 自己練習：結果 ============ -->
+<section id="sc-pend" class="screen hidden">
+  <div class="pbox">
+    <div class="card" style="text-align:center">
+      <div class="big-emoji" id="peEmoji">🏝️</div>
+      <div class="big-msg" id="peMsg"></div>
+      <div class="sstat"><div>答對<b id="peOk">0</b></div><div>答對率<b id="pePct">0%</b></div><div>錯題本<b id="peBook">0</b></div></div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn accent" type="button" id="peRetry">🔁 重練這次的錯題</button>
+        <button class="btn primary" type="button" id="peAgain">再練一輪</button>
+        <button class="btn" type="button" id="peBack">換別的島</button>
+      </div>
+    </div>
+    <div class="card wlist" style="margin-top:14px" id="peWrongBox"><h3 style="margin-bottom:4px">🔍 這次答錯的題目</h3><div id="peWrong"></div></div>
+  </div>
 </section>
 
 <!-- ============ 老師：設定 ============ -->
@@ -428,6 +504,7 @@ function initHome(){
   var strip=$('isleStrip');ISLANDS.forEach(function(I){strip.appendChild(el('span',{text:I.emoji+' '+I.name}));});
   $('goHost').onclick=function(){show('setup');renderSetup();};
   $('goJoin').onclick=function(){openJoin();};
+  $('goPractice').onclick=function(){openPractice();};
   document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-back');if(t==='join')openJoin();else show(t);});});
   if(DB.kind==='local'){
     var n=$('demoNote');n.classList.remove('hidden');
@@ -808,9 +885,98 @@ function answer(k){
   DB.set('rooms/'+S.code+'/ans/'+st.idx+'/'+S.pid,{c:k,t:TS}).catch(function(e){console.error(e);toast('送出失敗，請再按一次');delete S.answered[key];S.curKey=null;renderStudent();});
 }
 
+/* ================= 自己練習 ================= */
+var PS={units:{},n:10,k:'all'};
+(function(){var s=lsGet('isle-practice-setup');if(s)PS=Object.assign(PS,s);})();
+function pRec(){return lsGet('isle-practice-rec')||{};}   // id -> [作答次數, 答對次數, 目前在錯題本(1/0)]
+function pBook(){var r=pRec();return QUESTIONS.filter(function(q){return r[q.id]&&r[q.id][2];});}
+function openPractice(ch){
+  if(ch){PS.units={};ISLANDS.forEach(function(I){if(I.ch===ch)Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});}
+  show('pset');renderPset();
+}
+function pPool(){var b=PS.k==='book';var r=pRec();return QUESTIONS.filter(function(q){return PS.units[q.u]&&(!b||(r[q.id]&&r[q.id][2]));});}
+function renderPset(){
+  var box=$('pIsles');box.innerHTML='';var r=pRec();
+  ISLANDS.forEach(function(I){
+    var keys=Object.keys(I.units);var allOn=keys.every(function(u){return PS.units[u];});var anyOn=keys.some(function(u){return PS.units[u];});
+    var qs=QUESTIONS.filter(function(q){return I.units[q.u];});
+    var seen=qs.filter(function(q){return r[q.id];}).length,wrong=qs.filter(function(q){return r[q.id]&&r[q.id][2];}).length;
+    var card=el('div',{class:'isle'+(anyOn?' on':'')});
+    card.appendChild(el('div',{class:'isle-head',onclick:function(){keys.forEach(function(u){PS.units[u]=!allOn;});renderPset();}},[
+      el('div',{class:'isle-emoji',text:I.emoji}),el('div',null,[el('div',{class:'isle-name',text:I.name}),el('div',{class:'isle-sub',text:I.title+'（點這裡整島全選）'}),
+      el('div',{class:'isle-prog',text:'練過 '+seen+'/'+qs.length+' 題'+(wrong?'｜錯題本 '+wrong+' 題':'')})])]));
+    var us=el('div',{class:'units'});
+    keys.forEach(function(u){var n=QUESTIONS.filter(function(q){return q.u===u;}).length;
+      us.appendChild(el('button',{type:'button',class:'unit'+(PS.units[u]?' on':''),onclick:function(){PS.units[u]=!PS.units[u];renderPset();}},[u+' '+I.units[u],el('b',{text:n+'題'})]));});
+    card.appendChild(us);box.appendChild(card);
+  });
+  pseg('pSegN',[10,20,0],'n',function(v){return v?v+' 題':'全部';});
+  pseg('pSegK',['all','new','book'],'k',function(v){return v==='all'?'全部題目':v==='new'?'先出沒練過的':'📕 只練錯題本';});
+  var total=pBook().length;
+  $('pKindHint').textContent=PS.k==='book'?'答錯的題目會自動放進錯題本，之後答對就會移出。（目前共 '+total+' 題）':PS.k==='new'?'沒練過的題目優先出現，練完再輪到練過的。':'從選到的單元隨機出題。';
+  var pool=pPool().length,cnt=Object.keys(PS.units).filter(function(u){return PS.units[u];}).length;
+  $('pPoolInfo').textContent=!cnt?'請先點選要練的單元':!pool?(PS.k==='book'?'這些單元的錯題本是空的，太棒了！換「全部題目」練練看':'沒有題目'):('可練 '+pool+' 題，這輪出 '+(PS.n?Math.min(PS.n,pool):pool)+' 題');
+  $('pStart').disabled=!pool;
+  lsSet('isle-practice-setup',PS);
+}
+function pseg(id,vals,key,label){var b=$(id);b.innerHTML='';vals.forEach(function(v){b.appendChild(el('button',{type:'button',class:PS[key]===v?'on':'',text:label(v),onclick:function(){PS[key]=v;renderPset();}}));});}
+$('pSelAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});renderPset();};
+$('pSelNone').onclick=function(){PS.units={};renderPset();};
+var P=null;
+function pBegin(list){
+  P={qs:list.map(function(q){var ord=shuffle([0,1,2,3]);return {q:q,o:ord.map(function(k){return q.o[k];}),a:ord.indexOf(q.a)};}),i:0,ok:0,wrong:[]};
+  show('prac');pShow();
+}
+$('pStart').onclick=function(){
+  var pool=shuffle(pPool());
+  if(PS.k==='new'){var r=pRec();pool.sort(function(a,b){return (r[a.id]?1:0)-(r[b.id]?1:0);});}
+  pBegin(pool.slice(0,PS.n||pool.length));
+};
+function pShow(){
+  var c=P.qs[P.i],I=unitIsle[c.q.u];
+  $('pNum').textContent='第 '+(P.i+1)+' / '+P.qs.length+' 題';$('pOk').textContent='✔ '+P.ok;
+  $('pBar').style.width=(P.i/P.qs.length*100)+'%';
+  $('pUnit').textContent=(I?I.emoji+' ':'')+c.q.u+' '+(I?I.units[c.q.u]:'');
+  $('pText').textContent=c.q.q;
+  var box=$('pBtns');box.innerHTML='';
+  c.o.forEach(function(o,k){box.appendChild(el('button',{type:'button',class:'pbtn a'+k,onclick:function(){pAnswer(k);}},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+  $('pFb').classList.add('hidden');window.scrollTo(0,0);
+}
+function pAnswer(k){
+  var c=P.qs[P.i];if(c.picked!=null)return;c.picked=k;var ok=k===c.a;
+  $('pBtns').querySelectorAll('button').forEach(function(b,j){b.disabled=true;if(j===c.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+  var r=pRec(),x=r[c.q.id]||[0,0,0];x[0]++;if(ok){x[1]++;x[2]=0;}else x[2]=1;r[c.q.id]=x;lsSet('isle-practice-rec',r);
+  if(ok)P.ok++;else P.wrong.push(c);
+  var fb=$('pFb');fb.className='card pfb '+(ok?'ok':'no');
+  $('pFbHead').textContent=ok?'✔ 答對了！':'✘ 正解是 '+SHAPES[c.a]+' '+c.o[c.a];
+  $('pFbBody').textContent=c.q.e?'💡 '+c.q.e:'';
+  $('pFbSrc').textContent=c.q.s?'出處：'+c.q.s:'';
+  $('pNext').textContent=P.i+1<P.qs.length?'下一題 ▶':'看結果 🏁';
+  $('pOk').textContent='✔ '+P.ok;
+  if(navigator.vibrate)try{navigator.vibrate(ok?20:[30,40,30]);}catch(e){}
+  setTimeout(function(){fb.scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+}
+$('pNext').onclick=function(){if(P.i+1<P.qs.length){P.i++;pShow();}else pEnd();};
+$('pQuit').onclick=function(){if(P&&P.qs.some(function(c){return c.picked!=null;}))pEnd(true);else show('pset'),renderPset();};
+function pEnd(early){
+  var done=P.qs.filter(function(c){return c.picked!=null;}).length,pct=done?Math.round(P.ok/done*100):0;
+  show('pend');
+  $('peOk').textContent=P.ok+'/'+done;$('pePct').textContent=pct+'%';$('peBook').textContent=pBook().length;
+  $('peEmoji').textContent=pct===100?'🏆':pct>=80?'🌟':pct>=60?'💪':'📚';
+  $('peMsg').textContent=(early?'練習先到這裡！':'')+(pct===100?'全對！太厲害了！':pct>=80?'很棒，觀念很清楚！':pct>=60?'不錯，把錯題再看一次！':'多看解析，再練一輪會更好！');
+  var w=$('peWrong');w.innerHTML='';$('peWrongBox').classList.toggle('hidden',!P.wrong.length);
+  P.wrong.forEach(function(c){w.appendChild(el('div',{class:'w'},[el('b',{text:c.q.q}),
+    el('div',null,['你的答案：'+c.o[c.picked]+'　正解：',el('span',{class:'ans',text:c.o[c.a]})]),c.q.e?el('div',{class:'muted',text:'💡 '+c.q.e}):null]));});
+  $('peRetry').classList.toggle('hidden',!P.wrong.length);
+}
+$('peRetry').onclick=function(){pBegin(shuffle(P.wrong.map(function(c){return c.q;})));};
+$('peAgain').onclick=function(){$('pStart').onclick();};
+$('peBack').onclick=function(){show('pset');renderPset();};
+
 /* ---------------- 啟動 ---------------- */
 initDB().then(function(){connBadge();initHome();show('home');
   var m=/[?&#]join(=(\d{4}))?/.exec(location.search+location.hash);if(m){openJoin();if(m[2])$('inCode').value=m[2];}
+  var pm=/[?&#]practice(=(\d))?/.exec(location.search+location.hash);if(pm&&!m)openPractice(pm[2]?+pm[2]:0);
 });
 })();
 </script>
