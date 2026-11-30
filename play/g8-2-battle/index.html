@@ -157,6 +157,32 @@ h1,h2,h3{margin:0}
 .sstat{display:flex;justify-content:space-around;margin-top:14px;text-align:center;font-weight:800}
 .sstat b{display:block;font-size:30px}
 .fs-btn{position:fixed;left:10px;bottom:8px;z-index:30}
+/* bank / editor */
+.bankbar{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:800;background:rgba(255,255,255,.8);border:2px solid var(--line);border-radius:14px;padding:6px 12px}
+.bankbar select{font:inherit;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;max-width:70vw}
+.ebox{width:100%;max-width:1000px}
+.blist{display:grid;gap:10px}
+.bitem{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bitem .nm{font-weight:900;font-size:18px}
+.etool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.etool input,.etool select,.ein{font:inherit;font-size:15px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.qrow{border:2px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+.qrow .sum{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.5}
+.qrow .sum .u{flex:none;font-weight:800;color:var(--primary);min-width:44px}
+.qrow .sum .t{flex:1}
+.qrow .sum .k{flex:none;color:var(--good);font-weight:800;max-width:30%;text-align:right}
+.qrow.bad{border-color:var(--bad)}
+.qform{padding:10px 12px 14px;border-top:2px dashed #b9cdd2;background:var(--soft);display:grid;gap:8px}
+.qform label{font-weight:800;font-size:14px;display:grid;gap:4px}
+.qform textarea,.qform input[type=text]{font:inherit;font-size:15px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff}
+.opt{display:flex;gap:8px;align-items:center}
+.opt input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--good)}
+.dirty{color:var(--bad);font-weight:800}
+.paste textarea{width:100%;min-height:180px;font:13px/1.5 ui-monospace,Menlo,monospace;padding:8px;border:2px solid var(--line);border-radius:10px}
+.perr{color:var(--bad);font-size:13px;max-height:120px;overflow:auto}
+.chn{display:flex;flex-wrap:wrap;gap:8px}
+.chn label{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.chn input{width:150px}
 /* practice */
 .role.practice{background:#fff8e6}
 .isle-prog{font-size:12px;color:var(--muted);margin-top:2px}
@@ -190,8 +216,8 @@ h1,h2,h3{margin:0}
 <section id="sc-home" class="screen">
   <div class="hero">
     <div class="logo">🏝️⚔️</div>
-    <h1>八下自然 對戰群島</h1>
-    <p class="muted">阿豪老師的平板即時對戰｜六座島、三百題，全班一起搶答！</p>
+    <h1 id="heroTitle">八下自然 對戰群島</h1>
+    <p class="muted" id="heroSub">阿豪老師的平板即時對戰｜六座島、三百題，全班一起搶答！</p>
   </div>
   <div class="roles">
     <button class="btn role primary" id="goHost" type="button"><span class="big">🧑‍🏫</span>老師開房<small>在電腦或投影幕上開</small></button>
@@ -199,6 +225,8 @@ h1,h2,h3{margin:0}
     <button class="btn role practice" id="goPractice" type="button"><span class="big">📝</span>自己練習<small>不用開房，答錯看解析</small></button>
   </div>
   <div class="isle-strip" id="isleStrip"></div>
+  <div class="bankbar hidden" id="bankBar"><span>📚 題庫</span><select id="bankSel"></select></div>
+  <div style="margin-top:14px"><button class="btn small ghost" type="button" id="goEdit">🛠 題庫管理（老師）</button></div>
   <div id="demoNote" class="card demo-note hidden"></div>
   <div id="resumeBox" class="card demo-note hidden"></div>
 </section>
@@ -253,6 +281,69 @@ h1,h2,h3{margin:0}
       </div>
     </div>
     <div class="card wlist" style="margin-top:14px" id="peWrongBox"><h3 style="margin-bottom:4px">🔍 這次答錯的題目</h3><div id="peWrong"></div></div>
+  </div>
+</section>
+
+<!-- ============ 題庫管理 ============ -->
+<section id="sc-edit" class="screen hidden">
+  <div class="top ebox">
+    <button class="btn small" type="button" id="edBack">← 返回</button>
+    <h2>🛠 題庫管理</h2><span class="spacer"></span>
+    <span class="muted" id="edWho"></span>
+    <button class="btn small hidden" type="button" id="edOut">登出</button>
+  </div>
+  <div class="ebox">
+    <div class="card hidden" id="edLogin" style="text-align:center">
+      <p style="font-size:17px;line-height:1.7">只有老師可以編輯題庫。<br>請用你的 Google 帳號登入（第一個登入的帳號會成為題庫管理員）。</p>
+      <button class="btn primary" type="button" id="edIn">用 Google 登入</button>
+      <p class="muted" id="edErr" style="min-height:1.4em"></p>
+    </div>
+    <div id="edMain" class="hidden">
+      <div class="etool">
+        <button class="btn small primary" type="button" id="edNew">＋ 新增空白題庫</button>
+        <button class="btn small" type="button" id="edCopy">＋ 複製內建八下題庫來改</button>
+      </div>
+      <div class="blist" id="edList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 題庫編輯 ============ -->
+<section id="sc-ebank" class="screen hidden">
+  <div class="top ebox">
+    <button class="btn small" type="button" id="ebBack">← 題庫列表</button>
+    <input class="ein" id="ebName" style="flex:1;min-width:180px;font-weight:800;font-size:18px" placeholder="題庫名稱，例如：七上自然">
+    <span id="ebDirty" class="dirty"></span>
+    <button class="btn small accent" type="button" id="ebSave">💾 儲存</button>
+  </div>
+  <div class="ebox">
+    <div class="card">
+      <div class="etool" style="margin-top:0">
+        <button class="btn small primary" type="button" id="ebAdd">＋ 新增一題</button>
+        <button class="btn small" type="button" id="ebPasteBtn">📋 從 Excel 貼上</button>
+        <button class="btn small" type="button" id="ebCsv">⬇ 下載 Excel 檔</button>
+        <span class="spacer"></span>
+        <select id="ebUnit"></select>
+        <input id="ebFind" placeholder="搜尋題目" style="width:150px">
+      </div>
+      <div class="card paste hidden" id="ebPaste" style="margin-bottom:12px;box-shadow:none">
+        <b>從 Excel 或 Google 試算表貼上</b>
+        <p class="muted" style="font-size:14px;line-height:1.6;margin:6px 0">在試算表選好範圍按複製，再貼到下面。欄位順序：<b>單元｜題目｜A｜B｜C｜D｜正解｜解析｜出處</b>（解析、出處可留空）。單元寫成「1-2」或「1-2 質量守恆」，正解寫 A～D。第一列是標題也沒關係。</p>
+        <textarea id="ebPasteTxt" placeholder="單元	題目	A	B	C	D	正解	解析	出處"></textarea>
+        <div id="ebPasteInfo" style="font-weight:800;margin:6px 0"></div>
+        <div class="perr" id="ebPasteErr"></div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="radio" name="pmode" value="add" checked> 加在後面</label>
+          <label><input type="radio" name="pmode" value="replace"> 取代全部題目</label>
+          <span class="spacer"></span>
+          <button class="btn small" type="button" id="ebPasteCancel">取消</button>
+          <button class="btn small primary" type="button" id="ebPasteGo" disabled>匯入</button>
+        </div>
+      </div>
+      <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">🏝️ 各章島名（選填）</summary><div class="chn" id="ebChs" style="margin-top:8px"></div></details>
+      <div class="muted" id="ebCount" style="margin-bottom:8px;font-size:14px"></div>
+      <div id="ebList"></div>
+    </div>
   </div>
 </section>
 
@@ -420,7 +511,29 @@ var SHAPES=['▲','◆','●','■'];
 var AVATARS=['🐬','🐢','🦀','🐙','🦈','🐳','🦭','🐠','🦑','🐧','🦜','🐸','🦊','🐼','🐯','🦄','🐲','🤖'];
 var TEAMS=[{name:'紅帆號',emoji:'🔴'},{name:'藍鯨號',emoji:'🔵'},{name:'金沙號',emoji:'🟡'},{name:'綠島號',emoji:'🟢'}];
 var TS={'.sv':'timestamp'};
-var unitIsle={};ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){unitIsle[u]=I;});});
+var unitIsle={};function buildUnitIsle(){unitIsle={};ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){unitIsle[u]=I;});});}buildUnitIsle();
+var BUILTIN={id:'g8b',name:'八下自然（內建）',qs:QUESTIONS,islands:ISLANDS};
+var BANK_ID='g8b',BANK_NAME=BUILTIN.name;
+function bankSfx(){return BANK_ID==='g8b'?'':'-'+BANK_ID;}
+var ISLE_EMOJI=['🌋','⛏️','🪸','🌊','🌴','⚓','🏔️','🌵','🏖️','🗻','🏝️','🌈','🍄','🐚'];
+function unitCh(u){var m=/^(\d+)-/.exec(u);return m?m[1]:u;}
+function chSort(a,b){var x=parseFloat(a),y=parseFloat(b);if(!isNaN(x)&&!isNaN(y)&&x!==y)return x-y;return a<b?-1:a>b?1:0;}
+function unitSort(a,b){var pa=a.split('-'),pb=b.split('-');var c=chSort(pa[0],pb[0]);if(c)return c;return chSort(pa[1]||'',pb[1]||'');}
+function islandsFor(bank){
+  var chs={},names=bank.units||{},chn=bank.chs||{};
+  toArr(bank.qs).forEach(function(q){if(!q)return;var c=unitCh(q.u);(chs[c]=chs[c]||{})[q.u]=names[q.u]||'';});
+  return Object.keys(chs).sort(chSort).map(function(c,i){var us={};Object.keys(chs[c]).sort(unitSort).forEach(function(u){us[u]=chs[c][u];});
+    var n=+c;return {ch:isNaN(n)?c:n,emoji:ISLE_EMOJI[i%ISLE_EMOJI.length],name:chn[c]||(isNaN(n)?c:'第 '+c+' 章'),title:isNaN(n)?c:'第 '+c+' 章'+(chn[c]?' '+chn[c]:''),units:us};});
+}
+function useBank(bank){
+  BANK_ID=bank.id;BANK_NAME=bank.name;
+  if(bank.id==='g8b'){QUESTIONS=BUILTIN.qs;ISLANDS=BUILTIN.islands;}
+  else{QUESTIONS=toArr(bank.qs).filter(Boolean).map(function(q,i){return {u:q.u,q:q.q,o:toArr(q.o).slice(0,4),a:+q.a||0,e:q.e||'',s:q.s||'',id:i};});ISLANDS=islandsFor(bank);}
+  buildUnitIsle();loadSetup();loadPS();
+  var t=bank.id==='g8b'?'八下自然 對戰群島':bank.name;$('heroTitle').textContent=t;document.title=t;
+  $('heroSub').textContent=bank.id==='g8b'?'阿豪老師的平板即時對戰｜六座島、三百題，全班一起搶答！':'阿豪老師的自訂題庫｜'+ISLANDS.length+' 座島、'+QUESTIONS.length+' 題';
+  var strip=$('isleStrip');strip.innerHTML='';ISLANDS.forEach(function(I){strip.appendChild(el('span',{text:I.emoji+' '+I.name}));});
+}
 
 /* ---------------- 小工具 ---------------- */
 function $(id){return document.getElementById(id);}
@@ -501,10 +614,11 @@ function connBadge(){
 
 /* ---------------- 首頁 ---------------- */
 function initHome(){
-  var strip=$('isleStrip');ISLANDS.forEach(function(I){strip.appendChild(el('span',{text:I.emoji+' '+I.name}));});
   $('goHost').onclick=function(){show('setup');renderSetup();};
   $('goJoin').onclick=function(){openJoin();};
   $('goPractice').onclick=function(){openPractice();};
+  $('goEdit').onclick=function(){openEditor();};
+  loadBankList();
   document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-back');if(t==='join')openJoin();else show(t);});});
   if(DB.kind==='local'){
     var n=$('demoNote');n.classList.remove('hidden');
@@ -536,8 +650,9 @@ function toggleFS(){
 
 /* ================= 老師端 ================= */
 var setup={units:{},n:15,t:20,mode:'solo'};
-(function(){var s=lsGet('isle-battle-setup');if(s){setup=Object.assign(setup,s);}})();
-function poolFor(units){return QUESTIONS.filter(function(q){return units[q.u];});}
+function loadSetup(){setup=Object.assign({units:{},n:15,t:20,mode:'solo'},lsGet('isle-battle-setup'+bankSfx())||{});}loadSetup();
+function qOK(q){return q&&q.q&&q.o&&q.o.length===4&&q.o.every(function(o){return String(o).trim();});}
+function poolFor(units){return QUESTIONS.filter(function(q){return units[q.u]&&qOK(q);});}
 function renderSetup(){
   var box=$('isles');box.innerHTML='';
   ISLANDS.forEach(function(I){
@@ -557,7 +672,7 @@ function renderSetup(){
   var pool=poolFor(setup.units).length;var cnt=Object.keys(setup.units).filter(function(u){return setup.units[u];}).length;
   $('poolInfo').textContent=cnt?('已選 '+cnt+' 個單元，題庫共 '+pool+' 題，這場抽 '+Math.min(pool,setup.n)+' 題（選項順序會打亂）'):'請先點選要考的單元';
   $('createRoom').disabled=!pool;
-  lsSet('isle-battle-setup',setup);
+  lsSet('isle-battle-setup'+bankSfx(),setup);
 }
 function seg(id,vals,key,label){var b=$(id);b.innerHTML='';vals.forEach(function(v){b.appendChild(el('button',{type:'button',class:setup[key]===v?'on':'',text:label(v),onclick:function(){setup[key]=v;renderSetup();}}));});}
 $('selAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){setup.units[u]=true;});});renderSetup();};
@@ -885,16 +1000,200 @@ function answer(k){
   DB.set('rooms/'+S.code+'/ans/'+st.idx+'/'+S.pid,{c:k,t:TS}).catch(function(e){console.error(e);toast('送出失敗，請再按一次');delete S.answered[key];S.curKey=null;renderStudent();});
 }
 
+/* ================= 題庫：選擇與管理 ================= */
+var BANKS={};
+function loadBankList(){
+  return DB.get('bankIndex').then(function(ix){
+    BANKS=ix||{};var sel=$('bankSel');sel.innerHTML='';
+    sel.appendChild(el('option',{value:'g8b',text:BUILTIN.name+'｜'+BUILTIN.qs.length+' 題'}));
+    Object.keys(BANKS).sort(function(a,b){return (BANKS[b].t||0)-(BANKS[a].t||0);}).forEach(function(k){sel.appendChild(el('option',{value:k,text:BANKS[k].name+'｜'+(BANKS[k].n||0)+' 題'}));});
+    sel.value=BANK_ID;$('bankBar').classList.toggle('hidden',!Object.keys(BANKS).length);
+  }).catch(function(e){console.error(e);});
+}
+$('bankSel').onchange=function(){var v=this.value;
+  if(v==='g8b'){useBank(BUILTIN);return;}
+  DB.get('banks/'+v).then(function(b){if(!b){toast('讀不到這份題庫');return;}b.id=v;useBank(b);toast('已切換到「'+b.name+'」');});
+};
+var ED={user:null,admin:false,bank:null,dirty:false,open:-1};
+function authReady(){
+  if(DB.kind==='local')return Promise.resolve(null);
+  if(window.firebase&&firebase.auth)return Promise.resolve(firebase.auth());
+  return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js').then(function(){
+    var a=firebase.auth();if(FIREBASE_CONFIG.emuAuth)a.useEmulator(FIREBASE_CONFIG.emuAuth);return a;});
+}
+function openEditor(){
+  show('edit');$('edLogin').classList.add('hidden');$('edMain').classList.add('hidden');$('edWho').textContent='讀取中…';
+  if(DB.kind==='local'){ED.user={uid:'local',displayName:'示範模式'};ED.admin=true;$('edWho').textContent='🧪 示範模式（題庫只存在這台電腦）';renderBankList();return;}
+  authReady().then(function(a){
+    if(ED.authUnsub)return checkAdmin(a.currentUser);
+    ED.authUnsub=a.onAuthStateChanged(function(u){checkAdmin(u);});
+  }).catch(function(e){$('edWho').textContent='';$('edLogin').classList.remove('hidden');$('edErr').textContent='無法載入登入元件：'+e.message;});
+}
+function checkAdmin(u){
+  ED.user=u;$('edOut').classList.toggle('hidden',!u);
+  if(!u){$('edWho').textContent='';$('edLogin').classList.remove('hidden');$('edMain').classList.add('hidden');return;}
+  $('edLogin').classList.add('hidden');$('edWho').textContent='👤 '+(u.displayName||u.email||'已登入');
+  DB.get('admin').then(function(ad){
+    if(!ad)return DB.set('admin',u.uid).then(function(){return u.uid;});return ad;
+  }).then(function(ad){
+    ED.admin=ad===u.uid;
+    if(!ED.admin){$('edMain').classList.add('hidden');$('edLogin').classList.remove('hidden');$('edErr').textContent='這個帳號不是題庫管理員，請改用老師的 Google 帳號登入。';return;}
+    $('edErr').textContent='';renderBankList();
+  }).catch(function(e){$('edErr').textContent='讀取失敗：'+e.message;$('edLogin').classList.remove('hidden');});
+}
+$('edIn').onclick=function(){authReady().then(function(a){var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  return a.signInWithPopup(p).catch(function(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return a.signInWithRedirect(p);throw e;});})
+  .catch(function(e){$('edErr').textContent=e.code==='auth/unauthorized-domain'?'這個網址還沒加到 Firebase「授權網域」，請照設定步驟加上。':e.code==='auth/operation-not-allowed'?'Firebase 還沒開啟 Google 登入，請照設定步驟開啟。':'登入失敗：'+(e.message||e);});};
+$('edOut').onclick=function(){authReady().then(function(a){if(a)a.signOut();});};
+$('edBack').onclick=function(){loadBankList();show('home');};
+function bankLink(id,extra){var base=JOIN_URL||location.href.split(/[?#]/)[0];return base+'?bank='+id+(extra||'');}
+function renderBankList(){
+  $('edMain').classList.remove('hidden');
+  DB.get('bankIndex').then(function(ix){
+    ix=ix||{};var box=$('edList');box.innerHTML='';var ks=Object.keys(ix).sort(function(a,b){return (ix[b].t||0)-(ix[a].t||0);});
+    if(!ks.length)box.appendChild(el('div',{class:'card muted',text:'還沒有自訂題庫。按上面的按鈕新增一份，或先複製內建的八下題庫來改。'}));
+    ks.forEach(function(k){var b=ix[k],d=b.t?new Date(b.t):null;
+      box.appendChild(el('div',{class:'card bitem'},[el('span',{class:'nm',text:'📚 '+b.name}),el('span',{class:'muted',text:(b.n||0)+' 題'+(d?'｜'+(d.getMonth()+1)+'/'+d.getDate()+' 更新':'')}),el('span',{class:'spacer'}),
+        el('button',{class:'btn small primary',type:'button',text:'✏️ 編輯',onclick:function(){editBank(k);}}),
+        el('button',{class:'btn small',type:'button',text:'🔗 複製連結',onclick:function(){copyText(bankLink(k),'已複製連結：學生打開就會用這份題庫');}}),
+        el('button',{class:'btn small',type:'button',text:'🗑',title:'刪除',onclick:function(){if(!window.confirm('確定要刪除「'+b.name+'」？刪除後無法復原。'))return;
+          Promise.all([DB.remove('banks/'+k),DB.remove('bankIndex/'+k)]).then(function(){toast('已刪除');renderBankList();}).catch(saveErr);}})]));});
+  }).catch(saveErr);
+}
+function copyText(t,msg){var done=function(){toast(msg||'已複製');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){window.prompt('請複製這個連結',t);});else window.prompt('請複製這個連結',t);}
+function saveErr(e){console.error(e);toast(/PERMISSION_DENIED|permission/i.test(String(e&&e.message||e))?'沒有權限：請確認已登入老師帳號，且 Firebase 規則已更新':'儲存失敗：'+(e&&e.message||e),6000);}
+function newBankId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+$('edNew').onclick=function(){var n=window.prompt('新題庫的名稱（例如：七上自然 第 3 章）');if(!n)return;
+  ED.bank={id:newBankId(),name:n.trim().slice(0,40),units:{},chs:{},qs:[]};ED.dirty=true;ED.isNew=true;openBank();};
+$('edCopy').onclick=function(){var us={},chs={};BUILTIN.islands.forEach(function(I){chs[I.ch]=I.name;for(var u in I.units)us[u]=I.units[u];});
+  ED.bank={id:newBankId(),name:'八下自然（我的版本）',units:us,chs:chs,qs:BUILTIN.qs.map(function(q){return {u:q.u,q:q.q,o:q.o.slice(),a:q.a,e:q.e,s:q.s};})};ED.dirty=true;ED.isNew=true;openBank();};
+function editBank(k){DB.get('banks/'+k).then(function(b){if(!b){toast('讀不到題庫');return;}
+  ED.bank={id:k,name:b.name||'',units:b.units||{},chs:b.chs||{},qs:toArr(b.qs).filter(Boolean).map(function(q){var o=toArr(q.o);while(o.length<4)o.push('');return {u:q.u||'',q:q.q||'',o:o.slice(0,4),a:+q.a||0,e:q.e||'',s:q.s||''};})};
+  ED.dirty=false;ED.isNew=false;openBank();}).catch(saveErr);}
+function openBank(){show('ebank');ED.open=-1;$('ebName').value=ED.bank.name;$('ebFind').value='';$('ebPaste').classList.add('hidden');renderBank();}
+function setDirty(v){ED.dirty=v;$('ebDirty').textContent=v?'● 尚未儲存':'';}
+$('ebName').oninput=function(){ED.bank.name=this.value;setDirty(true);};
+$('ebBack').onclick=function(){if(ED.dirty&&!window.confirm('還有修改沒有儲存，確定要離開嗎？'))return;show('edit');renderBankList();};
+window.addEventListener('beforeunload',function(e){if(ED.dirty&&!$('sc-ebank').classList.contains('hidden')){e.preventDefault();e.returnValue='';}});
+var LET=['A','B','C','D'];
+function splitUnit(raw){raw=String(raw||'').trim();var m=/^(\d+)\s*[-‐－–—.]\s*(\d+)\s*(.*)$/.exec(raw);if(m)return {u:m[1]+'-'+m[2],name:m[3].trim()};return {u:raw,name:''};}
+function renderBank(){
+  var b=ED.bank;setDirty(ED.dirty);
+  var units={};b.qs.forEach(function(q){units[q.u]=(units[q.u]||0)+1;});
+  var sel=$('ebUnit'),cur=sel.value;sel.innerHTML='';sel.appendChild(el('option',{value:'',text:'全部單元（'+b.qs.length+'）'}));
+  Object.keys(units).sort(unitSort).forEach(function(u){sel.appendChild(el('option',{value:u,text:u+(b.units[u]?' '+b.units[u]:'')+'（'+units[u]+'）'}));});
+  sel.value=units[cur]?cur:'';
+  var chs={};Object.keys(units).forEach(function(u){chs[unitCh(u)]=1;});var cb=$('ebChs');cb.innerHTML='';
+  Object.keys(chs).sort(chSort).forEach(function(c){var inp=el('input',{class:'ein',value:b.chs[c]||'',placeholder:'例：化學反應'});inp.oninput=function(){b.chs[c]=inp.value.trim();setDirty(true);};cb.appendChild(el('label',null,['第 '+c+' 章',inp]));});
+  if(!Object.keys(chs).length)cb.appendChild(el('span',{class:'muted',text:'加入題目後，這裡可以替每一章取島名。'}));
+  renderQList();
+}
+function renderQList(){
+  var b=ED.bank,f=$('ebUnit').value,kw=$('ebFind').value.trim();var box=$('ebList');box.innerHTML='';var shown=0;
+  b.qs.forEach(function(q,i){
+    if(f&&q.u!==f)return;if(kw&&(q.q+q.o.join('')+q.e).indexOf(kw)<0)return;shown++;
+    var row=el('div',{class:'qrow'}),su=el('span',{class:'u'}),st=el('span',{class:'t'}),sk=el('span',{class:'k'});
+    var upd=function(){row.classList.toggle('bad',!q.u||!q.q||q.o.some(function(o){return !String(o).trim();}));su.textContent=q.u||'？';st.textContent=(i+1)+'. '+(q.q||'（題目空白）');sk.textContent='✔ '+LET[q.a]+' '+(q.o[q.a]||'');};upd();
+    row.appendChild(el('div',{class:'sum',onclick:function(){ED.open=ED.open===i?-1:i;renderQList();}},[su,st,sk]));
+    if(ED.open===i)row.appendChild(qForm(q,i,upd));
+    box.appendChild(row);
+  });
+  $('ebCount').textContent='共 '+b.qs.length+' 題'+(shown!==b.qs.length?'，顯示 '+shown+' 題':'')+'。點題目可以展開編輯，紅框代表還有空白要補。';
+}
+function qForm(q,i,upd){
+  var f=el('div',{class:'qform'});var ch=function(){setDirty(true);if(upd)upd();};
+  var uIn=el('input',{type:'text',value:q.u+(ED.bank.units[q.u]?' '+ED.bank.units[q.u]:''),placeholder:'例：1-2 質量守恆'});
+  uIn.onchange=function(){var s=splitUnit(uIn.value);q.u=s.u;if(s.name)ED.bank.units[s.u]=s.name;ch();renderBank();};
+  var qIn=el('textarea',{rows:'2'});qIn.value=q.q;qIn.oninput=function(){q.q=qIn.value;ch();};
+  f.appendChild(el('label',null,['單元（章-節，可加名稱）',uIn]));f.appendChild(el('label',null,['題目',qIn]));
+  var name='ok'+i+'_'+Date.now();
+  q.o.forEach(function(o,k){var r=el('input',{type:'radio',name:name,title:'設為正解'});r.checked=q.a===k;r.onchange=function(){q.a=k;ch();};
+    var t=el('input',{type:'text',value:o,placeholder:'選項 '+LET[k]});t.oninput=function(){q.o[k]=t.value;ch();};
+    f.appendChild(el('div',{class:'opt'},[r,el('b',{text:LET[k]}),t]));});
+  f.appendChild(el('div',{class:'muted',style:'font-size:13px',text:'點選項前面的圓圈設定正解（綠色）。'}));
+  var eIn=el('textarea',{rows:'2'});eIn.value=q.e;eIn.oninput=function(){q.e=eIn.value;ch();};
+  var sIn=el('input',{type:'text',value:q.s});sIn.oninput=function(){q.s=sIn.value;ch();};
+  f.appendChild(el('label',null,['解析（答錯時給學生看）',eIn]));f.appendChild(el('label',null,['出處（選填）',sIn]));
+  f.appendChild(el('div',{class:'row'},[
+    el('button',{class:'btn small',type:'button',text:'⧉ 複製這題',onclick:function(){ED.bank.qs.splice(i+1,0,{u:q.u,q:q.q,o:q.o.slice(),a:q.a,e:q.e,s:q.s});ED.open=i+1;ch();renderBank();}}),
+    el('button',{class:'btn small',type:'button',text:'🗑 刪除這題',onclick:function(){if(!window.confirm('刪除第 '+(i+1)+' 題？'))return;ED.bank.qs.splice(i,1);ED.open=-1;ch();renderBank();}}),
+    el('span',{class:'spacer'}),el('button',{class:'btn small primary',type:'button',text:'收起',onclick:function(){ED.open=-1;renderQList();}})]));
+  return f;
+}
+$('ebUnit').onchange=function(){ED.open=-1;renderQList();};
+$('ebFind').oninput=function(){ED.open=-1;renderQList();};
+$('ebAdd').onclick=function(){var f=$('ebUnit').value;var last=ED.bank.qs[ED.bank.qs.length-1];
+  ED.bank.qs.push({u:f||(last?last.u:'1-1'),q:'',o:['','','',''],a:0,e:'',s:''});ED.open=ED.bank.qs.length-1;setDirty(true);$('ebFind').value='';renderBank();
+  setTimeout(function(){var r=$('ebList').lastChild;if(r){r.scrollIntoView({block:'center'});var t=r.querySelector('textarea');if(t)t.focus();}},50);};
+/* Excel 貼上 */
+function parseTSV(txt){
+  var rows=[],row=[],cell='',q=false;txt=txt.replace(/\r\n?/g,'\n');
+  for(var i=0;i<txt.length;i++){var c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;continue;}
+    if(c==='"'&&cell==='')q=true;else if(c==='\t'){row.push(cell);cell='';}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  if(rows.length&&rows.every(function(r){return r.length<=1;}))rows=rows.map(function(r){return r[0].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(function(x){return x.replace(/^"|"$/g,'').replace(/""/g,'"');});});
+  return rows;
+}
+function ansIdx(v,o){v=String(v||'').trim().toUpperCase().replace(/[（）()\s]/g,'');var m={'A':0,'B':1,'C':2,'D':3,'1':0,'2':1,'3':2,'4':3,'Ａ':0,'Ｂ':1,'Ｃ':2,'Ｄ':3,'①':0,'②':1,'③':2,'④':3,'甲':0,'乙':1,'丙':2,'丁':3};
+  if(v in m)return m[v];var k=o.indexOf(String(v));return k>=0?k:-1;}
+var PASTED=null;
+function previewPaste(){
+  var rows=parseTSV($('ebPasteTxt').value).filter(function(r){return r.some(function(c){return String(c).trim();});});
+  var ok=[],err=[],units={};
+  rows.forEach(function(r,i){r=r.map(function(c){return String(c).trim();});
+    if(i===0&&/單元|題目|question/i.test(r.slice(0,2).join('')))return;
+    var line='第 '+(i+1)+' 列：';
+    if(r.length<7){err.push(line+'欄位不夠（需要 單元、題目、A、B、C、D、正解）');return;}
+    var su=splitUnit(r[0]),o=r.slice(2,6),a=ansIdx(r[6],o);
+    if(!su.u){err.push(line+'沒有單元');return;}if(!r[1]){err.push(line+'沒有題目');return;}
+    if(o.some(function(x){return !x;})){err.push(line+'有選項是空白');return;}
+    if(a<0){err.push(line+'正解看不懂「'+r[6]+'」，請寫 A～D');return;}
+    if(su.name)units[su.u]=su.name;
+    ok.push({u:su.u,q:r[1],o:o,a:a,e:r[7]||'',s:r[8]||''});});
+  PASTED={qs:ok,units:units};
+  $('ebPasteInfo').textContent=rows.length?('可以匯入 '+ok.length+' 題'+(err.length?'，有 '+err.length+' 列需要修正（會略過）':'')):'';
+  $('ebPasteErr').innerHTML='';err.slice(0,30).forEach(function(e){$('ebPasteErr').appendChild(el('div',{text:e}));});
+  $('ebPasteGo').disabled=!ok.length;
+}
+$('ebPasteBtn').onclick=function(){$('ebPaste').classList.toggle('hidden');$('ebPasteTxt').focus();};
+$('ebPasteCancel').onclick=function(){$('ebPaste').classList.add('hidden');$('ebPasteTxt').value='';previewPaste();};
+$('ebPasteTxt').oninput=previewPaste;
+$('ebPasteGo').onclick=function(){if(!PASTED||!PASTED.qs.length)return;
+  var rp=document.querySelector('input[name=pmode]:checked').value==='replace';
+  if(rp&&ED.bank.qs.length&&!window.confirm('要用貼上的 '+PASTED.qs.length+' 題取代目前的 '+ED.bank.qs.length+' 題嗎？'))return;
+  ED.bank.qs=rp?PASTED.qs:ED.bank.qs.concat(PASTED.qs);for(var u in PASTED.units)ED.bank.units[u]=PASTED.units[u];
+  toast('已匯入 '+PASTED.qs.length+' 題，記得按「儲存」');$('ebPasteTxt').value='';previewPaste();$('ebPaste').classList.add('hidden');ED.open=-1;setDirty(true);renderBank();};
+$('ebCsv').onclick=function(){
+  var rows=[['單元','題目','A','B','C','D','正解','解析','出處']].concat(ED.bank.qs.map(function(q){return [q.u+(ED.bank.units[q.u]?' '+ED.bank.units[q.u]:''),q.q,q.o[0],q.o[1],q.o[2],q.o[3],LET[q.a],q.e,q.s];}));
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
+  var a=el('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:(ED.bank.name||'題庫')+'.csv'});document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);};
+$('ebSave').onclick=function(){
+  var b=ED.bank;b.name=($('ebName').value||'').trim().slice(0,40);
+  if(!b.name){toast('請先替題庫取名字');$('ebName').focus();return;}
+  var bad=b.qs.filter(function(q){return !q.u||!q.q||q.o.some(function(o){return !String(o).trim();});}).length;
+  if(bad&&!window.confirm('有 '+bad+' 題還有空白（紅框），這些題目練習時會被略過。仍要儲存嗎？'))return;
+  var used={};b.qs.forEach(function(q){used[q.u]=1;used['ch'+unitCh(q.u)]=1;});
+  var units={},chs={};for(var u in b.units)if(used[u]&&b.units[u])units[u]=b.units[u];for(var c in b.chs)if(used['ch'+c]&&b.chs[c])chs[c]=b.chs[c];
+  var data={name:b.name,units:units,chs:chs,qs:b.qs.map(function(q){return {u:q.u,q:q.q,o:q.o.map(String),a:q.a,e:q.e||'',s:q.s||''};}),t:TS};
+  $('ebSave').disabled=true;
+  DB.set('banks/'+b.id,data).then(function(){return DB.set('bankIndex/'+b.id,{name:b.name,n:b.qs.length,t:TS});})
+    .then(function(){setDirty(false);ED.isNew=false;toast('已儲存「'+b.name+'」，對戰和練習都能選這份題庫了');loadBankList();
+      if(BANK_ID===b.id){data.id=b.id;useBank(data);}})
+    .catch(saveErr).then(function(){$('ebSave').disabled=false;});
+};
+
 /* ================= 自己練習 ================= */
 var PS={units:{},n:10,k:'all'};
-(function(){var s=lsGet('isle-practice-setup');if(s)PS=Object.assign(PS,s);})();
-function pRec(){return lsGet('isle-practice-rec')||{};}   // id -> [作答次數, 答對次數, 目前在錯題本(1/0)]
+function loadPS(){PS=Object.assign({units:{},n:10,k:'all'},lsGet('isle-practice-setup'+bankSfx())||{});}loadPS();
+function pRec(){return lsGet('isle-practice-rec'+bankSfx())||{};}   // id -> [作答次數, 答對次數, 目前在錯題本(1/0)]
 function pBook(){var r=pRec();return QUESTIONS.filter(function(q){return r[q.id]&&r[q.id][2];});}
 function openPractice(ch){
   if(ch){PS.units={};ISLANDS.forEach(function(I){if(I.ch===ch)Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});}
+  if(!Object.keys(PS.units).some(function(u){return PS.units[u]&&unitIsle[u];})){PS.units={};ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});}
   show('pset');renderPset();
 }
-function pPool(){var b=PS.k==='book';var r=pRec();return QUESTIONS.filter(function(q){return PS.units[q.u]&&(!b||(r[q.id]&&r[q.id][2]));});}
+function pPool(){var b=PS.k==='book';var r=pRec();return QUESTIONS.filter(function(q){return PS.units[q.u]&&qOK(q)&&(!b||(r[q.id]&&r[q.id][2]));});}
 function renderPset(){
   var box=$('pIsles');box.innerHTML='';var r=pRec();
   ISLANDS.forEach(function(I){
@@ -917,7 +1216,7 @@ function renderPset(){
   var pool=pPool().length,cnt=Object.keys(PS.units).filter(function(u){return PS.units[u];}).length;
   $('pPoolInfo').textContent=!cnt?'請先點選要練的單元':!pool?(PS.k==='book'?'這些單元的錯題本是空的，太棒了！換「全部題目」練練看':'沒有題目'):('可練 '+pool+' 題，這輪出 '+(PS.n?Math.min(PS.n,pool):pool)+' 題');
   $('pStart').disabled=!pool;
-  lsSet('isle-practice-setup',PS);
+  lsSet('isle-practice-setup'+bankSfx(),PS);
 }
 function pseg(id,vals,key,label){var b=$(id);b.innerHTML='';vals.forEach(function(v){b.appendChild(el('button',{type:'button',class:PS[key]===v?'on':'',text:label(v),onclick:function(){PS[key]=v;renderPset();}}));});}
 $('pSelAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});renderPset();};
@@ -945,7 +1244,7 @@ function pShow(){
 function pAnswer(k){
   var c=P.qs[P.i];if(c.picked!=null)return;c.picked=k;var ok=k===c.a;
   $('pBtns').querySelectorAll('button').forEach(function(b,j){b.disabled=true;if(j===c.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
-  var r=pRec(),x=r[c.q.id]||[0,0,0];x[0]++;if(ok){x[1]++;x[2]=0;}else x[2]=1;r[c.q.id]=x;lsSet('isle-practice-rec',r);
+  var r=pRec(),x=r[c.q.id]||[0,0,0];x[0]++;if(ok){x[1]++;x[2]=0;}else x[2]=1;r[c.q.id]=x;lsSet('isle-practice-rec'+bankSfx(),r);
   if(ok)P.ok++;else P.wrong.push(c);
   var fb=$('pFb');fb.className='card pfb '+(ok?'ok':'no');
   $('pFbHead').textContent=ok?'✔ 答對了！':'✘ 正解是 '+SHAPES[c.a]+' '+c.o[c.a];
@@ -975,8 +1274,14 @@ $('peBack').onclick=function(){show('pset');renderPset();};
 
 /* ---------------- 啟動 ---------------- */
 initDB().then(function(){connBadge();initHome();show('home');
-  var m=/[?&#]join(=(\d{4}))?/.exec(location.search+location.hash);if(m){openJoin();if(m[2])$('inCode').value=m[2];}
-  var pm=/[?&#]practice(=(\d))?/.exec(location.search+location.hash);if(pm&&!m)openPractice(pm[2]?+pm[2]:0);
+  var after=function(){
+    var m=/[?&#]join(=(\d{4}))?/.exec(location.search+location.hash);if(m){openJoin();if(m[2])$('inCode').value=m[2];}
+    var pm=/[?&#]practice(=(\d+))?/.exec(location.search+location.hash);if(pm&&!m)openPractice(pm[2]?+pm[2]:0);
+    if(/[?&#]edit\b/.test(location.search+location.hash))openEditor();
+  };
+  var bm=/[?&]bank=([\w-]+)/.exec(location.search);
+  if(bm)DB.get('banks/'+bm[1]).then(function(b){if(b){b.id=bm[1];useBank(b);$('bankSel').value=bm[1];}else toast('找不到這份題庫，先用內建八下題庫');after();}).catch(function(){after();});
+  else after();
 });
 })();
 </script>
