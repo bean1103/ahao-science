@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""用八下對戰群島的引擎，產生其他學期的對戰頁。
+"""用八下對戰群島的引擎，產生其他學期的對戰頁和島嶼自習所。
 
 八下的 play/g8-2-battle/index.html 是「引擎」：介面、連線、自己練習都在裡面。
 這支程式把引擎裡的八下題庫、島嶼名稱和標題換成 data/battle/<學期>.json 的內容，
 輸出到 play/<學期>-battle/index.html。
+同時把所有學期的題庫登記到引擎的 EXTRA_BANKS，並由引擎重新產生 practice/index.html（島嶼自習所），
+讓自習所也列出這些學期。
 
 八下引擎改版（例如新介面）之後，重新執行一次，其他學期就會跟著更新：
 
@@ -49,8 +51,6 @@ def build(slug):
 
     # 設定區
     sub('var JOIN_URL = "' + SITE + 'play/g8-2-battle/";', f'var JOIN_URL = "{SITE}play/{slug}-battle/";')
-    # 島嶼自習所目前只認得內建的八下題庫，所以七上的「自己練習」留在這一頁裡做
-    sub('var STUDY_URL = "../../practice/";', 'var STUDY_URL = "";')
 
     # 內建題庫的代號（也用來分開每個學期在瀏覽器裡的練習紀錄與錯題本）
     sub("'g8b'", f"'{bid}'", count_min=5)
@@ -74,7 +74,28 @@ def build(slug):
           + (f"（還有 {len(left)} 處「八下」字樣，多半是年級選單，請確認）" if left else ""))
 
 
+def register_and_study():
+    """把 data/battle/*.json 登記到引擎的 EXTRA_BANKS，再由引擎產生島嶼自習所。"""
+    extras = []
+    for p in sorted((ROOT / "data" / "battle").glob("*.json")):
+        b = json.loads(p.read_text(encoding="utf-8"))
+        extras.append({"id": b["id"], "name": b["name"], "g": b["sem"], "n": len(b["questions"]),
+                       "src": f"data/battle/{p.name}"})
+    html = ENGINE.read_text(encoding="utf-8")
+    html, n = re.subn(r"^var EXTRA_BANKS = .*;$", lambda m: "var EXTRA_BANKS = " + js(extras) + ";", html, flags=re.M)
+    if n != 1:
+        sys.exit("引擎裡找不到 var EXTRA_BANKS 這一行")
+    ENGINE.write_text(html, encoding="utf-8")
+    study = html.replace("<title>八下自然 對戰群島</title>", "<title>島嶼自習所｜阿豪自然</title>", 1)
+    study, n = re.subn(r'^var MODE = "battle";$', 'var MODE = "study";', study, flags=re.M)
+    if n != 1 or "島嶼自習所｜阿豪自然" not in study:
+        sys.exit("無法由引擎產生 practice/index.html")
+    (ROOT / "practice" / "index.html").write_text(study, encoding="utf-8")
+    print(f"自習所：登記 {len(extras)} 份其他學期題庫 → practice/index.html")
+
+
 if __name__ == "__main__":
+    register_and_study()
     slugs = sys.argv[1:] or sorted(p.stem for p in (ROOT / "data" / "battle").glob("*.json"))
     for s in slugs:
         build(s)
