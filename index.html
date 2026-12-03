@@ -143,6 +143,53 @@ section.block{margin-top:32px}
 .lk:hover{border-color:var(--sea)}
 .lk small{display:block;color:var(--muted);font-size:12px}
 
+/* island courses: featured menu button + animated archipelago overview */
+.mbtn.feature{grid-column:1/-1;min-height:92px;justify-content:center;border-color:var(--sea);
+  background:radial-gradient(260px 120px at 85% 110%,rgba(56,211,196,.35),transparent 70%),linear-gradient(120deg,#0f4466,#1b2258 70%)}
+.mbtn.feature b{font-family:var(--display);font-weight:400;font-size:22px;color:var(--sea)}
+.mbtn.feature .pic{width:88px}
+.mbtn.feature .cnt{display:inline-block;margin-left:6px;background:var(--glow);color:var(--glow-ink);border-radius:999px;padding:0 8px;font:700 12px/20px var(--body);vertical-align:middle}
+.imap-wrap{position:relative;border:2px solid var(--line);border-radius:20px;overflow:hidden;background:#0a1a40;box-shadow:0 0 0 1px rgba(56,211,196,.15),0 18px 40px rgba(0,0,0,.35)}
+.imap{display:block;width:100%;height:auto}
+.imap text{font-family:var(--body)}
+.imap .lbl{font-family:var(--display);fill:var(--ink)}
+.imap .pix{font-family:var(--pixel);font-size:7px;fill:var(--glow)}
+.imap a,.imap .lock{cursor:pointer}
+.imap a:focus-visible,.imap .lock:focus-visible{outline:none}
+.imap a:focus-visible .ring,.imap .lock:focus-visible .lring{stroke:var(--ink);stroke-width:3;opacity:1}
+.imap .lring{fill:none;stroke:transparent}
+.imap .lock{opacity:.78}
+.imap .lock:hover{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .imap .wv{animation:imwave 5s ease-in-out infinite}
+  .imap .wv:nth-child(3n){animation-duration:6.5s;animation-delay:-2s}
+  .imap .wv:nth-child(3n+1){animation-delay:-1s}
+  .imap .ring{animation:impulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .imap .tag{animation:imbob 2.8s ease-in-out infinite}
+  .imap .cloud{animation:imcloud 38s linear infinite}
+  .imap .cloud.c2{animation-duration:52s;animation-delay:-20s}
+  .imap .tw{animation:imtw 3s ease-in-out infinite}
+  .imap .tw:nth-child(2n){animation-delay:-1.5s}
+  .imap a:hover .isvg{transform:translateY(-3px)} .imap .isvg{transition:transform .2s}
+  @keyframes imwave{50%{transform:translateX(6px)}}
+  @keyframes impulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+  @keyframes imbob{50%{transform:translateY(-4px)}}
+  @keyframes imcloud{from{transform:translateX(-160px)}to{transform:translateX(900px)}}
+  @keyframes imtw{50%{opacity:.15}}}
+.imsg{min-height:22px;margin:8px 2px 0;font-size:13px;color:var(--muted)}
+.imsg b{color:var(--ink);font-weight:500}
+.icards{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+:root[data-layout="d"] .icards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.icard{display:flex;align-items:center;gap:6px;text-decoration:none;background:var(--panel2);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:8px 10px 8px 4px;min-width:0}
+.icard:hover{border-color:var(--sea)}
+.icard:active{transform:translateY(2px);border-bottom-width:3px}
+.icard .mini{width:64px;height:50px;flex:none}
+.icard .mini svg{width:100%;height:100%;overflow:visible}
+.icard span{min-width:0}
+.icard small{display:block;font-size:12px;color:var(--sea)}
+.icard b{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.icard.soon{border-style:dashed;border-bottom-width:2px;background:none;color:var(--muted);justify-content:center;padding:12px;text-align:center;font-size:13px}
+
 /* level page */
 .crumb{font-size:14px;color:var(--muted);margin-bottom:10px}
 .crumb a{color:var(--sea)}
@@ -293,15 +340,17 @@ h2{font-size:22px}
 <script>
 const OLD="https://sites.google.com/view/ahaos-teaching-channel/";
 const PLAY={"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱": "play/g8-1-c5-game/", "首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物": "play/g8-1-c6-game/", "首頁/基會試煉/八年級上學期/八上-ch-5-基會試煉": "play/g8-1-c5-quiz/", "首頁/基會試煉/八年級上學期/八上-ch-6-基會試煉": "play/g8-1-c6-quiz/", "首頁/基會試煉/八年級下學期/八下-ch-1-化學反應": "play/g8-2-c1-game/", "首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原": "play/g8-2-c2-game/", "首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽": "play/g8-2-c3-game/", "首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡": "play/g8-2-c4-game/", "首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙": "play/g9-1-c7-game/", "首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉": "play/g9-1-c7-quiz/", "首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉": "play/g9-1-c4-quiz/", "110115-會考自然解析": "play/exam-110-115/", "考試時程": "play/exam-schedule/", "模擬考時程": "play/mock-schedule/", "模擬考-詳解": "play/mock-answers/", "島嶼課程複習/g9_1_c3": "play/g9-1-c3-island/", "島嶼課程複習/g7_1_c3": "play/g7-1-c3-island/", "島嶼課程複習/g9_1_c2": "play/g9-1-c2-island/", "島嶼課程複習/g7_1_c4": "play/g7-1-c4-island/", "g9_1_c6": "play/g9-1-c6-island/"};
-const P=p=>PLAY[p]||OLD+p;
+const P=p=>PLAY[p]||(p.startsWith("play/")?p:OLD+p);
 const YT=q=>"https://www.youtube.com/channel/UCJtQ4k093PWRBCbzpuM9fVQ/search?query="+encodeURIComponent(q);
+// 島嶼課程: give a chapter  isl:"play/<folder>/"  and it lights up on the island overview map,
+// the 島嶼課程 cards, and that chapter's Boss 戰 button. Chapters without isl show as 建造中 islands.
 const DATA=[
  {g:"7",label:"七年級",sems:[
   {s:"1",label:"七上",ch:[
    {c:"1",n:"生命世界與科學方法",sec:["1-1 生命的起源與特徵","1-2 探究自然的方法","1-3 實驗器材的使用"]},
    {c:"2",n:"生物體的構造",sec:["2-1 細胞的發現","2-2 細胞的構造","2-3 物質進出細胞的方式","2-4 生物體的組成層次"]},
-   {c:"3",n:"生物體的營養",sec:["3-3 光合作用","3 消化介紹"],isl:"島嶼課程複習/g7_1_c3"},
-   {c:"4",n:"生物體的運輸作用",sec:["4-2 心臟","4-3 血液成分","4-4 人體的循環系統","4 維管束傳輸","4 人體的終極防禦"],isl:"島嶼課程複習/g7_1_c4"},
+   {c:"3",n:"生物體的營養",sec:["3-3 光合作用","3 消化介紹"],isl:"play/g7-1-c3-island/"},
+   {c:"4",n:"生物體的運輸作用",sec:["4-2 心臟","4-3 血液成分","4-4 人體的循環系統","4 維管束傳輸","4 人體的終極防禦"],isl:"play/g7-1-c4-island/"},
    {c:"5",n:"生物體的協調作用",sec:["5-1 刺激與反應","5-2 神經系統","5-3 內分泌系統","5-4 動物的行為","5-5 植物對環境的感應"]},
    {c:"6",n:"生物體的恆定性",sec:["6-1 恆定性與體溫調節","6-2 呼吸與氣體的恆定","6-3 排泄與水分的恆定","6-4 血糖的恆定"]}]}]},
  {g:"8",label:"八年級",sems:[
@@ -324,11 +373,11 @@ const DATA=[
  {g:"9",label:"九年級",sems:[
   {s:"1",label:"九上",ch:[
    {c:"1",n:"直線運動",sec:["1-1 位置、路徑長與位移","1-2 速率與速度","1-3 加速度運動","1-4 自由落體運動"]},
-   {c:"2",n:"力與運動",sec:["2-1 慣性定律","2-2 運動定律","2-3 作用力與反作用力","2-4 圓周運動與萬有引力","2-5 力矩與槓桿原理"],isl:"島嶼課程複習/g9_1_c2"},
-   {c:"3",n:"功與能",sec:["3-1 功與功率","3-2 動能","3-3 位能、能量守恆定律與能源","3-4 簡單機械"],isl:"島嶼課程複習/g9_1_c3"},
+   {c:"2",n:"力與運動",sec:["2-1 慣性定律","2-2 運動定律","2-3 作用力與反作用力","2-4 圓周運動與萬有引力","2-5 力矩與槓桿原理"],isl:"play/g9-1-c2-island/"},
+   {c:"3",n:"功與能",sec:["3-1 功與功率","3-2 動能","3-3 位能、能量守恆定律與能源","3-4 簡單機械"],isl:"play/g9-1-c3-island/"},
    {c:"4",n:"基本的電學",sec:["4-1 靜電","4-2 電流","4-3 電壓","4-4 電阻與歐姆定律"],quiz:"首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉"},
    {c:"5",n:"地球的環境",sec:["5-1 我們的地球","5-2 地表的改變","5-3 岩石與礦物"]},
-   {c:"6",n:"板塊運動與岩層",sec:["6-1 地球的構造","6-2 板塊運動與內營力的影響","6-3 岩層的紀錄"],isl:"g9_1_c6"},
+   {c:"6",n:"板塊運動與岩層",sec:["6-1 地球的構造","6-2 板塊運動與內營力的影響","6-3 岩層的紀錄"],isl:"play/g9-1-c6-island/"},
    {c:"7",n:"浩瀚的宇宙",sec:["7-1 太陽系與宇宙","7-2 晝夜與四季","7-3 月相與潮汐"],
     game:"首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙",quiz:"首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉"}]},
   {s:"2",label:"九下",ch:[
@@ -364,8 +413,8 @@ function applyLayout(){
   document.documentElement.dataset.layout=mode;
   document.querySelectorAll(".switch button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.set===layoutSet)));
 }
-document.querySelectorAll(".switch button").forEach(b=>b.addEventListener("click",()=>{layoutSet=b.dataset.set;store.set("ahao-layout",layoutSet);applyLayout();drawTrails()}));
-window.addEventListener("resize",()=>{applyLayout();stars();drawTrails()});
+document.querySelectorAll(".switch button").forEach(b=>b.addEventListener("click",()=>{layoutSet=b.dataset.set;store.set("ahao-layout",layoutSet);applyLayout();drawTrails();drawIslMap()}));
+window.addEventListener("resize",()=>{applyLayout();stars();drawTrails();drawIslMap()});
 
 function islandArt(c,st){
   // deterministic little variations per chapter
@@ -402,6 +451,77 @@ function drawTrails(){
     tr.insertAdjacentHTML("afterbegin",`<svg class="path" aria-hidden="true"><path d="${d}" fill="none" stroke="rgba(255,216,74,.55)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`);
   });
 }
+
+// ===== 島嶼課程 overview map (data-driven from DATA[].isl) =====
+const ISL=()=>flat.filter(c=>c.isl);
+const SEMS=()=>DATA.flatMap(G=>G.sems.map(S=>({g:G.g,s:S.s,label:S.label,ch:S.ch.map(C=>byId(`${G.g}-${S.s}-${C.c}`))})));
+function islandsBlock(){
+  const open=ISL(), soon=flat.length-open.length;
+  return `<section class="block" id="islands">
+    <div class="block-head"><h2>島嶼<mark class="hl green">課程</mark></h2><span class="sub">已開放 ${open.length} 座 · 還有 ${soon} 座建造中</span></div>
+    <div class="guide" style="margin-bottom:-8px">${mascot("point")}<div class="bubble"><b>選一座發光的島出發！</b><span>每座島就是一章，邊闖關邊把整章重點複習完。</span></div></div>
+    <div class="imap-wrap" id="imap"></div>
+    <p class="imsg" id="imsg" aria-live="polite">點發光的島就能開始；霧裡的島還在建造中。</p>
+    <div class="icards">${open.map(c=>`<a class="icard" href="${P(c.isl)}"><span class="mini">${islandArt(c,"clear")}</span><span><small>${c.sl} Ch.${c.c}</small><b>${esc(c.n)}</b></span></a>`).join("")}
+      <div class="icard soon">🚧 還有 ${soon} 座島<br>阿豪老師建造中</div></div>
+  </section>`;
+}
+function drawIslMap(force){
+  const box=document.getElementById("imap");if(!box)return;
+  const mode=document.documentElement.dataset.layout;if(!force&&box.dataset.mode===mode)return;box.dataset.mode=mode;
+  const cols=mode==="d"?2:1, CW=360, RH=124, TOP=34, sems=SEMS(), rows=Math.ceil((sems.length+(cols>1?1:0))/cols);
+  const W=CW*cols, H=TOP+rows*RH+14;
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const nest=(svg,x,y,w,h)=>svg.replace("<svg ",`<svg class="isvg" x="${x}" y="${y}" width="${w}" height="${h}" `);
+  let sea="",isl="",route=[];
+  // waves + sparkles
+  for(let i=0;i<Math.round(W*H/4200);i++){const x=rnd()*W,y=TOP+rnd()*(H-TOP);sea+=`<path class="wv" d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -4 10 0 q5 4 10 0" stroke="rgba(125,220,255,${(.12+rnd()*.2).toFixed(2)})" stroke-width="1.5" fill="none" stroke-linecap="round"/>`}
+  for(let i=0;i<14;i++){sea+=`<circle class="tw" cx="${(rnd()*W).toFixed(0)}" cy="${(4+rnd()*24).toFixed(0)}" r="${(.6+rnd()*.9).toFixed(1)}" fill="#eef1ff"/>`}
+  sems.forEach((S,k)=>{
+    const ox=(k%cols)*CW, oy=TOP+Math.floor(k/cols)*RH, n=S.ch.length, open=S.ch.filter(c=>c.isl).length;
+    // semester ribbon
+    isl+=`<g><rect x="${ox+10}" y="${oy+2}" width="${open?96:78}" height="22" rx="11" fill="${open?"rgba(56,211,196,.18)":"rgba(74,83,144,.35)"}" stroke="${open?"#38d3c4":"#36407f"}" stroke-width="1.5"/>
+      <text class="lbl" x="${ox+22}" y="${oy+18}" font-size="13">${S.label}群島</text><text class="pix" x="${ox+(open?78:70)}" y="${oy+17}" ${open?"":'style="fill:#a8b0e0"'}>${open?open+"/"+n:""}</text></g>`;
+    S.ch.forEach((c,i)=>{
+      const x=ox+38+i*(CW-76)/Math.max(1,n-1), y=oy+68+(i%2?20:-6);
+      if(c.isl){
+        const w=78,h=61;route.push([x,y+8]);
+        isl+=`<a href="${P(c.isl)}" aria-label="島嶼課程：${c.sl} Ch.${c.c} ${esc(c.n)}" data-tip="${c.sl} Ch.${c.c} ${esc(c.n)}">
+          <ellipse class="ring" cx="${x}" cy="${y+12}" rx="34" ry="13" fill="none" stroke="#ffd84a" stroke-width="2" opacity=".8"/>
+          ${nest(islandArt(c,"clear"),x-w/2,y-h/2,w,h)}
+          <g class="tag"><rect x="${x-19}" y="${y-44}" width="38" height="16" rx="8" fill="#ffd84a"/><text x="${x}" y="${y-33}" text-anchor="middle" font-size="10" font-weight="700" fill="#2b2100">Ch.${c.c}</text></g></a>`;
+      } else {
+        const w=48,h=38;
+        isl+=`<g class="lock" tabindex="0" role="button" aria-label="${c.sl} Ch.${c.c} ${esc(c.n)}，建造中" data-tip="${c.sl} Ch.${c.c} ${esc(c.n)}">
+          <circle class="lring" cx="${x}" cy="${y+2}" r="22"/>${nest(islandArt(c,""),x-w/2,y-h/2,w,h)}
+          <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#a8b0e0">${c.c}</text></g>`;
+      }
+    });
+  });
+  // compass in the spare desktop cell, small one on phone
+  const cx=cols>1?W-CW/2:W-26, cy=cols>1?H-RH/2-4:18, cr=cols>1?34:13;
+  const compass=`<g transform="translate(${cx} ${cy})" opacity=".85"><circle r="${cr}" fill="rgba(11,16,48,.6)" stroke="#36407f" stroke-width="1.5"/>
+    <path d="M0 ${-cr*.85} L${cr*.18} 0 L0 ${cr*.85} L${-cr*.18} 0z" fill="#eef1ff" opacity=".5"/><path d="M0 ${-cr*.85} L${cr*.18} 0 L${-cr*.18} 0z" fill="#ff7aa8"/>
+    ${cols>1?`<text y="${-cr-6}" text-anchor="middle" font-size="9" fill="#a8b0e0" class="pix" style="fill:#a8b0e0">N</text>`:""}</g>
+    ${cols>1?`<text x="${cx}" y="${cy+cr+20}" text-anchor="middle" font-size="12" fill="#a8b0e0">更多島嶼建造中…</text>`:""}`;
+  // sea route through the open islands + sailing boat
+  let d="";route.forEach(([x,y],i)=>{if(!i){d=`M${x} ${y}`;return}const [x0,y0]=route[i-1];const k=Math.max(30,Math.abs(y-y0)*.5);d+=` C${x0} ${y0+k} ${x} ${y-k} ${x} ${y}`});
+  const lane=route.length>1?`<path id="lane" d="${d}" fill="none" stroke="rgba(255,216,74,.55)" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>`:"";
+  const boat=route.length>1?`<g><text font-size="18" text-anchor="middle" dy="6">⛵</text>${reduce?"":`<animateMotion dur="${route.length*5}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#lane"/></animateMotion>`}</g>`:"";
+  const clouds=`<g opacity=".14" fill="#eef1ff"><g class="cloud"><ellipse cx="0" cy="${TOP+40}" rx="60" ry="14"/><ellipse cx="26" cy="${TOP+30}" rx="34" ry="12"/></g>
+    <g class="cloud c2"><ellipse cx="0" cy="${H*.62}" rx="70" ry="15"/><ellipse cx="-30" cy="${H*.62-10}" rx="36" ry="12"/></g></g>`;
+  box.innerHTML=`<svg class="imap" viewBox="0 0 ${W} ${H}" role="group" aria-label="島嶼課程總覽圖">
+    <defs><linearGradient id="imsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset=".12" stop-color="#103470"/><stop offset=".6" stop-color="#0c2858"/><stop offset="1" stop-color="#081a3e"/></linearGradient>
+      <radialGradient id="immoon" cx=".85" cy="0" r=".6"><stop offset="0" stop-color="#fff3b8" stop-opacity=".22"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient>
+      <pattern id="imgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(125,220,255,.06)" stroke-width="1"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="url(#imsea)"/><rect width="${W}" height="${H}" fill="url(#imgrid)"/><rect width="${W}" height="${H}" fill="url(#immoon)"/>
+    <g>${sea}</g>${lane}${isl}${boat}${clouds}${compass}</svg>`;
+  const msg=document.getElementById("imsg");
+  box.querySelectorAll(".lock").forEach(g=>{const say=()=>{msg.innerHTML=`🚧 <b>${g.dataset.tip}</b> 的島嶼課程還在建造中，敬請期待！`};
+    g.addEventListener("click",say);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})});
+  box.querySelectorAll("a").forEach(a=>{const say=()=>{msg.innerHTML=`🏝️ <b>${a.dataset.tip}</b> 已開放，點下去出發！`};a.addEventListener("mouseenter",say);a.addEventListener("focus",say)});
+}
 function home(){
   const G=DATA.find(x=>x.g===grade)||DATA[1];
   const total=flat.length, cleared=flat.filter(c=>state(c.id)==="clear").length;
@@ -415,11 +535,14 @@ function home(){
     <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${Math.max(3,cleared/total*100)}%"></i></div>
   </div>
   <div class="menu">
+    <a class="mbtn feature" href="#islands"><img class="pic" src="${CHAR.cheer}" alt=""><b>🏝️ 島嶼課程<span class="cnt">${ISL().length} 座開放</span></b><span>每章一座島，闖關式複習整章重點</span></a>
     <a class="mbtn" href="#map"><img class="pic" style="width:63px" src="${CHAR.magnify}" alt=""><b>冒險地圖</b><span>依章節複習</span></a>
     <a class="mbtn" href="#exam"><img class="pic" style="width:76px" src="${CHAR.book}" alt=""><b>會考大魔王</b><span>110～115 解析、模擬考</span></a>
     <a class="mbtn" href="#videos"><img class="pic" style="width:74px" src="${CHAR.laptop}" alt=""><b>新影片</b><span>上傳後自動出現</span></a>
     <a class="mbtn" href="#tools"><img class="pic" style="width:84px" src="${CHAR.present}" alt=""><b>教室工具</b><span>計時器、抽籤、考試時程</span></a>
   </div>
+
+  ${islandsBlock()}
 
   <section class="block" id="games">
     <div class="block-head"><h2>島嶼<mark class="hl yellow">遊戲場</mark></h2><span class="sub">全班對戰、自己練習</span></div>
@@ -600,7 +723,7 @@ function render(){
 }
 window.addEventListener("hashchange",()=>{render.keep=false;render()});
 // keep scroll when toggling checks
-const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();if(render.keep)window.scrollTo(0,y);render.keep=true};
+const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();drawIslMap(true);if(render.keep)window.scrollTo(0,y);render.keep=true};
 render.keep=false;
 
 function stars(){
