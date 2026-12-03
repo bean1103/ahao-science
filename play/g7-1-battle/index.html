@@ -215,6 +215,62 @@ h1,h2,h3{margin:0}
 .wlist .w{padding:10px 0;border-bottom:1px dashed #b9cdd2;font-size:15px;line-height:1.65}
 .wlist .w b{display:block}
 .wlist .w .ans{all:unset;color:var(--good);font-weight:800}
+/* ===== 大螢幕／平板放大（2026-12） ===== */
+#sc-hq{--k:1;font-size:calc(var(--k)*clamp(16px,1.55vw,40px))}
+#sc-hq .qbar,#sc-hq .qtext,#sc-hq .answers,#sc-hq .explain,#sc-hq>.row{max-width:min(96vw,1800px)}
+#sc-hq .qtext{font-size:2em;padding:.55em .8em;margin:.45em 0}
+#sc-hq .answers{gap:.6em}
+#sc-hq .ans{font-size:1.4em;min-height:3.3em;padding:.35em .7em;gap:.5em;border-radius:.6em}
+#sc-hq .ans .shape{font-size:1.25em;width:1.5em}
+#sc-hq .ans .cnt{font-size:.75em;white-space:nowrap}
+#sc-hq .explain{font-size:1.05em;margin-top:.6em}
+#sc-hq .explain .src{font-size:.7em}
+#sc-hq .pill{font-size:.8em;padding:.2em .8em}
+#sc-hq .timer{font-size:1.9em;width:2.5em;height:2.5em}
+#sc-hq .timer span{width:1.85em;height:1.85em}
+#sc-hq .btn{font-size:.95em;min-height:2.6em}
+#sc-hb{font-size:clamp(16px,1.55vw,40px)}
+#sc-hb .top h2{font-size:2em}
+#sc-hb .board{max-width:min(92vw,1400px);gap:.5em}
+#sc-hb .brow{font-size:1.85em;padding:.3em .7em;gap:.5em;border-radius:.6em;animation:none;opacity:1}
+#sc-hb .brow.anim{transition:transform .9s cubic-bezier(.3,1.25,.5,1),opacity .6s}
+#sc-hb .brow .rk{width:1.6em;font-size:1.1em;opacity:0;transition:opacity .4s .5s}
+#sc-hb .brow.show .rk{opacity:1}
+#sc-hb .brow .av{font-size:1.25em}
+#sc-hb .brow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#sc-hb .brow .mv{font-size:.6em;font-weight:900;padding:.1em .5em;border-radius:99px;opacity:0;transition:opacity .4s}
+#sc-hb .brow .mv.up{color:#fff;background:var(--good)}
+#sc-hb .brow .mv.down{color:#fff;background:var(--bad)}
+#sc-hb .brow .fire{font-size:.65em;font-weight:900;padding:.1em .55em;border-radius:99px;background:#ff8a1f;color:#fff;white-space:nowrap}
+#sc-hb .brow .pts{margin-left:auto;font-size:.6em;font-weight:900;color:var(--good);background:#e2f6ea;border:2px solid var(--good);border-radius:99px;padding:.1em .6em;opacity:0;transform:scale(.6);transition:opacity .4s,transform .4s}
+#sc-hb .brow .pts.zero{color:var(--muted);background:#eef3f4;border-color:#b9cdd2}
+#sc-hb .brow .sc{margin-left:.4em;min-width:4.2em;text-align:right}
+#sc-hb .brow.show .mv,#sc-hb .brow.show .pts{opacity:1;transform:none}
+#sc-hb .btn{font-size:1.1em}
+#sc-hb .tbars{max-width:min(92vw,1400px);font-size:1.1em}
+#sc-play .sbox{max-width:min(1100px,100%)}
+#sc-play .me{font-size:clamp(20px,2.6vw,30px)}
+#sv-q:not(.hidden){display:flex;flex-direction:column;min-height:calc(100dvh - 120px)}
+#sv-q .pill{font-size:clamp(14px,1.8vw,20px)}
+.sq{font-size:clamp(20px,4vw,40px);line-height:1.5}
+.sbtns{flex:1;grid-auto-rows:1fr;gap:12px}
+.sbtn{min-height:110px;font-size:clamp(19px,3.7vw,38px);border-radius:22px;padding:10px 12px}
+.sbtn .shape{font-size:1.7em;line-height:1}
+.big-msg{font-size:clamp(24px,3.6vw,40px)}
+.big-emoji{font-size:clamp(84px,12vw,140px)}
+.result .t{font-size:clamp(34px,5.5vw,64px)}
+.result .p{font-size:clamp(26px,4vw,48px)}
+#resX{font-size:clamp(16px,2.4vw,26px)}
+.sstat{font-size:clamp(16px,2.2vw,24px)}
+.sstat b{font-size:clamp(30px,4.6vw,54px)}
+.gap{margin-top:14px;text-align:center;font-weight:900;font-size:clamp(18px,2.8vw,30px);line-height:1.5}
+.gap .mvu{color:var(--good)}.gap .mvd{color:var(--bad)}
+.pbox{max-width:960px}
+.pq{font-size:clamp(20px,3vw,34px)}
+.pbtn{font-size:clamp(18px,2.4vw,28px);min-height:clamp(76px,10vh,120px)}
+.pbtn .shape{font-size:1.4em;width:1.3em}
+.pfb{font-size:clamp(17px,2.1vw,24px)}
+.pfb .head{font-size:1.4em}
 </style>
 </head>
 <body>
@@ -499,6 +555,7 @@ h1,h2,h3{margin:0}
     <div id="sv-res" class="hidden">
       <div class="result" id="resBox"><div class="t" id="resT"></div><div class="p" id="resP"></div><div id="resX" style="margin-top:8px;font-weight:700"></div></div>
       <div class="card sstat"><div>名次<b id="resRank">-</b></div><div>總分<b id="resScore">0</b></div><div>連對<b id="resStreak">0</b></div></div>
+      <div class="card gap" id="resGap"></div>
     </div>
     <div id="sv-end" class="card hidden">
       <div class="big-emoji" id="endEmoji">🏁</div>
@@ -782,7 +839,14 @@ function renderHQ(i){
   var box=$('hqAns');box.innerHTML='';
   q.o.forEach(function(o,k){box.appendChild(el('div',{class:'ans a'+k,id:'hqa'+k},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
   $('hqBars').classList.add('hidden');$('hqExplain').classList.add('hidden');
+  fitHQ();
 }
+function fitHQ(){
+  var sc=$('sc-hq');if(sc.classList.contains('hidden'))return;var k=1;sc.style.setProperty('--k',k);
+  var over=function(){var r=sc.lastElementChild.getBoundingClientRect();return r.bottom+window.scrollY>window.innerHeight-8;};
+  while(over()&&k>0.56){k=Math.round((k-0.04)*100)/100;sc.style.setProperty('--k',k);}
+}
+window.addEventListener('resize',function(){clearTimeout(fitHQ.t);fitHQ.t=setTimeout(fitHQ,150);});
 function hostQuestion(i,resume){
   stopTimer();H.idx=i;H.phase='q';H.answers={};H.revealed=false;
   var q=H.qs[i];
@@ -819,17 +883,21 @@ function hostReveal(){
   return DB.get('rooms/'+code+'/ans/'+i).then(function(ans){
     ans=ans||{};var dur=H.setup.t*1000,dist=[0,0,0,0],upd={},results=[];
     var ps=playerList();
+    var pre=ps.slice().sort(function(a,b){return (b.sc||0)-(a.sc||0);});H.prevPos={};H.prevSc={};H.lastPts={};
+    pre.forEach(function(p,k){H.prevPos[p.id]=k;H.prevSc[p.id]=p.sc||0;});
     ps.forEach(function(p){
       var a=ans[p.id],ok=false,pts=0;
       if(a&&typeof a.c==='number'){dist[a.c]=(dist[a.c]||0)+1;
         if(a.c===q.a){ok=true;var dt=Math.max(0,Math.min(dur,(a.t||H.startAt+dur)-H.startAt));var streak=(p.st||0)+1;pts=Math.round(1000-500*dt/dur)+Math.min(streak-1,5)*100;}}
       var sc=(p.sc||0)+pts,st=ok?(p.st||0)+1:0,okc=(p.ok||0)+(ok?1:0);
       p.sc=sc;p.st=st;p.ok=okc;
-      results.push({p:p,ok:ok,pts:pts,answered:!!a,c:a?a.c:-1});
+      results.push({p:p,ok:ok,pts:pts,answered:!!a,c:a?a.c:-1});H.lastPts[p.id]=pts;
     });
     var ranked=ps.slice().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
     var rankOf={};ranked.forEach(function(p,k){rankOf[p.id]=(k&&(ranked[k-1].sc||0)===(p.sc||0))?rankOf[ranked[k-1].id]:k+1;});
-    results.forEach(function(r){var b='players/'+r.p.id+'/';upd[b+'sc']=r.p.sc;upd[b+'st']=r.p.st;upd[b+'ok']=r.p.ok;upd[b+'last']={i:i,ok:r.ok,pts:r.pts,c:r.c,rk:rankOf[r.p.id],n:ps.length};});
+    results.forEach(function(r){var b='players/'+r.p.id+'/';upd[b+'sc']=r.p.sc;upd[b+'st']=r.p.st;upd[b+'ok']=r.p.ok;var rk=rankOf[r.p.id],ab=null;for(var j=ranked.length-1;j>=0;j--){if((ranked[j].sc||0)>(r.p.sc||0)){ab=ranked[j];break;}}
+      var pr=(H.prevPos[r.p.id]!=null&&i>0)?H.prevPos[r.p.id]+1:0;
+      upd[b+'last']={i:i,ok:r.ok,pts:r.pts,c:r.c,rk:rk,n:ps.length,pr:pr,gap:ab?(ab.sc||0)-(r.p.sc||0):0,ab:ab?ab.n:'',abr:ab?rankOf[ab.id]:0};});
     var answered=results.filter(function(r){return r.answered;}).length,right=results.filter(function(r){return r.ok;}).length;
     H.stats[i]={id:q.id,u:q.u,q:q.q,a:q.o[q.a],right:right,answered:answered,players:ps.length};
     upd['state']={phase:'reveal',idx:i,total:H.qs.length,ans:q.a,dist:dist,q:{t:q.q,o:q.o,u:q.u},e:q.e};
@@ -850,6 +918,7 @@ function showReveal(dist){
   ex.appendChild(el('div',null,[el('b',{text:'✔ 正解：'+SHAPES[q.a]+' '+q.o[q.a]+'　'}),el('span',{class:'pill',text:'答對率 '+pct+'%'})]));
   ex.appendChild(el('div',{text:'💡 '+q.e}));
   ex.appendChild(el('div',{class:'src',text:'出處：'+q.s}));
+  fitHQ();
 }
 $('hqToBoard').onclick=function(){DB.update('rooms/'+H.code+'/state',{phase:'board'});showBoard();};
 $('hqNext').onclick=function(){nextStep();};
@@ -870,11 +939,25 @@ function showBoard(){
   var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
   $('hbTitle').textContent='🏆 第 '+(H.idx+1)+' 題後排行榜';
   var box=$('hbList');box.innerHTML='';
-  ps.slice(0,5).forEach(function(p,k){var prev=H.prevRank[p.id],mv=prev&&prev>k+1?'▲'+(prev-k-1):'';
-    var row=el('div',{class:'brow',style:'animation-delay:'+(k*0.08)+'s'},[el('span',{class:'rk',text:['🥇','🥈','🥉','4','5'][k]}),el('span',{class:'av',text:p.av}),el('span',{text:p.n}),mv?el('span',{class:'up',text:mv}):null,el('span',{class:'sc',text:(p.sc||0)+' 分'})]);
-    if(p.st>=3)row.appendChild(el('span',{class:'pill',text:'🔥 連對 '+p.st}));
-    box.appendChild(row);});
+  var pp=H.prevPos||{},psc=H.prevSc||{},pts=H.lastPts||{},first=H.idx===0,rows=[];
+  ps.slice(0,5).forEach(function(p,k){
+    var was=pp[p.id],mvT='',mvC='';
+    if(!first&&was!=null&&was!==k){mvT=was>k?'▲ '+(was-k):'▼ '+(k-was);mvC=was>k?'up':'down';}
+    var gain=pts[p.id]||0,old=psc[p.id]!=null?psc[p.id]:(p.sc||0)-gain;
+    var scEl=el('span',{class:'sc',text:old+' 分'});
+    var row=el('div',{class:'brow'},[el('span',{class:'rk',text:['🥇','🥈','🥉','4','5'][k]}),el('span',{class:'av',text:p.av}),el('span',{class:'nm',text:p.n}),
+      mvT?el('span',{class:'mv '+mvC,text:mvT}):null,(p.st||0)>=3?el('span',{class:'fire',text:'🔥 連對 '+p.st}):null,
+      el('span',{class:'pts'+(gain?'':' zero'),text:'+'+gain}),scEl]);
+    box.appendChild(row);rows.push({row:row,from:was==null?5:Math.min(was,5),to:k,sc:scEl,old:old,now:p.sc||0});
+  });
   if(!ps.length)box.appendChild(el('div',{class:'card',text:'沒有玩家'}));
+  var pitch=rows.length>1?rows[1].row.offsetTop-rows[0].row.offsetTop:(rows[0]?rows[0].row.offsetHeight+10:0);
+  rows.forEach(function(r){var d=(r.from-r.to)*pitch;r.row.style.transform='translateY('+d+'px)';if(r.from>=5)r.row.style.opacity='0';});
+  void box.offsetHeight;
+  setTimeout(function(){
+    rows.forEach(function(r,k){r.row.classList.add('anim');r.row.style.transform='';r.row.style.opacity='';r.row.classList.add('show');
+      var t0=performance.now(),dur=900;(function step(t){var x=Math.min(1,(t-t0)/dur);r.sc.textContent=Math.round(r.old+(r.now-r.old)*(1-Math.pow(1-x,3)))+' 分';if(x<1)requestAnimationFrame(step);})(t0);});
+  },500);
   H.prevRank={};ps.forEach(function(p,k){H.prevRank[p.id]=k+1;});
   renderTeams($('hbTeams'),ps);
   $('hbNext').textContent=H.idx+1<H.qs.length?'下一題 ▶':'看最終結果 🏁';
@@ -1000,7 +1083,15 @@ function renderStudent(){
     else if(last&&last.c>=0){rb.className='result no';$('resT').textContent='✘ 差一點！';$('resP').textContent='+0';}
     else{rb.className='result late';$('resT').textContent='⌛ 沒有作答';$('resP').textContent='+0';}
     $('resX').textContent=st.ans!=null&&st.q?'正解：'+SHAPES[st.ans]+' '+toArr(st.q.o)[st.ans]:'';
-    $('resRank').textContent=last?last.rk+'/'+last.n:'-';$('resScore').textContent=me.sc||0;$('resStreak').textContent=me.st||0;
+    $('resRank').textContent=last?last.rk+'/'+last.n:'-';$('resScore').textContent=me.sc||0;$('resStreak').textContent=(me.st||0)>=3?'🔥'+me.st:(me.st||0);
+    var g=$('resGap');g.innerHTML='';
+    if(last){
+      var line1=el('div',null,['你是第 '+last.rk+' 名']);
+      if(last.pr&&last.pr!==last.rk)line1.appendChild(el('span',{class:last.pr>last.rk?'mvu':'mvd',text:last.pr>last.rk?'　▲ 進步 '+(last.pr-last.rk)+' 名':'　▼ 退後 '+(last.rk-last.pr)+' 名'}));
+      g.appendChild(line1);
+      g.appendChild(el('div',{text:last.rk===1?'🏆 目前領先全班，守住第一名！':last.ab?'離第 '+last.abr+' 名「'+last.ab+'」還差 '+last.gap+' 分，衝啊！':''}));
+      g.classList.remove('hidden');
+    }else g.classList.add('hidden');
     return;
   }
   if(st.phase==='end'){
