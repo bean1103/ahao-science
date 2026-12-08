@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>八上自然 對戰群島</title>
+<style>
+:root{
+  --bg:#cfe9ef; --bg2:#a9d6e2; --fg:#17353a; --card:#ffffff; --soft:#e9f4f2; --line:#1f3b44; --muted:#46646b;
+  --primary:#2f7a6b; --accent:#d9792f; --good:#2f9e5b; --bad:#d64545;
+  --c0:#e2463f; --c1:#2f6fd6; --c2:#e6a21a; --c3:#2f9e5b;
+  --shadow:0 4px 0 var(--line);
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--fg);background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:auto 0 0 0;height:90px;background:repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.18) 0 18px,transparent 18px 36px);pointer-events:none;z-index:0}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+.screen{position:relative;z-index:1;min-height:100vh;padding:18px 16px 40px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:1100px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:3px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:17px;cursor:pointer;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.small{min-height:36px;padding:4px 12px;font-size:14px;border-width:2px;border-radius:12px;box-shadow:0 2px 0 var(--line)}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:2px solid var(--line);border-radius:99px;background:var(--soft);font-size:14px;font-weight:700}
+.conn{position:fixed;right:10px;bottom:8px;z-index:30;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.85);border:2px solid var(--line)}
+.conn.off{background:#ffd9d6}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:40;background:var(--line);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* home */
+.hero{text-align:center;margin:24px 0 18px}
+.hero .logo{font-size:64px;line-height:1}
+.hero h1{font-size:clamp(28px,5vw,46px);letter-spacing:2px;margin-top:6px}
+.hero p{margin:8px 0 0;font-size:17px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:900px}
+.role{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 16px;font-size:22px;border-radius:24px}
+.role .big{font-size:58px;line-height:1}
+.role small{font-size:14px;font-weight:600;color:var(--muted)}
+.role.primary small{color:#e6f5f1}
+.demo-note{max-width:760px;margin-top:18px;font-size:14px;line-height:1.7}
+.isle-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 0}
+.isle-strip span{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.7);border:2px solid var(--line)}
+
+/* setup */
+.top{display:flex;align-items:center;gap:12px;width:100%;max-width:1100px;margin-bottom:14px;flex-wrap:wrap}
+.top h2{font-size:24px}
+.isles{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;width:100%}
+.isle{padding:14px;border-radius:20px;border:3px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.isle.on{background:#fff8e6}
+.isle-head{display:flex;gap:10px;align-items:center;cursor:pointer}
+.isle-emoji{font-size:40px;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--line);background:var(--soft);flex:none}
+.isle-name{font-weight:900;font-size:19px}
+.isle-sub{font-size:13px;color:var(--muted)}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.unit{border:2px solid var(--line);border-radius:12px;padding:5px 10px;background:#fff;font-size:14px;cursor:pointer;font-weight:700}
+.unit.on{background:var(--primary);color:#fff}
+.unit b{font-weight:600;opacity:.8;margin-left:4px;font-size:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;width:100%;margin-top:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg button{border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.setup-foot{position:sticky;bottom:10px;margin-top:16px;width:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:18px;width:100%}
+@media (max-width:820px){.lobby{grid-template-columns:1fr}}
+.code-card{text-align:center}
+.code{font-size:clamp(56px,9vw,96px);font-weight:900;letter-spacing:10px;line-height:1.1;color:var(--primary);font-variant-numeric:tabular-nums}
+.qr{display:flex;justify-content:center;margin:10px 0}
+.qr img,.qr canvas{border:6px solid #fff;outline:3px solid var(--line);border-radius:6px}
+.steps{text-align:left;font-size:15px;line-height:1.8;margin:8px 0 0;padding-left:22px}
+.plist{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:120px}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--line);border-radius:99px;background:#fff;font-weight:800;font-size:17px;cursor:pointer;animation:pop .3s}
+.pchip.off{opacity:.45}
+.pchip .av{font-size:22px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.team{border:3px solid var(--line);border-radius:16px;padding:8px;background:#fff}
+.team h4{margin:0 0 6px;font-size:16px}
+.t0{background:#ffe3e1}.t1{background:#dfe9ff}.t2{background:#fff1cc}.t3{background:#dcf3e4}
+
+/* question (host) */
+.qbar{display:flex;align-items:center;gap:12px;width:100%;max-width:1100px;flex-wrap:wrap}
+.timer{width:84px;height:84px;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;font-size:34px;font-weight:900;background:conic-gradient(var(--accent) calc(var(--p,1)*360deg),#fff 0);position:relative}
+.timer span{position:relative;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.qtext{width:100%;max-width:1100px;margin:14px 0;font-size:clamp(24px,3.4vw,40px);font-weight:900;line-height:1.45;text-align:center;padding:22px 20px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:1100px}
+.ans{display:flex;align-items:center;gap:14px;min-height:92px;padding:12px 18px;border:3px solid var(--line);border-radius:18px;color:#fff;font-size:clamp(19px,2.4vw,28px);font-weight:800;box-shadow:var(--shadow);text-align:left;line-height:1.35;position:relative;overflow:hidden}
+.ans .shape{font-size:34px;flex:none;width:44px;text-align:center}
+.ans .cnt{margin-left:auto;font-size:22px;background:rgba(0,0,0,.22);border-radius:12px;padding:2px 10px}
+.a0{background:var(--c0)}.a1{background:var(--c1)}.a2{background:var(--c2)}.a3{background:var(--c3)}
+.ans.dim{opacity:.32}
+.ans.right{outline:6px solid #fff;box-shadow:0 0 0 9px var(--line),var(--shadow)}
+.explain{width:100%;max-width:1100px;margin-top:14px;font-size:19px;line-height:1.7}
+.explain .src{font-size:14px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:16px;height:150px;justify-content:center;margin:8px 0 2px}
+.bar{width:70px;border:3px solid var(--line);border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:900;padding-top:4px;min-height:30px;transition:height .6s}
+
+/* board */
+.board{width:100%;max-width:820px;display:flex;flex-direction:column;gap:10px}
+.brow{display:flex;align-items:center;gap:12px;padding:10px 16px;border:3px solid var(--line);border-radius:16px;background:#fff;font-size:22px;font-weight:800;box-shadow:var(--shadow);animation:slide .4s both}
+.brow .rk{width:40px;text-align:center;font-size:26px}
+.brow .av{font-size:30px}
+.brow .sc{margin-left:auto;font-variant-numeric:tabular-nums}
+.brow .up{font-size:14px;color:var(--good)}
+@keyframes slide{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+.tbars{display:flex;flex-direction:column;gap:8px;width:100%;max-width:820px;margin-top:14px}
+.tbar{display:flex;align-items:center;gap:10px;font-weight:800}
+.tbar .fill{height:30px;border:3px solid var(--line);border-radius:10px;transition:width .8s;min-width:10px}
+
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:10px 0 18px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(30vw,200px)}
+.pod .av{font-size:54px;animation:pop .6s both}
+.pod .nm{font-weight:900;font-size:20px;text-align:center;word-break:break-all}
+.pod .blk{width:100%;border:3px solid var(--line);border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:40px;font-weight:900;padding-top:8px;color:#fff}
+.p1 .blk{height:190px;background:#e6a21a}.p2 .blk{height:140px;background:#9aa9b5}.p3 .blk{height:105px;background:#c2793f}
+.stats{width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.stat-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #b9cdd2;font-size:15px}
+.stat-row .pct{flex:none;width:56px;font-weight:900}
+.rank-list{max-height:360px;overflow:auto;font-size:15px}
+.rank-list div{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed #b9cdd2}
+.rank-list div span:last-child{margin-left:auto;font-weight:800}
+
+/* student */
+.sbox{width:100%;max-width:560px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-weight:800}
+.field input{font:inherit;font-size:26px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:100%;text-align:center;font-weight:900}
+.field input.code-in{letter-spacing:12px;font-size:38px}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avs button{font-size:30px;padding:6px 0;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.avs button.on{background:var(--accent);transform:scale(1.08)}
+.me{display:flex;align-items:center;gap:10px;justify-content:center;font-size:22px;font-weight:900;margin:6px 0 12px}
+.me .av{font-size:44px}
+.big-msg{text-align:center;font-size:24px;font-weight:900;line-height:1.6}
+.big-emoji{font-size:84px;text-align:center;line-height:1.1}
+.sq{font-size:18px;font-weight:800;line-height:1.55;margin-bottom:12px}
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbtn{min-height:max(120px,19vh);border:3px solid var(--line);border-radius:18px;color:#fff;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;box-shadow:var(--shadow);cursor:pointer;line-height:1.3}
+.sbtn .shape{font-size:40px}
+@media (min-width:600px){.sbtn{font-size:21px}.sq{font-size:21px}}
+.sbtn:active{transform:translateY(3px)}
+.result{padding:26px 16px;text-align:center;border-radius:24px;color:#fff;border:3px solid var(--line);box-shadow:var(--shadow)}
+.result.ok{background:var(--good)}.result.no{background:var(--bad)}.result.late{background:#6b7d84}
+.result .t{font-size:34px;font-weight:900}
+.result .p{font-size:26px;font-weight:900;margin-top:6px}
+.sstat{display:flex;justify-content:space-around;margin-top:14px;text-align:center;font-weight:800}
+.sstat b{display:block;font-size:30px}
+.fs-btn{position:fixed;left:10px;bottom:8px;z-index:30}
+/* bank / editor */
+.bankbar{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:800;background:rgba(255,255,255,.8);border:2px solid var(--line);border-radius:14px;padding:6px 12px}
+.bankbar select{font:inherit;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;max-width:70vw}
+.ebox{width:100%;max-width:1000px}
+.blist{display:grid;gap:10px}
+.bitem{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bitem .nm{font-weight:900;font-size:18px}
+.etool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.etool input,.etool select,.ein{font:inherit;font-size:15px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.qrow{border:2px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+.qrow .sum{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.5}
+.qrow .sum .u{flex:none;font-weight:800;color:var(--primary);min-width:44px}
+.qrow .sum .t{flex:1}
+.qrow .sum .k{flex:none;color:var(--good);font-weight:800;max-width:30%;text-align:right}
+.qrow.bad{border-color:var(--bad)}
+.qform{padding:10px 12px 14px;border-top:2px dashed #b9cdd2;background:var(--soft);display:grid;gap:8px}
+.qform label{font-weight:800;font-size:14px;display:grid;gap:4px}
+.qform textarea,.qform input[type=text]{font:inherit;font-size:15px;padding:7px 10px;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff}
+.opt{display:flex;gap:8px;align-items:center}
+.opt input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--good)}
+.dirty{color:var(--bad);font-weight:800}
+.paste textarea{width:100%;min-height:180px;font:13px/1.5 ui-monospace,Menlo,monospace;padding:8px;border:2px solid var(--line);border-radius:10px}
+.perr{color:var(--bad);font-size:13px;max-height:120px;overflow:auto}
+.chn{display:flex;flex-wrap:wrap;gap:8px}
+.chn label{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.chn input{width:150px}
+/* study hall */
+.stabs{justify-content:center;margin:4px 0 16px}
+.stabs button{font-size:18px;padding:8px 22px}
+.sems{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:900px}
+.sem h3{font-size:22px;margin-bottom:10px}
+.sem.off{opacity:.6}
+.sbank{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border:3px solid var(--line);border-radius:16px;background:#fff8e6;box-shadow:var(--shadow);cursor:pointer;font-weight:800;font-size:17px}
+.sbank small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.sbank .go{margin-left:auto;font-size:22px}
+.soon{padding:16px;border:3px dashed #9fb6bc;border-radius:16px;text-align:center;color:var(--muted);font-weight:800}
+/* practice */
+.role.practice{background:#fff8e6}
+.isle-prog{font-size:12px;color:var(--muted);margin-top:2px}
+.pbox{width:100%;max-width:760px}
+.pq{font-size:clamp(19px,2.6vw,24px);font-weight:800;line-height:1.6;margin-bottom:12px}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.pbtns{grid-template-columns:1fr}}
+.pbtn{min-height:76px;border:3px solid var(--line);border-radius:16px;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:var(--shadow);cursor:pointer;line-height:1.4;text-align:left}
+.pbtn .shape{font-size:28px;flex:none;width:32px;text-align:center}
+.pbtn:disabled{cursor:default}
+.pbtn.dim{opacity:.35}
+.pbtn.right{outline:5px solid #fff;box-shadow:0 0 0 8px var(--good),var(--shadow);opacity:1}
+.pbtn.wrong{outline:5px solid #fff;box-shadow:0 0 0 8px var(--bad),var(--shadow);opacity:1}
+.pfb{margin-top:14px;font-size:17px;line-height:1.75}
+.pfb .head{font-size:24px;font-weight:900;margin-bottom:4px}
+.pfb.ok .head{color:var(--good)}.pfb.no .head{color:var(--bad)}
+.pfb .src{font-size:13px;color:var(--muted);margin-top:4px}
+.pprog{height:12px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden;flex:1;min-width:120px}
+.pprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.wlist .w{padding:10px 0;border-bottom:1px dashed #b9cdd2;font-size:15px;line-height:1.65}
+.wlist .w b{display:block}
+.wlist .w .ans{all:unset;color:var(--good);font-weight:800}
+/* ===== 大螢幕／平板放大（2026-12） ===== */
+#sc-hq{--k:1;font-size:calc(var(--k)*clamp(16px,1.55vw,40px))}
+#sc-hq .qbar,#sc-hq .qtext,#sc-hq .answers,#sc-hq .explain,#sc-hq>.row{max-width:min(96vw,1800px)}
+#sc-hq .qtext{font-size:2em;padding:.55em .8em;margin:.45em 0}
+#sc-hq .answers{gap:.6em}
+#sc-hq .ans{font-size:1.4em;min-height:3.3em;padding:.35em .7em;gap:.5em;border-radius:.6em}
+#sc-hq .ans .shape{font-size:1.25em;width:1.5em}
+#sc-hq .ans .cnt{font-size:.75em;white-space:nowrap}
+#sc-hq .explain{font-size:1.05em;margin-top:.6em}
+#sc-hq .explain .src{font-size:.7em}
+#sc-hq .pill{font-size:.8em;padding:.2em .8em}
+#sc-hq .timer{font-size:1.9em;width:2.5em;height:2.5em}
+#sc-hq .timer span{width:1.85em;height:1.85em}
+#sc-hq .btn{font-size:.95em;min-height:2.6em}
+#sc-hb{font-size:clamp(16px,1.55vw,40px)}
+#sc-hb .top h2{font-size:2em}
+#sc-hb .board{max-width:min(92vw,1400px);gap:.5em}
+#sc-hb .brow{font-size:1.85em;padding:.3em .7em;gap:.5em;border-radius:.6em;animation:none;opacity:1}
+#sc-hb .brow.anim{transition:transform .9s cubic-bezier(.3,1.25,.5,1),opacity .6s}
+#sc-hb .brow .rk{width:1.6em;font-size:1.1em;opacity:0;transition:opacity .4s .5s}
+#sc-hb .brow.show .rk{opacity:1}
+#sc-hb .brow .av{font-size:1.25em}
+#sc-hb .brow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#sc-hb .brow .mv{font-size:.6em;font-weight:900;padding:.1em .5em;border-radius:99px;opacity:0;transition:opacity .4s}
+#sc-hb .brow .mv.up{color:#fff;background:var(--good)}
+#sc-hb .brow .mv.down{color:#fff;background:var(--bad)}
+#sc-hb .brow .fire{font-size:.65em;font-weight:900;padding:.1em .55em;border-radius:99px;background:#ff8a1f;color:#fff;white-space:nowrap}
+#sc-hb .brow .pts{margin-left:auto;font-size:.6em;font-weight:900;color:var(--good);background:#e2f6ea;border:2px solid var(--good);border-radius:99px;padding:.1em .6em;opacity:0;transform:scale(.6);transition:opacity .4s,transform .4s}
+#sc-hb .brow .pts.zero{color:var(--muted);background:#eef3f4;border-color:#b9cdd2}
+#sc-hb .brow .sc{margin-left:.4em;min-width:4.2em;text-align:right}
+#sc-hb .brow.show .mv,#sc-hb .brow.show .pts{opacity:1;transform:none}
+#sc-hb .btn{font-size:1.1em}
+#sc-hb .tbars{max-width:min(92vw,1400px);font-size:1.1em}
+#sc-play .sbox{max-width:min(1100px,100%)}
+#sc-play .me{font-size:clamp(20px,2.6vw,30px)}
+#sv-q:not(.hidden){display:flex;flex-direction:column;min-height:calc(100dvh - 120px)}
+#sv-q .pill{font-size:clamp(14px,1.8vw,20px)}
+.sq{font-size:clamp(20px,4vw,40px);line-height:1.5}
+.sbtns{flex:1;grid-auto-rows:1fr;gap:12px}
+.sbtn{min-height:110px;font-size:clamp(19px,3.7vw,38px);border-radius:22px;padding:10px 12px}
+.sbtn .shape{font-size:1.7em;line-height:1}
+.big-msg{font-size:clamp(24px,3.6vw,40px)}
+.big-emoji{font-size:clamp(84px,12vw,140px)}
+.result .t{font-size:clamp(34px,5.5vw,64px)}
+.result .p{font-size:clamp(26px,4vw,48px)}
+#resX{font-size:clamp(16px,2.4vw,26px)}
+.sstat{font-size:clamp(16px,2.2vw,24px)}
+.sstat b{font-size:clamp(30px,4.6vw,54px)}
+.gap{margin-top:14px;text-align:center;font-weight:900;font-size:clamp(18px,2.8vw,30px);line-height:1.5}
+.gap .mvu{color:var(--good)}.gap .mvd{color:var(--bad)}
+.pbox{max-width:960px}
+.pq{font-size:clamp(20px,3vw,34px)}
+.pbtn{font-size:clamp(18px,2.4vw,28px);min-height:clamp(76px,10vh,120px)}
+.pbtn .shape{font-size:1.4em;width:1.3em}
+.pfb{font-size:clamp(17px,2.1vw,24px)}
+.pfb .head{font-size:1.4em}
+/* ===== 跑酷競速（2026-12） ===== */
+.gmode button{font-size:17px;padding:8px 16px}
+#sc-hr{padding:12px 14px 14px;font-size:clamp(15px,1.3vw,30px)}
+#sc-hr .qbar{max-width:none;gap:.5em}
+#sc-hr .pill{font-size:.9em;padding:.2em .8em}
+.rclock{font-size:1.6em!important;font-variant-numeric:tabular-nums;background:#fff!important}
+.rclock.low{background:#ffd9d6!important;color:var(--bad)}
+.rteams{display:flex;gap:.6em;width:100%;margin-top:.5em;flex-wrap:wrap}
+.rteam{flex:1;min-width:150px;display:flex;align-items:center;gap:.4em;border:3px solid var(--line);border-radius:12px;padding:.2em .6em;font-weight:900}
+.rteam .tw{flex:1;height:.8em;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
+.rteam .tw i{display:block;height:100%;transition:width .6s}
+.rtrack{width:100%;margin-top:.6em;display:grid;gap:4px 14px;--lh:48px}
+.rlane{display:grid;grid-template-columns:minmax(5.5em,11em) 1fr;align-items:center;gap:.4em;height:var(--lh);font-size:calc(var(--lh)*.42)}
+.rlane .lb{display:flex;align-items:center;gap:.25em;font-weight:900;white-space:nowrap;overflow:hidden;min-width:0}
+.rlane .lb .nm{overflow:hidden;text-overflow:ellipsis}
+.rlane .lb .rk{flex:none;min-width:1.6em;text-align:center;font-size:.85em;border-radius:99px;background:#fff;border:2px solid var(--line)}
+.rlane .lb .tmk{flex:none;width:.7em;height:.7em;border-radius:50%;border:2px solid var(--line)}
+.rway{position:relative;height:100%;border:3px solid var(--line);border-radius:calc(var(--lh)*.35);background:repeating-linear-gradient(90deg,#f6e3b4 0 28px,#f0d89f 28px 56px);overflow:visible}
+.rlane:nth-child(even) .rway{background:repeating-linear-gradient(90deg,#d9efe9 0 28px,#c8e6de 28px 56px)}
+.rlane.done .rway{background:linear-gradient(90deg,#fff1c2,#ffd96a)}
+.rway .ob{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:.8em;transition:opacity .4s;pointer-events:none}
+.rway .ob.past{opacity:.25}
+.rway .fl{position:absolute;right:.1em;top:50%;transform:translateY(-50%);font-size:1.05em}
+.rway .rn{position:absolute;top:50%;left:0;font-size:1.45em;line-height:1;transform:translate(-50%,-55%);transition:left .7s cubic-bezier(.3,1.3,.6,1);z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.rway .rn.hop{animation:hop .6s}
+.rway .rn.trip{animation:trip .7s}
+.rway .rn .bz{position:absolute;left:50%;top:-.55em;transform:translateX(-50%);font-size:.55em}
+@keyframes hop{0%{transform:translate(-50%,-55%)}40%{transform:translate(-50%,-115%) rotate(-12deg)}100%{transform:translate(-50%,-55%)}}
+@keyframes trip{0%,100%{transform:translate(-50%,-55%)}20%{transform:translate(-62%,-45%) rotate(-25deg)}45%{transform:translate(-40%,-50%) rotate(18deg)}70%{transform:translate(-55%,-52%) rotate(-8deg)}}
+.rcount{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(23,53,58,.55);color:#fff;font-weight:900;font-size:min(40vw,40vh);text-shadow:0 8px 0 var(--line);pointer-events:none}
+.rcount.go{font-size:min(22vw,30vh);color:#ffe27a}
+/* 跑酷：學生端 */
+.mytrack{position:relative;height:58px;border:3px solid var(--line);border-radius:18px;background:repeating-linear-gradient(90deg,#f6e3b4 0 24px,#f0d89f 24px 48px);margin-bottom:10px}
+.mytrack .rn{position:absolute;top:50%;font-size:38px;line-height:1;transform:translate(-50%,-55%);transition:left .7s cubic-bezier(.3,1.3,.6,1)}
+.mytrack .rn.hop{animation:hop .6s}.mytrack .rn.trip{animation:trip .7s}
+.mytrack .fl{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:30px}
+#sv-run .pill{font-size:clamp(14px,2vw,22px)}
+#sv-run:not(.hidden){display:flex;flex-direction:column;min-height:calc(100dvh - 120px)}
+#rrQ:not(.hidden){display:flex;flex-direction:column;flex:1}
+.rfb{text-align:center;padding:18px 14px;border-radius:20px;border:3px solid var(--line);box-shadow:var(--shadow);color:#fff;margin-top:6px}
+.rfb.ok{background:var(--good)}.rfb.no{background:var(--bad)}.rfb.fin{background:#e6a21a}
+.rfb .t{font-size:clamp(28px,5vw,54px);font-weight:900}
+.rfb .x{font-size:clamp(17px,2.3vw,26px);font-weight:800;margin-top:6px;line-height:1.55}
+.rfb .e{background:#fff;color:var(--fg);border-radius:14px;padding:10px 14px;margin-top:10px;text-align:left;font-size:clamp(16px,2.1vw,23px);line-height:1.65;font-weight:600}
+.rfb .btn{margin-top:12px;min-height:60px;font-size:22px}
+</style>
+</head>
+<body>
+<div id="conn" class="conn hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<button id="fsBtn" class="btn small fs-btn hidden" type="button" title="全螢幕">⛶ 全螢幕</button>
+
+<!-- ============ 首頁 ============ -->
+<section id="sc-home" class="screen">
+  <div class="hero">
+    <div class="logo">🏝️⚔️</div>
+    <h1 id="heroTitle">八上自然 對戰群島</h1>
+    <p class="muted" id="heroSub">阿豪老師的平板即時對戰｜六座島、182 題歷屆會考‧基測題，全班一起搶答！</p>
+  </div>
+  <div class="roles">
+    <button class="btn role primary" id="goHost" type="button"><span class="big">🧑‍🏫</span>老師開房<small>在電腦或投影幕上開</small></button>
+    <button class="btn role" id="goJoin" type="button"><span class="big">🧑‍🎓</span>學生加入<small>在平板或手機上開</small></button>
+    <button class="btn role practice" id="goPractice" type="button"><span class="big">📝</span>自己練習<small>不用開房，答錯看解析</small></button>
+  </div>
+  <div class="isle-strip" id="isleStrip"></div>
+  <div class="bankbar hidden" id="bankBar"><span>📚 題庫</span><select id="bankSel"></select></div>
+  <div style="margin-top:14px"><button class="btn small ghost" type="button" id="goEdit">🛠 題庫管理（老師）</button></div>
+  <div id="demoNote" class="card demo-note hidden"></div>
+  <div id="resumeBox" class="card demo-note hidden"></div>
+</section>
+
+<!-- ============ 島嶼自習所 ============ -->
+<section id="sc-study" class="screen hidden">
+  <div class="top" style="max-width:900px"><a class="btn small" href="../" style="text-decoration:none">← 阿豪自然</a></div>
+  <div class="hero" style="margin-top:4px">
+    <div class="logo">🧭</div>
+    <h1>島嶼自習所</h1>
+    <p class="muted">選年級和題庫，自己刷題、答錯馬上看解析，錯題會收進錯題本</p>
+  </div>
+  <div class="seg stabs" id="stTabs"></div>
+  <div class="sems wrap" id="stSems"></div>
+  <p class="muted" style="font-size:13px;margin-top:18px;text-align:center">練習紀錄和錯題本存在這台裝置的瀏覽器裡。</p>
+</section>
+
+<!-- ============ 自己練習：選島 ============ -->
+<section id="sc-pset" class="screen hidden">
+  <div class="top">
+    <button class="btn small" type="button" id="pBack">← 返回</button>
+    <h2>📝 自己練習：選要練的島</h2>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" id="pSelAll">全選</button>
+    <button class="btn small" type="button" id="pSelNone">清除</button>
+  </div>
+  <div class="isles wrap" id="pIsles"></div>
+  <div class="opts wrap">
+    <div class="card"><b>題數</b><div class="seg" id="pSegN"></div></div>
+    <div class="card"><b>練什麼</b><div class="seg" id="pSegK"></div><div class="muted" id="pKindHint" style="font-size:13px;margin-top:6px"></div></div>
+    <div class="card hidden" id="pCardX" style="grid-column:1/-1"><b>🏆 歷屆會考‧基測題</b><div class="seg" id="pSegX"></div><div class="muted" id="pXHint" style="font-size:13px;margin-top:6px"></div></div>
+  </div>
+  <div class="setup-foot wrap">
+    <div class="card" style="flex:1;padding:10px 16px" id="pPoolInfo"></div>
+    <button class="btn accent" style="min-height:60px;font-size:20px" id="pStart" type="button">開始練習 ▶</button>
+  </div>
+</section>
+
+<!-- ============ 自己練習：作答 ============ -->
+<section id="sc-prac" class="screen hidden">
+  <div class="pbox">
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn small" type="button" id="pQuit">✕ 結束</button>
+      <span class="pill" id="pNum"></span>
+      <div class="pprog"><i id="pBar"></i></div>
+      <span class="pill" id="pOk"></span>
+    </div>
+    <div class="card pq"><div class="muted" style="font-size:14px;font-weight:700" id="pUnit"></div><div id="pText"></div></div>
+    <div class="pbtns" id="pBtns"></div>
+    <div class="card pfb hidden" id="pFb"><div class="head" id="pFbHead"></div><div id="pFbBody"></div><div class="src" id="pFbSrc"></div>
+      <div style="text-align:right;margin-top:10px"><button class="btn primary" type="button" id="pNext">下一題 ▶</button></div></div>
+  </div>
+</section>
+
+<!-- ============ 自己練習：結果 ============ -->
+<section id="sc-pend" class="screen hidden">
+  <div class="pbox">
+    <div class="card" style="text-align:center">
+      <div class="big-emoji" id="peEmoji">🏝️</div>
+      <div class="big-msg" id="peMsg"></div>
+      <div class="sstat"><div>答對<b id="peOk">0</b></div><div>答對率<b id="pePct">0%</b></div><div>錯題本<b id="peBook">0</b></div></div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn accent" type="button" id="peRetry">🔁 重練這次的錯題</button>
+        <button class="btn primary" type="button" id="peAgain">再練一輪</button>
+        <button class="btn" type="button" id="peBack">換別的島</button>
+      </div>
+    </div>
+    <div class="card wlist" style="margin-top:14px" id="peWrongBox"><h3 style="margin-bottom:4px">🔍 這次答錯的題目</h3><div id="peWrong"></div></div>
+  </div>
+</section>
+
+<!-- ============ 題庫管理 ============ -->
+<section id="sc-edit" class="screen hidden">
+  <div class="top ebox">
+    <button class="btn small" type="button" id="edBack">← 返回</button>
+    <h2>🛠 題庫管理</h2><span class="spacer"></span>
+    <span class="muted" id="edWho"></span>
+    <button class="btn small hidden" type="button" id="edOut">登出</button>
+  </div>
+  <div class="ebox">
+    <div class="card hidden" id="edLogin" style="text-align:center">
+      <p style="font-size:17px;line-height:1.7">只有老師可以編輯題庫。<br>請用你的 Google 帳號登入（第一個登入的帳號會成為題庫管理員）。</p>
+      <button class="btn primary" type="button" id="edIn">用 Google 登入</button>
+      <p class="muted" id="edErr" style="min-height:1.4em"></p>
+    </div>
+    <div id="edMain" class="hidden">
+      <div class="etool">
+        <button class="btn small primary" type="button" id="edNew">＋ 新增空白題庫</button>
+        <button class="btn small" type="button" id="edCopy">＋ 複製內建八上題庫來改</button>
+      </div>
+      <div class="blist" id="edList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 題庫編輯 ============ -->
+<section id="sc-ebank" class="screen hidden">
+  <div class="top ebox">
+    <button class="btn small" type="button" id="ebBack">← 題庫列表</button>
+    <input class="ein" id="ebName" style="flex:1;min-width:180px;font-weight:800;font-size:18px" placeholder="題庫名稱，例如：七上自然">
+    <select class="ein" id="ebGrade" title="放在島嶼自習所的哪個學期"><option value="">不分年級</option><option value="7-1">七上</option><option value="7-2">七下</option><option value="8-1">八上</option><option value="8-2">八下</option><option value="9-1">九上</option><option value="9-2">九下</option></select>
+    <span id="ebDirty" class="dirty"></span>
+    <button class="btn small accent" type="button" id="ebSave">💾 儲存</button>
+  </div>
+  <div class="ebox">
+    <div class="card">
+      <div class="etool" style="margin-top:0">
+        <button class="btn small primary" type="button" id="ebAdd">＋ 新增一題</button>
+        <button class="btn small" type="button" id="ebPasteBtn">📋 從 Excel 貼上</button>
+        <button class="btn small" type="button" id="ebCsv">⬇ 下載 Excel 檔</button>
+        <span class="spacer"></span>
+        <select id="ebUnit"></select>
+        <input id="ebFind" placeholder="搜尋題目" style="width:150px">
+      </div>
+      <div class="card paste hidden" id="ebPaste" style="margin-bottom:12px;box-shadow:none">
+        <b>從 Excel 或 Google 試算表貼上</b>
+        <p class="muted" style="font-size:14px;line-height:1.6;margin:6px 0">在試算表選好範圍按複製，再貼到下面。欄位順序：<b>單元｜題目｜A｜B｜C｜D｜正解｜解析｜出處</b>（解析、出處可留空）。單元寫成「1-2」或「1-2 質量守恆」，正解寫 A～D。第一列是標題也沒關係。</p>
+        <textarea id="ebPasteTxt" placeholder="單元	題目	A	B	C	D	正解	解析	出處"></textarea>
+        <div id="ebPasteInfo" style="font-weight:800;margin:6px 0"></div>
+        <div class="perr" id="ebPasteErr"></div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="radio" name="pmode" value="add" checked> 加在後面</label>
+          <label><input type="radio" name="pmode" value="replace"> 取代全部題目</label>
+          <span class="spacer"></span>
+          <button class="btn small" type="button" id="ebPasteCancel">取消</button>
+          <button class="btn small primary" type="button" id="ebPasteGo" disabled>匯入</button>
+        </div>
+      </div>
+      <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">🏝️ 各章島名（選填）</summary><div class="chn" id="ebChs" style="margin-top:8px"></div></details>
+      <div class="muted" id="ebCount" style="margin-bottom:8px;font-size:14px"></div>
+      <div id="ebList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 老師：設定 ============ -->
+<section id="sc-setup" class="screen hidden">
+  <div class="top">
+    <button class="btn small" type="button" data-back="home">← 返回</button>
+    <h2>選擇今天要對戰的島嶼</h2>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" id="selAll">全選</button>
+    <button class="btn small" type="button" id="selNone">清除</button>
+  </div>
+  <div class="isles wrap" id="isles"></div>
+  <div class="opts wrap">
+    <div class="card" style="grid-column:1/-1"><b>遊戲模式</b><div class="seg gmode" id="segG"></div><div class="muted" id="gameHint" style="font-size:13px;margin-top:6px"></div></div>
+    <div class="card" id="cardN"><b>題數</b><div class="seg" id="segN"></div></div>
+    <div class="card" id="cardT"><b>每題作答秒數</b><div class="seg" id="segT"></div></div>
+    <div class="card hidden" id="cardGoal"><b>終點距離（答對幾題跑到終點）</b><div class="seg" id="segGoal"></div></div>
+    <div class="card hidden" id="cardDur"><b>比賽時間</b><div class="seg" id="segDur"></div></div>
+    <div class="card hidden" id="cardX" style="grid-column:1/-1"><b>🏆 歷屆會考‧基測題</b><div class="seg" id="segX"></div><div class="muted" id="xHint" style="font-size:13px;margin-top:6px"></div></div>
+    <div class="card"><b>比賽方式</b><div class="seg" id="segM"></div><div class="muted" id="modeHint" style="font-size:13px;margin-top:6px"></div></div>
+  </div>
+  <div class="setup-foot wrap">
+    <div class="card" style="flex:1;padding:10px 16px" id="poolInfo"></div>
+    <button class="btn accent" style="min-height:60px;font-size:20px" id="createRoom" type="button">🚩 建立房間</button>
+  </div>
+</section>
+
+<!-- ============ 老師：等待室 ============ -->
+<section id="sc-lobby" class="screen hidden">
+  <div class="top">
+    <h2 id="lobbyTitle">等待同學加入</h2>
+    <span class="spacer"></span>
+    <button class="btn small" type="button" id="cancelRoom">✕ 關閉房間</button>
+  </div>
+  <div class="lobby wrap">
+    <div class="card code-card">
+      <div class="muted" style="font-weight:800">房間碼</div>
+      <div class="code" id="roomCode">----</div>
+      <div class="qr" id="qr"></div>
+      <ol class="steps" id="joinSteps"></ol>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <h3>已加入 <span id="pCount">0</span> 人</h3>
+        <span class="spacer"></span>
+        <span class="muted" style="font-size:13px">點名字可以請他離開</span>
+      </div>
+      <div id="plist" class="plist"></div>
+      <div class="row" style="margin-top:16px">
+        <span class="muted" id="lobbyInfo"></span>
+        <span class="spacer"></span>
+        <button class="btn primary" style="min-height:60px;font-size:22px" id="startGame" type="button" disabled>開始對戰 ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 老師：題目／揭曉 ============ -->
+<section id="sc-hq" class="screen hidden">
+  <div class="qbar">
+    <span class="pill" id="hqNum">第 1 題</span>
+    <span class="pill" id="hqIsle"></span>
+    <span class="spacer"></span>
+    <span class="pill" id="hqAnswered">已作答 0/0</span>
+    <div class="timer" id="hqTimer"><span id="hqSec">20</span></div>
+  </div>
+  <div class="card qtext" id="hqText"></div>
+  <div class="answers" id="hqAns"></div>
+  <div id="hqBars" class="bars hidden"></div>
+  <div class="card explain hidden" id="hqExplain"></div>
+  <div class="row wrap" style="margin-top:16px;justify-content:flex-end">
+    <button class="btn" type="button" id="hqSkip">⏩ 提早結束作答</button>
+    <button class="btn" type="button" id="hqToBoard">🏆 看排行榜</button>
+    <button class="btn primary" type="button" id="hqNext">下一題 ▶</button>
+  </div>
+</section>
+
+<!-- ============ 老師：排行榜 ============ -->
+<section id="sc-hb" class="screen hidden">
+  <div class="top" style="justify-content:center"><h2 id="hbTitle">🏆 目前排行榜</h2></div>
+  <div class="board" id="hbList"></div>
+  <div class="tbars" id="hbTeams"></div>
+  <div class="row" style="margin-top:18px"><button class="btn primary" style="min-height:60px;font-size:20px" type="button" id="hbNext">下一題 ▶</button></div>
+</section>
+
+<!-- ============ 老師：跑酷賽道 ============ -->
+<section id="sc-hr" class="screen hidden">
+  <div class="qbar">
+    <span class="pill" id="hrInfo">🏃 跑酷競速</span>
+    <span class="pill" id="hrFin">完賽 0/0</span>
+    <span class="spacer"></span>
+    <span class="pill rclock" id="hrClock">0:00</span>
+    <button class="btn small" type="button" id="hrEnd">⏹ 結束比賽</button>
+  </div>
+  <div class="rteams" id="hrTeams"></div>
+  <div class="rtrack" id="hrTrack"></div>
+</section>
+<div class="rcount hidden" id="rCount"></div>
+
+<!-- ============ 老師：最終結果 ============ -->
+<section id="sc-he" class="screen hidden">
+  <div class="top" style="justify-content:center"><h2 id="heTitle">🎉 對戰結束！冠軍出爐</h2></div>
+  <div class="podium" id="podium"></div>
+  <div class="tbars" id="heTeams"></div>
+  <div class="stats">
+    <div class="card"><h3 style="margin-bottom:6px">📋 全班排名</h3><div class="rank-list" id="heRank"></div></div>
+    <div class="card"><h3 style="margin-bottom:6px">🔍 最需要加強的題目</h3><div id="heWeak"></div></div>
+  </div>
+  <div class="row" style="margin-top:18px;justify-content:center">
+    <button class="btn" type="button" id="heCsv">⬇ 下載成績（Excel 可開）</button>
+    <button class="btn accent" type="button" id="heAgain">🔁 同一群人再來一場</button>
+    <button class="btn" type="button" id="heClose">結束並清除房間</button>
+  </div>
+</section>
+
+<!-- ============ 學生：加入 ============ -->
+<section id="sc-join" class="screen hidden">
+  <div class="top sbox"><button class="btn small" type="button" data-back="home">← 返回</button></div>
+  <div class="card sbox">
+    <h2 style="text-align:center;margin-bottom:12px">🧑‍🎓 加入對戰</h2>
+    <label class="field">房間碼（看大螢幕）<input id="inCode" class="code-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label>
+    <label class="field">你的名字（座號＋名字）<input id="inName" maxlength="10" autocomplete="off" placeholder="例：12 小明"></label>
+    <div class="field">選一個角色<div class="avs" id="avs"></div></div>
+    <button class="btn primary" style="width:100%;min-height:60px;font-size:22px" id="doJoin" type="button">出發！</button>
+    <p class="muted" id="joinErr" style="text-align:center;font-weight:800;min-height:1.5em"></p>
+  </div>
+</section>
+
+<!-- ============ 學生：遊戲中 ============ -->
+<section id="sc-play" class="screen hidden">
+  <div class="sbox">
+    <div class="me"><span class="av" id="meAv"></span><span id="meName"></span><span class="pill" id="meTeam"></span></div>
+    <div id="sv-wait" class="card">
+      <div class="big-emoji">⛵</div>
+      <div class="big-msg">已經上船了！<br>看大螢幕，等老師開始</div>
+    </div>
+    <div id="sv-q" class="hidden">
+      <div class="row" style="margin-bottom:8px"><span class="pill" id="sqNum"></span><span class="spacer"></span><span class="pill" id="sqTime"></span></div>
+      <div class="card sq" id="sqText"></div>
+      <div class="sbtns" id="sqBtns"></div>
+    </div>
+    <div id="sv-locked" class="card hidden">
+      <div class="big-emoji" id="lockShape">⏳</div>
+      <div class="big-msg">答案送出了！<br><span class="muted" style="font-size:18px">等其他同學作答…</span></div>
+    </div>
+    <div id="sv-res" class="hidden">
+      <div class="result" id="resBox"><div class="t" id="resT"></div><div class="p" id="resP"></div><div id="resX" style="margin-top:8px;font-weight:700"></div></div>
+      <div class="card sstat"><div>名次<b id="resRank">-</b></div><div>總分<b id="resScore">0</b></div><div>連對<b id="resStreak">0</b></div></div>
+      <div class="card gap" id="resGap"></div>
+    </div>
+    <div id="sv-run" class="hidden">
+      <div class="mytrack"><span class="rn" id="mtRun"></span><span class="fl">🏁</span></div>
+      <div class="row" style="margin-bottom:8px"><span class="pill" id="rrRank">第 - 名</span><span class="pill" id="rrStep"></span><span class="spacer"></span><span class="pill" id="rrTime"></span></div>
+      <div id="rrQ"><div class="card sq" id="rqText"></div><div class="sbtns" id="rqBtns"></div></div>
+      <div id="rrFb" class="rfb hidden"></div>
+    </div>
+    <div id="sv-end" class="card hidden">
+      <div class="big-emoji" id="endEmoji">🏁</div>
+      <div class="big-msg" id="endMsg"></div>
+      <div class="sstat"><div>名次<b id="endRank">-</b></div><div>總分<b id="endScore">0</b></div><div>答對<b id="endOk">0</b></div></div>
+    </div>
+    <div id="sv-kicked" class="card hidden">
+      <div class="big-emoji">🛶</div>
+      <div class="big-msg" id="kickMsg">房間已關閉</div>
+      <div style="text-align:center;margin-top:12px"><button class="btn primary" type="button" data-back="join">重新加入</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ====== 設定區（由 build.py 填入） ====== */
+var FIREBASE_CONFIG = {"apiKey":"AIzaSyB2ch5834SJoB9_5kLdrDcHxNBDZy3GLkQ","authDomain":"isle-battle.firebaseapp.com","databaseURL":"https://isle-battle-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"isle-battle","storageBucket":"isle-battle.firebasestorage.app","messagingSenderId":"77172166354","appId":"1:77172166354:web:bfa7bd646b35fe49a7270b"};
+var JOIN_URL = "https://bean1103.github.io/ahao-science/play/g8-1-battle/";
+var MODE = "battle";
+var STUDY_URL = "../../practice/";
+/* 其他學期的內建題庫（題目在 data/battle/*.json，自習所會列出來；這一行由 scripts/build-battle.py 更新） */
+var EXTRA_BANKS = [{"id": "g7a", "name": "七上自然（內建）", "g": "7-1", "n": 358, "src": "data/battle/g7-1.json"}, {"id": "g8a", "name": "八上自然（內建）", "g": "8-1", "n": 182, "src": "data/battle/g8-1.json"}, {"id": "g9a", "name": "九上自然（內建）", "g": "9-1", "n": 237, "src": "data/battle/g9-1.json"}];
+var QUESTIONS = [{"u": "1-3", "q": "伊瑪把某液體倒入量筒，測液體體積 V，再連同量筒放上天平測總質量 M：V＝10、20、30、40 cm³ 時，M 分別為 30、38、46、54 g。這液體的密度是多少？", "o": ["0.3 g/cm³", "0.8 g/cm³", "1.0 g/cm³", "3.0 g/cm³"], "a": 1, "s": "90-1基測", "e": "M 裡面混了量筒的質量，所以要用「變化量」算！體積每多 10 cm³，質量多 8 g → 密度 ＝ 8 ÷ 10 ＝ 0.8 g/cm³。", "id": 0}, {"u": "1-3", "q": "1 公克的水，在 4℃ 時體積最小。阿吉測得湖面水溫夏天 20℃、冬天 1℃，湖底的水溫和湖面相比，下列何者正確？", "o": ["湖底水溫夏天、冬天都比湖面低", "湖底水溫夏天、冬天都比湖面高", "湖底夏天低於 20℃，冬天高於 1℃", "湖底夏天高於 20℃，冬天低於 1℃"], "a": 2, "s": "90-1基測", "e": "水在 4℃ 密度最大，最重的水會沉到湖底。所以湖底會比較接近 4℃：夏天比 20℃ 冷、冬天比 1℃ 暖，魚才能在冬天活下來！", "id": 1}, {"u": "1-3", "q": "冰的密度 0.93 g/cm³，常溫水的密度約 1 g/cm³。一塊 100 g 的冰在常溫下完全熔化成水，體積最接近多少 cm³？", "o": ["107.5", "100", "93", "10"], "a": 1, "s": "91-2基測", "e": "熔化時質量不變，還是 100 g。變成水後用水的密度算：100 ÷ 1 ＝ 100 cm³。別被 0.93 騙去算冰的體積喔！", "id": 2}, {"u": "1-2", "q": "小瑜把綠豆倒進量筒，輕敲後綠豆堆到約 65 mL。再倒入 40 mL 的水，水面升到 87 mL（綠豆全泡在水裡）。這堆綠豆的體積大約是多少 mL？", "o": ["22", "47", "65", "87"], "a": 1, "s": "92-1基測", "e": "65 mL 裡面有很多空氣縫隙，不算數！真正的綠豆體積 ＝ 總體積 87 − 水 40 ＝ 47 mL。", "id": 3}, {"u": "1-1", "q": "用歸零後的等臂天平測物體質量。平衡時右盤有一個 10 克砝碼、三個 2 克砝碼，騎碼在第 15 個刻度線上（每刻度 0.1 克）。左盤物體質量是多少克？", "o": ["17.50", "17.55", "15.50", "15.55"], "a": 0, "s": "92-2基測", "e": "把右邊全部加起來：10 ＋ 2×3 ＋ 0.1×15 ＝ 17.5 克。騎碼剛好在刻度線上，記錄成 17.50。", "id": 4}, {"u": "1-3", "q": "小雨把裝著 18℃ 水的杯子放進冷凍庫，水結成 −2℃ 的冰。關於水變成冰，下列何者正確？", "o": ["密度變小", "重量減少", "體積變小", "質量減少"], "a": 0, "s": "92-2基測", "e": "水結冰會「膨脹」：質量不變、體積變大，所以密度變小。冰塊會浮在水上就是這個原因！", "id": 5}, {"u": "1-3", "q": "在室溫下，小方用一個 300 g 的玻璃瓶測甲液體密度：裝滿水總質量 900 g；倒掉水晾乾後裝滿甲液體，總質量 1800 g。甲液體的密度是多少？", "o": ["1.5 g/cm³", "2.0 g/cm³", "2.5 g/cm³", "3.0 g/cm³"], "a": 2, "s": "100-1基測", "e": "瓶子容積固定！先用水算容積：(900 − 300) ÷ 1 ＝ 600 cm³。甲液體密度 ＝ (1800 − 300) ÷ 600 ＝ 2.5 g/cm³。", "id": 6}, {"u": "1-3", "q": "把密度 8.9 g/cm³、體積 90 cm³ 的均勻銅塊切成甲、乙、丙三塊，體積分別 20、30、40 cm³。三塊的密度比 d甲：d乙：d丙 是多少？", "o": ["2：3：4", "4：3：2", "1：1：1", "6：4：3"], "a": 2, "s": "100聯測", "e": "密度是物質的「身分證」，同一種物質、同溫度下，切多大塊都一樣！所以是 1：1：1。", "id": 7}, {"u": "1-3", "q": "阿志測了一塊長方體金屬的質量 158.0 g、溫度 25.0℃、表面積 48.0 cm²、體積 20.0 cm³、比熱 0.113 cal/g‧℃。要算它的密度，需要用到哪些數據？", "o": ["20.0 cm³ 和 158.0 g", "158.0 g 和 48.0 cm²", "0.113 cal/g‧℃ 和 25.0℃", "0.113 cal/g‧℃ 和 20.0 cm³"], "a": 0, "s": "101基測", "e": "密度 ＝ 質量 ÷ 體積，只要 158.0 g 和 20.0 cm³ 就夠了。其他都是來混淆你的！", "id": 8}, {"u": "1-1", "q": "關於兩項實驗器材的說明──滴管：吸取液體後應顛倒放置，以防液體流出。量筒：常用來測液體體積，但不可在裡面進行化學反應，也不可加熱。下列判斷何者正確？", "o": ["兩項說明皆正確", "兩項說明皆錯誤", "只有滴管的說明正確", "只有量筒的說明正確"], "a": 3, "s": "103會考 通過率0.66", "e": "滴管千萬不能倒放！液體會流進橡皮頭，把它腐蝕、也汙染藥品。量筒的說明則完全正確。", "id": 9}, {"u": "1-3", "q": "小莉把五個大小不同的實心金屬球丟進水中，用排水法量體積 V，再用天平量質量 M。畫成 M–V 圖後，各點剛好連成一條通過原點的直線。最合適的解釋是？", "o": ["這些金屬球的密度相同", "這些金屬球的比熱相同", "這些金屬球的形狀相同", "量測球體積的方法相同"], "a": 0, "s": "104會考 通過率0.69", "e": "M–V 圖是通過原點的直線 → M ÷ V 固定 → 密度相同，很可能是同一種金屬！", "id": 10}, {"u": "1-3", "q": "小玉用排水法量會浮的塑膠球體積：①量筒裝水，刻度 X1；②放入塑膠球（浮著），刻度 X2；③用細繩把塑膠球綁在金屬球上一起沉到水下，刻度 X3；④取出塑膠球，只留細繩和金屬球在水中，刻度 X4。塑膠球體積是多少？", "o": ["(X3 − X4) cm³", "(X4 − X2) cm³", "(X3 − X4 − X1) cm³", "(X4 − X2 − X1) cm³"], "a": 0, "s": "108會考 通過率0.46", "e": "X3 是「水＋金屬球＋繩＋塑膠球」，X4 是「水＋金屬球＋繩」。兩個一減，剩下的就是塑膠球！X2 是浮著的狀態，沒有全部泡進水裡，用不到。", "id": 11}, {"u": "1-3", "q": "一塊 10 kg、材質均勻的合金分成兩塊：一塊做成邊長 10 cm 的實心正立方體，另一塊做成 2 kg 的實心球。這顆實心球的體積是多少？", "o": ["200 cm³", "250 cm³", "4000 cm³", "5000 cm³"], "a": 1, "s": "109會考 通過率0.56", "e": "正立方體質量 10 − 2 ＝ 8 kg ＝ 8000 g，體積 1000 cm³ → 密度 8 g/cm³。實心球：2000 ÷ 8 ＝ 250 cm³。", "id": 12}, {"u": "1-2", "q": "阿梅整理上皿天平的注意事項：甲、測量前先歸零，原因是可減少測量誤差；乙、拿砝碼要用砝碼夾，原因是可減少砝碼生鏽。這兩個原因合理嗎？", "o": ["兩者皆合理", "兩者皆不合理", "甲合理，乙不合理", "甲不合理，乙合理"], "a": 0, "s": "110會考 通過率0.81", "e": "兩個都對！先歸零才量得準；手上有汗和油，直接拿砝碼會讓它生鏽、質量改變。", "id": 13}, {"u": "1-3", "q": "一顆內部真空的密閉空心純銅球，放進水中會完全沉沒，排開水的體積為 V，質量為 M。小詩算出 D ＝ M／V，發現和純銅密度 8.96 g/cm³ 明顯不同。若測量和計算都沒錯，下列何者最合理？", "o": ["D＜8.96，因為 M 是金屬的質量，但 V 大於金屬的體積", "D＜8.96，因為 V 是金屬的體積，但 M 小於金屬的質量", "D＞8.96，因為 M 是金屬的質量，但 V 小於金屬的體積", "D＞8.96，因為 V 是金屬的體積，但 M 大於金屬的質量"], "a": 0, "s": "111會考 通過率0.31", "e": "空心球排開的水＝銅殼＋裡面空的部分，所以 V 比銅本身大；質量只有銅。M 不變、V 變大 → 算出來的 D 比較小。", "id": 14}, {"u": "1-3", "q": "甲、乙、丙、丁四個實心正立方體放入 1 L 水中（水密度 1.0 g/cm³，都不吸水、不溶於水）。體積分別 40、30、20、10 cm³，密度分別 0.5、1.0、2.0、3.0 g/cm³。靜止後，哪一個在液面下的體積最大？", "o": ["甲", "乙", "丙", "丁"], "a": 1, "s": "113會考 通過率0.43", "e": "先看會不會沉：乙、丙、丁密度 ≥ 水，整顆在水下，分別 30、20、10 cm³。甲密度 0.5，只有一半泡在水裡 ＝ 20 cm³。最大的是乙！", "id": 15}, {"u": "1-1", "q": "小翔把上皿天平放在水平桌面上，發現指針靜止時偏向左邊。他做了歸零動作後，指針就指在中央。他最可能做了什麼？", "o": ["把左邊的校準螺絲向內旋入", "把兩端的校準螺絲都向內旋緊", "在左邊秤盤放一張秤量紙", "用砝碼夾把指針撥到中央"], "a": 0, "s": "115會考 通過率0.80", "e": "指針偏左＝左邊比較「重」。把左邊螺絲往內轉，縮短力臂，左邊就變輕了。放紙只會更重，用手撥指針更是作弊啦！", "id": 16}, {"u": "1-3", "q": "把物品放進裝水的量筒，由液面刻度差得知物品體積。下列哪一個適合用這個方法？", "o": ["銅片", "鉀塊", "0.5 公克食鹽", "0.5 公克葡萄糖"], "a": 0, "s": "115會考 通過率0.60", "e": "排水法的條件：不溶於水、也不和水反應。鉀碰到水會劇烈反應，食鹽和葡萄糖會溶掉，只有銅片可以。", "id": 17}, {"u": "2-1", "q": "甲：汽水加入鹽巴後冒出大量氣泡；乙：汽水開罐後產生大量氣泡。甲、乙兩個現象冒出的氣泡各是什麼氣體？", "o": ["甲、乙都是 CO₂", "甲、乙都是 O₂", "甲是 O₂，乙是 CO₂", "甲是 CO₂，乙是 O₂"], "a": 0, "s": "90-1基測", "e": "汽水就是把二氧化碳加壓溶進糖水裡。開罐壓力變小、或加鹽巴提供很多「起泡點」，跑出來的都是 CO₂！", "id": 18}, {"u": "2-1", "q": "實驗室常用排水集氣法收集氧氣，主要是根據氧氣的哪一個性質？", "o": ["密度比空氣大", "是無色氣體", "不易溶於水", "有助燃性"], "a": 2, "s": "90-2基測", "e": "排水集氣法的關鍵就是「不太溶於水」，不然氣體一路溶到水裡就收集不到了。", "id": 19}, {"u": "2-2", "q": "25℃ 時 100 mL 水最多可溶解 45 克硝酸鉀。想讓 5 克硝酸鉀完全溶在 10 mL 水中，要用哪一種方法？", "o": ["用酒精燈加熱", "用玻璃棒攪拌", "用濾紙過濾沉澱物", "改用顆粒較細的硝酸鉀"], "a": 0, "s": "90-2基測", "e": "10 mL 水在 25℃ 只能溶 4.5 克，差一點點！攪拌、磨細只會「溶得快」，不會「溶得多」。要改變溶解度只能升溫。", "id": 20}, {"u": "2-1", "q": "汽水開罐後產生大量氣泡，下列推論何者「不」適當？", "o": ["氣泡主要是二氧化碳", "氣泡是因為受到外界壓力擠壓而逸出", "開瓶前，瓶內氣壓大於外界", "開瓶後，氣體的溶解度減少"], "a": 1, "s": "90-2基測", "e": "開瓶後瓶內壓力「變小」，CO₂ 溶解度下降才跑出來，不是被外面壓出來的。壓力越大氣體才溶越多喔！", "id": 21}, {"u": "2-1", "q": "馬蓋先要用高溫火焰焊接鐵製吊籃，手邊有幾瓶氣體。下列哪兩種氣體可以派上用場？", "o": ["氦和氮", "氦和氧", "氮和氧", "氫和氧"], "a": 3, "s": "90-2基測", "e": "要有火焰，需要「可燃」的氫氣＋「助燃」的氧氣。氦和氮都是穩定的氣體，燒不起來。", "id": 22}, {"u": "2-1", "q": "馬蓋先想讓大氣球安全升空飛行，氣球裡最適合充填哪一種氣體？", "o": ["氫", "氦", "氮", "氧"], "a": 1, "s": "90-2基測", "e": "氫和氦都比空氣輕，但氫會燃燒爆炸，太危險！氦又輕又不活潑，是最安全的選擇。", "id": 23}, {"u": "2-3", "q": "下列哪一種操作，可以把鹽水中的鹽分離出來？", "o": ["用濾紙過濾", "靜置後倒出上層液體", "放在蒸發皿上加熱，把水蒸發掉", "用磁鐵吸出鹽粒"], "a": 2, "s": "91-1基測", "e": "鹽已經溶在水裡，過濾、靜置都分不開。加熱讓沸點低的水先跑掉，鹽就留在蒸發皿上了。（原題選項為圖片，阿豪老師改成文字版）", "id": 24}, {"u": "2-2", "q": "試管裡有水 12 克和硝酸鉀 9 克，攪拌後底部還有未溶固體。隔水加熱到 60℃ 時，固體恰好完全溶解。若不計蒸發，下列敘述何者正確？", "o": ["加熱前溶液未達飽和", "從室溫加熱到 60℃ 的過程中濃度不變", "60℃ 時溶液的重量百分濃度是 75%", "從 60℃ 加熱到 65℃，重量百分濃度不變"], "a": 3, "s": "91-1基測", "e": "60℃ 時已經全部溶完了，再升溫也沒有更多硝酸鉀可以溶，溶質、溶劑都沒變，濃度當然不變。60℃ 的濃度是 9 ÷ 21 ≈ 43%，不是 75% 喔。", "id": 25}, {"u": "2-1", "q": "關於惰性氣體，下列敘述何者正確？", "o": ["氫氣是最輕的惰性氣體", "氮氣是大氣中含量最多的惰性氣體", "惰性氣體可以防止金屬在高溫下和氧反應", "焊接金屬時用惰性氣體，是為了降低金屬熔點"], "a": 2, "s": "91-1基測", "e": "惰性氣體超穩定，用來把金屬和氧氣隔開。氫氣會燃燒、不是惰性氣體；大氣中最多的惰性氣體是氬。", "id": 26}, {"u": "2-1", "q": "關於二氧化碳，下列敘述何者正確？", "o": ["人體呼出的氣體只含二氧化碳", "在二氧化碳水溶液中滴酚酞會變紅色", "適量二氧化碳通入氫氧化鈣水溶液會產生沉澱", "二氧化碳在大氣中的含量僅次於氮和氧"], "a": 2, "s": "91-2基測", "e": "CO₂ 遇澄清石灰水（氫氧化鈣）會產生白色碳酸鈣沉澱而變混濁，這是檢驗 CO₂ 的招牌實驗！呼出氣體大部分還是氮和氧；大氣第三多是氬。", "id": 27}, {"u": "2-2", "q": "定溫下，秀秀把不同質量的二鉻酸鉀加入 10 mL 水中：加 1.0 g、2.0 g 都全溶；加 3.0 g 剩 0.3 g 沒溶；加 4.0 g 剩 x g。理論上 x 是多少？", "o": ["0.3", "0.4", "1.0", "1.3"], "a": 3, "s": "91-2基測", "e": "10 mL 水最多只能溶 3.0 − 0.3 ＝ 2.7 g。加 4.0 g 時：4.0 − 2.7 ＝ 1.3 g 溶不了。", "id": 28}, {"u": "2-2", "q": "甲試管 10 mL 水加入 3 g 硫酸鐵，攪拌後底部有沉澱。把上層溶液倒 4 mL 到乙試管，甲、乙兩管的濃度比是多少？", "o": ["3：4", "2：3", "1：1", "3：2"], "a": 2, "s": "92-1基測", "e": "同一杯溶液分裝，濃度不會變！就像一杯奶茶倒一半出來，味道還是一樣。", "id": 29}, {"u": "2-2", "q": "在定量、已飽和的葡萄糖水溶液中，哪一種方法可以增加葡萄糖的溶解量？", "o": ["搖動溶液", "加入磨成細粉的葡萄糖", "加入葡萄糖後靜置並維持原溫", "加入葡萄糖後加熱提高水溫"], "a": 3, "s": "92-2基測", "e": "已經飽和了，搖、磨細、等待都沒用。葡萄糖的溶解度隨溫度升高而變大，加熱才能多溶一點。", "id": 30}, {"u": "2-1", "q": "汽車安全氣囊啟動時，氣囊內會迅速充入哪一種氣體？", "o": ["氮氣", "氫氣", "氧氣", "氨氣"], "a": 0, "s": "93-1基測", "e": "車禍現場最怕起火！氮氣穩定、不燃燒也不助燃，最安全。氫會燒、氧會助燃、氨有毒。", "id": 31}, {"u": "2-1", "q": "戴眼鏡吃熱麵時，鏡片常常變模糊，主要原因是什麼？", "o": ["水蒸氣直接附著在鏡片上", "鏡片上的汙垢遇熱顯現出來", "空氣中的汙染物附著在鏡片上", "水蒸氣碰到較冷的鏡片，凝結成小水滴"], "a": 3, "s": "93-2基測", "e": "水蒸氣是看不見的！它碰到冷鏡片「凝結」成小水滴，這些小水滴讓鏡片霧霧的。", "id": 32}, {"u": "2-2", "q": "丹丹要配製重量百分濃度 8% 的鹽水，下列方法何者最適當？", "o": ["8 g 鹽溶於 100 g 水", "8 g 鹽溶於 108 g 水", "4 g 鹽溶於 100 g、4% 的鹽水", "100 g 水加入 100 g、16% 的鹽水"], "a": 3, "s": "94-1基測", "e": "16% 鹽水 100 g 有 16 g 鹽，加水變 200 g → 16 ÷ 200 ＝ 8%。(A) 是 8 ÷ 108 ≈ 7.4%，分母要算「整杯溶液」！", "id": 33}, {"u": "2-1", "q": "在 1 atm 下，純物質甲的熔點是 −117℃、沸點是 78℃。在 0℃ 時，甲主要是什麼狀態？", "o": ["固態", "液態", "氣態", "固、液共存"], "a": 1, "s": "94-1基測", "e": "0℃ 介於熔點和沸點之間 → 已經熔化、還沒沸騰 → 液態。（這其實就是酒精！）", "id": 34}, {"u": "2-1", "q": "蛋殼的主要成分和貝殼相同。把整顆雞蛋放進食醋，蛋殼四周不斷冒出氣泡。這些氣泡是什麼？", "o": ["CO₂", "H₂O", "O₂", "H₂"], "a": 0, "s": "94-1基測", "e": "蛋殼、貝殼、大理石主成分都是碳酸鈣，遇到酸就會產生二氧化碳。", "id": 35}, {"u": "2-1", "q": "室溫 25℃，小禹把兩個保特瓶分別裝半滿的 3℃ 冰開水和 70℃ 熱開水，蓋緊瓶蓋。幾分鐘後，最可能看到什麼？", "o": ["兩瓶的外側下半部都有小水珠", "兩瓶內外都沒有小水珠", "冰水瓶外側下半部有水珠；熱水瓶內側上半部有水珠", "冰水瓶內側上半部有水珠；熱水瓶外側下半部有水珠"], "a": 2, "s": "95-1基測", "e": "水珠出現在「水蒸氣遇冷」的地方。冰水瓶：空氣中的水氣碰到冷瓶外壁凝結。熱水瓶：瓶內水蒸氣碰到較冷的上半部內壁凝結。", "id": 36}, {"u": "2-1", "q": "甲、乙、丙、丁四瓶分別是氨氣、氮氣、二氧化碳、氧氣。檢測結果：甲可溶於水；乙微溶、使澄清石灰水混濁；丙難溶、有助燃性；丁難溶、無助燃性。四瓶依序是？", "o": ["氨氣、二氧化碳、氧氣、氮氣", "氧氣、二氧化碳、氨氣、氮氣", "氨氣、二氧化碳、氮氣、氧氣", "二氧化碳、氨氣、氧氣、氮氣"], "a": 0, "s": "96-1基測", "e": "石灰水變混濁 → CO₂（乙）；助燃 → O₂（丙）；超易溶於水 → 氨（甲）；剩下的丁就是氮氣。", "id": 37}, {"u": "2-2", "q": "糖的溶解度：20℃ 為 200 g／100 g 水、100℃ 為 487 g／100 g 水。阿嬌把 6 公升水煮沸後倒入一大包砂糖，全溶後冷卻到 20℃，析出糖結晶共 3 kg。她倒入的糖約多少？（不計蒸發）", "o": ["12 kg", "15 kg", "18 kg", "21 kg"], "a": 1, "s": "96-2基測", "e": "20℃ 時 6000 g 水能溶 6000 × 2 ＝ 12000 g ＝ 12 kg，還在溶液裡；另外析出 3 kg。合計 15 kg。", "id": 38}, {"u": "2-1", "q": "把大理石碎塊投入稀鹽酸，冒出大量氣泡、碎塊漸漸變小。下列敘述何者正確？", "o": ["收集的氣體會讓點燃的線香燒得更旺", "大理石消失是溶解，屬於物理變化", "把氣體通入澄清石灰水，石灰水會變混濁", "停止冒泡後，溶液重量等於原本大理石加稀鹽酸的總重"], "a": 2, "s": "96-2基測", "e": "產生的是 CO₂：不助燃、會讓石灰水變混濁。有新物質產生是化學變化；CO₂ 跑掉了，剩下的重量當然變少。", "id": 39}, {"u": "2-2", "q": "常溫常壓下有 100 g 飽和食鹽水。想改變它的重量百分濃度，哪一種做法最適當？", "o": ["倒掉 10 g 食鹽水", "自然蒸發 10 g 水", "加入 10 g 食鹽", "加入 10 g 水"], "a": 3, "s": "96-2基測", "e": "飽和溶液很「頑固」：倒掉、蒸發（鹽會析出）、加鹽（溶不進去）濃度都不變。只有加水稀釋才會變淡。", "id": 40}, {"u": "2-2", "q": "米酒瓶上標示「酒精度 12.5%」（體積百分濃度）。阿元把 200 mL 米酒加入 800 mL 水中，混合液裡的酒精有多少？", "o": ["200 mL", "25 mL", "200 g", "25 g"], "a": 1, "s": "96-2基測", "e": "酒精量只看米酒本身：200 × 12.5% ＝ 25 mL。加水不會改變酒精總量；酒精度是體積比，所以單位是 mL。", "id": 41}, {"u": "2-1", "q": "某物質在 −80℃ 是固體、−20℃ 是液體、300℃ 是氣體。熔點／沸點：甲 −75℃／110℃；乙 −50℃／390℃；丙 −30℃／400℃；丁 50℃／290℃。它可能是哪一個？", "o": ["甲", "乙", "丙", "丁"], "a": 0, "s": "97-2基測", "e": "−20℃ 是液體 → 熔點 < −20℃（刪丁）。300℃ 是氣體 → 沸點 < 300℃（刪乙、丙）。答案是甲！", "id": 42}, {"u": "2-1", "q": "海面的水蒸發成水氣，水氣在高空「凝結或凝固」聚集成雲，再以雨滴或雪粒落下。組成雲的水分子主要是什麼狀態？", "o": ["全是氣態", "全是液態", "氣態和液態都有", "液態和固態都有"], "a": 3, "s": "97-2基測", "e": "凝結：水蒸氣→小水滴（液態）；凝固：水→小冰晶（固態）。雲是看得見的小水滴和小冰晶，水蒸氣是看不見的喔！", "id": 43}, {"u": "2-2", "q": "25℃ 時，四種純物質各取 10 g，分別放入裝 10 mL 水的甲、乙、丙、丁燒杯，充分攪拌後過濾，未溶解的固體分別為 3、2、1、4 g。下列敘述何者正確？", "o": ["丙的溶解度最小", "四杯都是飽和溶液", "丁的重量百分濃度最大", "水溫升高，溶解度都不變"], "a": 1, "s": "98-1基測", "e": "四杯都有剩下沒溶的固體 → 全部飽和。溶最多的是丙（9 g），溶最少的是丁（6 g），剛好和 (A)(C) 相反。", "id": 44}, {"u": "2-2", "q": "25℃ 時，甲、乙兩杯分別有 50 g 和 100 g 飽和食鹽水，各再加 10 g 水。要恢復飽和，甲、乙至少要各加 X g、Y g 食鹽。X、Y 的關係是？", "o": ["X ＝ Y", "X ＝ 2Y", "2X ＝ Y", "2X − 10 ＝ Y"], "a": 0, "s": "98-2基測", "e": "原本都是飽和的，問題只出在「多加的那 10 g 水」。同溫下 10 g 水能溶的鹽一樣多，所以 X ＝ Y。", "id": 45}, {"u": "2-1", "q": "小惠用嘴把氣球吹滿後套在錐形瓶口，一段時間後氣球內部分氣體被瓶中溶液吸收，氣球明顯變小。瓶內溶液最可能是？", "o": ["乙醇水溶液", "氯化氫水溶液", "氫氧化鈣水溶液", "過氧化氫水溶液"], "a": 2, "s": "98-2基測", "e": "呼出的氣體有 CO₂，而 CO₂ 會被石灰水（氫氧化鈣水溶液）吸收，氣球就消風了。", "id": 46}, {"u": "2-1", "q": "20℃ 常壓下，1 mL 水可溶解的氣體體積：甲 442 cm³、乙 0.88 cm³、丙 0.018 cm³、丁 0.015 cm³。哪一種氣體最不適合用排水集氣法收集？", "o": ["甲", "乙", "丙", "丁"], "a": 0, "s": "98-2基測", "e": "1 mL 水竟然能溶 442 cm³ 的甲（這是氨氣等級的溶解度），用排水集氣法只會全部溶進水裡！", "id": 47}, {"u": "2-1", "q": "博物館把放有金屬器物的展示箱抽出空氣後，再通入氬氣。主要目的是？", "o": ["防止金屬器物表面氧化", "讓金屬器物耐高溫不變形", "把表面氧化物還原成金屬", "氬氣和金屬反應，增加光澤"], "a": 0, "s": "99-1基測", "e": "氬是惰性氣體，幾乎不反應。用它把氧氣趕走，古物就不會生鏽了。", "id": 48}, {"u": "2-1", "q": "有一種玩具，裡面上層是水、下層是藍色液體，倒過來時藍色液體會從隔板的洞往下滴。藍色液體是把少量藍色染料加入某溶劑配成的，這個溶劑最可能有什麼性質？", "o": ["熔點遠高於室溫", "沸點遠低於室溫", "可以和水互相溶解", "密度大於 1 g/cm³"], "a": 3, "s": "99-1基測", "e": "它在室溫是液體、和水分兩層不互溶，而且會沉到水下面 → 密度比水（1 g/cm³）大。", "id": 49}, {"u": "2-2", "q": "把重量百分濃度 20% 的糖水 100 g，加水稀釋到 5%。稀釋後的糖水含多少糖和水？", "o": ["糖 5 g、水 95 g", "糖 10 g、水 390 g", "糖 20 g、水 380 g", "糖 20 g、水 400 g"], "a": 2, "s": "100-1基測", "e": "加水時糖不會變：100 × 20% ＝ 20 g。5% 代表整杯是 20 ÷ 5% ＝ 400 g，水 ＝ 400 − 20 ＝ 380 g。", "id": 50}, {"u": "2-2", "q": "20℃ 時 100 g 水最多溶解硝酸鉀 30 g。把 50 g 硝酸鉀加入 150 g 水中充分攪拌（維持 20℃），溶液的狀態和重量百分濃度是？", "o": ["飽和，約 23%", "飽和，約 25%", "飽和，約 30%", "未飽和，約 33%"], "a": 0, "s": "100聯測", "e": "150 g 水最多溶 45 g，50 g 溶不完 → 飽和。濃度 ＝ 45 ÷ (150 ＋ 45) ≈ 23%。記得分母要加溶質！", "id": 51}, {"u": "2-1", "q": "有些業者運送新鮮蔬果時，會調整包裝箱內的空氣比例，減緩蔬果的呼吸作用來保鮮。最可能的調整方式是？", "o": ["減少 O₂、增加 N₂", "減少 N₂、增加 H₂O", "減少 H₂O、增加 O₂", "減少 CO₂、增加 O₂"], "a": 0, "s": "100聯測", "e": "呼吸作用需要氧氣，把 O₂ 減少就能讓蔬果「睡慢一點」。補進穩定的 N₂ 最安全。", "id": 52}, {"u": "2-1", "q": "燒杯裝有純乙酸液體，環境由 25℃ 逐漸冷卻，杯中慢慢出現固體，而且固體沉在杯底。關於純乙酸，下列何者正確？", "o": ["沸點 < 25℃，固態密度 > 液態密度", "沸點 > 25℃，固態密度 < 液態密度", "熔點 < 25℃，固態密度 > 液態密度", "熔點 > 25℃，固態密度 < 液態密度"], "a": 2, "s": "100聯測", "e": "降到 25℃ 以下才結冰 → 熔點（凝固點）< 25℃。固體沉底 → 固態比液態密度大。（水剛好相反，所以冰會浮！）", "id": 53}, {"u": "2-2", "q": "一杯未飽和食鹽水的濃度算式為「1.2 ÷ 15 × 100%」。下列敘述何者正確？", "o": ["水 15 g 時，溶質 1.2 g", "溶液 15 g 時，溶質 1.2 g", "水 15 g 時，溶質 13.8 g", "溶液 15 g 時，溶質 13.8 g"], "a": 1, "s": "101基測", "e": "重量百分濃度 ＝ 溶質 ÷ 溶液 × 100%。所以 15 是「溶液」、1.2 是「溶質」，水是 15 − 1.2 ＝ 13.8 g。", "id": 54}, {"u": "2-2", "q": "小強用 60℃ 熱水配了一杯飽和硝酸鉀溶液，靜置降到室溫後，杯底析出了晶體。若不考慮蒸發，降溫後的溶液狀態和硝酸鉀溶解度的變化是？", "o": ["飽和溶液，溶解度變小", "飽和溶液，溶解度不變", "未飽和溶液，溶解度變小", "未飽和溶液，溶解度不變"], "a": 0, "s": "102基測", "e": "硝酸鉀的溶解度隨溫度下降而變小，溶不下的就析出來。杯底有晶體 → 上面的溶液還是飽和的。", "id": 55}, {"u": "2-2", "q": "把 10% 的果糖水 100 g 和 20% 的葡萄糖水 50 g 混合均勻，混合液中有多少公克的水？", "o": ["20", "50", "130", "150"], "a": 2, "s": "102基測", "e": "果糖水：糖 10 g、水 90 g；葡萄糖水：糖 10 g、水 40 g。水合計 90 ＋ 40 ＝ 130 g。", "id": 56}, {"u": "2-2", "q": "室溫時食鹽溶解度為 36 g／100 g 水。小梅配兩杯：甲杯食鹽 24 g＋水 60 g；乙杯食鹽 36 g＋水 80 g。兩杯過濾後混合，混合液的重量百分濃度約為？", "o": ["26.5%", "30.0%", "36.0%", "42.9%"], "a": 0, "s": "103會考 通過率0.26", "e": "先檢查：60 g 水只能溶 21.6 g、80 g 水只能溶 28.8 g，兩杯都飽和（還有沉澱被濾掉）。飽和＋飽和＝飽和，濃度 ＝ 36 ÷ 136 ≈ 26.5%。全國只有約四分之一答對！", "id": 57}, {"u": "2-1", "q": "乾燥空氣組成：氮 78.1%、氧 20.9%、氬 0.9%、其他 0.1%。關於大氣氣體的組成，下列何者正確？", "o": ["單原子分子的氣體約占 78.1%", "雙原子分子的氣體約占 99.0%", "單原子分子的氣體約占 0.1%", "雙原子分子的氣體約占 79.1%"], "a": 1, "s": "106會考 通過率0.46", "e": "N₂ 和 O₂ 都是雙原子分子：78.1 ＋ 20.9 ＝ 99.0%。氬（Ar）才是單原子分子。", "id": 58}, {"u": "2-2", "q": "某溫度下有一杯 40% 的檸檬酸水溶液 150 g，再加入 65 g 檸檬酸攪拌後過濾，有 5 g 沒溶解。溫度不變時，檸檬酸的溶解度最接近？", "o": ["45 g／100 g 水", "80 g／100 g 水", "91 g／100 g 水", "133 g／100 g 水"], "a": 3, "s": "106會考 通過率0.30", "e": "原本：檸檬酸 60 g、水 90 g。又溶進 65 − 5 ＝ 60 g，總共 120 g 溶在 90 g 水。換算 100 g 水：120 × 100 ÷ 90 ≈ 133 g。", "id": 59}, {"u": "2-1", "q": "「常溫常壓下，①番茄紅素是紅色固體；②是天然的抗氧化劑。」這兩項性質分別屬於？", "o": ["都是物理性質", "都是化學性質", "①物理性質、②化學性質", "①化學性質、②物理性質"], "a": 2, "s": "107會考 通過率0.73", "e": "顏色、狀態用看的就知道 → 物理性質。抗氧化牽涉到「和氧反應」→ 化學性質。", "id": 60}, {"u": "2-1", "q": "乾燥空氣組成：氮 78.1%、氧 20.9%、氬 0.9%、其他 0.1%。其中所有能和點燃的線香發生化學反應的氣體，百分率總和約多少？", "o": ["20.9%", "21.8%", "78.1%", "79.0%"], "a": 0, "s": "108會考 通過率0.60", "e": "能讓線香繼續燃燒（助燃）的只有氧氣，20.9%。氮和氬都很穩定。", "id": 61}, {"u": "2-1", "q": "防蚊產品的主成分「敵避」分子式為 C₁₂H₁₇NO，熔點 −45℃、沸點 290℃。在常溫常壓下，敵避屬於哪一種物質？", "o": ["液體聚合物", "液體化合物", "固體聚合物", "固體化合物"], "a": 1, "s": "108會考 通過率0.56", "e": "常溫 25℃ 介於熔點和沸點之間 → 液體。分子式很小、由多種元素組成 → 化合物，不是由很多小分子串起來的聚合物。", "id": 62}, {"u": "2-2", "q": "死海每公升湖水含 340 g 鹽，每公升湖水重 1.24 kg。根據這些資訊，可以算出死海的哪一項資料？", "o": ["湖水的總質量", "每年的水分蒸發量", "含有鹽分的總質量", "鹽分的重量百分濃度"], "a": 3, "s": "110會考 通過率0.73", "e": "溶質 340 g、溶液 1240 g，重量百分濃度 ＝ 340 ÷ 1240 × 100% 就算得出來！其他選項都要知道整個湖有多少水。", "id": 63}, {"u": "2-1", "q": "做蛋糕時在白色鮮奶油加入色素讓它「變色」；做好的蛋糕要冷藏，避免鮮奶油「變質」。這兩件事哪個是化學變化？", "o": ["兩者都是", "兩者都不是", "只有變質是", "只有變色是"], "a": 2, "s": "111會考 通過率0.69", "e": "加色素只是混在一起，沒有新物質 → 物理變化。腐壞變質會產生新的物質 → 化學變化。", "id": 64}, {"u": "2-1", "q": "新聞：泳池派對倒入大量液態氮製造煙霧，造成數人昏迷。有人說「氮氣和池水中的氯反應產生有毒的三氯化氮」。小莫認為不是三氯化氮造成的，最可能的理由是？", "o": ["空氣中本來就有大量氮氣接觸池水，一般泳池卻沒有類似意外", "液態氮汽化使池水降溫，反而會加快產生三氯化氮", "泳池加了高濃度氯氣殺菌，氯含量比自來水高", "液態氮汽化後會溶入池水，和氯接觸機會增加"], "a": 0, "s": "112會考 通過率0.52", "e": "這題考「找反例」：如果氮＋氯就會中毒，每天接觸空氣中 78% 氮氣的泳池早就出事了。（真正的元凶是大量氮氣把氧氣擠走，造成缺氧。）", "id": 65}, {"u": "2-2", "q": "研究團隊測得一座 84 萬公升游泳池的安賽蜜（只會從尿液排出的甜味劑）濃度為 2.1×10⁻⁷ g/L，再參考某項資料後換算出泳池約有 75 公升尿液。那項資料最可能是？", "o": ["泳池池水的密度", "加拿大人尿液的平均密度", "泳池中安賽蜜的總質量", "加拿大人尿液中安賽蜜的平均濃度"], "a": 3, "s": "113會考 通過率0.39", "e": "泳池裡安賽蜜總量可以算出來，但要反推「多少尿」，必須知道每公升尿裡有多少安賽蜜，也就是尿液中的平均濃度。", "id": 66}, {"u": "2-2", "q": "遊戲卡塗上超苦的苯甲地那銨防止兒童誤吞，只要濃度達到＿＿＿，也就是每 1000 g 溶液含 30 mg，就苦到讓人受不了。空格最適合填？", "o": ["30%", "30 mg", "30 ppm", "30 g/cm³"], "a": 2, "s": "114會考 通過率0.71", "e": "30 mg ÷ 1000 g ＝ 30 mg ÷ 1,000,000 mg ＝ 百萬分之 30 ＝ 30 ppm。", "id": 67}, {"u": "2-1", "q": "為減少溫室氣體，地質學家把 CO₂ 灌入水中做成氣泡水，高壓注入地下岩層，和鈣、鎂離子反應而「固化」成為岩石的一部分。這是利用 CO₂（水溶液）的哪一種性質？", "o": ["密度大於空氣", "溶於水呈酸性", "可和鈣離子反應產生難溶於水的碳酸鹽", "可和鈉離子反應產生易溶於水的碳酸鹽"], "a": 2, "s": "114會考 通過率0.60", "e": "和鈣離子變成碳酸鈣（石灰岩、大理石的成分），難溶於水，CO₂ 就被「封印」在岩石裡了。", "id": 68}, {"u": "2-2", "q": "甲杯：20 g 蔗糖加入 20 g 水；乙杯：30 g 蔗糖加入 20 g 水，都完全溶解。甲、乙的重量百分濃度比是？", "o": ["1：1", "2：3", "4：5", "5：6"], "a": 3, "s": "115會考 通過率0.45", "e": "甲 ＝ 20 ÷ 40 ＝ 50%；乙 ＝ 30 ÷ 50 ＝ 60%。50：60 ＝ 5：6。不是 20：30 喔，分母不一樣！", "id": 69}, {"u": "3-3", "q": "漁船用聲納偵測魚群，0.6 秒後收到回聲。魚群和漁船相距約多少公尺？（聲音在海水中約 1500 m/s）", "o": ["150", "450", "900", "800"], "a": 1, "s": "90-1基測", "e": "回聲是「去＋回」的時間！單程只有 0.3 秒：1500 × 0.3 ＝ 450 m。", "id": 70}, {"u": "3-3", "q": "下列哪一個現象的原理和聲音的反射「無關」？", "o": ["在空谷中叫喊聽到回聲", "振動的音叉在水面產生漣漪", "傳聲筒能讓聲音傳得較遠", "聲納可以探測海洋深度"], "a": 1, "s": "90-1基測", "e": "漣漪是音叉直接振動水面造成的，跟反射無關。回聲、傳聲筒、聲納都靠聲波「反彈」。", "id": 71}, {"u": "3-4", "q": "小強看煙火，看到亮光後 2 秒才聽到爆炸聲。聲速 340 m/s、光速 30 萬 km/s，爆炸地點離小強約多遠？", "o": ["170 公尺", "680 公尺", "15 萬公里", "60 萬公里"], "a": 1, "s": "90-2基測", "e": "光幾乎是瞬間到達，2 秒都是聲音在跑：340 × 2 ＝ 680 m。", "id": 72}, {"u": "3-2", "q": "在曠野中呼喊，聲音傳遠後變小聲。下列哪一項也隨之變小？", "o": ["振幅", "頻率", "速率", "波長"], "a": 0, "s": "91-1基測", "e": "大聲小聲（響度）看振幅。傳得越遠能量越分散，振幅越小。音調（頻率）不會因為傳得遠就改變。", "id": 73}, {"u": "3-3", "q": "聲音在 0℃ 空氣中速率 331 m/s，每升高 1℃ 增加 0.6 m/s。曉妍在 15℃ 的枯井口喊話，0.20 秒後聽到回聲，井深多少公尺？", "o": ["33", "34", "66", "68"], "a": 1, "s": "91-2基測", "e": "先算聲速：331 ＋ 0.6 × 15 ＝ 340 m/s。回聲要除以 2：340 × 0.2 ÷ 2 ＝ 34 m。", "id": 74}, {"u": "3-1", "q": "一個物體每分鐘振動 600 次，它的振動頻率是多少？", "o": ["1/600 秒", "1/10 秒", "10 Hz", "600 Hz"], "a": 2, "s": "93-2基測", "e": "頻率是「每秒」振動幾次：600 ÷ 60 ＝ 10 Hz。(A)(B) 單位是秒，那是週期的單位。", "id": 75}, {"u": "3-3", "q": "無風時，國堅在靜止的船上同時對山壁發出超聲波和大喊一聲。關於收到兩種反射聲的先後，下列何者正確？", "o": ["先收到超聲波，因為波長較長", "先收到超聲波，因為響度較大", "同時收到，因為頻率相同", "同時收到，因為傳播速率相同"], "a": 3, "s": "94-1基測", "e": "在同一介質中，不管頻率高低、聲音大小，聲速都一樣，所以同時回來。超聲波只是頻率比較高而已。", "id": 76}, {"u": "3-2", "q": "小瑀敲擊甲、乙、丙三支音叉，聲波波長分別為 2.4 m、1.2 m、0.4 m。哪一支的音調最高？", "o": ["甲", "乙", "丙", "三者一樣高"], "a": 2, "s": "95-1基測", "e": "同一環境聲速相同，波速 ＝ 頻率 × 波長，波長越短 → 頻率越高 → 音調越高。丙最短！", "id": 77}, {"u": "3-2", "q": "四個聲源在同一環境發聲──甲：60 分貝、30 Hz；乙：80 分貝、300 Hz；丙：10 分貝、1500 Hz；丁：70 分貝、15000 Hz。下列何者正確？", "o": ["甲的聲音人耳聽不見", "乙的聲音傳得最快", "丙的聲音響度最大", "丁的聲音音調最高"], "a": 3, "s": "95-2基測", "e": "人耳範圍約 20～20000 Hz，甲 30 Hz 聽得到。聲速都一樣。響度最大是乙（80 分貝）。頻率最高的丁，音調最高。", "id": 78}, {"u": "3-1", "q": "無風時，關於聲音在空氣中的傳播，下列敘述何者正確？", "o": ["聲音傳播是一種能量的傳遞", "聲波傳播方向和空氣分子運動方向互相垂直", "在密度均勻的空氣中，任何位置都會發生折射或反射", "空氣會阻礙聲音，沒有空氣聲音會傳得更快"], "a": 0, "s": "96-2基測", "e": "波傳的是能量，空氣分子只在原地前後振動。聲波是縱波（方向平行）；沒有空氣（真空）聲音根本傳不了！", "id": 79}, {"u": "3-3", "q": "漁夫用超聲波儀器從海面向正下方探測魚群，海水中超聲波速率 1500 m/s。下列敘述何者正確？", "o": ["發射後 0.04 秒收到魚群回波，魚群約在海面下 30 m", "超聲波探魚是利用聲音的折射", "只有超聲波能在海水中傳播", "超聲波從海水傳入空氣，速率不變"], "a": 0, "s": "97-1基測", "e": "1500 × 0.04 ÷ 2 ＝ 30 m。探魚靠的是「反射」；一般聲音也能在水中傳；從水到空氣聲速會變慢。", "id": 80}, {"u": "3-2", "q": "唱「小蜜蜂」的「大家一齊」這四個字時，音調逐漸升高。主要是因為下列哪一種變化？", "o": ["聲波振幅逐漸增加", "聲波頻率逐漸變低", "聲帶來回振動一次的時間逐漸增加", "聲帶每秒來回振動的次數逐漸增加"], "a": 3, "s": "100-1基測", "e": "音調越高 ＝ 頻率越高 ＝ 聲帶每秒振動越多次。振動一次的時間（週期）反而變短。", "id": 81}, {"u": "3-4", "q": "近乎真空的太空中，甲、乙兩艘太空船相撞（沒爆炸），附近的丙太空船（沒有接觸）裡的太空人能聽到直接傳來的撞擊聲嗎？", "o": ["幾乎聽不到，因為聲音需要介質傳播", "幾乎聽不到，因為聲音在太空傳得太慢", "能清楚聽到，因為聲音可以經障礙物反射", "能清楚聽到，因為聲音可以像熱一樣用輻射傳播"], "a": 0, "s": "100-2基測", "e": "聲音要靠介質（空氣、水、固體）傳遞，真空裡沒有東西可以振動，所以聽不到。電影裡太空大爆炸的聲音都是假的啦！", "id": 82}, {"u": "3-3", "q": "對遠處的人說話時，常用手圍住嘴巴，讓聲音不易分散、對方比較聽得清楚。這主要是利用聲波的哪一種特性？", "o": ["可以利用不同介質傳播", "由物體振動產生", "遇到障礙物會被反射", "不同頻率有不同音調"], "a": 2, "s": "100聯測", "e": "手掌把往旁邊跑的聲音「反射」回前方，聲音就集中往對方傳了，原理和傳聲筒一樣。", "id": 83}, {"u": "3-4", "q": "村裡的喇叭同時向左右廣播，位在喇叭左右兩側（三者在一直線上）的阿鳳和千千聽到廣播的時間差 0.5 s。聲速 340 m/s，下列哪一個可能是兩人的距離？", "o": ["17 m", "34 m", "150 m", "300 m"], "a": 3, "s": "101基測", "e": "兩人到喇叭的距離差 ＝ 340 × 0.5 ＝ 170 m。兩人分別在喇叭兩側，所以總距離一定大於 170 m，只有 300 m 可能。", "id": 84}, {"u": "3-2", "q": "中央 C 頻率 262 Hz、波長 λ₁；高音 C 頻率 524 Hz、波長 λ₂。在相同空氣中傳播速率相同，λ₁ ÷ λ₂ 是多少？", "o": ["0.25", "0.5", "1", "2"], "a": 3, "s": "104會考 通過率0.43", "e": "波速相同時，波長和頻率成反比。高音 C 頻率是 2 倍，波長就只有一半，所以 λ₁ ÷ λ₂ ＝ 2。", "id": 85}, {"u": "3-2", "q": "手機 App 可以量測周遭聲音的音量，音量越大數值越大。這個數值主要和聲波的哪一個性質有關？", "o": ["波長", "波速", "振幅", "頻率"], "a": 2, "s": "105會考 通過率0.71", "e": "音量（響度）由振幅決定，單位是分貝（dB）。", "id": 86}, {"u": "3-1", "q": "在許願池 O 點丟入硬幣，產生半徑每秒增加 1 m 的圓形水波。丟之前，距 O 點 1 m、2 m 的 P、Q 兩點各有一片落葉（O、P、Q 在同一直線，P、Q 在 O 的兩側）。3 秒後兩片落葉相距約多少？", "o": ["3 m", "5 m", "6 m", "9 m"], "a": 0, "s": "106會考 通過率0.47", "e": "波只傳能量，介質（水和落葉）只在原地上下振動，不會被推走！所以距離還是 1 ＋ 2 ＝ 3 m。", "id": 87}, {"u": "3-2", "q": "大象的聽覺範圍 16～12000 Hz，兔子 360～42000 Hz。在聲速 34000 cm/s 的環境，發出波長 1000 cm、音量足夠的聲波，誰聽得到？", "o": ["兩種都聽得到", "兩種都聽不到", "大象聽得到，兔子聽不到", "兔子聽得到，大象聽不到"], "a": 2, "s": "107會考 通過率0.47", "e": "f ＝ v ÷ λ ＝ 34000 ÷ 1000 ＝ 34 Hz。大象（16 起跳）聽得到，兔子（360 起跳）聽不到。這種低頻音叫「次聲波」，大象就是用它聊天的！", "id": 88}, {"u": "3-4", "q": "化學倉庫爆炸，一位目擊者在距離爆炸點約 1.5 km 處拍攝影片。影片最可能呈現什麼？", "o": ["聽到爆炸聲後約 4～5 秒才看到火光", "看到火光後約 4～5 秒才聽到爆炸聲", "聽到爆炸聲後約 0.04～0.05 秒才看到火光", "看到火光後約 0.04～0.05 秒才聽到爆炸聲"], "a": 1, "s": "108會考 通過率0.50", "e": "光幾乎瞬間到；聲音要 1500 ÷ 340 ≈ 4.4 秒。所以先看到火光，4～5 秒後才聽到「轟」。", "id": 89}, {"u": "3-2", "q": "樂譜上用 f、p 等力度記號表示音量（響度）大小的變化。這類記號和聲波的哪一個特性最相關？", "o": ["波長", "波速", "頻率", "振幅"], "a": 3, "s": "109會考 通過率0.77", "e": "f（forte）大聲、p（piano）小聲，大小聲就是振幅！", "id": 90}, {"u": "3-1", "q": "報導：「重力波是愛因斯坦預言的現象……重力波的傳播不需要介質，速率和電磁波相同，都以光速傳播。」關於重力波，下列何者最合理？", "o": ["和水波一樣屬於力學波", "和電磁波一樣屬於力學波", "和光波一樣不屬於力學波", "和超聲波一樣不屬於力學波"], "a": 2, "s": "113會考 通過率0.54", "e": "力學波一定要有介質（水波、聲波、超聲波都是）。重力波不需要介質，所以和光一樣不是力學波。", "id": 91}, {"u": "3-3", "q": "孕婦產檢時用超聲波（超音波）檢查胎兒，孕婦對超聲波的聽覺感受，下列何者最合理？", "o": ["會聽見低沉的轟隆聲", "會聽見尖銳刺耳的聲音", "因為頻率太高，所以聽不見", "因為波速太快，所以聽不見"], "a": 2, "s": "114會考 通過率0.81", "e": "超聲波頻率超過 20000 Hz，超出人耳範圍，所以聽不到。它在人體裡的速率並沒有特別快。", "id": 92}, {"u": "4-5", "q": "暗室中，小瑜用白光照玫瑰花，花瓣是紅色；用紅光照，也是紅色。如果改用綠光照射，花瓣會呈現什麼顏色？", "o": ["黑色", "綠色", "紅色", "白色"], "a": 0, "s": "90-2基測", "e": "紅花瓣只反射紅光，其他顏色的光都吸收。綠光照上去被吃光光，沒有光反射到眼睛 → 看起來是黑色。", "id": 93}, {"u": "4-4", "q": "達達用焦距 20 cm 的凸透鏡做成像實驗，p 是燭火到透鏡距離，q 是成像清晰時紙屏到透鏡距離。測得 p＝24、28、30、40、60 cm 時，q＝120、70、59、40、30 cm。當 p＝29 cm 時，紙屏上的像是？", "o": ["倒立縮小實像", "正立縮小實像", "倒立放大實像", "正立放大實像"], "a": 2, "s": "91-1基測", "e": "29 cm 在 1 倍焦距（20）和 2 倍焦距（40）之間 → 倒立放大實像。看表也知道 q 大於 p，像一定被放大。", "id": 94}, {"u": "4-5", "q": "白光下，某卡通機器貓的頭是藍色、眼珠黑色、臉頰白色、嘴巴紅色。改用藍光照射時，最可能看到什麼？", "o": ["頭藍、眼珠黑、臉頰白、嘴巴紅", "頭藍、眼珠黑、臉頰綠、嘴巴紫", "頭藍、眼珠黑、臉頰藍、嘴巴黑", "全部都是藍色"], "a": 2, "s": "94-1基測", "e": "藍色反射藍光 → 藍；黑色全吸收 → 黑；白色什麼都反射 → 變成藍；紅色只反射紅光，藍光被吸收 → 黑。", "id": 95}, {"u": "4-3", "q": "人靠近透明玻璃窗時，可以看到窗外景物，也能在玻璃上看到自己的影像。造成這兩種現象最主要的原因是？", "o": ["散射與吸收", "折射與反射", "散射與反射", "折射與吸收"], "a": 1, "s": "96-1基測", "e": "窗外的光「穿過」玻璃（折射）進到眼睛；自己的影像是光被玻璃「彈回來」（反射）。", "id": 96}, {"u": "4-4", "q": "卡通劇情：「哈利被恐龍抓住，情急之下拿下近視眼鏡聚集太陽光，灼傷恐龍後逃走。」關於這段劇情，下列何者正確？", "o": ["近視眼鏡是凸面鏡，可以聚光，符合科學", "近視眼鏡是凹面鏡，可以聚光，符合科學", "近視眼鏡是凸透鏡，無法聚光，不符合科學", "近視眼鏡是凹透鏡，無法聚光，不符合科學"], "a": 3, "s": "96-1基測", "e": "近視眼鏡是凹透鏡，會讓光「發散」，根本聚不了光！要拿老花眼鏡（凸透鏡）才行。", "id": 97}, {"u": "4-4", "q": "考古學家在岩壁上發現許多很小的符號，想讓符號看起來被放大，應該用哪一種方法？", "o": ["透過凸透鏡觀看", "透過凹透鏡觀看", "藉凸面鏡的反射觀看", "藉平面鏡的反射觀看"], "a": 0, "s": "97-1基測", "e": "放大鏡就是凸透鏡！物體在焦距內，會看到正立放大的虛像。", "id": 98}, {"u": "4-1", "q": "把發光玩偶放在紙箱外，經紙箱壁上的針孔在紙箱內壁成像。這個像的性質是？", "o": ["倒立實像、左右相反", "倒立實像、左右相同", "倒立虛像、左右相反", "倒立虛像、左右相同"], "a": 0, "s": "97-2基測", "e": "光走直線穿過小孔，上面的光跑到下面、左邊跑到右邊 → 上下顛倒、左右相反。光真的打在內壁上，所以是實像。", "id": 99}, {"u": "4-3", "q": "下列哪一個現象和光的折射「無關」？", "o": ["凸透鏡可以會聚光線", "原子筆斜插入水中看起來折斷", "平靜湖面上有山的倒影", "陽光通過三稜鏡分散成多種顏色"], "a": 2, "s": "98-2基測", "e": "湖面倒影就像照鏡子，是「反射」。透鏡、筷子折斷、三稜鏡色散都是折射。", "id": 100}, {"u": "4-1", "q": "下列哪一個現象，「無法」只用光的直線傳播來解釋？", "o": ["阿公用放大鏡把報紙的字放大", "有人走過電影院螢幕前，螢幕出現黑影", "陽光下竿子在地面留下竿影", "陽光穿過樹葉縫隙，在地面形成亮點"], "a": 0, "s": "98-2基測", "e": "放大鏡靠的是凸透鏡「折射」。影子、樹蔭下的光點（其實是針孔成像的太陽！）都是光走直線造成的。", "id": 101}, {"u": "4-4", "q": "在甲、乙兩個焦距不同的凸透鏡左側 10 cm 處各放一根蠟燭，調整紙幕後，甲在紙幕上成倒立縮小的像，乙成倒立放大的像。下列敘述何者「錯誤」？", "o": ["甲成的像是實像", "乙成的像是實像", "甲的焦距小於 5 cm", "乙的焦距大於 10 cm"], "a": 3, "s": "100-1基測", "e": "能投在紙幕上的都是實像。甲縮小 → 10 cm 在 2 倍焦距外 → f < 5 cm。乙放大 → 10 cm 在 1～2 倍焦距之間 → 5 < f < 10 cm，所以「大於 10 cm」是錯的。", "id": 102}, {"u": "4-5", "q": "白光下四張國旗圖卡由上到下（或由左到右）的顏色：荷蘭 紅白藍、奧地利 紅白紅、俄羅斯 白藍紅、保加利亞 白綠紅。改用綠光照射，哪兩國的國旗顏色排列會相同？", "o": ["荷蘭及奧地利", "奧地利及俄羅斯", "荷蘭及保加利亞", "俄羅斯及保加利亞"], "a": 0, "s": "101基測", "e": "綠光下：紅、藍 → 黑；白、綠 → 綠。荷蘭：黑綠黑；奧地利：黑綠黑；俄羅斯：綠黑黑；保加利亞：綠綠黑。荷蘭和奧地利一模一樣！", "id": 103}, {"u": "4-3", "q": "空容器上方放一片和底面平行的凹透鏡，兩道相距 3 cm 的平行雷射光鉛直往下射，經凹透鏡後在容器底部形成相距 10 cm 的兩個光點。若容器注滿水，兩光點距離為 X cm，下列何者正確？", "o": ["X > 10", "X ＝ 10", "3 < X < 10", "X < 3"], "a": 2, "s": "102基測", "e": "凹透鏡讓光散開，所以 X 一定大於 3。光從空氣斜射進水會偏向法線（往內收），散開的程度變小，所以 X < 10。", "id": 104}, {"u": "4-4", "q": "智新模擬近視眼：步驟1 用凸透鏡甲當水晶體，屏幕當視網膜，成像清晰；步驟2 改放與甲焦距相同的「凹透鏡乙」代表近視的水晶體；步驟3 在乙和蠟燭之間放凹透鏡丙當近視眼鏡矯正。這個設計有一個錯誤，最適當的修正是？", "o": ["把凹透鏡乙改成焦距比甲短的凸透鏡", "把凹透鏡乙改成焦距比甲長的凸透鏡", "把凹透鏡丙改成適當焦距的凸透鏡", "把凹透鏡丙改放在乙和屏幕之間"], "a": 0, "s": "105會考 通過率0.33", "e": "近視眼的水晶體還是凸透鏡，只是「太會聚光」（焦距太短），像落在視網膜前面。所以要用焦距較短的凸透鏡來模擬，再用凹透鏡矯正。", "id": 105}, {"u": "4-5", "q": "白光下，一張圖卡的藍色、紅色、綠色、白色部分面積分別是 8、4、2、2 cm²。改用哪一種色光照射，最可能看到黑色部分的面積是 10 cm²？", "o": ["紅光", "藍光", "綠光", "白光"], "a": 0, "s": "106會考 通過率0.63", "e": "紅光下，藍（8）和綠（2）會變黑，合計 10 cm²。藍光：紅＋綠 ＝ 6；綠光：藍＋紅 ＝ 12；白光：0。", "id": 106}, {"u": "4-4", "q": "小華從凸透鏡、凹透鏡中任選一個。蠟燭放在透鏡左側 6 cm，怎麼調整紙屏都無法成像；改用眼睛從另一側看，看到正立縮小的像。若把蠟燭移到 13 cm 處，看到的像是？", "o": ["正立縮小的像", "正立放大的像", "倒立縮小的像", "倒立放大的像"], "a": 0, "s": "109會考 通過率0.40", "e": "凸透鏡不會產生「正立縮小」的像，所以這是凹透鏡！凹透鏡不管物體放哪裡，都只會成正立縮小的虛像。", "id": 107}, {"u": "4-5", "q": "白光照射一張單色圖卡，圖卡反射紅光、吸收其他顏色的光。改用藍光照射時，最可能發生什麼？", "o": ["吸收紅光", "吸收藍光", "反射綠光", "反射藍光"], "a": 1, "s": "110會考 通過率0.69", "e": "這是紅色圖卡，只反射紅光。藍光照上去 → 被吸收 → 看起來是黑的。", "id": 108}, {"u": "4-1", "q": "光線經過「」中的裝置後，哪一個「不會」改變光的傳播方向？", "o": ["用「針孔」成像觀察日食", "用「放大鏡」觀察花朵", "用「汽車後照鏡」看後方車輛", "用「三稜鏡」把陽光分散成七色"], "a": 0, "s": "111會考 通過率0.71", "e": "針孔成像靠光走直線，方向沒變。放大鏡、三稜鏡是折射，後照鏡是反射，方向都改變了。", "id": 109}, {"u": "4-2", "q": "舞臺劇演出時，周遭很暗，用聚光燈照演員讓觀眾看見表演。下列敘述何者最合理？", "o": ["演員吸收聚光燈的光，所以觀眾看得見", "演員折射聚光燈的光，所以觀眾看得見", "演員反射聚光燈的光，所以觀眾看得見", "觀眾眼睛發出光照到演員，演員折射回來"], "a": 2, "s": "112會考 通過率0.68", "e": "我們看見不發光的物體，是因為它把光「反射」進我們的眼睛。眼睛只會接收光，不會發光喔！", "id": 110}, {"u": "4-5", "q": "三顆小球在紅光照射下，分別呈現紅色、紅色、黑色。關於它們在白光下的顏色，下列推論何者最合理？", "o": ["至少有一顆紅球", "至少有一顆黑球", "最多有兩顆白球", "最多有兩顆綠球"], "a": 2, "s": "114會考 通過率0.67", "e": "紅光下呈紅色 → 可能是紅球或白球；呈黑色 → 可能是黑、綠、藍…（不反射紅光的）。所以前兩顆可以都是白球，白球最多兩顆；但它們也可能都是紅球，所以(A)(B)不一定。綠球最多只能是第三顆。", "id": 111}, {"u": "5-3", "q": "玲玲把質量 50 g、20℃ 的甲、乙、丙三種液體，放在相同熱源上加熱。每分鐘甲升 10℃、乙升 12℃、丙升 14℃。哪一種液體的比熱最大？", "o": ["甲", "乙", "丙", "三者相同"], "a": 0, "s": "90-1基測", "e": "同樣的熱量、同樣的質量，溫度升得「最慢」的比熱最大。甲最難加熱，比熱最大！", "id": 112}, {"u": "5-4", "q": "小立用相同燒杯裝等量的水，甲杯隔水加熱（外鍋 100℃）、乙杯隔油加熱（外鍋 300℃）、丙杯隔砂加熱（外鍋 600℃）。若三杯水都在沸騰，三杯水溫的高低順序是？", "o": ["甲＞乙＞丙", "甲＜乙＜丙", "甲＜乙＝丙", "甲＝乙＝丙"], "a": 3, "s": "90-1基測", "e": "一大氣壓下水沸騰時就是 100℃，再加熱也只是沸得更猛，溫度不會再升高。", "id": 113}, {"u": "5-3", "q": "50 g、20℃ 的甲、乙、丙三種液體用相同穩定熱源加熱，每分鐘分別升 10℃、12℃、14℃。已知甲從 20℃ 到 40℃、乙從 32℃ 到 56℃ 各需要 1000 卡。丙從 20℃ 加熱到 90℃ 需要多少卡？", "o": ["1500", "2000", "2500", "3000"], "a": 2, "s": "90-2基測", "e": "甲升 20℃、乙升 24℃ 都剛好是 2 分鐘 → 熱源每分鐘給 500 卡。丙升 70℃ 要 5 分鐘：5 × 500 ＝ 2500 卡。", "id": 114}, {"u": "5-2", "q": "玉真把 100 g、20℃ 的水均勻加熱，每 2 分鐘量一次：0、2、4、6、8、10 分鐘時分別是 20.0、21.5、23.1、24.6、26.0、27.5℃。熱源不變，大約加熱幾分鐘後水溫可達 50℃？", "o": ["15", "20", "30", "40"], "a": 3, "s": "91-1基測", "e": "10 分鐘升 7.5℃ → 每分鐘 0.75℃。要升 30℃：30 ÷ 0.75 ＝ 40 分鐘。", "id": 115}, {"u": "5-3", "q": "小雲把 56 g 的鐵塊加熱，使它吸收 700 cal。已知 1 g 的鐵升高 1℃ 約需 0.1 cal。下列哪一個算式可以算出鐵塊上升的溫度？", "o": ["700 ÷ 0.1 × 56", "700 ÷ 0.1 ÷ 56", "700 × 0.1 × 56", "700 × 0.1 ÷ 56"], "a": 1, "s": "92-2基測", "e": "H ＝ m × s × ΔT → ΔT ＝ H ÷ s ÷ m ＝ 700 ÷ 0.1 ÷ 56。", "id": 116}, {"u": "5-3", "q": "取質量 50 g、25℃ 的鋁、銅、鉛等不同物質，用同一個穩定熱源分別加熱 5 分鐘（都沒有熔化）。哪一個吸收的熱量最多？", "o": ["鋁", "銅", "鉛", "都一樣"], "a": 3, "s": "93-1基測", "e": "熱源一樣、時間一樣 → 給出去的熱量一樣多。比熱只會影響「溫度升多少」，不影響吸了多少熱。", "id": 117}, {"u": "5-3", "q": "鐵、銅、銀的比熱分別約為 0.113、0.093、0.056 cal/g‧℃。取相同質量的三者，從同一溫度加熱到 200℃，哪一個吸收的熱量最多？", "o": ["鐵", "銅", "銀", "都一樣"], "a": 0, "s": "93-1基測", "e": "質量、溫度變化都一樣，比熱越大需要的熱量越多。鐵的比熱最大！", "id": 118}, {"u": "5-2", "q": "1 g 水升高 1℃ 需要 1 卡，1 g 酒精升高 1℃ 需要的熱量小於 1 卡。把 100 g、20℃ 的酒精和 100 g、60℃ 的水混合（無熱量散失），末溫是？", "o": ["小於 30℃", "介於 30℃～40℃", "等於 40℃", "介於 40℃～60℃"], "a": 3, "s": "93-1基測", "e": "如果兩個都是水，末溫剛好是 40℃。但酒精比熱小、很容易被加熱，所以溫度會更靠近水的 60℃，介於 40～60℃。", "id": 119}, {"u": "5-5", "q": "烤肉時用鋁箔紙包食物放在架上加熱（鋁箔一面亮、一面霧）。下列敘述何者最適當？", "o": ["熱源加熱鋁箔、鋁箔再傳熱給食物，稱為熱對流", "亮面比霧面更容易吸收熱輻射", "鋁箔容易導熱，包食物可以讓食物受熱較均勻", "鋁箔難以導熱，可避免食物被烤焦"], "a": 2, "s": "95-2基測", "e": "鋁是金屬，導熱很好，能把熱平均分散到整包食物。鋁箔傳熱給食物是「傳導」；亮面反而比較會反射輻射熱。", "id": 120}, {"u": "5-2", "q": "浴缸裡有 200 L、30℃ 的水，阿漢加入 60℃ 的熱水後，水溫變成 40℃。不計熱量損失，他加了多少熱水？", "o": ["50 L", "100 L", "150 L", "200 L"], "a": 1, "s": "95-2基測", "e": "吸熱 ＝ 放熱：200 × (40 − 30) ＝ X × (60 − 40) → 2000 ＝ 20X → X ＝ 100 L。", "id": 121}, {"u": "5-5", "q": "甲拿銅棒、乙拿木棒（外形大小相同），模仿古人在乾木材上快速摩擦鑽木取火。下列敘述何者正確？", "o": ["甲可以，因為銅比熱小、升溫快", "甲可以，因為銅導熱快，容易把熱傳給木材", "乙可以，因為木棒質量小，溫度升得多", "乙可以，因為木棒不易導熱，熱量集中在摩擦處"], "a": 3, "s": "96-1基測", "e": "要起火，摩擦處要熱到燃點。銅棒太會導熱，熱一下就被傳到整根棒子和手上了；木棒不導熱，熱量全部集中在尖端！", "id": 122}, {"u": "5-5", "q": "關於熱的傳播，下列敘述何者正確？", "o": ["在空氣中，熱只能以對流傳播", "在空氣中，熱只能以傳導傳播", "在真空中，熱只能以輻射傳播", "在真空中，熱只能以對流傳播"], "a": 2, "s": "97-1基測", "e": "傳導和對流都需要物質（介質）。真空中什麼都沒有，只剩輻射能傳熱──太陽的熱就是這樣來到地球的。", "id": 123}, {"u": "5-2", "q": "一杯 200 g、60℃ 的水放在空氣中降溫，降到 40℃ 時大約散失多少卡的熱量？", "o": ["16000 卡", "8000 卡", "4000 卡", "2000 卡"], "a": 2, "s": "97-2基測", "e": "H ＝ m × s × ΔT ＝ 200 × 1 × 20 ＝ 4000 卡。", "id": 124}, {"u": "5-5", "q": "蒸籠利用高溫水蒸氣把包子、饅頭蒸熟。蒸籠最主要的熱傳播方式是？", "o": ["反射", "對流", "折射", "輻射"], "a": 1, "s": "97-2基測", "e": "熱的水蒸氣往上流動、把熱帶到食物上，這是氣體流動傳熱 → 對流。", "id": 125}, {"u": "5-3", "q": "小輝測得比熱（cal/g‧℃）：水 1.0、冰 0.55、鋁 0.22、銅 0.093、鉛 0.031。根據這些資料，「無法」得到下列哪一個結論？", "o": ["1 g、10℃ 的鉛含有的熱量為 0.31 cal", "1 g 的鋁升高 10℃ 需吸熱 2.2 cal", "同一物質在液態和固態的比熱可能不同", "質量相同的鋁和銅吸收相同熱量，鋁的溫度變化較小"], "a": 0, "s": "98-1基測", "e": "熱量是「傳遞中」的能量，一個物體「含有多少熱量」沒辦法用比熱算。其他三個都能從表推得。", "id": 126}, {"u": "5-5", "q": "冬天裡，玉峰摸室溫下的金屬門把覺得很冰，摸木桌比較不冰，摸保麗龍最溫暖。根據這些感覺，下列推論何者正確？", "o": ["溫度：保麗龍＞木桌＞金屬門把", "密度：保麗龍＞木桌＞金屬門把", "導熱能力：金屬門把＞木桌＞保麗龍", "吸收輻射效果：金屬門把＞木桌＞保麗龍"], "a": 2, "s": "98-1基測", "e": "三者溫度其實一樣！金屬很會導熱，一下就把手上的熱帶走，所以感覺最冰；保麗龍不導熱，手的熱留著，感覺最暖。", "id": 127}, {"u": "5-3", "q": "甲、乙、丙、丁質量都是 100 g，初溫分別為 20、30、40、50℃，比熱分別為 0.20、0.30、0.40、0.50 cal/g‧℃。用相同熱源同時加熱（每秒吸熱相同），哪兩個會同時到達 80℃？", "o": ["甲、丙", "乙、丁", "甲、丁", "乙、丙"], "a": 1, "s": "98-2基測", "e": "比較 s × ΔT：甲 0.2×60＝12、乙 0.3×50＝15、丙 0.4×40＝16、丁 0.5×30＝15。乙和丁需要的熱一樣，同時到！", "id": 128}, {"u": "5-3", "q": "質量 M 公克的金屬塊吸收 900 cal 後溫度上升 10℃。若是質量 3M 公克的同種金屬塊，同樣要上升 10℃，需吸收多少熱量？", "o": ["300 cal", "900 cal", "1800 cal", "2700 cal"], "a": 3, "s": "99-1基測", "e": "同材料、同溫度變化，熱量和質量成正比：質量 3 倍 → 熱量 900 × 3 ＝ 2700 cal。（題目給的密度是用來干擾的！）", "id": 129}, {"u": "5-2", "q": "熱量在物質之間傳導時，傳導方向是？", "o": ["由紅色物質傳向黑色物質", "由比熱大的傳向比熱小的", "由熱量多的傳向熱量少的", "由溫度高的傳向溫度低的"], "a": 3, "s": "99-1基測", "e": "熱永遠從高溫流向低溫，直到溫度相同（熱平衡）為止。", "id": 130}, {"u": "5-3", "q": "甲金屬塊 800 g，吸收 800 cal 後升高 10℃；乙金屬塊 400 g，吸收 1200 cal 後升高 30℃。甲、乙的比熱比是？", "o": ["1：1", "1：2", "1：3", "3：1"], "a": 0, "s": "99-2基測", "e": "甲：800 ÷ (800 × 10) ＝ 0.1；乙：1200 ÷ (400 × 30) ＝ 0.1。一模一樣，搞不好是同一種金屬！", "id": 131}, {"u": "5-4", "q": "夏天氣溫升高，走廊上溫度計裡的水銀液面慢慢上升。這是因為水銀的哪一個物理量變大了？", "o": ["體積", "比熱", "質量", "密度"], "a": 0, "s": "99-2基測", "e": "熱脹冷縮！水銀受熱體積膨脹，液面就升高。質量不變，所以密度反而變小。", "id": 132}, {"u": "5-2", "q": "把 50 g、10℃、比熱 0.6 cal/g‧℃ 的金屬塊投入 90℃ 的水中，15 秒後水溫穩定在 60℃。不計其他散熱，水傳給金屬塊的熱量約多少？", "o": ["500 cal", "1000 cal", "1500 cal", "2000 cal"], "a": 2, "s": "100-1基測", "e": "看金屬塊吸了多少：50 × 0.6 × (60 − 10) ＝ 1500 cal，這就是水放出的熱。", "id": 133}, {"u": "5-5", "q": "商店賣紙杯裝的熱咖啡，常在杯身外套一圈厚紙板，避免客人燙手。這主要是減少哪一種熱傳播的速度？", "o": ["傳導", "對流", "輻射", "反射"], "a": 0, "s": "102基測", "e": "手直接摸杯子，熱是從杯子「傳導」到手。紙是熱的不良導體，厚紙板就能擋住熱。", "id": 134}, {"u": "5-4", "q": "衛星雲圖上的白色雲塊，是空氣中的水氣在高空凝結而成。空氣中的水氣最可能是地面的水經由什麼途徑進入大氣？", "o": ["吸熱後蒸發", "放熱後蒸發", "吸熱後降雨", "放熱後降雨"], "a": 0, "s": "102基測", "e": "液態水要變成水蒸氣，得先吸收熱量才能蒸發。", "id": 135}, {"u": "5-4", "q": "一大氣壓下，熔點／沸點：乙醇 −114／78℃、汞 −39／357℃、水 0／100℃、鋁 660／2467℃。在 300℃ 時，哪一種物質是液態？", "o": ["乙醇", "汞", "水", "鋁"], "a": 1, "s": "102基測", "e": "液態要「熔點 < 300℃ < 沸點」。只有汞符合，乙醇和水早就沸騰成氣體，鋁還是固體。", "id": 136}, {"u": "5-3", "q": "100 g 的水從 20℃ 加熱到 40℃ 增加熱量 H甲，再從 40℃ 加熱到 50℃ 增加熱量 H乙。下列何者正確？", "o": ["H甲 ＝ H乙", "H甲 ＝ 2H乙", "2H甲 ＝ H乙", "4H甲 ＝ 5H乙"], "a": 1, "s": "102基測", "e": "同一杯水，熱量和溫度變化成正比：升 20℃ 是升 10℃ 的 2 倍，所以 H甲 ＝ 2H乙。", "id": 137}, {"u": "5-2", "q": "四個金屬塊放在 20℃ 室溫中直到降為 20℃──甲：鐵、80℃、100 g；乙：鐵、60℃、200 g；丙：鋁、80℃、100 g；丁：鋁、60℃、200 g（鐵比熱 0.113、鋁 0.217 cal/g‧℃）。哪一個散失的熱量最多？", "o": ["甲", "乙", "丙", "丁"], "a": 3, "s": "103會考 通過率0.42", "e": "一個一個算：甲 678、乙 904、丙 1302、丁 200 × 0.217 × 40 ＝ 1736 卡。丁最多！質量和比熱都大的贏。", "id": 138}, {"u": "5-3", "q": "甘油比熱 0.58 cal/g‧℃、密度 1.26 g/cm³。題目：100 mL 甘油從 25℃ 加熱到 55℃ 吸收多少熱量？小毅寫「H ＝ 100 × 0.58 × 30」被老師打錯。他只要改哪一個數值就對了？", "o": ["把 100 改成 126", "把 0.58 改成 1.26", "把 30 改成 25", "把 30 改成 55"], "a": 0, "s": "104會考 通過率0.49", "e": "公式裡的 m 是「質量」不是體積！100 mL × 1.26 g/cm³ ＝ 126 g。", "id": 139}, {"u": "5-4", "q": "新聞：化學肥料工廠爆炸，疑因「無水氨」儲存不當。這裡的「無水氨」是指液態的氨。從平常的氨氣變成「無水氨」，最可能經過什麼過程？", "o": ["吸熱的化學變化", "吸熱的物理變化", "放熱的化學變化", "放熱的物理變化"], "a": 3, "s": "104會考 通過率0.30", "e": "氣體變液體（液化）是狀態改變 → 物理變化；氣體要放出熱量才能變液體 → 放熱。", "id": 140}, {"u": "5-5", "q": "甲、乙兩顆溫度、材質、體積都相同的金屬球，甲漆白色、乙漆黑色，並排吊在陽光下曬 20 分鐘，乙比甲高 3℃。主要原因是？", "o": ["白色增加金屬球的比熱", "黑色增加金屬球的比熱", "白色金屬球較易吸收輻射熱", "黑色金屬球較易吸收輻射熱"], "a": 3, "s": "105會考 通過率0.88", "e": "黑色很會吸收輻射熱，白色則會反射。顏色跟比熱沒有關係。夏天穿白衣服比較涼就是這個道理！", "id": 141}, {"u": "5-4", "q": "一大氣壓下熔點／沸點：鐵 1535／2750℃、氮 −210／−196℃、水 0／100℃、鋁 660／2467℃。下列何者的溫度最高？", "o": ["液態的鐵", "液態的氮", "固態的水", "固態的鋁"], "a": 0, "s": "106會考 通過率0.75", "e": "液態鐵至少 1535℃；固態鋁低於 660℃；固態水低於 0℃；液態氮在 −210～−196℃。液態鐵完勝！", "id": 142}, {"u": "5-3", "q": "一大氣壓下，甲、乙、丙三塊鋁初溫分別 −10℃、10℃、30℃，吸收相同熱量後都升到 50℃（皆為固態、無散熱）。三者質量比 M甲：M乙：M丙 是？", "o": ["1：1：3", "1：2：3", "2：3：6", "3：2：1"], "a": 2, "s": "106會考 通過率0.38", "e": "熱量、比熱都相同，質量和溫度變化成反比。ΔT 分別是 60、40、20 → 質量比 ＝ 1/60：1/40：1/20 ＝ 2：3：6。", "id": 143}, {"u": "5-2", "q": "甲、乙、丙三杯水混合，達熱平衡時水溫為 50℃（與外界無熱量交換）。下列哪一組最可能是三杯水混合前的溫度？", "o": ["0℃、50℃、50℃", "20℃、90℃、95℃", "10℃、15℃、25℃", "50℃、60℃、70℃"], "a": 1, "s": "107會考 通過率0.37", "e": "混合後的溫度一定介於最低溫和最高溫之間，而且要「有人比 50 冷、有人比 50 熱」。(A) 算出來會低於 50℃，只有 (B) 可能。", "id": 144}, {"u": "5-4", "q": "人體透過排汗降溫，過程中汗水蒸發並從人體帶走熱量。關於「汗水蒸發」，下列敘述何者正確？", "o": ["吸熱的變化，水分子內的原子會重新排列", "吸熱的變化，水分子內的原子不會重新排列", "放熱的變化，水分子內的原子會重新排列", "放熱的變化，水分子內的原子不會重新排列"], "a": 1, "s": "107會考 通過率0.39", "e": "蒸發要吸熱（所以能幫身體降溫）。它只是液態變氣態，H₂O 還是 H₂O，原子沒有重新排列 → 物理變化。", "id": 145}, {"u": "5-5", "q": "太陽能接收器內部是不鏽鋼管，外面罩一層玻璃外殼，兩者之間抽成真空。這個真空設計主要是減少哪幾種方式的熱量散失？", "o": ["傳導、對流", "對流、輻射", "傳導、輻射", "傳導、對流、輻射"], "a": 0, "s": "108會考 通過率0.40", "e": "真空中沒有物質，傳導和對流都沒辦法進行。但輻射在真空中照樣能傳，所以擋不住輻射。保溫瓶也是這個設計！", "id": 146}, {"u": "5-3", "q": "相同材質的甲、乙兩個固體用相同熱源加熱：甲 100 g，上升 20℃ 需要 120 秒；乙 300 g，上升 10℃ 需要 X 秒。X 是多少？", "o": ["60", "120", "180", "360"], "a": 2, "s": "110會考 通過率0.59", "e": "所需熱量 ∝ 質量 × ΔT：甲 100 × 20 ＝ 2000，乙 300 × 10 ＝ 3000。乙要甲的 1.5 倍時間：120 × 1.5 ＝ 180 秒。", "id": 147}, {"u": "5-1", "q": "阿東做「水溫與加熱時間」實驗，老師看了裝置後建議他改善測量水溫的方式。下列哪一個改善方式最合適？", "o": ["把溫度計懸吊在水中，不接觸杯底", "調整支架讓火焰靠近溫度計", "拿溫度計攪拌杯中的水", "把酒精燈的酒精裝滿"], "a": 0, "s": "112會考 通過率0.83", "e": "溫度計碰到杯底，量到的是被火直接加熱的杯底溫度，不是水溫。溫度計也不能拿來攪拌，會斷掉！", "id": 148}, {"u": "5-4", "q": "虎門銷煙時，把鴉片泡在海水中，再加入石灰，石灰遇水會改變水溫，有利於鴉片溶於水中。下列說明何者最合理？", "o": ["石灰溶於水是放熱反應，高溫使鴉片更易溶於水", "石灰溶於水是吸熱反應，高溫使鴉片更易溶於水", "鴉片泡海水使水溫上升，和石灰反應變快", "鴉片泡海水使水溫下降，和石灰反應變快"], "a": 0, "s": "113會考 通過率0.74", "e": "生石灰遇水會大量放熱（加熱便當就是用這招），水變熱，鴉片就更容易溶解了。", "id": 149}, {"u": "5-3", "q": "阿偉想比較鋁和銅的比熱大小，加熱條件相同、忽略散熱。下列哪一種方式最合理？", "o": ["加熱相同體積的鋁和銅，先熔化的比熱較小", "加熱相同體積的鋁和銅，升溫較快的比熱較小", "加熱相同質量的鋁和銅，先熔化的比熱較小", "加熱相同質量的鋁和銅，升溫較快的比熱較小"], "a": 3, "s": "114會考 通過率0.62", "e": "比熱的定義是「每 1 g」，所以質量要固定。質量相同、吸熱相同，升溫越快的比熱越小。熔化看的是熔點，不是比熱。", "id": 150}, {"u": "5-4", "q": "冬末春初濕度大時，若室內溫度比室外低，空氣吹進室內很容易在磁磚牆面形成水珠（返潮）。最合理的說明是？", "o": ["空氣中的水分遇到較高溫的牆面凝結", "空氣中的水分遇到較高溫的牆面汽化", "空氣中的水分遇到較低溫的牆面凝結", "空氣中的水分遇到較低溫的牆面汽化"], "a": 2, "s": "115會考 通過率0.76", "e": "溫暖潮濕的空氣碰到冰涼的磁磚，水蒸氣遇冷「凝結」成水珠，和冰飲料杯外面冒水珠一樣。", "id": 151}, {"u": "6-3", "q": "不穩定的放射性原子核 X（質量數 238、原子序 92）衰變時只放出 α 射線（α 粒子＝氦原子核：質量數 4、原子序 2）。衰變後的原子核 Z 是？", "o": ["質量數 234、原子序 90", "質量數 234、原子序 88", "質量數 236、原子序 90", "質量數 236、原子序 88"], "a": 0, "s": "92-1基測", "e": "丟掉一個 α 粒子：質量數 238 − 4 ＝ 234，原子序 92 − 2 ＝ 90。", "id": 152}, {"u": "6-2", "q": "臭氧會傷害肺部、造成呼吸困難，也會傷害農作物；但工業上可利用它的殺菌力淨水、清潔蔬果。關於臭氧，下列何者「錯誤」？", "o": ["臭氧對人類呼吸器官有害", "臭氧可作為游泳池水的消毒劑", "臭氧濃度太高會使農作物減產", "急救時可以直接給病人吸臭氧"], "a": 3, "s": "93-1基測", "e": "急救要給的是「氧氣 O₂」！臭氧 O₃ 吸進去會傷肺，千萬別搞混。", "id": 153}, {"u": "6-3", "q": "自然界的氧有三種原子：氧-16、氧-17、氧-18（原子序都是 8）。關於這三種原子，下列何者正確？", "o": ["中子數相等", "質子數以氧-18 最多", "化學性質差異很大", "電中性時，電子數相等"], "a": 3, "s": "93-1基測", "e": "它們是同位素：質子數一樣（都是 8），只有中子數不同。電中性時電子數＝質子數＝8，化學性質幾乎一樣。", "id": 154}, {"u": "6-3", "q": "四種原子的原子序／原子量：甲 1／1、乙 6／12、丙 8／16、丁 10／20。下列敘述何者正確？", "o": ["甲的原子核有 1 個質子和 1 個中子", "乙的原子核中質子數和中子數相等", "硫-32（原子序 16）是丙的同位素", "不帶電的丁原子有 20 個電子"], "a": 1, "s": "95-1基測", "e": "乙：質子 6、中子 12 − 6 ＝ 6，相等！甲沒有中子；同位素要原子序相同；丁的電子數＝原子序＝10。", "id": 155}, {"u": "6-3", "q": "鎂的原子序是 12。一個質量數 24 的鎂離子（Mg²⁺）所含的質子數、中子數、電子數依序是？", "o": ["10、10、10", "10、12、12", "12、10、10", "12、12、10"], "a": 3, "s": "97-1基測", "e": "質子 12；中子 24 − 12 ＝ 12；Mg²⁺ 失去 2 個電子：12 − 2 ＝ 10。", "id": 156}, {"u": "6-3", "q": "氫原子（質量數 1、原子序 1）結構中，甲為原子核，乙為核外粒子。下列敘述何者正確？", "o": ["甲含有一個中子", "乙的質量大於甲", "甲和乙所帶電荷的電性相反", "此原子容易失去乙而帶負電"], "a": 2, "s": "97-2基測", "e": "甲是質子（帶正電），乙是電子（帶負電）。質子比電子重約 1840 倍；失去電子會帶「正」電。", "id": 157}, {"u": "6-3", "q": "某原子的原子核有 2 個質子和 2 個中子。下列敘述何者正確？", "o": ["原子序為 4", "含有 2 個電子", "和氫原子互為同位素", "質子帶的電荷是中子的 2 倍"], "a": 1, "s": "98-1基測", "e": "原子序＝質子數＝2（這是氦），電中性時電子也是 2 個。中子不帶電；同位素要質子數相同。", "id": 158}, {"u": "6-4", "q": "阿樺不小心讓某金屬掉進有水滴的燒杯，金屬立刻反應，燒杯還因高溫破裂。用紅色石蕊試紙檢測殘留溶液，試紙變藍。殘留溶液最可能含有？", "o": ["硫酸鈣", "硫酸銅", "氫氧化鉀", "氫氧化鋁"], "a": 2, "s": "98-1基測", "e": "碰到水就劇烈反應 → 鹼金屬（如鉀）。試紙變藍 → 鹼性 → 生成氫氧化鉀。", "id": 159}, {"u": "6-1", "q": "燃燒金屬鈉生成氧化鈉，氧化鈉放入水中形成氫氧化鈉水溶液。金屬鈉、氧化鈉、氫氧化鈉水溶液分別屬於？", "o": ["化合物、化合物、混合物", "化合物、混合物、混合物", "元素、化合物、混合物", "純物質、混合物、化合物"], "a": 2, "s": "98-1基測", "e": "鈉只有一種原子 → 元素；氧化鈉由 Na 和 O 固定比例組成 → 化合物；水溶液是 NaOH 和水混在一起 → 混合物。", "id": 160}, {"u": "6-5", "q": "在空氣中點燃化合物 X：X ＋ 2O₂ → CO₂ ＋ 2H₂O。關於 X，下列何者正確？", "o": ["X 是無機化合物", "X 含碳、氫兩種元素", "X 和氧反應是吸熱反應", "X 在反應中是助燃物"], "a": 1, "s": "98-2基測", "e": "原子數前後要一樣：右邊有 1 C、4 H、4 O，左邊 2O₂ 已經有 4 O，所以 X ＝ CH₄（甲烷）。含碳的是有機物；燃燒放熱；助燃的是氧氣。", "id": 161}, {"u": "6-3", "q": "大氣中的氮-14（原子序 7）受宇宙高能粒子撞擊後變成碳-14（原子序 6）。這兩種原子哪一個數值相同？", "o": ["質子數", "中子數", "電子數", "質量數"], "a": 3, "s": "99-1基測", "e": "兩個的質量數都是 14！氮-14：7 質子＋7 中子；碳-14：6 質子＋8 中子。", "id": 162}, {"u": "6-1", "q": "空氣中有氮氣、氧氣、氬氣和二氧化碳等成分。若要把這四種成分歸為同一類，應屬於？", "o": ["元素", "純物質", "混合物", "化合物"], "a": 1, "s": "100-1基測", "e": "N₂、O₂、Ar 是元素，CO₂ 是化合物。元素和化合物都屬於「純物質」，這是唯一能把它們放一起的分類。", "id": 163}, {"u": "6-3", "q": "自來水加氯消毒後含有微量次氯酸（HClO）。氫、氧、氯的原子序分別為 1、8、17。一個次氯酸分子共有多少個質子？", "o": ["26", "36", "42", "52"], "a": 0, "s": "100-2基測", "e": "質子數＝原子序：1 ＋ 17 ＋ 8 ＝ 26。別用原子量去加喔！", "id": 164}, {"u": "6-5", "q": "元素 X 的氧化物化學式為 XO₂，一個 XO₂ 分子有 32 個電子。C、N、O、S 的質子數分別為 6、7、8、16。X 是哪一個？", "o": ["C", "N", "O", "S"], "a": 3, "s": "100聯測", "e": "分子是電中性，電子 32 個 → 質子也是 32 個。X ＋ 8 × 2 ＝ 32 → X ＝ 16，是硫（SO₂）。", "id": 165}, {"u": "6-5", "q": "金屬元素 X 有 13 個電子，它的離子 Xᵐ⁺ 有 10 個電子；非金屬元素 Y 有 8 個電子，它的離子 Yⁿ⁻ 有 10 個電子。Xᵐ⁺ 和 Yⁿ⁻ 形成化合物的化學式是？", "o": ["X₂Y₃", "X₃Y₂", "Y₂X₂", "Y₃X₃"], "a": 0, "s": "101基測", "e": "X 失去 3 個電子 → X³⁺；Y 得到 2 個 → Y²⁻。正負電要抵消：2 個 X³⁺（＋6）配 3 個 Y²⁻（−6）→ X₂Y₃（這就是 Al₂O₃）。", "id": 166}, {"u": "6-3", "q": "關於原子核，下列敘述何者正確？", "o": ["原子核必為電中性", "原子核必含有質子和中子", "原子核體積幾乎等於原子體積", "原子核質量幾乎等於原子質量"], "a": 3, "s": "101基測", "e": "電子超輕，原子的質量幾乎都在原子核。原子核帶正電；氫原子核沒有中子；原子核體積超小，原子大部分是空的！", "id": 167}, {"u": "6-4", "q": "新聞：載廢土的砂石車起火，消防員灑水反而爆炸，因為廢土中的鋁粉遇熱水會激烈反應。下列哪一類元素碰到水會有類似的激烈反應？", "o": ["和氬同一族的非金屬元素", "和氬同一週期的非金屬元素", "和鉀同一族的金屬元素", "和鉀同一週期的金屬元素"], "a": 2, "s": "104會考 通過率0.62", "e": "同一族（直行）的元素化學性質相似。鉀所在的鹼金屬族（鋰、鈉、鉀…）都很活潑，遇水劇烈反應。", "id": 168}, {"u": "6-3", "q": "甲、乙、丙、丁四種粒子為原子或單原子離子，原子序／電子數分別為：甲 8／8、乙 9／10、丙 10／10、丁 12／10。下列敘述何者正確？", "o": ["甲、丙都呈電中性", "乙、丙是相同的原子", "乙、丁的帶電量相同", "甲、丁的質子數都大於電子數"], "a": 0, "s": "108會考 通過率0.60", "e": "質子＝電子就是電中性：甲、丙。乙多 1 個電子（−1），丁少 2 個電子（＋2）。原子序都不同，是四種不同元素。", "id": 169}, {"u": "6-1", "q": "竹筍的苦味來自化合物 X，X 在酵素參與下和水反應，產物之一是有毒的氫氰酸（HCN）。已知 X 是含有 −OH 原子團的有機化合物，關於這個反應，下列何者正確？", "o": ["是催化反應，X 最多含 3 種元素", "是催化反應，X 最少含 4 種元素", "是脫水反應，X 最多含 3 種元素", "是脫水反應，X 最少含 4 種元素"], "a": 1, "s": "109會考 通過率0.38", "e": "酵素是生物的催化劑 → 催化反應。產物有 HCN，X 至少要有 C、N；又有 −OH，至少還有 O、H。所以最少 4 種元素。", "id": 170}, {"u": "6-4", "q": "阿牧依「常溫常壓下是否為固態」、小菲依「是否會和水反應並冒泡」，都把鋰、鉀、鈉分成一類，氦、氬、氖分成另一類。關於兩人的分類依據，下列何者正確？", "o": ["兩人都依物理性質", "兩人都依化學性質", "只有阿牧依化學性質", "只有小菲依化學性質"], "a": 3, "s": "110會考 通過率0.69", "e": "固態、液態、氣態是物理性質；會不會和水反應產生新物質是化學性質。", "id": 171}, {"u": "6-3", "q": "鐵原子（Fe）、鐵離子（Fe³⁺）、亞鐵離子（Fe²⁺）三種粒子，下列比較何者正確？", "o": ["Fe³⁺ 的質子數 > Fe 的電子數", "Fe³⁺ 的電子數 > Fe 的質子數", "Fe²⁺ 的電子數 > Fe 的電子數", "Fe²⁺ 的電子數 > Fe³⁺ 的電子數"], "a": 3, "s": "110會考 通過率0.50", "e": "變成離子只改變電子，質子都一樣。Fe²⁺ 少 2 個電子、Fe³⁺ 少 3 個，所以 Fe²⁺ 的電子比 Fe³⁺ 多 1 個。", "id": 172}, {"u": "6-5", "q": "乙酸異丁酯（哈密瓜的果香）由乙酸和異丁醇在濃硫酸作用下脫水產生，反應式各物質係數都是 1。乙酸、異丁醇、硫酸、水的分子量依序為 60、74、98、18。乙酸異丁酯的分子量是？", "o": ["116", "134", "214", "232"], "a": 0, "s": "110會考 通過率0.30", "e": "乙酸 ＋ 異丁醇 → 乙酸異丁酯 ＋ 水。質量守恆：60 ＋ 74 ＝ x ＋ 18 → x ＝ 116。濃硫酸只是幫忙脫水的，不算進去！", "id": 173}, {"u": "6-5", "q": "洗面乳的「柔珠」是聚乙烯塑膠微粒（直徑 0.01～1.0 mm），聚乙烯由乙烯（C₂H₄）聚合而成。下列單一粒子的大小比較何者正確？", "o": ["碳原子 < 乙烯 < 柔珠", "柔珠 < 碳原子 < 乙烯", "乙烯 < 柔珠 < 碳原子", "乙烯 < 碳原子 < 柔珠"], "a": 0, "s": "110會考 通過率0.64", "e": "碳原子組成乙烯分子，超多乙烯串成聚乙烯，再堆成肉眼看得到的柔珠。由小到大：原子 < 分子 < 柔珠。", "id": 174}, {"u": "6-3", "q": "一個帶電離子含有 X、Y、Z 三種粒子（質子、電子、中子，順序未定），數目分別為 Nx、Ny、Nz。已知 X 的質量最小，下列何者最合理？", "o": ["若是陽離子且 Ny > Nx ＝ Nz，則 Z 是質子", "若是陽離子且 Ny > Nx ＝ Nz，則 Z 是電子", "若是陰離子且 Nx ＝ Ny > Nz，則 Z 是質子", "若是陰離子且 Nx > Ny ＝ Nz，則 Z 是電子"], "a": 2, "s": "111會考 通過率0.45", "e": "質量最小 → X 是電子，所以 Z 不可能是電子。陰離子電子比質子多：Nx > 質子數；若 Nx ＝ Ny > Nz，Y 和電子一樣多就不是質子，所以 Y 是中子、Z 是質子。", "id": 175}, {"u": "6-3", "q": "道耳頓提出原子說後，科學家發現了電子。因為電子的發現，原子說的哪一項內容最需要修正？", "o": ["物質由原子組成，原子不可再分割", "相同元素的原子，質量和性質相同", "不同元素的原子，質量和性質不同", "化學反應是原子重新排列組合"], "a": 0, "s": "112會考 通過率0.59", "e": "電子是從原子裡跑出來的更小粒子，所以「原子不可分割」被打破了！", "id": 176}, {"u": "6-2", "q": "砒霜主成分是三氧化二砷（As₂O₃），古代的砒霜含有少量硫或硫化物，會使銀氧化成黑色的硫化銀（Ag₂S），所以古裝劇用銀針試毒。依據上述，下列推論何者最合理？", "o": ["硫化物發生還原反應而使銀針變黑", "銀針變黑是因為三氧化二砷被還原", "砒霜純度越高，銀針變黑越明顯", "把銀針改成黃金，也會產生硫化物"], "a": 0, "s": "112會考 通過率0.53", "e": "銀被氧化，那硫化物就是被還原的那一方。讓銀變黑的是雜質「硫」，不是砒霜本身，所以越純反而越不會變黑！黃金很不活潑，不會反應。", "id": 177}, {"u": "6-1", "q": "小志舉例：元素──硫磺；化合物──笑氣（N₂O）；混合物──花岡岩。關於這些例子所含原子種類的多寡，下列何者正確？", "o": ["笑氣 > 硫磺", "硫磺 > 笑氣", "硫磺 > 花岡岩", "三個一樣多"], "a": 0, "s": "114會考 通過率0.69", "e": "硫磺只有 S 一種原子；笑氣有 N、O 兩種；花岡岩是由多種礦物組成的混合物，種類更多。", "id": 178}, {"u": "6-3", "q": "Ca 和 Cl 的原子序分別為 20、17。Ca²⁺ 的質子數 w、電子數 y；Cl⁻ 的質子數 x、電子數 z。下列比較何者正確？", "o": ["w > z", "x > y", "x > z", "y > w"], "a": 0, "s": "114會考 通過率0.66", "e": "w ＝ 20、x ＝ 17；Ca²⁺ 少 2 個電子：y ＝ 18；Cl⁻ 多 1 個電子：z ＝ 18。20 > 18，選 w > z。", "id": 179}, {"u": "6-2", "q": "「史前時代人們就透過採礦、冶煉取得它來製造器具。自然界中它多半和其他元素結合成化合物。它導電、導熱、延展性都很好，可拉成細絲、製成薄箔，電線、通訊電纜多以它為原料。」「它」屬於哪一類物質？", "o": ["化合物", "聚合物", "金屬元素", "非金屬元素"], "a": 2, "s": "115會考 通過率0.87", "e": "導電、導熱、延展性好是金屬的招牌特性。這個「它」就是銅！", "id": 180}, {"u": "6-4", "q": "鈍氣（惰性氣體）是指氦、氖、氬等元素，位於週期表第 18 族。這些元素具有下列何種性質？", "o": ["熔點都高於室溫", "有相似的化學性質", "有相似的物理性質", "都由雙原子組成"], "a": 1, "s": "115會考 通過率0.74", "e": "週期表同一族＝化學性質相似（鈍氣都超穩定）。它們常溫下是氣體，而且都是單原子分子。", "id": 181}];
+</script>
+<script>
+(function(){
+"use strict";
+/* ---------------- 基本資料 ---------------- */
+var ISLANDS=[{"ch": 1, "emoji": "📏", "name": "精準量測島", "title": "第 1 章 基本測量", "units": {"1-1": "長度、質量與時間", "1-2": "測量與估計", "1-3": "體積與密度"}}, {"ch": 2, "emoji": "🧪", "name": "物質萬象島", "title": "第 2 章 物質的世界", "units": {"2-1": "認識物質", "2-2": "溶液與濃度", "2-3": "混合物的分離"}}, {"ch": 3, "emoji": "🔊", "name": "聲波回音島", "title": "第 3 章 波動與聲音", "units": {"3-1": "波的傳播與特徵", "3-2": "多變的聲音", "3-3": "聲波的反射與超聲波", "3-4": "聲波的傳播與應用"}}, {"ch": 4, "emoji": "🔦", "name": "光影稜鏡島", "title": "第 4 章 光", "units": {"4-1": "光的傳播", "4-2": "光的反射與面鏡成像", "4-3": "光的折射", "4-4": "透鏡成像", "4-5": "色散與顏色"}}, {"ch": 5, "emoji": "🔥", "name": "熱浪溫泉島", "title": "第 5 章 溫度與熱", "units": {"5-1": "溫度與溫度計", "5-2": "熱量與熱平衡", "5-3": "比熱", "5-4": "熱對物質的影響", "5-5": "熱的傳播"}}, {"ch": 6, "emoji": "⚛️", "name": "元素原子島", "title": "第 6 章 元素與化合物", "units": {"6-1": "元素與化合物", "6-2": "常見的元素", "6-3": "物質結構與原子", "6-4": "週期表", "6-5": "分子與化學式"}}];
+var SHAPES=['▲','◆','●','■'];
+var AVATARS=['🐬','🐢','🦀','🐙','🦈','🐳','🦭','🐠','🦑','🐧','🦜','🐸','🦊','🐼','🐯','🦄','🐲','🤖'];
+var TEAMS=[{name:'紅帆號',emoji:'🔴'},{name:'藍鯨號',emoji:'🔵'},{name:'金沙號',emoji:'🟡'},{name:'綠島號',emoji:'🟢'}];
+var TS={'.sv':'timestamp'};
+var unitIsle={};function buildUnitIsle(){unitIsle={};ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){unitIsle[u]=I;});});}buildUnitIsle();
+var BUILTIN={id:'g8a',name:'八上自然（內建）',qs:QUESTIONS,islands:ISLANDS};
+var BANK_ID='g8a',BANK_NAME=BUILTIN.name;
+function bankSfx(){return BANK_ID==='g8a'?'':'-'+BANK_ID;}
+var ISLE_EMOJI=['🌋','⛏️','🪸','🌊','🌴','⚓','🏔️','🌵','🏖️','🗻','🏝️','🌈','🍄','🐚'];
+function unitCh(u){var m=/^(\d+)-/.exec(u);return m?m[1]:u;}
+function chSort(a,b){var x=parseFloat(a),y=parseFloat(b);if(!isNaN(x)&&!isNaN(y)&&x!==y)return x-y;return a<b?-1:a>b?1:0;}
+function unitSort(a,b){var pa=a.split('-'),pb=b.split('-');var c=chSort(pa[0],pb[0]);if(c)return c;return chSort(pa[1]||'',pb[1]||'');}
+function islandsFor(bank){
+  var chs={},names=bank.units||{},chn=bank.chs||{};
+  toArr(bank.qs).forEach(function(q){if(!q)return;var c=unitCh(q.u);(chs[c]=chs[c]||{})[q.u]=names[q.u]||'';});
+  return Object.keys(chs).sort(chSort).map(function(c,i){var us={};Object.keys(chs[c]).sort(unitSort).forEach(function(u){us[u]=chs[c][u];});
+    var n=+c;return {ch:isNaN(n)?c:n,emoji:ISLE_EMOJI[i%ISLE_EMOJI.length],name:chn[c]||(isNaN(n)?c:'第 '+c+' 章'),title:isNaN(n)?c:'第 '+c+' 章'+(chn[c]?' '+chn[c]:''),units:us};});
+}
+function useBank(bank){
+  BANK_ID=bank.id;BANK_NAME=bank.name;
+  if(bank.id==='g8a'){QUESTIONS=BUILTIN.qs;ISLANDS=BUILTIN.islands;}
+  else{QUESTIONS=toArr(bank.qs).filter(Boolean).map(function(q,i){return {u:q.u,q:q.q,o:toArr(q.o).slice(0,4),a:+q.a||0,e:q.e||'',s:q.s||'',id:i};});ISLANDS=bank.islands||islandsFor(bank);}
+  buildUnitIsle();loadSetup();loadPS();
+  var t=bank.id==='g8a'?'八上自然 對戰群島':bank.name;$('heroTitle').textContent=t;document.title=t;
+  $('heroSub').textContent=bank.id==='g8a'?'阿豪老師的平板即時對戰｜六座島、182 題歷屆會考‧基測題，全班一起搶答！':'阿豪老師的自訂題庫｜'+ISLANDS.length+' 座島、'+QUESTIONS.length+' 題';
+  var strip=$('isleStrip');strip.innerHTML='';ISLANDS.forEach(function(I){strip.appendChild(el('span',{text:I.emoji+' '+I.name}));});
+}
+
+/* ---------------- 小工具 ---------------- */
+function $(id){return document.getElementById(id);}
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null)continue;if(k==='text')e.textContent=v;else if(k==='class')e.className=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else if(k==='style')e.setAttribute('style',v);else e.setAttribute(k,v);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function ssGet(k){try{var v=sessionStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function ssSet(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var toastTimer;function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.add('hidden');},ms||2600);}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('hidden',s.id!=='sc-'+id);});window.scrollTo(0,0);
+ $('fsBtn').classList.toggle('hidden',['lobby','hq','hb','he','setup','hr'].indexOf(id)<0);}
+function toArr(o){if(Array.isArray(o))return o;var a=[];if(o)for(var k in o)a[+k]=o[k];return a;}
+function uid(){return 'p'+Math.random().toString(36).slice(2,10);}
+function esc(s){return String(s==null?'':s);}
+
+/* ---------------- 資料庫（Firebase 或單機示範） ---------------- */
+function makeLocalDB(){
+  var KEY='isle-battle-demo-db',mem={},subs=[],bc=null;
+  try{bc=new BroadcastChannel('isle-battle-demo');}catch(e){}
+  function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):mem;}catch(e){return mem;}}
+  function save(t){mem=t;try{localStorage.setItem(KEY,JSON.stringify(t));}catch(e){}}
+  function parts(p){return p.split('/').filter(Boolean);}
+  function getAt(t,p){var ps=parts(p),c=t;for(var i=0;i<ps.length;i++){if(c==null||typeof c!=='object')return null;c=c[ps[i]];}return c==null?null:c;}
+  function clean(v){if(Array.isArray(v))return v.map(function(x){var c=clean(x);return c==null?null:c;});if(v&&typeof v==='object'){if(v['.sv']==='timestamp')return Date.now();var o={},n=0;for(var k in v){var c=clean(v[k]);if(c!=null){o[k]=c;n++;}}return n?o:null;}return v;}
+  function setAt(t,p,v){var ps=parts(p);if(!ps.length)return clean(v)||{};var c=t;for(var i=0;i<ps.length-1;i++){if(c[ps[i]]==null||typeof c[ps[i]]!=='object')c[ps[i]]={};c=c[ps[i]];}
+    var cv=clean(v);if(cv==null)delete c[ps[ps.length-1]];else c[ps[ps.length-1]]=cv;return t;}
+  function prune(o){if(!o||typeof o!=='object')return o;for(var k in o){o[k]=prune(o[k]);if(o[k]==null||(typeof o[k]==='object'&&!Object.keys(o[k]).length))delete o[k];}return o;}
+  function notify(){var t=load();subs.forEach(function(s){var v=getAt(t,s.path),j=JSON.stringify(v);if(j!==s.last){s.last=j;try{s.cb(v==null?null:JSON.parse(j));}catch(e){console.error(e);}}});}
+  function commit(fn){var t=load();t=fn(t)||t;prune(t);save(t);notify();if(bc)bc.postMessage(1);return Promise.resolve();}
+  if(bc)bc.onmessage=function(){notify();};
+  window.addEventListener('storage',function(e){if(e.key===KEY)notify();});
+  return {
+    kind:'local',
+    on:function(path,cb){var s={path:path,cb:cb,last:undefined};subs.push(s);setTimeout(function(){var v=getAt(load(),path),j=JSON.stringify(v);s.last=j;cb(v==null?null:JSON.parse(j));},0);return function(){var i=subs.indexOf(s);if(i>=0)subs.splice(i,1);};},
+    get:function(path){return Promise.resolve(getAt(load(),path));},
+    set:function(path,v){return commit(function(t){return setAt(t,path,v);});},
+    update:function(path,obj){return commit(function(t){for(var k in obj)t=setAt(t,path+'/'+k,obj[k]);return t;});},
+    remove:function(path){return commit(function(t){return setAt(t,path,null);});},
+    now:function(){return Date.now();},
+    presence:function(){return function(){};},offDisc:function(){},
+    onConn:function(cb){cb(true);}
+  };
+}
+function makeFirebaseDB(cfg){
+  firebase.initializeApp(cfg);var db=firebase.database(),offset=0;
+  db.ref('.info/serverTimeOffset').on('value',function(s){offset=s.val()||0;});
+  return {
+    kind:'firebase',
+    on:function(path,cb){var r=db.ref(path);var h=r.on('value',function(s){cb(s.val());},function(e){console.error(e);toast('讀取失敗：'+e.message,5000);});return function(){r.off('value',h);};},
+    get:function(path){return db.ref(path).get().then(function(s){return s.val();});},
+    set:function(path,v){return db.ref(path).set(v);},
+    update:function(path,obj){return db.ref(path).update(obj);},
+    remove:function(path){return db.ref(path).remove();},
+    now:function(){return Date.now()+offset;},
+    presence:function(path){var c=db.ref('.info/connected'),r=db.ref(path);var h=c.on('value',function(s){if(!s.val())return;r.onDisconnect().update({on:false}).then(function(){return r.get();}).then(function(x){if(x.exists())r.update({on:true});});});return function(){c.off('value',h);};},
+    offDisc:function(path){db.ref(path).onDisconnect().cancel();},
+    onConn:function(cb){db.ref('.info/connected').on('value',function(s){cb(!!s.val());});}
+  };
+}
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('無法載入 '+src));};document.head.appendChild(s);});}
+var DB=null;
+function initDB(){
+  if(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey){
+    var v='10.14.1',base='https://www.gstatic.com/firebasejs/'+v+'/';
+    return loadScript(base+'firebase-app-compat.js').then(function(){return loadScript(base+'firebase-database-compat.js');})
+      .then(function(){DB=makeFirebaseDB(FIREBASE_CONFIG);})
+      .catch(function(e){console.error(e);DB=makeLocalDB();toast('連不上 Firebase，暫時改用單機示範模式',5000);});
+  }
+  DB=makeLocalDB();return Promise.resolve();
+}
+function connBadge(){
+  var c=$('conn');if(MODE==='study')return;c.classList.remove('hidden');
+  if(DB.kind==='local'){c.textContent='🧪 單機示範模式';return;}
+  DB.onConn(function(ok){c.textContent=ok?'🟢 已連線':'🔴 連線中斷，重新連線中…';c.classList.toggle('off',!ok);});
+}
+
+/* ---------------- 首頁 ---------------- */
+function initHome(){
+  $('goHost').onclick=function(){show('setup');renderSetup();};
+  $('goJoin').onclick=function(){openJoin();};
+  $('goPractice').onclick=function(){if(STUDY_URL)location.href=STUDY_URL+'?bank='+BANK_ID;else openPractice();};
+  $('goEdit').onclick=function(){openEditor();};
+  loadBankList();
+  document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-back');if(t==='join')openJoin();else show(t);});});
+  if(DB.kind==='local'){
+    var n=$('demoNote');n.classList.remove('hidden');
+    n.innerHTML='';n.appendChild(el('b',{text:'🧪 目前是「單機示範模式」'}));
+    n.appendChild(el('div',{text:'還沒接上 Firebase，所以只能在「同一台電腦、同一個瀏覽器」開多個分頁試玩：一個分頁按「老師開房」，其他分頁按「學生加入」。接上 Firebase 後，全班平板就能一起連線。'}));
+  }
+  var hs=lsGet('isle-battle-host');
+  if(hs&&hs.code&&Date.now()-(hs.saved||0)<6*3600e3){
+    DB.get('rooms/'+hs.code+'/meta').then(function(m){
+      if(!m)return;var r=$('resumeBox');r.classList.remove('hidden');r.innerHTML='';
+      r.appendChild(el('div',{class:'row'},[el('span',{text:'🧑‍🏫 你剛剛開的房間 '+hs.code+' 還在，要回到那一場嗎？'}),el('span',{class:'spacer'}),
+        el('button',{class:'btn small primary',type:'button',text:'回到房間',onclick:function(){resumeHost(hs);}}),
+        el('button',{class:'btn small',type:'button',text:'不用了',onclick:function(){r.classList.add('hidden');lsSet('isle-battle-host',null);}})]));
+    });
+  }
+  var ss=ssGet('isle-battle-student');
+  if(ss&&ss.code&&ss.pid&&Date.now()-(ss.saved||0)<6*3600e3){
+    DB.get('rooms/'+ss.code+'/players/'+ss.pid).then(function(p){if(p){toast('自動回到房間 '+ss.code);startStudent(ss.code,ss.pid);}});
+  }
+  $('fsBtn').onclick=toggleFS;
+}
+function toggleFS(){
+  var d=document;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+  var r=d.documentElement,fn=r.requestFullscreen||r.webkitRequestFullscreen;
+  if(fn){try{var p=fn.call(r);if(p&&p.catch)p.catch(function(){toast('這個頁面不允許全螢幕，請按瀏覽器的 F11');});}catch(e){toast('請按瀏覽器的 F11 全螢幕');}}
+  else toast('請按瀏覽器的 F11 全螢幕');
+}
+
+/* ================= 老師端 ================= */
+var setup={units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5};
+function loadSetup(){setup=Object.assign({units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5},lsGet('isle-battle-setup'+bankSfx())||{});}loadSetup();
+function qOK(q){return q&&q.q&&q.o&&q.o.length===4&&q.o.every(function(o){return String(o).trim();});}
+/* 歷屆會考‧基測題：出處寫成「104會考 通過率0.43」或「95-1基測」，就會被認出來 */
+function examInfo(q){var s=(q&&q.s)||'',m=s.match(/(\d{2,3})(?:-\d)?(會考|基測|聯測)/);if(!m)return null;
+  var p=s.match(/通過率\s*(0?\.\d+|1(?:\.0+)?)/);return {y:m[0],p:p?parseFloat(p[1]):null};}
+function examLv(p){return p==null?0:p>=0.7?1:p>=0.5?2:3;}
+var XSTARS=['','★ 入門','★★ 進階','★★★ 魔王'];
+function xOK(q,x){if(!x||x==='all')return true;var e=examInfo(q);if(!e)return false;if(x==='exam')return true;return examLv(e.p)===+x.slice(1);}
+function hasExam(){return QUESTIONS.some(function(q){return examInfo(q);});}
+function xSeg(id,obj,hintId){var b=$(id);b.innerHTML='';var cnt=function(x){return QUESTIONS.filter(function(q){return xOK(q,x)&&qOK(q);}).length;};
+  ['all','exam','e1','e2','e3'].forEach(function(v){var n=v==='all'?0:cnt(v);if(v!=='all'&&v!=='exam'&&!n)return;
+    b.appendChild(el('button',{type:'button',class:(obj.x||'all')===v?'on':'',text:v==='all'?'全部題目':v==='exam'?'只出會考‧基測題（'+n+'）':XSTARS[+v.slice(1)]+'（'+n+'）',onclick:function(){obj.x=v;id==='segX'?renderSetup():renderPset();}}));});
+  $(hintId).textContent='難度依全國通過率分級：★ 入門 70% 以上答對、★★ 進階 50～70%、★★★ 魔王 50% 以下（103 年起的會考才有通過率）。';}
+function poolFor(units){return QUESTIONS.filter(function(q){return units[q.u]&&qOK(q)&&xOK(q,setup.x);});}
+function renderSetup(){
+  var box=$('isles');box.innerHTML='';
+  ISLANDS.forEach(function(I){
+    var keys=Object.keys(I.units);var allOn=keys.every(function(u){return setup.units[u];});var anyOn=keys.some(function(u){return setup.units[u];});
+    var card=el('div',{class:'isle'+(anyOn?' on':'')});
+    card.appendChild(el('div',{class:'isle-head',onclick:function(){keys.forEach(function(u){setup.units[u]=!allOn;});renderSetup();}},[
+      el('div',{class:'isle-emoji',text:I.emoji}),el('div',null,[el('div',{class:'isle-name',text:I.name}),el('div',{class:'isle-sub',text:I.title+'（點這裡整島全選）'})])]));
+    var us=el('div',{class:'units'});
+    keys.forEach(function(u){var n=QUESTIONS.filter(function(q){return q.u===u;}).length;
+      us.appendChild(el('button',{type:'button',class:'unit'+(setup.units[u]?' on':''),onclick:function(){setup.units[u]=!setup.units[u];renderSetup();}},[u+' '+I.units[u],el('b',{text:n+'題'})]));});
+    card.appendChild(us);box.appendChild(card);
+  });
+  seg('segG',['quiz','run'],'game',function(v){return v==='run'?'🏃 跑酷競速':'⚔️ 搶答對戰';});
+  var run=setup.game==='run';
+  $('gameHint').textContent=run?'每位同學用自己的速度作答：答對往前跑一步、連對 3 題衝刺多跑一步，答錯會絆倒 3 秒並看解析。大螢幕即時顯示全班賽道，先跑到終點的獲勝。':'全班同時看同一題，答得又快又對分數越高，每題公布答案和排行榜。';
+  ['cardN','cardT'].forEach(function(id){$(id).classList.toggle('hidden',run);});
+  ['cardGoal','cardDur'].forEach(function(id){$(id).classList.toggle('hidden',!run);});
+  seg('segGoal',[10,15,20,30],'goal',function(v){return v+' 步';});
+  seg('segDur',[3,5,8,10],'dur',function(v){return v+' 分鐘';});
+  seg('segN',[10,15,20,30],'n',function(v){return v+' 題';});
+  seg('segT',[10,20,30,45],'t',function(v){return v+' 秒';});
+  $('cardX').classList.toggle('hidden',!hasExam());if(hasExam())xSeg('segX',setup,'xHint');else setup.x='all';
+  seg('segM',['solo','team'],'mode',function(v){return v==='solo'?'👤 個人賽':'🚢 四隊對抗';});
+  $('modeHint').textContent=setup.mode==='team'?'學生加入時自動平均分到 4 艘船，隊伍分數＝隊員平均分。':'每個人自己拚排名。';
+  var pool=poolFor(setup.units).length;var cnt=Object.keys(setup.units).filter(function(u){return setup.units[u];}).length;
+  $('poolInfo').textContent=!cnt?'請先點選要考的單元':run?('已選 '+cnt+' 個單元，題庫共 '+pool+' 題；每位同學的出題順序都不一樣'+(pool<setup.goal*2?'（題目不多，可能會重複出現）':'')):('已選 '+cnt+' 個單元，題庫共 '+pool+' 題，這場抽 '+Math.min(pool,setup.n)+' 題（選項順序會打亂）');
+  $('createRoom').disabled=!pool;
+  lsSet('isle-battle-setup'+bankSfx(),setup);
+}
+function seg(id,vals,key,label){var b=$(id);b.innerHTML='';vals.forEach(function(v){b.appendChild(el('button',{type:'button',class:setup[key]===v?'on':'',text:label(v),onclick:function(){setup[key]=v;renderSetup();}}));});}
+$('selAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){setup.units[u]=true;});});renderSetup();};
+$('selNone').onclick=function(){setup.units={};renderSetup();};
+
+var H=null; // 老師端狀態
+var unsub=[];
+function clearSubs(){unsub.forEach(function(f){try{f();}catch(e){}});unsub=[];}
+function saveHost(){if(!H)return;lsSet('isle-battle-host',{code:H.code,qs:H.qs,idx:H.idx,phase:H.phase,setup:H.setup,stats:H.stats,prevRank:H.prevRank,saved:Date.now()});}
+function pickQuestions(){
+  var pool=shuffle(poolFor(setup.units));
+  // 盡量平均分配到各單元
+  var by={};pool.forEach(function(q){(by[q.u]=by[q.u]||[]).push(q);});
+  var keys=shuffle(Object.keys(by)),out=[];
+  while(out.length<setup.n&&keys.some(function(k){return by[k].length;})){keys.forEach(function(k){if(out.length<setup.n&&by[k].length)out.push(by[k].shift());});}
+  out=shuffle(out);
+  return out.map(function(q){var order=shuffle([0,1,2,3]);return {id:q.id,u:q.u,q:q.q,o:order.map(function(i){return q.o[i];}),a:order.indexOf(q.a),e:q.e,s:q.s};});
+}
+function newCode(tries){
+  tries=tries||0;var code=String(Math.floor(1000+Math.random()*9000));
+  return DB.get('rooms/'+code+'/meta').then(function(m){if(m&&tries<8)return newCode(tries+1);return code;});
+}
+$('createRoom').onclick=function(){
+  var btn=this;btn.disabled=true;
+  newCode().then(function(code){
+    var run=setup.game==='run';
+    H={code:code,qs:run?runQuestions():pickQuestions(),idx:-1,phase:'lobby',setup:JSON.parse(JSON.stringify(setup)),players:{},stats:[],prevRank:{}};
+    var room={meta:{createdAt:TS,mode:setup.mode,n:H.qs.length,t:setup.t,game:run?'run':'quiz'},state:{phase:'lobby',idx:-1,total:H.qs.length}};
+    if(run){room.meta.goal=setup.goal;room.meta.dur=setup.dur;room.qs=H.qs;}
+    return DB.set('rooms/'+code,room).then(function(){saveHost();enterLobby();});
+  }).catch(function(e){console.error(e);toast('建立房間失敗：'+e.message,6000);}).then(function(){btn.disabled=false;});
+};
+function resumeHost(hs){
+  H={code:hs.code,qs:hs.qs,idx:hs.idx,phase:hs.phase,setup:hs.setup,players:{},stats:hs.stats||[],prevRank:hs.prevRank||{}};setup=Object.assign(setup,hs.setup||{});
+  watchPlayers();
+  DB.get('rooms/'+H.code+'/state').then(function(st){
+    st=st||{phase:'lobby'};
+    if(st.phase==='lobby'){enterLobby();}
+    else if(st.phase==='run'){showRun();}
+    else if(st.phase==='q'){hostQuestion(st.idx,true);}
+    else if(st.phase==='reveal'){H.idx=st.idx;renderHQ(st.idx);showReveal(toArr(st.dist||[0,0,0,0]));}
+    else if(st.phase==='board'){H.idx=st.idx;showBoard();}
+    else{showEnd();}
+  });
+}
+function watchPlayers(){
+  clearSubs();
+  unsub.push(DB.on('rooms/'+H.code+'/players',function(p){H.players=p||{};if(H.phase==='lobby')renderLobbyPlayers();if(H.phase==='q')updateAnswered();if(H.phase==='run')renderRun();}));
+}
+function enterLobby(){
+  H.phase='lobby';watchPlayers();show('lobby');
+  $('roomCode').textContent=H.code;
+  $('lobbyTitle').textContent=isRun()?'🏃 跑酷競速｜'+(H.setup.mode==='team'?'🚢 四隊對抗':'👤 個人賽')+'｜答對 '+H.setup.goal+' 題到終點｜限時 '+H.setup.dur+' 分鐘':(H.setup.mode==='team'?'🚢 四隊對抗':'👤 個人賽')+'｜'+H.qs.length+' 題｜每題 '+H.setup.t+' 秒';
+  $('startGame').textContent=isRun()?'開始跑酷 ▶':'開始對戰 ▶';
+  var st=$('joinSteps');st.innerHTML='';
+  [JOIN_URL?'平板掃 QR Code，或打開老師給的網址':'平板打開這個網頁，按「學生加入」','輸入房間碼 '+H.code,'寫上座號＋名字，選角色，按「出發！」'].forEach(function(t){st.appendChild(el('li',{text:t}));});
+  var qr=$('qr');qr.innerHTML='';
+  if(JOIN_URL){
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(function(){qr.innerHTML='';new QRCode(qr,{text:JOIN_URL+(JOIN_URL.indexOf('?')<0?'?':'&')+'join='+H.code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});}).catch(function(){});
+  }
+  renderLobbyPlayers();
+}
+function playerList(){return Object.keys(H.players).map(function(k){var p=H.players[k];return Object.assign({id:k},p);});}
+function renderLobbyPlayers(){
+  var ps=playerList().sort(function(a,b){return (a.j||0)-(b.j||0);});
+  $('pCount').textContent=ps.length;
+  var box=$('plist');box.innerHTML='';
+  function chip(p){return el('span',{class:'pchip'+(p.on===false?' off':''),title:'點一下請他離開',onclick:function(){if(confirmKick(p))DB.remove('rooms/'+H.code+'/players/'+p.id);}},[el('span',{class:'av',text:p.av||'🙂'}),p.n||'?']);}
+  if(H.setup.mode==='team'){
+    var tw=el('div',{class:'teams',style:'width:100%'});
+    TEAMS.forEach(function(T,i){var mem=ps.filter(function(p){return p.tm===i;});var d=el('div',{class:'team t'+i},[el('h4',{text:T.emoji+' '+T.name+'（'+mem.length+'）'})]);var pl=el('div',{class:'plist',style:'min-height:40px'});mem.forEach(function(p){pl.appendChild(chip(p));});d.appendChild(pl);tw.appendChild(d);});
+    box.appendChild(tw);
+  }else ps.forEach(function(p){box.appendChild(chip(p));});
+  if(!ps.length)box.appendChild(el('div',{class:'muted',style:'padding:30px 0;width:100%;text-align:center;font-size:18px',text:'等待第一位同學上船… ⛵'}));
+  $('startGame').disabled=!ps.length;
+  $('lobbyInfo').textContent=ps.length?'人到齊了就按開始':'';
+}
+function confirmKick(p){return window.confirm('要請「'+(p.n||'')+'」離開房間嗎？');}
+$('cancelRoom').onclick=function(){if(!window.confirm('確定要關閉房間嗎？'))return;closeRoom();};
+function closeRoom(){stopCountdown();var c=H&&H.code;clearSubs();if(H&&H.ansUnsub)H.ansUnsub();stopTimer();H=null;lsSet('isle-battle-host',null);if(c)DB.remove('rooms/'+c);show('home');}
+$('startGame').onclick=function(){if(isRun()){startRun();return;}H.stats=[];hostQuestion(0);};
+
+/* --- 出題 --- */
+var timerId=null;
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function renderHQ(i){
+  var q=H.qs[i],I=unitIsle[q.u];
+  show('hq');
+  $('hqNum').textContent='第 '+(i+1)+' / '+H.qs.length+' 題';
+  $('hqIsle').textContent=I.emoji+' '+I.name+'｜'+q.u+' '+I.units[q.u];
+  $('hqText').textContent=q.q;
+  var box=$('hqAns');box.innerHTML='';
+  q.o.forEach(function(o,k){box.appendChild(el('div',{class:'ans a'+k,id:'hqa'+k},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+  $('hqBars').classList.add('hidden');$('hqExplain').classList.add('hidden');
+  fitHQ();
+}
+function fitHQ(){
+  var sc=$('sc-hq');if(sc.classList.contains('hidden'))return;var k=1;sc.style.setProperty('--k',k);
+  var over=function(){var r=sc.lastElementChild.getBoundingClientRect();return r.bottom+window.scrollY>window.innerHeight-8;};
+  while(over()&&k>0.56){k=Math.round((k-0.04)*100)/100;sc.style.setProperty('--k',k);}
+}
+window.addEventListener('resize',function(){clearTimeout(fitHQ.t);fitHQ.t=setTimeout(fitHQ,150);});
+function hostQuestion(i,resume){
+  stopTimer();H.idx=i;H.phase='q';H.answers={};H.revealed=false;
+  var q=H.qs[i];
+  renderHQ(i);
+  $('hqSkip').classList.remove('hidden');$('hqToBoard').classList.add('hidden');$('hqNext').classList.add('hidden');
+  $('hqTimer').classList.remove('hidden');
+  var p=resume?Promise.resolve():DB.set('rooms/'+H.code+'/state',{phase:'q',idx:i,total:H.qs.length,startAt:TS,dur:H.setup.t,q:{t:q.q,o:q.o,u:q.u}});
+  p.then(function(){saveHost();return DB.get('rooms/'+H.code+'/state/startAt');}).then(function(sa){
+    H.startAt=sa||DB.now();
+    if(H.ansUnsub)H.ansUnsub();
+    H.ansUnsub=DB.on('rooms/'+H.code+'/ans/'+i,function(a){H.answers=a||{};updateAnswered();});
+    tick();timerId=setInterval(tick,250);
+  });
+}
+function activePlayers(){return playerList().filter(function(p){return p.on!==false;});}
+function updateAnswered(){
+  if(H.phase!=='q'||!H.answers)return;
+  var ap=activePlayers(),n=Object.keys(H.answers||{}).filter(function(k){return H.players[k];}).length;
+  $('hqAnswered').textContent='已作答 '+n+'/'+ap.length;
+  if(ap.length&&ap.every(function(p){return H.answers[p.id];})&&!H.revealed){setTimeout(function(){if(H&&H.phase==='q'&&!H.revealed)hostReveal();},600);}
+}
+function tick(){
+  if(!H||H.phase!=='q')return stopTimer();
+  var dur=H.setup.t*1000,left=Math.max(0,H.startAt+dur-DB.now());
+  $('hqSec').textContent=Math.ceil(left/1000);$('hqTimer').style.setProperty('--p',left/dur);
+  if(left<=0&&!H.revealed){stopTimer();setTimeout(function(){if(H&&H.phase==='q'&&!H.revealed)hostReveal();},700);}
+}
+$('hqSkip').onclick=function(){if(H&&H.phase==='q'&&!H.revealed)hostReveal();};
+
+/* --- 揭曉與計分 --- */
+function hostReveal(){
+  stopTimer();H.revealed=true;H.phase='reveal';if(H.ansUnsub){H.ansUnsub();H.ansUnsub=null;}
+  var i=H.idx,q=H.qs[i],code=H.code;
+  return DB.get('rooms/'+code+'/ans/'+i).then(function(ans){
+    ans=ans||{};var dur=H.setup.t*1000,dist=[0,0,0,0],upd={},results=[];
+    var ps=playerList();
+    var pre=ps.slice().sort(function(a,b){return (b.sc||0)-(a.sc||0);});H.prevPos={};H.prevSc={};H.lastPts={};
+    pre.forEach(function(p,k){H.prevPos[p.id]=k;H.prevSc[p.id]=p.sc||0;});
+    ps.forEach(function(p){
+      var a=ans[p.id],ok=false,pts=0;
+      if(a&&typeof a.c==='number'){dist[a.c]=(dist[a.c]||0)+1;
+        if(a.c===q.a){ok=true;var dt=Math.max(0,Math.min(dur,(a.t||H.startAt+dur)-H.startAt));var streak=(p.st||0)+1;pts=Math.round(1000-500*dt/dur)+Math.min(streak-1,5)*100;}}
+      var sc=(p.sc||0)+pts,st=ok?(p.st||0)+1:0,okc=(p.ok||0)+(ok?1:0);
+      p.sc=sc;p.st=st;p.ok=okc;
+      results.push({p:p,ok:ok,pts:pts,answered:!!a,c:a?a.c:-1});H.lastPts[p.id]=pts;
+    });
+    var ranked=ps.slice().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
+    var rankOf={};ranked.forEach(function(p,k){rankOf[p.id]=(k&&(ranked[k-1].sc||0)===(p.sc||0))?rankOf[ranked[k-1].id]:k+1;});
+    results.forEach(function(r){var b='players/'+r.p.id+'/';upd[b+'sc']=r.p.sc;upd[b+'st']=r.p.st;upd[b+'ok']=r.p.ok;var rk=rankOf[r.p.id],ab=null;for(var j=ranked.length-1;j>=0;j--){if((ranked[j].sc||0)>(r.p.sc||0)){ab=ranked[j];break;}}
+      var pr=(H.prevPos[r.p.id]!=null&&i>0)?H.prevPos[r.p.id]+1:0;
+      upd[b+'last']={i:i,ok:r.ok,pts:r.pts,c:r.c,rk:rk,n:ps.length,pr:pr,gap:ab?(ab.sc||0)-(r.p.sc||0):0,ab:ab?ab.n:'',abr:ab?rankOf[ab.id]:0};});
+    var answered=results.filter(function(r){return r.answered;}).length,right=results.filter(function(r){return r.ok;}).length;
+    H.stats[i]={id:q.id,u:q.u,q:q.q,a:q.o[q.a],right:right,answered:answered,players:ps.length};
+    upd['state']={phase:'reveal',idx:i,total:H.qs.length,ans:q.a,dist:dist,q:{t:q.q,o:q.o,u:q.u},e:q.e};
+    H.lastRanked=ranked;
+    return DB.update('rooms/'+code,upd).then(function(){saveHost();showReveal(dist);});
+  }).catch(function(e){console.error(e);toast('揭曉失敗：'+e.message,5000);H.revealed=false;H.phase='q';});
+}
+function showReveal(dist){
+  var i=H.idx,q=H.qs[i];H.phase='reveal';
+  $('hqSkip').classList.add('hidden');$('hqTimer').classList.add('hidden');
+  $('hqToBoard').classList.remove('hidden');$('hqNext').classList.remove('hidden');
+  $('hqNext').textContent=i+1<H.qs.length?'下一題 ▶':'看最終結果 🏁';
+  var total=dist.reduce(function(a,b){return a+b;},0);
+  q.o.forEach(function(o,k){var a=$('hqa'+k);a.classList.toggle('right',k===q.a);a.classList.toggle('dim',k!==q.a);
+    var c=a.querySelector('.cnt');if(!c){c=el('span',{class:'cnt'});a.appendChild(c);}c.textContent=(k===q.a?'✔ ':'')+(dist[k]||0)+' 人';});
+  var ex=$('hqExplain');ex.classList.remove('hidden');ex.innerHTML='';
+  var pct=total?Math.round(100*(dist[q.a]||0)/Math.max(1,Object.keys(H.players).length)):0;
+  var xi=examInfo(q);
+  ex.appendChild(el('div',null,[el('b',{text:'✔ 正解：'+SHAPES[q.a]+' '+q.o[q.a]+'　'}),el('span',{class:'pill',text:'全班答對率 '+pct+'%'}),xi&&xi.p!=null?el('span',{class:'pill',style:'margin-left:6px',text:'🏆 全國 '+Math.round(xi.p*100)+'%'}):null]));
+  ex.appendChild(el('div',{text:'💡 '+q.e}));
+  ex.appendChild(el('div',{class:'src',text:'出處：'+q.s}));
+  fitHQ();
+}
+$('hqToBoard').onclick=function(){DB.update('rooms/'+H.code+'/state',{phase:'board'});showBoard();};
+$('hqNext').onclick=function(){nextStep();};
+$('hbNext').onclick=function(){nextStep();};
+function nextStep(){if(H.idx+1<H.qs.length)hostQuestion(H.idx+1);else{DB.update('rooms/'+H.code+'/state',{phase:'end'});showEnd();}}
+
+function teamScores(ps,f){
+  f=f||'sc';return TEAMS.map(function(T,i){var m=ps.filter(function(p){return p.tm===i;});var avg=m.length?Math.round(m.reduce(function(s,p){return s+(p[f]||0);},0)/m.length*(f==='sc'?1:10))/(f==='sc'?1:10):0;return {i:i,T:T,n:m.length,avg:avg};}).filter(function(t){return t.n;});
+}
+function renderTeams(box,ps){
+  box.innerHTML='';if(H.setup.mode!=='team')return;
+  var ts=teamScores(ps).sort(function(a,b){return b.avg-a.avg;});var mx=Math.max.apply(null,ts.map(function(t){return t.avg;}).concat([1]));
+  if(isRun()){var g=H.setup.goal,rs=teamScores(ps,'d').sort(function(a,b){return b.avg-a.avg;});box.appendChild(el('h3',{text:'🚢 隊伍平均步數'}));
+    rs.forEach(function(t){box.appendChild(el('div',{class:'tbar'},[el('span',{style:'width:110px',text:t.T.emoji+' '+t.T.name}),el('div',{class:'fill a'+t.i,style:'width:'+Math.max(4,70*t.avg/g)+'%'}),el('span',{text:t.avg+' 步（'+t.n+'人）'})]));});return;}
+  box.appendChild(el('h3',{text:'🚢 隊伍平均分'}));
+  ts.forEach(function(t){box.appendChild(el('div',{class:'tbar'},[el('span',{style:'width:110px',text:t.T.emoji+' '+t.T.name}),el('div',{class:'fill a'+t.i,style:'width:'+Math.max(4,70*t.avg/mx)+'%'}),el('span',{text:t.avg+' 分（'+t.n+'人）'})]));});
+}
+function showBoard(){
+  H.phase='board';show('hb');saveHost();
+  var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
+  $('hbTitle').textContent='🏆 第 '+(H.idx+1)+' 題後排行榜';
+  var box=$('hbList');box.innerHTML='';
+  var pp=H.prevPos||{},psc=H.prevSc||{},pts=H.lastPts||{},first=H.idx===0,rows=[];
+  ps.slice(0,5).forEach(function(p,k){
+    var was=pp[p.id],mvT='',mvC='';
+    if(!first&&was!=null&&was!==k){mvT=was>k?'▲ '+(was-k):'▼ '+(k-was);mvC=was>k?'up':'down';}
+    var gain=pts[p.id]||0,old=psc[p.id]!=null?psc[p.id]:(p.sc||0)-gain;
+    var scEl=el('span',{class:'sc',text:old+' 分'});
+    var row=el('div',{class:'brow'},[el('span',{class:'rk',text:['🥇','🥈','🥉','4','5'][k]}),el('span',{class:'av',text:p.av}),el('span',{class:'nm',text:p.n}),
+      mvT?el('span',{class:'mv '+mvC,text:mvT}):null,(p.st||0)>=3?el('span',{class:'fire',text:'🔥 連對 '+p.st}):null,
+      el('span',{class:'pts'+(gain?'':' zero'),text:'+'+gain}),scEl]);
+    box.appendChild(row);rows.push({row:row,from:was==null?5:Math.min(was,5),to:k,sc:scEl,old:old,now:p.sc||0});
+  });
+  if(!ps.length)box.appendChild(el('div',{class:'card',text:'沒有玩家'}));
+  var pitch=rows.length>1?rows[1].row.offsetTop-rows[0].row.offsetTop:(rows[0]?rows[0].row.offsetHeight+10:0);
+  rows.forEach(function(r){var d=(r.from-r.to)*pitch;r.row.style.transform='translateY('+d+'px)';if(r.from>=5)r.row.style.opacity='0';});
+  void box.offsetHeight;
+  setTimeout(function(){
+    rows.forEach(function(r,k){r.row.classList.add('anim');r.row.style.transform='';r.row.style.opacity='';r.row.classList.add('show');
+      var t0=performance.now(),dur=900;(function step(t){var x=Math.min(1,(t-t0)/dur);r.sc.textContent=Math.round(r.old+(r.now-r.old)*(1-Math.pow(1-x,3)))+' 分';if(x<1)requestAnimationFrame(step);})(t0);});
+  },500);
+  H.prevRank={};ps.forEach(function(p,k){H.prevRank[p.id]=k+1;});
+  renderTeams($('hbTeams'),ps);
+  $('hbNext').textContent=H.idx+1<H.qs.length?'下一題 ▶':'看最終結果 🏁';
+}
+function showEnd(){
+  H.phase='end';stopTimer();show('he');saveHost();
+  var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
+  var run=isRun(),goal=H.setup.goal;if(run)ps=runRank(ps);
+  $('heTitle').textContent=run?'🏁 跑酷結束！冠軍出爐':'🎉 對戰結束！冠軍出爐';
+  var pod=$('podium');pod.innerHTML='';
+  [1,0,2].forEach(function(k){var p=ps[k];if(!p)return;pod.appendChild(el('div',{class:'pod p'+(k+1)},[el('div',{class:'av',text:p.av,style:'animation-delay:'+(k===0?1.2:k===1?.6:0)+'s'}),el('div',{class:'nm',text:p.n}),el('div',{style:'font-weight:800',text:run?runLabel(p,goal):(p.sc||0)+' 分'}),el('div',{class:'blk',text:String(k+1)})]));});
+  renderTeams($('heTeams'),ps);
+  var rl=$('heRank');rl.innerHTML='';
+  ps.forEach(function(p,k){rl.appendChild(el('div',null,[el('span',{text:(k+1)+'.'}),el('span',{text:p.av+' '+p.n+(H.setup.mode==='team'&&TEAMS[p.tm]?' '+TEAMS[p.tm].emoji:'')}),el('span',{class:'muted',text:run?'答對 '+(p.ok||0)+'｜答錯 '+(p.wr||0):'答對 '+(p.ok||0)+'/'+H.qs.length}),el('span',{text:run?runLabel(p,goal):(p.sc||0)+' 分'})]));});
+  var wk=$('heWeak');wk.innerHTML='';
+  var st=(H.stats||[]).map(function(s,i){return s&&Object.assign({i:i,pct:s.players?Math.round(100*s.right/s.players):0},s);}).filter(Boolean).sort(function(a,b){return a.pct-b.pct;});
+  st.slice(0,6).forEach(function(s){wk.appendChild(el('div',{class:'stat-row'},[el('span',{class:'pct',style:'color:'+(s.pct<50?'var(--bad)':'var(--good)'),text:s.pct+'%'}),el('span',null,[el('b',{text:'['+s.u+'] '}),s.q,el('div',{class:'muted',text:'正解：'+s.a})])]));});
+  if(!st.length)wk.appendChild(el('div',{class:'muted',text:'沒有作答紀錄'}));
+  if(ps[0])setTimeout(confetti,900);
+}
+$('heCsv').onclick=function(){
+  var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
+  var rows=[['名次','名字','隊伍','總分','答對題數','總題數']];
+  if(isRun()){ps=runRank(ps);rows=[['名次','名字','隊伍','跑了幾步','終點步數','完賽','答對題數','答錯題數','分數']];
+    ps.forEach(function(p,k){rows.push([k+1,p.n,H.setup.mode==='team'&&TEAMS[p.tm]?TEAMS[p.tm].name:'',Math.min(p.d||0,H.setup.goal),H.setup.goal,(p.d||0)>=H.setup.goal?'是':'',p.ok||0,p.wr||0,p.sc||0]);});}
+  else ps.forEach(function(p,k){rows.push([k+1,p.n,H.setup.mode==='team'&&TEAMS[p.tm]?TEAMS[p.tm].name:'',p.sc||0,p.ok||0,H.qs.length]);});
+  rows.push([]);rows.push(['題號','單元','題目','正解','答對人數','玩家人數','答對率']);
+  (H.stats||[]).forEach(function(s,i){if(s)rows.push([i+1,s.u,s.q,s.a,s.right,s.players,(s.players?Math.round(100*s.right/s.players):0)+'%']);});
+  var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
+  var d=new Date(),name='對戰成績_房間'+H.code+'_'+d.getFullYear()+(d.getMonth()+1+'').padStart(2,'0')+(d.getDate()+'').padStart(2,'0')+'.csv';
+  var a=el('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:name});document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);
+};
+$('heAgain').onclick=function(){
+  if(!window.confirm('用同一批同學、重新抽題再來一場？（分數會歸零）'))return;
+  var upd={},ps=playerList();ps.forEach(function(p){upd['players/'+p.id+'/sc']=0;upd['players/'+p.id+'/st']=0;upd['players/'+p.id+'/ok']=0;upd['players/'+p.id+'/last']=null;
+    if(isRun())['d','k','wr','fin','h'].forEach(function(f){upd['players/'+p.id+'/'+f]=null;});});
+  H.qs=isRun()?runQuestions():pickQuestions();if(isRun())upd['qs']=H.qs;H.stats=[];H.prevRank={};H.idx=-1;
+  upd['ans']=null;upd['state']={phase:'lobby',idx:-1,total:H.qs.length};upd['meta/n']=H.qs.length;
+  DB.update('rooms/'+H.code,upd).then(function(){saveHost();enterLobby();});
+};
+$('heClose').onclick=function(){if(window.confirm('結束並清除房間？（記得先下載成績）'))closeRoom();};
+
+function confetti(){
+  var cv=el('canvas',{style:'position:fixed;inset:0;pointer-events:none;z-index:50'});document.body.appendChild(cv);
+  var W=cv.width=innerWidth,Hh=cv.height=innerHeight,ctx=cv.getContext('2d'),cols=['#e2463f','#2f6fd6','#e6a21a','#2f9e5b','#fff'];
+  var ps=[];for(var i=0;i<160;i++)ps.push({x:Math.random()*W,y:-20-Math.random()*Hh*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:4+Math.random()*5,c:cols[i%5],a:Math.random()*6});
+  var t0=performance.now();(function f(t){ctx.clearRect(0,0,W,Hh);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.a+=.1;ctx.fillStyle=p.c;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore();});if(t-t0<4500)requestAnimationFrame(f);else cv.remove();})(t0);
+}
+
+/* ================= 跑酷競速 ================= */
+/* 每位同學用自己的速度作答：答對往前跑一步（連對 3 題衝刺 2 步），答錯絆倒 3 秒並看解析。
+   老師的大螢幕顯示整班賽道；最先跑到終點、或時間到時跑最遠的獲勝。 */
+var RUN_OBS=['🪨','🌵','🪵','🦀','🌊','🥥','🧱','🐚'];
+function isRun(){return !!(H&&H.setup&&H.setup.game==='run');}
+function runQuestions(){
+  return shuffle(poolFor(setup.units)).slice(0,120).map(function(q){var order=shuffle([0,1,2,3]);return {id:q.id,u:q.u,q:q.q,o:order.map(function(i){return q.o[i];}),a:order.indexOf(q.a),e:q.e||'',s:q.s||''};});
+}
+function runScore(d,goal,leftSec){return d*100+(d>=goal?Math.max(0,Math.round(leftSec)):0);}
+function runRank(ps){return ps.slice().sort(function(a,b){return (b.sc||0)-(a.sc||0)||(b.ok||0)-(a.ok||0)||(a.wr||0)-(b.wr||0);});}
+function runLabel(p,goal){return (p.d||0)>=goal?'🏁 完賽':'跑了 '+(p.d||0)+'/'+goal+' 步';}
+function fmtClock(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function bump(e,cls){e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);clearTimeout(e['_'+cls]);e['_'+cls]=setTimeout(function(){e.classList.remove(cls);},800);}
+function runLeft(frac,pad){return 'calc('+pad+' + (100% - '+pad+' * 2.6) * '+frac+')';}
+function countdown(go){
+  var c=$('rCount');clearInterval(countdown.t);
+  var f=function(){var left=go-DB.now();
+    if(left>0){c.classList.remove('hidden','go');c.textContent=Math.ceil(left/1000);}
+    else if(left>-900){c.classList.remove('hidden');c.classList.add('go');c.textContent='起跑！';}
+    else{c.classList.add('hidden');clearInterval(countdown.t);}};
+  f();countdown.t=setInterval(f,100);
+}
+function stopCountdown(){clearInterval(countdown.t);$('rCount').classList.add('hidden');}
+
+/* --- 老師端：賽道 --- */
+function startRun(){
+  H.stats=[];
+  DB.set('rooms/'+H.code+'/state',{phase:'run',game:'run',startAt:TS,cd:3,dur:H.setup.dur*60,goal:H.setup.goal,total:H.qs.length})
+    .then(function(){showRun();}).catch(function(e){console.error(e);toast('開始失敗：'+e.message,5000);});
+}
+function showRun(){
+  H.phase='run';H.ending=false;H.laneIds=null;H.lanes={};show('hr');
+  var s=H.setup;
+  $('hrInfo').textContent='🏃 跑酷競速｜答對 '+s.goal+' 題到終點'+(s.mode==='team'?'｜🚢 四隊對抗':'');
+  DB.get('rooms/'+H.code+'/state').then(function(st){
+    H.go=((st&&st.startAt)||DB.now())+((st&&st.cd)||3)*1000;H.endAt=H.go+s.dur*60000;saveHost();
+    if(DB.now()<H.go+900)countdown(H.go);
+    renderRun();stopTimer();timerId=setInterval(runTick,250);runTick();
+  });
+}
+function runTick(){
+  if(!H||H.phase!=='run')return stopTimer();
+  var now=DB.now(),left=now<H.go?H.setup.dur*60000:H.endAt-now,c=$('hrClock');
+  c.textContent='⏱ '+fmtClock(left);c.classList.toggle('low',now>=H.go&&left<=30000);
+  if(now>=H.endAt)endRun();
+}
+function layoutRun(){
+  var tr=$('hrTrack');if(!tr||$('sc-hr').classList.contains('hidden'))return;
+  var n=Math.max(1,tr.children.length),cols=n>14&&innerWidth>=1000?2:1,rows=Math.ceil(n/cols);
+  var avail=innerHeight-tr.getBoundingClientRect().top-16;
+  var lh=Math.max(26,Math.min(72,Math.floor((avail-(rows-1)*4)/rows)));
+  tr.style.setProperty('--lh',lh+'px');
+  tr.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+  tr.style.gridTemplateRows='repeat('+rows+',var(--lh))';tr.style.gridAutoFlow='column';
+}
+window.addEventListener('resize',function(){clearTimeout(layoutRun.t);layoutRun.t=setTimeout(layoutRun,150);});
+function renderRun(){
+  if(!H||H.phase!=='run')return;
+  var goal=H.setup.goal,team=H.setup.mode==='team';
+  var ps=playerList().sort(function(a,b){return (a.tm||0)-(b.tm||0)||(a.j||0)-(b.j||0);});
+  if(!team)ps.sort(function(a,b){return (a.j||0)-(b.j||0);});
+  var tr=$('hrTrack'),ids=ps.map(function(p){return p.id;}).join();
+  if(H.laneIds!==ids){
+    H.laneIds=ids;H.lanes={};tr.innerHTML='';
+    ps.forEach(function(p){
+      var rk=el('span',{class:'rk'}),rn=el('span',{class:'rn',text:p.av||'🙂'}),obs=[],way=el('div',{class:'rway'});
+      for(var i=0;i<goal;i++){var o=el('span',{class:'ob',text:RUN_OBS[(i*5+3)%RUN_OBS.length]});o.style.left=runLeft((i+.5)/goal,'1.1em');obs.push(o);way.appendChild(o);}
+      way.appendChild(el('span',{class:'fl',text:'🏁'}));way.appendChild(rn);
+      var row=el('div',{class:'rlane'},[el('div',{class:'lb'},[rk,team&&TEAMS[p.tm]?el('span',{class:'tmk a'+p.tm}):null,el('span',{class:'nm',text:p.n||'?'})]),way]);
+      H.lanes[p.id]={row:row,rk:rk,rn:rn,obs:obs,d:null,wr:null};tr.appendChild(row);
+    });
+    if(!ps.length)tr.appendChild(el('div',{class:'card',text:'還沒有同學加入'}));
+    var relayout=true;
+  }
+  var rank={};runRank(ps).forEach(function(p,i){rank[p.id]=i+1;});
+  var fin=0;
+  ps.forEach(function(p){
+    var L=H.lanes[p.id];if(!L)return;var d=Math.min(goal,p.d||0),wr=p.wr||0;
+    if(L.d!==d){if(L.d!=null&&d>L.d)bump(L.rn,'hop');L.d=d;L.rn.style.left=runLeft(d/goal,'1.1em');L.obs.forEach(function(o,i){o.classList.toggle('past',i<d);});}
+    if(L.wr!==wr){if(L.wr!=null&&wr>L.wr){bump(L.rn,'trip');var bz=el('span',{class:'bz',text:'💫'});L.rn.appendChild(bz);setTimeout(function(){bz.remove();},900);}L.wr=wr;}
+    var done=d>=goal;if(done)fin++;L.row.classList.toggle('done',done);
+    L.rk.textContent=rank[p.id]<=3&&(p.sc||0)>0?['🥇','🥈','🥉'][rank[p.id]-1]:rank[p.id];
+    L.row.style.opacity=p.on===false?.45:'';
+  });
+  $('hrFin').textContent='🏁 完賽 '+fin+'/'+ps.length;
+  var tb=$('hrTeams');tb.innerHTML='';
+  if(team)teamScores(ps,'d').forEach(function(t){tb.appendChild(el('div',{class:'rteam t'+t.i},[el('span',{text:t.T.emoji+' '+t.T.name}),
+    el('span',{class:'tw'},[el('i',{class:'a'+t.i,style:'width:'+Math.min(100,100*t.avg/goal)+'%'})]),el('span',{text:t.avg+' 步'})]));});
+  if(relayout)layoutRun();
+  if(ps.length&&fin===ps.length&&DB.now()>H.go)setTimeout(function(){if(H&&H.phase==='run')endRun();},1500);
+}
+$('hrEnd').onclick=function(){if(window.confirm('現在結束比賽並公布名次？'))endRun();};
+function endRun(){
+  if(!H||H.phase!=='run'||H.ending)return;H.ending=true;stopTimer();
+  var code=H.code;
+  DB.get('rooms/'+code+'/players').then(function(pl){
+    H.players=pl||{};var ps=runRank(playerList()),upd={};
+    ps.forEach(function(p,k){upd['players/'+p.id+'/last']={i:-1,rk:k+1,n:ps.length};});
+    H.stats=H.qs.map(function(q,qi){var right=0,n=0;ps.forEach(function(p){var h=p.h&&p.h[qi];if(h!=null){n++;if(+h===1)right++;}});
+      return n?{id:q.id,u:q.u,q:q.q,a:q.o[q.a],right:right,answered:n,players:n}:null;});
+    upd['state']={phase:'end',game:'run',total:H.qs.length,goal:H.setup.goal};
+    return DB.update('rooms/'+code,upd);
+  }).then(function(){stopCountdown();showEnd();}).catch(function(e){console.error(e);H.ending=false;toast('結束失敗：'+e.message,5000);});
+}
+
+/* --- 學生端：自己的賽道 --- */
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function seeded(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function runCur(){
+  var R=S.R,n=R.qs.length,loop=Math.floor(R.k/n);
+  if(!R.order||R.loop!==loop){var rnd=seeded(hashStr(S.pid+':'+loop)),a=[];for(var i=0;i<n;i++)a.push(i);
+    for(var j=n-1;j>0;j--){var x=Math.floor(rnd()*(j+1)),t=a[j];a[j]=a[x];a[x]=t;}R.order=a;R.loop=loop;}
+  return R.order[R.k%n];
+}
+function runStudent(){
+  var st=S.st,me=S.me,key='run@'+st.startAt;
+  if(S.runKey!==key){
+    S.runKey=key;var go=st.startAt+(st.cd||3)*1000;
+    S.R={goal:st.goal,go:go,end:go+st.dur*1000,dur:st.dur,d:me.d||0,k:me.k||0,ok:me.ok||0,wr:me.wr||0,st:me.st||0,fin:!!me.fin,h:{},qs:null,started:false,over:false,busy:false};
+    if(me.h)Object.keys(me.h).forEach(function(k){if(me.h[k]!=null)S.R.h[k]=me.h[k];});
+    sview('run');$('rrQ').classList.add('hidden');$('rrFb').classList.add('hidden');
+    $('mtRun').textContent=me.av||'🙂';$('mtRun').style.left=runLeft(Math.min(1,S.R.d/S.R.goal),'24px');
+    if(DB.now()<go+900)countdown(go);
+    DB.get('rooms/'+S.code+'/qs').then(function(qs){if(!S||!S.R)return;S.R.qs=toArr(qs).filter(Boolean);S.R.started=false;runClock();});
+    if(S.runSub)S.runSub();S.runSub=DB.on('rooms/'+S.code+'/players',function(pl){if(S){S.allP=pl||{};runHead();}});unsub.push(S.runSub);
+    stopSTimer();S.qTimer=setInterval(runClock,250);
+  }
+  runHead();
+}
+function runHead(){
+  if(!S||!S.R)return;var R=S.R,all=S.allP||{},ps=[];
+  Object.keys(all).forEach(function(k){ps.push(k===S.pid?{id:k,sc:R.fin&&all[k].sc?all[k].sc:runScore(R.d,R.goal,0),ok:R.ok,wr:R.wr}:Object.assign({id:k},all[k]));});
+  var rk=runRank(ps).map(function(p){return p.id;}).indexOf(S.pid)+1;
+  $('rrRank').textContent=rk>0?(R.fin?'🏁 第 '+rk+' 名':'第 '+rk+' / '+ps.length+' 名'):'第 - 名';
+  $('rrStep').textContent='👣 '+R.d+' / '+R.goal+' 步';
+  $('mtRun').style.left=runLeft(Math.min(1,R.d/R.goal),'24px');
+  R.rank=rk;
+}
+function runClock(){
+  if(!S||!S.R){stopSTimer();return;}var R=S.R,now=DB.now();
+  $('rrTime').textContent='⏱ '+fmtClock(now<R.go?R.dur*1000:R.end-now);
+  if(!R.qs)return;
+  if(now>=R.end){if(!R.over)runTimeUp();return;}
+  if(!R.started&&now>=R.go){R.started=true;runNext();}
+}
+function runNext(){
+  var R=S&&S.R;if(!R||!R.qs)return;
+  $('rrFb').classList.add('hidden');
+  if(R.fin)return runFinished();
+  if(DB.now()>=R.end)return runTimeUp();
+  if(!R.qs.length){$('rrQ').classList.add('hidden');return;}
+  var qi=runCur(),q=R.qs[qi];R.qi=qi;R.busy=false;
+  $('rrQ').classList.remove('hidden');$('rqText').textContent=q.q;
+  var box=$('rqBtns');box.innerHTML='';
+  toArr(q.o).forEach(function(o,k){box.appendChild(el('button',{type:'button',class:'sbtn a'+k,onclick:function(){runAnswer(k);}},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+}
+function runAnswer(k){
+  var R=S&&S.R;if(!R||R.busy||R.fin||R.over||!R.started)return;var now=DB.now();
+  if(now>=R.end)return runTimeUp();
+  R.busy=true;var qi=R.qi,q=R.qs[qi],ok=k===q.a,upd={},step=0;
+  if(R.h[qi]==null){R.h[qi]=ok?1:0;upd['h/'+qi]=ok?1:0;}
+  R.k++;
+  if(ok){R.st++;R.ok++;step=R.st%3===0?2:1;R.d=Math.min(R.goal,R.d+step);}else{R.st=0;R.wr++;}
+  if(R.d>=R.goal&&!R.fin){R.fin=true;upd.fin=TS;}
+  upd.d=R.d;upd.k=R.k;upd.ok=R.ok;upd.wr=R.wr;upd.st=R.st;upd.sc=runScore(R.d,R.goal,(R.end-now)/1000);
+  DB.update('rooms/'+S.code+'/players/'+S.pid,upd).catch(function(e){console.error(e);toast('送出失敗，網路不穩，請稍等');});
+  if(navigator.vibrate)try{navigator.vibrate(ok?25:[30,40,30]);}catch(e){}
+  runHead();bump($('mtRun'),ok?'hop':'trip');
+  $('rrQ').classList.add('hidden');
+  var fb=$('rrFb');fb.innerHTML='';fb.classList.remove('hidden');
+  if(ok){
+    fb.className='rfb ok';fb.appendChild(el('div',{class:'t',text:step===2?'🔥 連對衝刺！+2 步':'✔ 跳過障礙！+1 步'}));
+    if(R.st>=2&&step!==2)fb.appendChild(el('div',{class:'x',text:'再答對 '+(3-R.st%3)+' 題就能衝刺'}));
+    setTimeout(function(){if(S&&S.R===R)runNext();},R.fin?400:800);
+  }else{
+    fb.className='rfb no';
+    fb.appendChild(el('div',{class:'t',text:'💥 絆倒了！'}));
+    fb.appendChild(el('div',{class:'x',text:'正解：'+SHAPES[q.a]+' '+toArr(q.o)[q.a]}));
+    fb.appendChild(el('div',{class:'e'},[el('b',{text:q.q}),q.e?el('div',{text:'💡 '+q.e}):null]));
+    var b=el('button',{class:'btn primary',type:'button',disabled:'disabled',onclick:function(){runNext();}});fb.appendChild(b);
+    var n=3;var f=function(){if(!S||S.R!==R)return;if(n>0){b.textContent='爬起來中… '+n;n--;setTimeout(f,1000);}else{b.disabled=false;b.textContent='繼續跑 ▶';}};f();
+  }
+}
+function runFinished(){
+  var R=S.R;$('rrQ').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';
+  fb.appendChild(el('div',{class:'t',text:'🏁 抵達終點！'}));
+  fb.appendChild(el('div',{class:'x',text:'答對 '+R.ok+' 題、答錯 '+R.wr+' 題｜看大螢幕，等其他同學跑完'}));
+}
+function runTimeUp(){
+  var R=S.R;R.over=true;$('rrQ').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';
+  fb.appendChild(el('div',{class:'t',text:R.fin?'🏁 抵達終點！':'⏰ 時間到！'}));
+  fb.appendChild(el('div',{class:'x',text:'你跑了 '+R.d+' / '+R.goal+' 步｜看大螢幕公布名次'}));
+}
+
+/* ================= 學生端 ================= */
+var S=null,myAv=null;
+function openJoin(){
+  show('join');$('joinErr').textContent='';
+  var ss=lsGet('isle-battle-student')||{};
+  if(ss.name)$('inName').value=ss.name;
+  myAv=ss.av||AVATARS[Math.floor(Math.random()*AVATARS.length)];
+  var box=$('avs');box.innerHTML='';
+  AVATARS.forEach(function(a){box.appendChild(el('button',{type:'button',class:a===myAv?'on':'',text:a,onclick:function(){myAv=a;box.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.textContent===a);});}}));});
+  setTimeout(function(){$('inCode').focus();},100);
+}
+$('inCode').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4);});
+$('inName').addEventListener('keydown',function(e){if(e.key==='Enter')$('doJoin').click();});
+$('doJoin').onclick=function(){
+  var code=$('inCode').value.trim(),name=$('inName').value.trim().slice(0,10),err=$('joinErr');
+  if(!/^\d{4}$/.test(code)){err.textContent='房間碼是 4 個數字喔';return;}
+  if(!name){err.textContent='請寫上你的名字';return;}
+  var btn=this;btn.disabled=true;err.textContent='連線中…';
+  DB.get('rooms/'+code+'/meta').then(function(meta){
+    if(!meta){err.textContent='找不到房間 '+code+'，再確認一下房間碼';return;}
+    return DB.get('rooms/'+code+'/players').then(function(ps){
+      ps=ps||{};var ss=ssGet('isle-battle-student')||{};
+      var pid=(ss.code===code&&ss.pid&&ps[ss.pid])?ss.pid:null;
+      var same=Object.keys(ps).filter(function(k){return k!==pid&&ps[k].n===name;});
+      if(same.length){
+        if(!pid&&ps[same[0]].on===false)pid=same[0]; // 斷線的同學用同名字回來，接回原本的分數
+        else{err.textContent='這個名字已經有人用了，加上座號試試';return;}
+      }
+      pid=pid||uid();
+      var data={n:name,av:myAv,j:TS,on:true};
+      if(meta.mode==='team'&&!(ps[pid]&&ps[pid].tm!=null)){var cnt=[0,0,0,0];Object.keys(ps).forEach(function(k){var t=ps[k].tm;if(t>=0&&t<4)cnt[t]++;});var mn=Math.min.apply(null,cnt);var opts=[0,1,2,3].filter(function(t){return cnt[t]===mn;});data.tm=opts[Math.floor(Math.random()*opts.length)];}
+      var p=ps[pid]?DB.update('rooms/'+code+'/players/'+pid,{n:name,av:myAv,on:true}):DB.set('rooms/'+code+'/players/'+pid,Object.assign({sc:0,st:0,ok:0},data));
+      return p.then(function(){lsSet('isle-battle-student',{name:name,av:myAv});ssSet('isle-battle-student',{code:code,pid:pid,saved:Date.now()});err.textContent='';startStudent(code,pid);});
+    });
+  }).catch(function(e){console.error(e);err.textContent='加入失敗：'+e.message;}).then(function(){btn.disabled=false;});
+};
+function sview(v){['wait','q','locked','res','end','kicked','run'].forEach(function(k){$('sv-'+k).classList.toggle('hidden',k!==v);});}
+function startStudent(code,pid){
+  clearSubs();
+  S={code:code,pid:pid,me:null,st:null,answered:{},joined:false,qTimer:null};
+  show('play');sview('wait');
+  unsub.push(DB.presence('rooms/'+code+'/players/'+pid));
+  unsub.push(DB.on('rooms/'+code+'/players/'+pid,function(me){
+    if(!me){if(S.joined){var c=S.code;DB.get('rooms/'+c+'/meta').then(function(m){if(S&&S.code===c)kicked(m?'老師請你離開房間了，可以重新加入':'房間已關閉，謝謝參加！');});}return;}
+    S.joined=true;S.me=me;
+    $('meAv').textContent=me.av;$('meName').textContent=me.n;
+    var tm=$('meTeam');if(me.tm!=null&&TEAMS[me.tm]){tm.classList.remove('hidden');tm.textContent=TEAMS[me.tm].emoji+' '+TEAMS[me.tm].name;}else tm.classList.add('hidden');
+    renderStudent();
+  }));
+  unsub.push(DB.on('rooms/'+code+'/state',function(st){
+    if(!st){if(S.joined)kicked('房間已關閉，謝謝參加！');return;}
+    S.st=st;renderStudent();
+  }));
+}
+function kicked(msg){clearSubs();if(S)DB.offDisc('rooms/'+S.code+'/players/'+S.pid);stopSTimer();S=null;ssSet('isle-battle-student',null);show('play');sview('kicked');$('kickMsg').textContent=msg;}
+function stopSTimer(){if(S&&S.qTimer){clearInterval(S.qTimer);S.qTimer=null;}}
+function renderStudent(){
+  if(!S||!S.st||!S.me)return;var st=S.st,me=S.me;
+  if(st.phase!=='q'&&st.phase!=='run')stopSTimer();
+  if(st.phase!=='run'&&S.R){S.R=null;S.runKey=null;stopCountdown();}
+  if(st.phase==='lobby'){sview('wait');return;}
+  if(st.phase==='run'){runStudent();return;}
+  if(st.phase==='q'){
+    var key=st.idx+'@'+st.startAt;
+    if(S.answered[key]!=null){sview('locked');$('lockShape').textContent=SHAPES[S.answered[key]];return;}
+    if(S.curKey===key&&!$('sv-q').classList.contains('hidden'))return;
+    S.curKey=key;sview('q');
+    $('sqNum').textContent='第 '+(st.idx+1)+' / '+st.total+' 題';
+    $('sqText').textContent=st.q.t;st.q.o=toArr(st.q.o);
+    var box=$('sqBtns');box.innerHTML='';
+    st.q.o.forEach(function(o,k){box.appendChild(el('button',{type:'button',class:'sbtn a'+k,onclick:function(){answer(k);}},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+    stopSTimer();
+    var upd=function(){var left=Math.max(0,Math.ceil((st.startAt+st.dur*1000-DB.now())/1000));$('sqTime').textContent='⏱ '+left+' 秒';if(left<=0){box.querySelectorAll('button').forEach(function(b){b.disabled=true;});}};
+    upd();S.qTimer=setInterval(upd,300);
+    return;
+  }
+  var last=me.last&&me.last.i===st.idx?me.last:null;
+  if(st.phase==='reveal'||st.phase==='board'){
+    sview('res');var rb=$('resBox');
+    if(last&&last.ok){rb.className='result ok';$('resT').textContent='✔ 答對了！';$('resP').textContent='+'+last.pts+' 分';}
+    else if(last&&last.c>=0){rb.className='result no';$('resT').textContent='✘ 差一點！';$('resP').textContent='+0';}
+    else{rb.className='result late';$('resT').textContent='⌛ 沒有作答';$('resP').textContent='+0';}
+    $('resX').textContent=st.ans!=null&&st.q?'正解：'+SHAPES[st.ans]+' '+toArr(st.q.o)[st.ans]:'';
+    $('resRank').textContent=last?last.rk+'/'+last.n:'-';$('resScore').textContent=me.sc||0;$('resStreak').textContent=(me.st||0)>=3?'🔥'+me.st:(me.st||0);
+    var g=$('resGap');g.innerHTML='';
+    if(last){
+      var line1=el('div',null,['你是第 '+last.rk+' 名']);
+      if(last.pr&&last.pr!==last.rk)line1.appendChild(el('span',{class:last.pr>last.rk?'mvu':'mvd',text:last.pr>last.rk?'　▲ 進步 '+(last.pr-last.rk)+' 名':'　▼ 退後 '+(last.rk-last.pr)+' 名'}));
+      g.appendChild(line1);
+      g.appendChild(el('div',{text:last.rk===1?'🏆 目前領先全班，守住第一名！':last.ab?'離第 '+last.abr+' 名「'+last.ab+'」還差 '+last.gap+' 分，衝啊！':''}));
+      g.classList.remove('hidden');
+    }else g.classList.add('hidden');
+    return;
+  }
+  if(st.phase==='end'){
+    sview('end');var rk=me.last?me.last.rk:'-',n=me.last?me.last.n:'';
+    $('endRank').textContent=rk+(n?'/'+n:'');$('endScore').textContent=me.sc||0;$('endOk').textContent=(me.ok||0)+(st.game==='run'?'':'/'+st.total);
+    $('endEmoji').textContent=rk===1?'🏆':rk===2?'🥈':rk===3?'🥉':'🏝️';
+    $('endMsg').textContent=rk===1?'冠軍！太強了！':rk<=3?'登上頒獎台！':'完成對戰，辛苦了！';
+  }
+}
+function answer(k){
+  if(!S||!S.st||S.st.phase!=='q')return;var st=S.st,key=st.idx+'@'+st.startAt;
+  if(S.answered[key]!=null)return;
+  if(DB.now()>st.startAt+st.dur*1000+300){toast('時間到了');return;}
+  S.answered[key]=k;stopSTimer();sview('locked');$('lockShape').textContent=SHAPES[k];
+  if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}
+  DB.set('rooms/'+S.code+'/ans/'+st.idx+'/'+S.pid,{c:k,t:TS}).catch(function(e){console.error(e);toast('送出失敗，請再按一次');delete S.answered[key];S.curKey=null;renderStudent();});
+}
+
+/* ================= 題庫：選擇與管理 ================= */
+var BANKS={};
+function loadBankList(){
+  return DB.get('bankIndex').then(function(ix){
+    BANKS=ix||{};var sel=$('bankSel');sel.innerHTML='';
+    sel.appendChild(el('option',{value:'g8a',text:BUILTIN.name+'｜'+BUILTIN.qs.length+' 題'}));
+    Object.keys(BANKS).sort(function(a,b){return (BANKS[b].t||0)-(BANKS[a].t||0);}).forEach(function(k){sel.appendChild(el('option',{value:k,text:BANKS[k].name+'｜'+(BANKS[k].n||0)+' 題'}));});
+    sel.value=BANK_ID;$('bankBar').classList.toggle('hidden',!Object.keys(BANKS).length);
+  }).catch(function(e){console.error(e);});
+}
+$('bankSel').onchange=function(){var v=this.value;
+  if(v==='g8a'){useBank(BUILTIN);return;}
+  DB.get('banks/'+v).then(function(b){if(!b){toast('讀不到這份題庫');return;}b.id=v;useBank(b);toast('已切換到「'+b.name+'」');});
+};
+var ED={user:null,admin:false,bank:null,dirty:false,open:-1};
+function authReady(){
+  if(DB.kind==='local')return Promise.resolve(null);
+  if(window.firebase&&firebase.auth)return Promise.resolve(firebase.auth());
+  return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js').then(function(){
+    var a=firebase.auth();if(FIREBASE_CONFIG.emuAuth)a.useEmulator(FIREBASE_CONFIG.emuAuth);return a;});
+}
+function openEditor(){
+  show('edit');$('edLogin').classList.add('hidden');$('edMain').classList.add('hidden');$('edWho').textContent='讀取中…';
+  if(DB.kind==='local'){ED.user={uid:'local',displayName:'示範模式'};ED.admin=true;$('edWho').textContent='🧪 示範模式（題庫只存在這台電腦）';renderBankList();return;}
+  authReady().then(function(a){
+    if(ED.authUnsub)return checkAdmin(a.currentUser);
+    ED.authUnsub=a.onAuthStateChanged(function(u){checkAdmin(u);});
+  }).catch(function(e){$('edWho').textContent='';$('edLogin').classList.remove('hidden');$('edErr').textContent='無法載入登入元件：'+e.message;});
+}
+function checkAdmin(u){
+  ED.user=u;$('edOut').classList.toggle('hidden',!u);
+  if(!u){$('edWho').textContent='';$('edLogin').classList.remove('hidden');$('edMain').classList.add('hidden');return;}
+  $('edLogin').classList.add('hidden');$('edWho').textContent='👤 '+(u.displayName||u.email||'已登入');
+  DB.get('admin').then(function(ad){
+    if(!ad)return DB.set('admin',u.uid).then(function(){return u.uid;});return ad;
+  }).then(function(ad){
+    ED.admin=ad===u.uid;
+    if(!ED.admin){$('edMain').classList.add('hidden');$('edLogin').classList.remove('hidden');$('edErr').textContent='這個帳號不是題庫管理員，請改用老師的 Google 帳號登入。';return;}
+    $('edErr').textContent='';renderBankList();
+  }).catch(function(e){$('edErr').textContent='讀取失敗：'+e.message;$('edLogin').classList.remove('hidden');});
+}
+$('edIn').onclick=function(){authReady().then(function(a){var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  return a.signInWithPopup(p).catch(function(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return a.signInWithRedirect(p);throw e;});})
+  .catch(function(e){$('edErr').textContent=e.code==='auth/unauthorized-domain'?'這個網址還沒加到 Firebase「授權網域」，請照設定步驟加上。':e.code==='auth/operation-not-allowed'?'Firebase 還沒開啟 Google 登入，請照設定步驟開啟。':'登入失敗：'+(e.message||e);});};
+$('edOut').onclick=function(){authReady().then(function(a){if(a)a.signOut();});};
+$('edBack').onclick=function(){loadBankList();show('home');};
+function bankLink(id,extra){var base=JOIN_URL||location.href.split(/[?#]/)[0];return base+'?bank='+id+(extra||'');}
+function renderBankList(){
+  $('edMain').classList.remove('hidden');
+  DB.get('bankIndex').then(function(ix){
+    ix=ix||{};var box=$('edList');box.innerHTML='';var ks=Object.keys(ix).sort(function(a,b){return (ix[b].t||0)-(ix[a].t||0);});
+    if(!ks.length)box.appendChild(el('div',{class:'card muted',text:'還沒有自訂題庫。按上面的按鈕新增一份，或先複製內建的八上題庫來改。'}));
+    ks.forEach(function(k){var b=ix[k],d=b.t?new Date(b.t):null;
+      box.appendChild(el('div',{class:'card bitem'},[el('span',{class:'nm',text:'📚 '+b.name}),el('span',{class:'muted',text:(SEM_NAME[b.g]?SEM_NAME[b.g]+'｜':'')+(b.n||0)+' 題'+(d?'｜'+(d.getMonth()+1)+'/'+d.getDate()+' 更新':'')}),el('span',{class:'spacer'}),
+        el('button',{class:'btn small primary',type:'button',text:'✏️ 編輯',onclick:function(){editBank(k);}}),
+        el('button',{class:'btn small',type:'button',text:'🔗 對戰連結',onclick:function(){copyText(bankLink(k),'已複製對戰連結');}}),
+        STUDY_URL?el('button',{class:'btn small',type:'button',text:'🔗 自習連結',onclick:function(){copyText(new URL(STUDY_URL,location.href).href+'?bank='+k,'已複製自習所連結');}}):null,
+        el('button',{class:'btn small',type:'button',text:'🗑',title:'刪除',onclick:function(){if(!window.confirm('確定要刪除「'+b.name+'」？刪除後無法復原。'))return;
+          Promise.all([DB.remove('banks/'+k),DB.remove('bankIndex/'+k)]).then(function(){toast('已刪除');renderBankList();}).catch(saveErr);}})]));});
+  }).catch(saveErr);
+}
+function copyText(t,msg){var done=function(){toast(msg||'已複製');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){window.prompt('請複製這個連結',t);});else window.prompt('請複製這個連結',t);}
+function saveErr(e){console.error(e);toast(/PERMISSION_DENIED|permission/i.test(String(e&&e.message||e))?'沒有權限：請確認已登入老師帳號，且 Firebase 規則已更新':'儲存失敗：'+(e&&e.message||e),6000);}
+function newBankId(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+$('edNew').onclick=function(){var n=window.prompt('新題庫的名稱（例如：七上自然 第 3 章）');if(!n)return;
+  ED.bank={id:newBankId(),name:n.trim().slice(0,40),units:{},chs:{},qs:[]};ED.dirty=true;ED.isNew=true;openBank();};
+$('edCopy').onclick=function(){var us={},chs={};BUILTIN.islands.forEach(function(I){chs[I.ch]=I.name;for(var u in I.units)us[u]=I.units[u];});
+  ED.bank={id:newBankId(),name:'八上自然（我的版本）',g:'8-1',units:us,chs:chs,qs:BUILTIN.qs.map(function(q){return {u:q.u,q:q.q,o:q.o.slice(),a:q.a,e:q.e,s:q.s};})};ED.dirty=true;ED.isNew=true;openBank();};
+function editBank(k){DB.get('banks/'+k).then(function(b){if(!b){toast('讀不到題庫');return;}
+  ED.bank={id:k,name:b.name||'',g:b.g||'',units:b.units||{},chs:b.chs||{},qs:toArr(b.qs).filter(Boolean).map(function(q){var o=toArr(q.o);while(o.length<4)o.push('');return {u:q.u||'',q:q.q||'',o:o.slice(0,4),a:+q.a||0,e:q.e||'',s:q.s||''};})};
+  ED.dirty=false;ED.isNew=false;openBank();}).catch(saveErr);}
+function openBank(){show('ebank');ED.open=-1;$('ebName').value=ED.bank.name;$('ebGrade').value=ED.bank.g||'';$('ebFind').value='';$('ebPaste').classList.add('hidden');renderBank();}
+function setDirty(v){ED.dirty=v;$('ebDirty').textContent=v?'● 尚未儲存':'';}
+$('ebName').oninput=function(){ED.bank.name=this.value;setDirty(true);};
+$('ebGrade').onchange=function(){ED.bank.g=this.value;setDirty(true);};
+$('ebBack').onclick=function(){if(ED.dirty&&!window.confirm('還有修改沒有儲存，確定要離開嗎？'))return;show('edit');renderBankList();};
+window.addEventListener('beforeunload',function(e){if(ED.dirty&&!$('sc-ebank').classList.contains('hidden')){e.preventDefault();e.returnValue='';}});
+var LET=['A','B','C','D'];
+function splitUnit(raw){raw=String(raw||'').trim();var m=/^(\d+)\s*[-‐－–—.]\s*(\d+)\s*(.*)$/.exec(raw);if(m)return {u:m[1]+'-'+m[2],name:m[3].trim()};return {u:raw,name:''};}
+function renderBank(){
+  var b=ED.bank;setDirty(ED.dirty);
+  var units={};b.qs.forEach(function(q){units[q.u]=(units[q.u]||0)+1;});
+  var sel=$('ebUnit'),cur=sel.value;sel.innerHTML='';sel.appendChild(el('option',{value:'',text:'全部單元（'+b.qs.length+'）'}));
+  Object.keys(units).sort(unitSort).forEach(function(u){sel.appendChild(el('option',{value:u,text:u+(b.units[u]?' '+b.units[u]:'')+'（'+units[u]+'）'}));});
+  sel.value=units[cur]?cur:'';
+  var chs={};Object.keys(units).forEach(function(u){chs[unitCh(u)]=1;});var cb=$('ebChs');cb.innerHTML='';
+  Object.keys(chs).sort(chSort).forEach(function(c){var inp=el('input',{class:'ein',value:b.chs[c]||'',placeholder:'例：化學反應'});inp.oninput=function(){b.chs[c]=inp.value.trim();setDirty(true);};cb.appendChild(el('label',null,['第 '+c+' 章',inp]));});
+  if(!Object.keys(chs).length)cb.appendChild(el('span',{class:'muted',text:'加入題目後，這裡可以替每一章取島名。'}));
+  renderQList();
+}
+function renderQList(){
+  var b=ED.bank,f=$('ebUnit').value,kw=$('ebFind').value.trim();var box=$('ebList');box.innerHTML='';var shown=0;
+  b.qs.forEach(function(q,i){
+    if(f&&q.u!==f)return;if(kw&&(q.q+q.o.join('')+q.e).indexOf(kw)<0)return;shown++;
+    var row=el('div',{class:'qrow'}),su=el('span',{class:'u'}),st=el('span',{class:'t'}),sk=el('span',{class:'k'});
+    var upd=function(){row.classList.toggle('bad',!q.u||!q.q||q.o.some(function(o){return !String(o).trim();}));su.textContent=q.u||'？';st.textContent=(i+1)+'. '+(q.q||'（題目空白）');sk.textContent='✔ '+LET[q.a]+' '+(q.o[q.a]||'');};upd();
+    row.appendChild(el('div',{class:'sum',onclick:function(){ED.open=ED.open===i?-1:i;renderQList();}},[su,st,sk]));
+    if(ED.open===i)row.appendChild(qForm(q,i,upd));
+    box.appendChild(row);
+  });
+  $('ebCount').textContent='共 '+b.qs.length+' 題'+(shown!==b.qs.length?'，顯示 '+shown+' 題':'')+'。點題目可以展開編輯，紅框代表還有空白要補。';
+}
+function qForm(q,i,upd){
+  var f=el('div',{class:'qform'});var ch=function(){setDirty(true);if(upd)upd();};
+  var uIn=el('input',{type:'text',value:q.u+(ED.bank.units[q.u]?' '+ED.bank.units[q.u]:''),placeholder:'例：1-2 質量守恆'});
+  uIn.onchange=function(){var s=splitUnit(uIn.value);q.u=s.u;if(s.name)ED.bank.units[s.u]=s.name;ch();renderBank();};
+  var qIn=el('textarea',{rows:'2'});qIn.value=q.q;qIn.oninput=function(){q.q=qIn.value;ch();};
+  f.appendChild(el('label',null,['單元（章-節，可加名稱）',uIn]));f.appendChild(el('label',null,['題目',qIn]));
+  var name='ok'+i+'_'+Date.now();
+  q.o.forEach(function(o,k){var r=el('input',{type:'radio',name:name,title:'設為正解'});r.checked=q.a===k;r.onchange=function(){q.a=k;ch();};
+    var t=el('input',{type:'text',value:o,placeholder:'選項 '+LET[k]});t.oninput=function(){q.o[k]=t.value;ch();};
+    f.appendChild(el('div',{class:'opt'},[r,el('b',{text:LET[k]}),t]));});
+  f.appendChild(el('div',{class:'muted',style:'font-size:13px',text:'點選項前面的圓圈設定正解（綠色）。'}));
+  var eIn=el('textarea',{rows:'2'});eIn.value=q.e;eIn.oninput=function(){q.e=eIn.value;ch();};
+  var sIn=el('input',{type:'text',value:q.s});sIn.oninput=function(){q.s=sIn.value;ch();};
+  f.appendChild(el('label',null,['解析（答錯時給學生看）',eIn]));f.appendChild(el('label',null,['出處（選填）',sIn]));
+  f.appendChild(el('div',{class:'row'},[
+    el('button',{class:'btn small',type:'button',text:'⧉ 複製這題',onclick:function(){ED.bank.qs.splice(i+1,0,{u:q.u,q:q.q,o:q.o.slice(),a:q.a,e:q.e,s:q.s});ED.open=i+1;ch();renderBank();}}),
+    el('button',{class:'btn small',type:'button',text:'🗑 刪除這題',onclick:function(){if(!window.confirm('刪除第 '+(i+1)+' 題？'))return;ED.bank.qs.splice(i,1);ED.open=-1;ch();renderBank();}}),
+    el('span',{class:'spacer'}),el('button',{class:'btn small primary',type:'button',text:'收起',onclick:function(){ED.open=-1;renderQList();}})]));
+  return f;
+}
+$('ebUnit').onchange=function(){ED.open=-1;renderQList();};
+$('ebFind').oninput=function(){ED.open=-1;renderQList();};
+$('ebAdd').onclick=function(){var f=$('ebUnit').value;var last=ED.bank.qs[ED.bank.qs.length-1];
+  ED.bank.qs.push({u:f||(last?last.u:'1-1'),q:'',o:['','','',''],a:0,e:'',s:''});ED.open=ED.bank.qs.length-1;setDirty(true);$('ebFind').value='';renderBank();
+  setTimeout(function(){var r=$('ebList').lastChild;if(r){r.scrollIntoView({block:'center'});var t=r.querySelector('textarea');if(t)t.focus();}},50);};
+/* Excel 貼上 */
+function parseTSV(txt){
+  var rows=[],row=[],cell='',q=false;txt=txt.replace(/\r\n?/g,'\n');
+  for(var i=0;i<txt.length;i++){var c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;continue;}
+    if(c==='"'&&cell==='')q=true;else if(c==='\t'){row.push(cell);cell='';}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  if(rows.length&&rows.every(function(r){return r.length<=1;}))rows=rows.map(function(r){return r[0].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(function(x){return x.replace(/^"|"$/g,'').replace(/""/g,'"');});});
+  return rows;
+}
+function ansIdx(v,o){v=String(v||'').trim().toUpperCase().replace(/[（）()\s]/g,'');var m={'A':0,'B':1,'C':2,'D':3,'1':0,'2':1,'3':2,'4':3,'Ａ':0,'Ｂ':1,'Ｃ':2,'Ｄ':3,'①':0,'②':1,'③':2,'④':3,'甲':0,'乙':1,'丙':2,'丁':3};
+  if(v in m)return m[v];var k=o.indexOf(String(v));return k>=0?k:-1;}
+var PASTED=null;
+function previewPaste(){
+  var rows=parseTSV($('ebPasteTxt').value).filter(function(r){return r.some(function(c){return String(c).trim();});});
+  var ok=[],err=[],units={};
+  rows.forEach(function(r,i){r=r.map(function(c){return String(c).trim();});
+    if(i===0&&/單元|題目|question/i.test(r.slice(0,2).join('')))return;
+    var line='第 '+(i+1)+' 列：';
+    if(r.length<7){err.push(line+'欄位不夠（需要 單元、題目、A、B、C、D、正解）');return;}
+    var su=splitUnit(r[0]),o=r.slice(2,6),a=ansIdx(r[6],o);
+    if(!su.u){err.push(line+'沒有單元');return;}if(!r[1]){err.push(line+'沒有題目');return;}
+    if(o.some(function(x){return !x;})){err.push(line+'有選項是空白');return;}
+    if(a<0){err.push(line+'正解看不懂「'+r[6]+'」，請寫 A～D');return;}
+    if(su.name)units[su.u]=su.name;
+    ok.push({u:su.u,q:r[1],o:o,a:a,e:r[7]||'',s:r[8]||''});});
+  PASTED={qs:ok,units:units};
+  $('ebPasteInfo').textContent=rows.length?('可以匯入 '+ok.length+' 題'+(err.length?'，有 '+err.length+' 列需要修正（會略過）':'')):'';
+  $('ebPasteErr').innerHTML='';err.slice(0,30).forEach(function(e){$('ebPasteErr').appendChild(el('div',{text:e}));});
+  $('ebPasteGo').disabled=!ok.length;
+}
+$('ebPasteBtn').onclick=function(){$('ebPaste').classList.toggle('hidden');$('ebPasteTxt').focus();};
+$('ebPasteCancel').onclick=function(){$('ebPaste').classList.add('hidden');$('ebPasteTxt').value='';previewPaste();};
+$('ebPasteTxt').oninput=previewPaste;
+$('ebPasteGo').onclick=function(){if(!PASTED||!PASTED.qs.length)return;
+  var rp=document.querySelector('input[name=pmode]:checked').value==='replace';
+  if(rp&&ED.bank.qs.length&&!window.confirm('要用貼上的 '+PASTED.qs.length+' 題取代目前的 '+ED.bank.qs.length+' 題嗎？'))return;
+  ED.bank.qs=rp?PASTED.qs:ED.bank.qs.concat(PASTED.qs);for(var u in PASTED.units)ED.bank.units[u]=PASTED.units[u];
+  toast('已匯入 '+PASTED.qs.length+' 題，記得按「儲存」');$('ebPasteTxt').value='';previewPaste();$('ebPaste').classList.add('hidden');ED.open=-1;setDirty(true);renderBank();};
+$('ebCsv').onclick=function(){
+  var rows=[['單元','題目','A','B','C','D','正解','解析','出處']].concat(ED.bank.qs.map(function(q){return [q.u+(ED.bank.units[q.u]?' '+ED.bank.units[q.u]:''),q.q,q.o[0],q.o[1],q.o[2],q.o[3],LET[q.a],q.e,q.s];}));
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
+  var a=el('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:(ED.bank.name||'題庫')+'.csv'});document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);};
+$('ebSave').onclick=function(){
+  var b=ED.bank;b.name=($('ebName').value||'').trim().slice(0,40);
+  if(!b.name){toast('請先替題庫取名字');$('ebName').focus();return;}
+  var bad=b.qs.filter(function(q){return !q.u||!q.q||q.o.some(function(o){return !String(o).trim();});}).length;
+  if(bad&&!window.confirm('有 '+bad+' 題還有空白（紅框），這些題目練習時會被略過。仍要儲存嗎？'))return;
+  var used={};b.qs.forEach(function(q){used[q.u]=1;used['ch'+unitCh(q.u)]=1;});
+  var units={},chs={};for(var u in b.units)if(used[u]&&b.units[u])units[u]=b.units[u];for(var c in b.chs)if(used['ch'+c]&&b.chs[c])chs[c]=b.chs[c];
+  var data={name:b.name,g:b.g||'',units:units,chs:chs,qs:b.qs.map(function(q){return {u:q.u,q:q.q,o:q.o.map(String),a:q.a,e:q.e||'',s:q.s||''};}),t:TS};
+  $('ebSave').disabled=true;
+  DB.set('banks/'+b.id,data).then(function(){return DB.set('bankIndex/'+b.id,{name:b.name,g:b.g||'',n:b.qs.length,t:TS});})
+    .then(function(){setDirty(false);ED.isNew=false;toast('已儲存「'+b.name+'」，對戰和練習都能選這份題庫了');loadBankList();
+      if(BANK_ID===b.id){data.id=b.id;useBank(data);}})
+    .catch(saveErr).then(function(){$('ebSave').disabled=false;});
+};
+
+/* ================= 島嶼自習所 ================= */
+var SEMS=[['7','七年級',[['7-1','七上'],['7-2','七下']]],['8','八年級',[['8-1','八上'],['8-2','八下']]],['9','九年級',[['9-1','九上'],['9-2','九下']]]];
+var SEM_NAME={};SEMS.forEach(function(G){G[2].forEach(function(x){SEM_NAME[x[0]]=x[1];});});
+var stGrade=lsGet('isle-study-grade')||'8';
+function bookCount(id){var r=lsGet('isle-practice-rec'+(id==='g8a'?'':'-'+id))||{},n=0;for(var k in r)if(r[k]&&r[k][2])n++;return n;}
+function openStudy(){show('study');document.title='島嶼自習所｜阿豪自然';
+  var tabs=$('stTabs');tabs.innerHTML='';
+  SEMS.forEach(function(G){tabs.appendChild(el('button',{type:'button',class:stGrade===G[0]?'on':'',text:G[1],onclick:function(){stGrade=G[0];lsSet('isle-study-grade',stGrade);openStudy();}}));});
+  var box=$('stSems');box.innerHTML='';var G=SEMS.filter(function(x){return x[0]===stGrade;})[0];
+  var other=Object.keys(BANKS).filter(function(k){return !SEM_NAME[BANKS[k].g];});
+  G[2].forEach(function(S){
+    var list=[];if(S[0]==='8-1')list.push({id:'g8a',name:BUILTIN.name,n:BUILTIN.qs.length});
+    EXTRA_BANKS.forEach(function(x){if(x.g===S[0]&&x.id!==BUILTIN.id)list.push({id:x.id,name:x.name,n:x.n});});
+    Object.keys(BANKS).forEach(function(k){if(BANKS[k].g===S[0])list.push({id:k,name:BANKS[k].name,n:BANKS[k].n||0});});
+    var card=el('div',{class:'card sem'+(list.length?'':' off')},[el('h3',{text:(list.length?'🏝️ ':'🔒 ')+S[1]})]);
+    if(!list.length)card.appendChild(el('div',{class:'soon',text:'即將開放'}));
+    list.forEach(function(b){card.appendChild(bankBtn(b));});
+    box.appendChild(card);
+  });
+  if(other.length){var c=el('div',{class:'card sem'},[el('h3',{text:'📚 其他題庫'})]);other.forEach(function(k){c.appendChild(bankBtn({id:k,name:BANKS[k].name,n:BANKS[k].n||0}));});box.appendChild(c);}
+}
+function bankBtn(b){var bk=bookCount(b.id);
+  return el('button',{type:'button',class:'sbank',onclick:function(){pickBank(b.id,0);}},[el('span',{text:'📚'}),el('span',null,[b.name,el('small',{text:b.n+' 題'+(bk?'｜錯題本 '+bk+' 題':'')})]),el('span',{class:'go',text:'▶'})]);}
+function pickBank(id,ch){
+  if(id==='g8a'){useBank(BUILTIN);openPractice(ch);return Promise.resolve();}
+  var ex=EXTRA_BANKS.filter(function(x){return x.id===id;})[0];
+  if(ex)return fetch((MODE==='study'?'../':'../../')+ex.src).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(b){useBank({id:id,name:b.name,qs:b.questions,islands:b.islands});openPractice(ch);}).catch(function(){toast('讀不到這份題庫');if(MODE==='study')openStudy();});
+  return DB.get('banks/'+id).then(function(b){if(!b){toast('讀不到這份題庫');if(MODE==='study')openStudy();return;}b.id=id;useBank(b);openPractice(ch);});
+}
+$('pBack').onclick=function(){if(MODE==='study')openStudy();else show('home');};
+
+/* ================= 自己練習 ================= */
+var PS={units:{},n:10,k:'all'};
+function loadPS(){PS=Object.assign({units:{},n:10,k:'all'},lsGet('isle-practice-setup'+bankSfx())||{});}loadPS();
+function pRec(){return lsGet('isle-practice-rec'+bankSfx())||{};}   // id -> [作答次數, 答對次數, 目前在錯題本(1/0)]
+function pBook(){var r=pRec();return QUESTIONS.filter(function(q){return r[q.id]&&r[q.id][2];});}
+function openPractice(ch){
+  if(ch){PS.units={};ISLANDS.forEach(function(I){if(I.ch===ch)Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});}
+  if(!Object.keys(PS.units).some(function(u){return PS.units[u]&&unitIsle[u];})){PS.units={};ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});}
+  show('pset');renderPset();
+}
+function pPool(){var b=PS.k==='book';var r=pRec();return QUESTIONS.filter(function(q){return PS.units[q.u]&&qOK(q)&&xOK(q,PS.x)&&(!b||(r[q.id]&&r[q.id][2]));});}
+function renderPset(){
+  var box=$('pIsles');box.innerHTML='';var r=pRec();
+  ISLANDS.forEach(function(I){
+    var keys=Object.keys(I.units);var allOn=keys.every(function(u){return PS.units[u];});var anyOn=keys.some(function(u){return PS.units[u];});
+    var qs=QUESTIONS.filter(function(q){return I.units[q.u];});
+    var seen=qs.filter(function(q){return r[q.id];}).length,wrong=qs.filter(function(q){return r[q.id]&&r[q.id][2];}).length;
+    var card=el('div',{class:'isle'+(anyOn?' on':'')});
+    card.appendChild(el('div',{class:'isle-head',onclick:function(){keys.forEach(function(u){PS.units[u]=!allOn;});renderPset();}},[
+      el('div',{class:'isle-emoji',text:I.emoji}),el('div',null,[el('div',{class:'isle-name',text:I.name}),el('div',{class:'isle-sub',text:I.title+'（點這裡整島全選）'}),
+      el('div',{class:'isle-prog',text:'練過 '+seen+'/'+qs.length+' 題'+(wrong?'｜錯題本 '+wrong+' 題':'')})])]));
+    var us=el('div',{class:'units'});
+    keys.forEach(function(u){var n=QUESTIONS.filter(function(q){return q.u===u;}).length;
+      us.appendChild(el('button',{type:'button',class:'unit'+(PS.units[u]?' on':''),onclick:function(){PS.units[u]=!PS.units[u];renderPset();}},[u+' '+I.units[u],el('b',{text:n+'題'})]));});
+    card.appendChild(us);box.appendChild(card);
+  });
+  pseg('pSegN',[10,20,0],'n',function(v){return v?v+' 題':'全部';});
+  pseg('pSegK',['all','new','book'],'k',function(v){return v==='all'?'全部題目':v==='new'?'先出沒練過的':'📕 只練錯題本';});
+  $('pCardX').classList.toggle('hidden',!hasExam());if(hasExam())xSeg('pSegX',PS,'pXHint');else PS.x='all';
+  var total=pBook().length;
+  $('pKindHint').textContent=PS.k==='book'?'答錯的題目會自動放進錯題本，之後答對就會移出。（目前共 '+total+' 題）':PS.k==='new'?'沒練過的題目優先出現，練完再輪到練過的。':'從選到的單元隨機出題。';
+  var pool=pPool().length,cnt=Object.keys(PS.units).filter(function(u){return PS.units[u];}).length;
+  $('pPoolInfo').textContent=!cnt?'請先點選要練的單元':!pool?(PS.k==='book'?'這些單元的錯題本是空的，太棒了！換「全部題目」練練看':'沒有題目'):('可練 '+pool+' 題，這輪出 '+(PS.n?Math.min(PS.n,pool):pool)+' 題');
+  $('pStart').disabled=!pool;
+  lsSet('isle-practice-setup'+bankSfx(),PS);
+}
+function pseg(id,vals,key,label){var b=$(id);b.innerHTML='';vals.forEach(function(v){b.appendChild(el('button',{type:'button',class:PS[key]===v?'on':'',text:label(v),onclick:function(){PS[key]=v;renderPset();}}));});}
+$('pSelAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units).forEach(function(u){PS.units[u]=true;});});renderPset();};
+$('pSelNone').onclick=function(){PS.units={};renderPset();};
+var P=null;
+function pBegin(list){
+  P={qs:list.map(function(q){var ord=shuffle([0,1,2,3]);return {q:q,o:ord.map(function(k){return q.o[k];}),a:ord.indexOf(q.a)};}),i:0,ok:0,wrong:[]};
+  show('prac');pShow();
+}
+$('pStart').onclick=function(){
+  var pool=shuffle(pPool());
+  if(PS.k==='new'){var r=pRec();pool.sort(function(a,b){return (r[a.id]?1:0)-(r[b.id]?1:0);});}
+  pBegin(pool.slice(0,PS.n||pool.length));
+};
+function pShow(){
+  var c=P.qs[P.i],I=unitIsle[c.q.u];
+  $('pNum').textContent='第 '+(P.i+1)+' / '+P.qs.length+' 題';$('pOk').textContent='✔ '+P.ok;
+  $('pBar').style.width=(P.i/P.qs.length*100)+'%';
+  var xi=examInfo(c.q);
+  $('pUnit').textContent=(I?I.emoji+' ':'')+c.q.u+' '+(I?I.units[c.q.u]:'')+(xi?'｜🏆 '+xi.y+(xi.p!=null?' '+XSTARS[examLv(xi.p)].split(' ')[0]:''):'');
+  $('pText').textContent=c.q.q;
+  var box=$('pBtns');box.innerHTML='';
+  c.o.forEach(function(o,k){box.appendChild(el('button',{type:'button',class:'pbtn a'+k,onclick:function(){pAnswer(k);}},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+  $('pFb').classList.add('hidden');window.scrollTo(0,0);
+}
+function pAnswer(k){
+  var c=P.qs[P.i];if(c.picked!=null)return;c.picked=k;var ok=k===c.a;
+  $('pBtns').querySelectorAll('button').forEach(function(b,j){b.disabled=true;if(j===c.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+  var r=pRec(),x=r[c.q.id]||[0,0,0];x[0]++;if(ok){x[1]++;x[2]=0;}else x[2]=1;r[c.q.id]=x;lsSet('isle-practice-rec'+bankSfx(),r);
+  if(ok)P.ok++;else P.wrong.push(c);
+  var fb=$('pFb');fb.className='card pfb '+(ok?'ok':'no');
+  var xi=examInfo(c.q),pp=xi&&xi.p!=null?Math.round(xi.p*100):null;
+  $('pFbHead').textContent=ok?'✔ 答對了！'+(pp!=null&&pp<50?' 全國只有 '+pp+'% 的考生答對，你超強！':''):'✘ 正解是 '+SHAPES[c.a]+' '+c.o[c.a]+(pp!=null&&pp<50?'（全國也只有 '+pp+'% 答對，別灰心）':'');
+  $('pFbBody').textContent=c.q.e?'💡 '+c.q.e:'';
+  $('pFbSrc').textContent=xi?'出處：'+xi.y+(pp!=null?'｜全國答對率 '+pp+'%':''):c.q.s?'出處：'+c.q.s:'';
+  $('pNext').textContent=P.i+1<P.qs.length?'下一題 ▶':'看結果 🏁';
+  $('pOk').textContent='✔ '+P.ok;
+  if(navigator.vibrate)try{navigator.vibrate(ok?20:[30,40,30]);}catch(e){}
+  setTimeout(function(){fb.scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+}
+$('pNext').onclick=function(){if(P.i+1<P.qs.length){P.i++;pShow();}else pEnd();};
+$('pQuit').onclick=function(){if(P&&P.qs.some(function(c){return c.picked!=null;}))pEnd(true);else show('pset'),renderPset();};
+function pEnd(early){
+  var done=P.qs.filter(function(c){return c.picked!=null;}).length,pct=done?Math.round(P.ok/done*100):0;
+  show('pend');
+  $('peOk').textContent=P.ok+'/'+done;$('pePct').textContent=pct+'%';$('peBook').textContent=pBook().length;
+  $('peEmoji').textContent=pct===100?'🏆':pct>=80?'🌟':pct>=60?'💪':'📚';
+  $('peMsg').textContent=(early?'練習先到這裡！':'')+(pct===100?'全對！太厲害了！':pct>=80?'很棒，觀念很清楚！':pct>=60?'不錯，把錯題再看一次！':'多看解析，再練一輪會更好！');
+  var w=$('peWrong');w.innerHTML='';$('peWrongBox').classList.toggle('hidden',!P.wrong.length);
+  P.wrong.forEach(function(c){w.appendChild(el('div',{class:'w'},[el('b',{text:c.q.q}),
+    el('div',null,['你的答案：'+c.o[c.picked]+'　正解：',el('span',{class:'ans',text:c.o[c.a]})]),c.q.e?el('div',{class:'muted',text:'💡 '+c.q.e}):null]));});
+  $('peRetry').classList.toggle('hidden',!P.wrong.length);
+}
+$('peRetry').onclick=function(){pBegin(shuffle(P.wrong.map(function(c){return c.q;})));};
+$('peAgain').onclick=function(){$('pStart').onclick();};
+$('peBack').onclick=function(){show('pset');renderPset();};
+
+/* ---------------- 啟動 ---------------- */
+initDB().then(function(){connBadge();initHome();
+  if(MODE==='study'){$('fsBtn').classList.add('hidden');var q=location.search;var bm0=/[?&]bank=([\w-]+)/.exec(q),cm=/[?&]ch=(\d+)/.exec(q);
+    return loadBankList().then(function(){if(bm0)return pickBank(bm0[1],cm?+cm[1]:0);openStudy();});}
+  show('home');
+  var after=function(){
+    var m=/[?&#]join(=(\d{4}))?/.exec(location.search+location.hash);if(m){openJoin();if(m[2])$('inCode').value=m[2];}
+    var pm=/[?&#]practice(=(\d+))?/.exec(location.search+location.hash);if(pm&&!m){if(STUDY_URL){location.replace(STUDY_URL+'?bank='+BANK_ID+(pm[2]?'&ch='+pm[2]:''));return;}openPractice(pm[2]?+pm[2]:0);}
+    if(/[?&#]edit\b/.test(location.search+location.hash))openEditor();
+  };
+  var bm=/[?&]bank=([\w-]+)/.exec(location.search);
+  if(bm)DB.get('banks/'+bm[1]).then(function(b){if(b){b.id=bm[1];useBank(b);$('bankSel').value=bm[1];}else toast('找不到這份題庫，先用內建八上題庫');after();}).catch(function(){after();});
+  else after();
+});
+})();
+</script>
+</body>
+</html>
