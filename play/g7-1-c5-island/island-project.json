@@ -1,0 +1,280 @@
+{
+  "generator": {
+    "name": "造島工坊 IsleForge",
+    "version": 1,
+    "createdAt": "2026-12-08"
+  },
+  "site": {
+    "title": "阿豪自然的",
+    "slug": "my-island",
+    "tagline": "阿豪自然的Ｇ7_1_C5",
+    "author": "",
+    "audience": "國中學生",
+    "language": "zh-TW",
+    "mascot": {
+      "name": "",
+      "description": ""
+    }
+  },
+  "islandType": {
+    "id": "course",
+    "name": "課程群島",
+    "description": "一課一座島：讀教材、填學習單、做隨堂測驗，中央島是總複習。"
+  },
+  "centerIsland": {
+    "name": "G7_1_C5",
+    "role": "總複習島",
+    "description": "總複習島：從各課題庫輪流抽題做跨課測驗，並顯示全部課程的學習進度。"
+  },
+  "extraLabel": "學習目標",
+  "islands": [
+    {
+      "order": 1,
+      "id": "island-01",
+      "name": "5-1 刺激與反應",
+      "group": "",
+      "intro": "",
+      "points": [],
+      "extra": "",
+      "link": "",
+      "material": "",
+      "materials": []
+    },
+    {
+      "order": 2,
+      "id": "island-02",
+      "name": "5-2 神經系統",
+      "group": "",
+      "intro": "",
+      "points": [],
+      "extra": "",
+      "link": "",
+      "material": "",
+      "materials": []
+    },
+    {
+      "order": 3,
+      "id": "island-03",
+      "name": "5-3 內分泌系統",
+      "group": "",
+      "intro": "",
+      "points": [],
+      "extra": "",
+      "link": "",
+      "material": "",
+      "materials": []
+    },
+    {
+      "order": 4,
+      "id": "island-04",
+      "name": "5-4 行為與感應",
+      "group": "",
+      "intro": "",
+      "points": [],
+      "extra": "",
+      "link": "",
+      "material": "",
+      "materials": []
+    }
+  ],
+  "theme": {
+    "style": "低多邊形微縮模型",
+    "font": "黑體",
+    "primary": "#2f7a6b",
+    "accent": "#d9792f",
+    "backgrounds": [
+      {
+        "name": "晨光",
+        "background": "#f6f0e4",
+        "default": true
+      },
+      {
+        "name": "海霧",
+        "background": "#dcebee",
+        "default": false
+      },
+      {
+        "name": "夜海",
+        "background": "#16222e",
+        "default": false
+      }
+    ],
+    "autoByTime": {
+      "enabled": true,
+      "day": "晨光",
+      "dusk": "海霧",
+      "night": "夜海",
+      "spec": "references/theme.md"
+    }
+  },
+  "features": [
+    {
+      "id": "search",
+      "name": "搜尋",
+      "description": "用關鍵字找島嶼與內容"
+    },
+    {
+      "id": "list",
+      "name": "地點清單",
+      "description": "不用 3D 也能讀完所有內容"
+    },
+    {
+      "id": "progress",
+      "name": "探索進度",
+      "description": "記錄看過哪些島（存在瀏覽器）"
+    },
+    {
+      "id": "quiz",
+      "name": "小測驗",
+      "description": "每座島或中央島的測驗題"
+    },
+    {
+      "id": "dayNight",
+      "name": "晝夜切換",
+      "description": "白天、黃昏、夜晚光線"
+    },
+    {
+      "id": "reducedMotion",
+      "name": "減少動態",
+      "description": "暫停動畫，保護容易暈眩的人"
+    },
+    {
+      "id": "guidedTour",
+      "name": "自動導覽路線",
+      "description": "按「開始導覽」鏡頭依序飛到每座島並跳出介紹卡，可暫停、上一站、下一站"
+    },
+    {
+      "id": "walkMode",
+      "name": "地面漫遊",
+      "description": "切到第一人稱走在島上與橋上，WASD／方向鍵或畫面方向鍵移動，拖曳環顧"
+    },
+    {
+      "id": "people",
+      "name": "小人物散步",
+      "description": "島上有小人物沿著道路走動，增加生活感"
+    },
+    {
+      "id": "npcTalk",
+      "name": "居民對話與交易",
+      "description": "點居民會停下來揮手聊天，可以用撿到的東西跟居民交換"
+    },
+    {
+      "id": "skyLife",
+      "name": "天空與海的動態",
+      "description": "雲朵飄移、鳥群飛過、帆船繞島、海浪起伏"
+    },
+    {
+      "id": "nightLights",
+      "name": "夜晚燈光",
+      "description": "天黑後路燈、窗戶、市集燈亮起，還有螢火蟲"
+    },
+    {
+      "id": "clock",
+      "name": "即時時鐘",
+      "description": "顯示目前時間與天色"
+    }
+  ],
+  "rpgMode": {
+    "enabled": false
+  },
+  "livingWorld": {
+    "enabled": true,
+    "spec": "references/living-world.md",
+    "residentsPerIsland": 2,
+    "trade": true,
+    "dayNight": [
+      "day",
+      "dusk",
+      "night",
+      "auto",
+      "realtime"
+    ],
+    "sky": [
+      "clouds",
+      "birds",
+      "boats"
+    ],
+    "nightLights": true
+  },
+  "look": {
+    "spec": "references/look-and-feel.md",
+    "shape": {
+      "id": "snow",
+      "name": "冰雪群島"
+    },
+    "detail": {
+      "level": 3,
+      "name": "精緻",
+      "requirement": "在標準之上：每島再加石板小路、圍籬或花圃、2 個以上小道具（長椅、木箱、告示牌、水井…）；邊緣加草叢與小石頭；材質分 3 層以上色階"
+    },
+    "animals": [
+      {
+        "id": "squirrel",
+        "icon": "🐿️",
+        "name": "松鼠",
+        "where": "land"
+      },
+      {
+        "id": "rabbit",
+        "icon": "🐰",
+        "name": "兔子",
+        "where": "land"
+      },
+      {
+        "id": "duck",
+        "icon": "🦆",
+        "name": "鴨子",
+        "where": "shore"
+      },
+      {
+        "id": "butterfly",
+        "icon": "🦋",
+        "name": "蝴蝶",
+        "where": "air"
+      }
+    ],
+    "extras": [
+      {
+        "id": "flowers",
+        "name": "花田"
+      },
+      {
+        "id": "windmill",
+        "name": "風車"
+      }
+    ],
+    "cinema": {
+      "id": "epic",
+      "name": "電影史詩",
+      "requirement": "開場 4～6 秒：從遠方高空穿過雲層、環繞群島半圈、俯衝拉近再拉遠成全景（可加輕微景深模糊與標題淡入）；點島時鏡頭先拉高、沿弧線繞到島的正面再推近（1.5～2.5 秒）；任何時候點畫面或按 Esc 可以跳過"
+    }
+  },
+  "guestbook": {
+    "enabled": false
+  },
+  "visitCounter": {
+    "enabled": false
+  },
+  "exploreLive": {
+    "enabled": true,
+    "spec": "references/explore-and-live.md",
+    "features": [
+      "guidedTour",
+      "walkMode"
+    ],
+    "liveData": []
+  },
+  "release": {
+    "version": 1,
+    "basedOn": null,
+    "updatedAt": "2026-12-08",
+    "history": [
+      {
+        "version": 1,
+        "date": "2026-12-08",
+        "summary": "第一版"
+      }
+    ]
+  },
+  "publishMaterials": false
+}

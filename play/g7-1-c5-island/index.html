@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="IsleForge">
+<meta name="description" content="阿豪自然 G7_1_C5 課程島：七上第 5 章 生物體的協調作用（刺激與反應、神經系統、內分泌系統、行為與感應），3D 冰雪群島，給國中學生複習。">
+<title>阿豪自然｜G7_1_C5 課程島</title>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+} }
+</script>
+</head>
+<body>
+<a class="skip" href="#list-view" id="skip-link">跳到文字清單</a>
+
+<div id="stage" aria-label="3D 冰雪群島（可拖曳旋轉、滾輪或雙指縮放、點島進入）"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="bar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">❄️</span>
+    <div><h1 id="site-title">阿豪自然｜G7_1_C5 課程島</h1><p id="site-tag">七上第 5 章　生物體的協調作用</p></div>
+  </div>
+  <div class="hud">
+    <span id="hud-progress" title="探索進度">🏝 0/4</span>
+    <span id="hud-bag" title="背包裡的東西">🎒 0</span>
+    <span id="hud-clock" title="目前時間與天色"></span>
+  </div>
+  <nav class="tools" aria-label="功能">
+    <button class="btn" id="b-home" title="回到全景">🏠<span>全景</span></button>
+    <button class="btn" id="b-list" title="文字清單（不用 3D 也能讀完）">📋<span>清單</span></button>
+    <button class="btn" id="b-search" title="搜尋">🔍<span>搜尋</span></button>
+    <button class="btn" id="b-tour" title="自動導覽">🎬<span>導覽</span></button>
+    <button class="btn" id="b-walk" title="地面漫遊（第一人稱）">🚶<span>漫遊</span></button>
+    <button class="btn" id="b-bag" title="背包與知識卡">🎒<span>背包</span></button>
+    <button class="btn" id="b-set" title="設定" aria-haspopup="true" aria-expanded="false">⚙<span>設定</span></button>
+  </nav>
+  <div id="settings" hidden role="group" aria-label="設定">
+    <div class="row"><b>底色</b>
+      <button class="chip" data-theme="auto">依時間</button>
+      <button class="chip" data-theme="晨光">晨光</button>
+      <button class="chip" data-theme="海霧">海霧</button>
+      <button class="chip" data-theme="夜海">夜海</button></div>
+    <div class="row"><b>天色</b>
+      <button class="chip" data-time="auto">循環</button>
+      <button class="chip" data-time="realtime">即時</button>
+      <button class="chip" data-time="day">白天</button>
+      <button class="chip" data-time="dusk">黃昏</button>
+      <button class="chip" data-time="night">夜晚</button></div>
+    <div class="row"><b>其他</b>
+      <button class="chip" id="s-motion" aria-pressed="false">減少動態</button>
+      <button class="chip" id="s-reset">清除進度</button></div>
+  </div>
+</header>
+
+<aside id="panel" hidden aria-label="內容面板">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="btn close" id="panel-x" aria-label="關閉面板（Esc）">✕</button>
+  <div id="panel-body"></div>
+</aside>
+
+<section id="list-view" hidden aria-label="地點清單（純文字版）" tabindex="-1">
+  <div class="list-in"><div class="list-head"><h2>📋 文字清單</h2><button class="btn" id="list-x">✕ 關閉</button></div><div id="list-body"></div></div>
+</section>
+
+<div id="modal" hidden><div class="modal-in" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="btn close" id="modal-x" aria-label="關閉（Esc）">✕</button><div id="modal-body"></div></div></div>
+
+<div id="tourbar" hidden role="region" aria-label="自動導覽">
+  <div class="tour-card"><div class="tour-meta"><span id="tour-step">1/5</span><div class="tour-prog"><i id="tour-prog"></i></div></div>
+    <h3 id="tour-title"></h3><p id="tour-text"></p></div>
+  <div class="tour-btns">
+    <button class="btn" id="tour-prev" aria-label="上一站">⏮<span>上一站</span></button>
+    <button class="btn primary" id="tour-pause" aria-label="暫停">⏸<span>暫停</span></button>
+    <button class="btn" id="tour-next" aria-label="下一站">⏭<span>下一站</span></button>
+    <button class="btn" id="tour-open" aria-label="打開這座島">📖<span>進島</span></button>
+    <button class="btn" id="tour-stop" aria-label="結束導覽">✕<span>結束</span></button>
+  </div>
+</div>
+
+<div id="walkui" hidden>
+  <div class="walk-tip" id="walk-tip">地面漫遊：WASD／方向鍵移動，拖曳畫面環顧。走到居民或東西旁邊按 E（或點它）互動。</div>
+  <button class="btn primary walk-exit" id="walk-exit">✕ 離開漫遊</button>
+  <div class="dpad" aria-label="移動方向鍵">
+    <button class="btn" data-dir="f" aria-label="前進">▲</button>
+    <button class="btn" data-dir="l" aria-label="左轉">◀</button>
+    <button class="btn" data-dir="b" aria-label="後退">▼</button>
+    <button class="btn" data-dir="r" aria-label="右轉">▶</button>
+  </div>
+</div>
+
+<div id="bubble" hidden role="dialog" aria-label="居民對話"></div>
+<div id="intro" hidden><div class="intro-title"><span>❄️</span><h2>G7_1_C5 課程島</h2><p>生物體的協調作用</p></div><button class="btn" id="intro-skip">略過開場（Esc）</button></div>
+<div id="fallback-note" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<a id="ahao-back" href="../../index.html#ch-7-1-5">← 阿豪自然</a>
+
+<noscript><p style="padding:80px 16px">這個網站需要開啟 JavaScript。</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
