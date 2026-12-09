@@ -550,6 +550,8 @@ function home(){
       <a class="gcard" href="practice/"><span class="gico" aria-hidden="true">🧭</span><b>島嶼自習所</b><span>選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本</span><small>目前開放：七上、八下</small></a>
       <a class="gcard" href="play/g8-2-battle/"><span class="gico" aria-hidden="true">⚔️</span><b>八下對戰群島</b><span>老師開房投影，全班用平板輸入房號一起搶答</span><small>上課時用</small></a>
       <a class="gcard" href="play/g7-1-battle/"><span class="gico" aria-hidden="true">⚔️</span><b>七上對戰群島</b><span>七上 1～6 章，老師開房投影，全班用平板一起搶答</span><small>上課時用</small></a>
+      <a class="gcard" href="play/g8-1-battle/"><span class="gico" aria-hidden="true">🏆</span><b>八上會考對戰群島</b><span>八上 1～6 章歷屆會考‧基測題，可依全國通過率挑難度</span><small>上課時用</small></a>
+      <a class="gcard" href="play/g9-1-battle/"><span class="gico" aria-hidden="true">🏆</span><b>九上會考對戰群島</b><span>九上 1～7 章歷屆會考‧基測題，可依全國通過率挑難度</span><small>上課時用</small></a>
     </div>
   </section>
 
@@ -701,6 +703,10 @@ function level(id){
         ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="practice/?bank=g8b&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss game" href="play/g7-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，七上 1～6 章</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g7a&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss game" href="play/g8-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八上歷屆會考題</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g8a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考‧基測題，看全國答對率</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss game" href="play/g9-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，九上歷屆會考題</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g9a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考‧基測題，看全國答對率</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>
       ${st==="clear"?`<div class="win"><img src="${CHAR.cheer}" alt="阿豪老師歡呼"><div><b>恭喜通關！</b><span class="sub">這座島已經點亮了</span></div></div>`:""}
