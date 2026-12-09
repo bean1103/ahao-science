@@ -198,6 +198,7 @@ $("bulkgo").onclick=()=>{const list=parseBulk($("bulk").value);if(!list.length){
 $("bulkcopy").onclick=()=>{const t=dumpAll();const fb=()=>{$("bulk").value=t;$("bulk").select();bmsg("請手動複製上面的文字")};
   try{navigator.clipboard.writeText(t).then(()=>bmsg("已複製 ✓"),fb)}catch(e){fb()}};
 render();
+if(location.hash==="#setbox")$("setbox").open=true;
 // one-tap import: opening ".../draw/#roster=<base64url of the roster text>" loads the names into this device only.
 // The part after # is never sent to the web server, and it is removed from the address bar right after loading.
 (function(){const m=location.hash.match(/^#roster=([A-Za-z0-9_-]+)$/);if(!m)return;
