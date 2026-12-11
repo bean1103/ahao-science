@@ -316,6 +316,21 @@ h1,h2,h3{margin:0}
 .rfb .x{font-size:clamp(17px,2.3vw,26px);font-weight:800;margin-top:6px;line-height:1.55}
 .rfb .e{background:#fff;color:var(--fg);border-radius:14px;padding:10px 14px;margin-top:10px;text-align:left;font-size:clamp(16px,2.1vw,23px);line-height:1.65;font-weight:600}
 .rfb .btn{margin-top:12px;min-height:60px;font-size:22px}
+/* 跑酷：道具（2026-12-11） */
+.rway .ob.box{font-size:.95em;filter:drop-shadow(0 0 .25em #ffd54a)}
+.rlane .lb .itm{flex:none;font-size:.85em}
+.rway .rn .pop{position:absolute;left:50%;top:-.2em;transform:translateX(-50%);font-size:.8em;animation:pop 1.4s forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-.6em) scale(1.3)}100%{opacity:0;transform:translate(-50%,-1.6em) scale(1)}}
+.mytrack .ob{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:22px;filter:drop-shadow(0 0 4px #ffd54a)}
+.mytrack .ob.past{opacity:.25}
+.ritem{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:8px 14px;border:3px solid var(--line);border-radius:16px;background:linear-gradient(90deg,#fff4c7,#ffe08a);box-shadow:var(--shadow);font:inherit;font-weight:900;font-size:clamp(16px,2.2vw,22px);color:var(--fg);cursor:pointer;text-align:left}
+.ritem .ie{font-size:1.8em;line-height:1}
+.ritem .id{font-weight:700;font-size:.8em;opacity:.8}
+.ritem .go{margin-left:auto;background:var(--accent);color:#fff;border-radius:99px;padding:4px 14px;white-space:nowrap}
+.ritem.empty{background:#fff;box-shadow:none;cursor:default;opacity:.75}
+.ritem.empty .go{display:none}
+.sbtn.gone{opacity:.18;pointer-events:none}
+.rfb .gift{display:inline-block;background:#fff;color:var(--fg);border-radius:12px;padding:4px 12px;margin-top:8px;font-weight:900;font-size:clamp(16px,2.2vw,24px)}
 </style>
 </head>
 <body>
@@ -488,6 +503,7 @@ h1,h2,h3{margin:0}
     <div class="card" id="cardT"><b>每題作答秒數</b><div class="seg" id="segT"></div></div>
     <div class="card hidden" id="cardGoal"><b>終點距離（答對幾題跑到終點）</b><div class="seg" id="segGoal"></div></div>
     <div class="card hidden" id="cardDur"><b>比賽時間</b><div class="seg" id="segDur"></div></div>
+    <div class="card hidden" id="cardItems"><b>🎁 道具</b><div class="seg" id="segI"></div><div class="muted" style="font-size:13px;margin-top:6px">賽道上有 🎁 道具箱，跑到就抽一個：👟 加速鞋、🛡️ 護盾、🔍 放大鏡、🦘 彈跳床。落後的同學比較容易抽到好道具。</div></div>
     <div class="card"><b>比賽方式</b><div class="seg" id="segM"></div><div class="muted" id="modeHint" style="font-size:13px;margin-top:6px"></div></div>
   </div>
   <div class="setup-foot wrap">
@@ -622,6 +638,7 @@ h1,h2,h3{margin:0}
     <div id="sv-run" class="hidden">
       <div class="mytrack"><span class="rn" id="mtRun"></span><span class="fl">🏁</span></div>
       <div class="row" style="margin-bottom:8px"><span class="pill" id="rrRank">第 - 名</span><span class="pill" id="rrStep"></span><span class="spacer"></span><span class="pill" id="rrTime"></span></div>
+      <button type="button" class="ritem hidden" id="rrItem"></button>
       <div id="rrQ"><div class="card sq" id="rqText"></div><div class="sbtns" id="rqBtns"></div></div>
       <div id="rrFb" class="rfb hidden"></div>
     </div>
@@ -802,8 +819,8 @@ function toggleFS(){
 }
 
 /* ================= 老師端 ================= */
-var setup={units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5};
-function loadSetup(){setup=Object.assign({units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5},lsGet('isle-battle-setup'+bankSfx())||{});}loadSetup();
+var setup={units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5,items:true};
+function loadSetup(){setup=Object.assign({units:{},n:15,t:20,mode:'solo',game:'quiz',goal:15,dur:5,items:true},lsGet('isle-battle-setup'+bankSfx())||{});}loadSetup();
 function qOK(q){return q&&q.q&&q.o&&q.o.length===4&&q.o.every(function(o){return String(o).trim();});}
 function poolFor(units){return QUESTIONS.filter(function(q){return units[q.u]&&qOK(q);});}
 function renderSetup(){
@@ -820,11 +837,12 @@ function renderSetup(){
   });
   seg('segG',['quiz','run'],'game',function(v){return v==='run'?'🏃 跑酷競速':'⚔️ 搶答對戰';});
   var run=setup.game==='run';
-  $('gameHint').textContent=run?'每位同學用自己的速度作答：答對往前跑一步、連對 3 題衝刺多跑一步，答錯會絆倒 3 秒並看解析。大螢幕即時顯示全班賽道，先跑到終點的獲勝。':'全班同時看同一題，答得又快又對分數越高，每題公布答案和排行榜。';
+  $('gameHint').textContent=run?'每位同學用自己的速度作答：答對往前跑一步、連對 3 題衝刺多跑一步，答錯會絆倒 3 秒並看解析。'+(setup.items!==false?'跑到 🎁 道具箱可以抽道具。':'')+'大螢幕即時顯示全班賽道，先跑到終點的獲勝。':'全班同時看同一題，答得又快又對分數越高，每題公布答案和排行榜。';
   ['cardN','cardT'].forEach(function(id){$(id).classList.toggle('hidden',run);});
-  ['cardGoal','cardDur'].forEach(function(id){$(id).classList.toggle('hidden',!run);});
+  ['cardGoal','cardDur','cardItems'].forEach(function(id){$(id).classList.toggle('hidden',!run);});
   seg('segGoal',[10,15,20,30],'goal',function(v){return v+' 步';});
   seg('segDur',[3,5,8,10],'dur',function(v){return v+' 分鐘';});
+  seg('segI',[true,false],'items',function(v){return v?'🎁 開':'關閉';});
   seg('segN',[10,15,20,30],'n',function(v){return v+' 題';});
   seg('segT',[10,20,30,45],'t',function(v){return v+' 秒';});
   seg('segM',['solo','team'],'mode',function(v){return v==='solo'?'👤 個人賽':'🚢 四隊對抗';});
@@ -861,7 +879,7 @@ $('createRoom').onclick=function(){
     var run=setup.game==='run';
     H={code:code,qs:run?runQuestions():pickQuestions(),idx:-1,phase:'lobby',setup:JSON.parse(JSON.stringify(setup)),players:{},stats:[],prevRank:{}};
     var room={meta:{createdAt:TS,mode:setup.mode,n:H.qs.length,t:setup.t,game:run?'run':'quiz'},state:{phase:'lobby',idx:-1,total:H.qs.length}};
-    if(run){room.meta.goal=setup.goal;room.meta.dur=setup.dur;room.qs=H.qs;}
+    if(run){room.meta.goal=setup.goal;room.meta.dur=setup.dur;room.meta.items=setup.items!==false;room.qs=H.qs;}
     return DB.set('rooms/'+code,room).then(function(){saveHost();enterLobby();});
   }).catch(function(e){console.error(e);toast('建立房間失敗：'+e.message,6000);}).then(function(){btn.disabled=false;});
 };
@@ -1101,6 +1119,22 @@ function confetti(){
 /* 每位同學用自己的速度作答：答對往前跑一步（連對 3 題衝刺 2 步），答錯絆倒 3 秒並看解析。
    老師的大螢幕顯示整班賽道；最先跑到終點、或時間到時跑最遠的獲勝。 */
 var RUN_OBS=['🪨','🌵','🪵','🦀','🌊','🥥','🧱','🐚'];
+/* 道具：賽道上每 3 步有一個 🎁 道具箱（第 2、5、8…步，終點前一格以前），跑到或跑過就抽一個（手上只能拿一個）。
+   落後的同學比較容易抽到彈跳床。道具只幫自己，不會干擾別人。 */
+var ITEMS={
+  boot:{e:'👟',n:'加速鞋',d:'接下來答對 2 題，每題多跑 1 步'},
+  shield:{e:'🛡️',n:'護盾',d:'下次答錯不會絆倒，連對也不會斷'},
+  hint:{e:'🔍',n:'放大鏡',d:'刪掉這題兩個錯的選項'},
+  bounce:{e:'🦘',n:'彈跳床',d:'馬上往前彈 2 步'}
+};
+function runBox(i,goal){return i>0&&i<goal-1&&i%3===2;}
+function runItemsOn(st){return !!(st&&st.items);}
+function drawItem(rank,n){
+  var f=n>1&&rank>0?(rank-1)/(n-1):.5;
+  var w=f<.34?{boot:35,shield:35,hint:30,bounce:0}:f<.67?{boot:30,shield:25,hint:25,bounce:20}:{boot:30,shield:15,hint:15,bounce:40};
+  var r=Math.random()*100,acc=0;for(var k in w){acc+=w[k];if(r<acc)return k;}return 'boot';
+}
+function itemTag(p){var s='';if(p.it&&ITEMS[p.it])s+=ITEMS[p.it].e;if(p.ib>0)s+='👟';if(p.sh)s+='🛡️';return s;}
 function isRun(){return !!(H&&H.setup&&H.setup.game==='run');}
 function runQuestions(){
   return shuffle(poolFor(setup.units)).slice(0,120).map(function(q){var order=shuffle([0,1,2,3]);return {id:q.id,u:q.u,q:q.q,o:order.map(function(i){return q.o[i];}),a:order.indexOf(q.a),e:q.e||'',s:q.s||''};});
@@ -1124,13 +1158,13 @@ function stopCountdown(){clearInterval(countdown.t);$('rCount').classList.add('h
 /* --- 老師端：賽道 --- */
 function startRun(){
   H.stats=[];
-  DB.set('rooms/'+H.code+'/state',{phase:'run',game:'run',startAt:TS,cd:3,dur:H.setup.dur*60,goal:H.setup.goal,total:H.qs.length})
+  DB.set('rooms/'+H.code+'/state',{phase:'run',game:'run',startAt:TS,cd:3,dur:H.setup.dur*60,goal:H.setup.goal,total:H.qs.length,items:H.setup.items!==false})
     .then(function(){showRun();}).catch(function(e){console.error(e);toast('開始失敗：'+e.message,5000);});
 }
 function showRun(){
   H.phase='run';H.ending=false;H.laneIds=null;H.lanes={};show('hr');
   var s=H.setup;
-  $('hrInfo').textContent='🏃 跑酷競速｜答對 '+s.goal+' 題到終點'+(s.mode==='team'?'｜🚢 四隊對抗':'');
+  $('hrInfo').textContent='🏃 跑酷競速｜答對 '+s.goal+' 題到終點'+(s.mode==='team'?'｜🚢 四隊對抗':'')+(s.items!==false?'｜🎁 道具':'');
   DB.get('rooms/'+H.code+'/state').then(function(st){
     H.go=((st&&st.startAt)||DB.now())+((st&&st.cd)||3)*1000;H.endAt=H.go+s.dur*60000;saveHost();
     if(DB.now()<H.go+900)countdown(H.go);
@@ -1163,10 +1197,12 @@ function renderRun(){
     H.laneIds=ids;H.lanes={};tr.innerHTML='';
     ps.forEach(function(p){
       var rk=el('span',{class:'rk'}),rn=el('span',{class:'rn',text:p.av||'🙂'}),obs=[],way=el('div',{class:'rway'});
-      for(var i=0;i<goal;i++){var o=el('span',{class:'ob',text:RUN_OBS[(i*5+3)%RUN_OBS.length]});o.style.left=runLeft((i+.5)/goal,'1.1em');obs.push(o);way.appendChild(o);}
+      var itOn=H.setup.items!==false;
+      for(var i=0;i<goal;i++){var bx=itOn&&runBox(i+1,goal);var o=el('span',{class:'ob'+(bx?' box':''),text:bx?'🎁':RUN_OBS[(i*5+3)%RUN_OBS.length]});o.style.left=runLeft((i+.5)/goal,'1.1em');obs.push(o);way.appendChild(o);}
       way.appendChild(el('span',{class:'fl',text:'🏁'}));way.appendChild(rn);
-      var row=el('div',{class:'rlane'},[el('div',{class:'lb'},[rk,team&&TEAMS[p.tm]?el('span',{class:'tmk a'+p.tm}):null,el('span',{class:'nm',text:p.n||'?'})]),way]);
-      H.lanes[p.id]={row:row,rk:rk,rn:rn,obs:obs,d:null,wr:null};tr.appendChild(row);
+      var itm=el('span',{class:'itm'});
+      var row=el('div',{class:'rlane'},[el('div',{class:'lb'},[rk,team&&TEAMS[p.tm]?el('span',{class:'tmk a'+p.tm}):null,el('span',{class:'nm',text:p.n||'?'}),itm]),way]);
+      H.lanes[p.id]={row:row,rk:rk,rn:rn,obs:obs,itm:itm,d:null,wr:null,un:null};tr.appendChild(row);
     });
     if(!ps.length)tr.appendChild(el('div',{class:'card',text:'還沒有同學加入'}));
     var relayout=true;
@@ -1177,6 +1213,8 @@ function renderRun(){
     var L=H.lanes[p.id];if(!L)return;var d=Math.min(goal,p.d||0),wr=p.wr||0;
     if(L.d!==d){if(L.d!=null&&d>L.d)bump(L.rn,'hop');L.d=d;L.rn.style.left=runLeft(d/goal,'1.1em');L.obs.forEach(function(o,i){o.classList.toggle('past',i<d);});}
     if(L.wr!==wr){if(L.wr!=null&&wr>L.wr){bump(L.rn,'trip');var bz=el('span',{class:'bz',text:'💫'});L.rn.appendChild(bz);setTimeout(function(){bz.remove();},900);}L.wr=wr;}
+    var tag=itemTag(p);if(L.itm.textContent!==tag)L.itm.textContent=tag;
+    var un=p.un||0;if(L.un!==un){if(L.un!=null&&un>L.un&&ITEMS[p.ul]){var pp=el('span',{class:'pop',text:ITEMS[p.ul].e});L.rn.appendChild(pp);setTimeout(function(){pp.remove();},1500);}L.un=un;}
     var done=d>=goal;if(done)fin++;L.row.classList.toggle('done',done);
     L.rk.textContent=rank[p.id]<=3&&(p.sc||0)>0?['🥇','🥈','🥉'][rank[p.id]-1]:rank[p.id];
     L.row.style.opacity=p.on===false?.45:'';
@@ -1215,10 +1253,14 @@ function runStudent(){
   var st=S.st,me=S.me,key='run@'+st.startAt;
   if(S.runKey!==key){
     S.runKey=key;var go=st.startAt+(st.cd||3)*1000;
-    S.R={goal:st.goal,go:go,end:go+st.dur*1000,dur:st.dur,d:me.d||0,k:me.k||0,ok:me.ok||0,wr:me.wr||0,st:me.st||0,fin:!!me.fin,h:{},qs:null,started:false,over:false,busy:false};
+    S.R={goal:st.goal,go:go,end:go+st.dur*1000,dur:st.dur,d:me.d||0,k:me.k||0,ok:me.ok||0,wr:me.wr||0,st:me.st||0,fin:!!me.fin,h:{},qs:null,started:false,over:false,busy:false,
+      items:runItemsOn(st),it:me.it||null,ib:me.ib||0,sh:me.sh||0,un:me.un||0,hint:false};
     if(me.h)Object.keys(me.h).forEach(function(k){if(me.h[k]!=null)S.R.h[k]=me.h[k];});
     sview('run');$('rrQ').classList.add('hidden');$('rrFb').classList.add('hidden');
     $('mtRun').textContent=me.av||'🙂';$('mtRun').style.left=runLeft(Math.min(1,S.R.d/S.R.goal),'24px');
+    var mt=$('mtRun').parentNode;mt.querySelectorAll('.ob').forEach(function(o){o.remove();});S.R.boxes=[];
+    if(S.R.items)for(var bi=1;bi<S.R.goal;bi++)if(runBox(bi,S.R.goal)){var bo=el('span',{class:'ob',text:'🎁'});bo.style.left=runLeft((bi-.5)/S.R.goal,'24px');bo._i=bi;mt.insertBefore(bo,$('mtRun'));S.R.boxes.push(bo);}
+    runItemBtn();
     if(DB.now()<go+900)countdown(go);
     DB.get('rooms/'+S.code+'/qs').then(function(qs){if(!S||!S.R)return;S.R.qs=toArr(qs).filter(Boolean);S.R.started=false;runClock();});
     if(S.runSub)S.runSub();S.runSub=DB.on('rooms/'+S.code+'/players',function(pl){if(S){S.allP=pl||{};runHead();}});unsub.push(S.runSub);
@@ -1233,7 +1275,8 @@ function runHead(){
   $('rrRank').textContent=rk>0?(R.fin?'🏁 第 '+rk+' 名':'第 '+rk+' / '+ps.length+' 名'):'第 - 名';
   $('rrStep').textContent='👣 '+R.d+' / '+R.goal+' 步';
   $('mtRun').style.left=runLeft(Math.min(1,R.d/R.goal),'24px');
-  R.rank=rk;
+  (R.boxes||[]).forEach(function(o){o.classList.toggle('past',R.d>=o._i);});
+  R.rank=rk;R.np=ps.length;
 }
 function runClock(){
   if(!S||!S.R){stopSTimer();return;}var R=S.R,now=DB.now();
@@ -1252,25 +1295,64 @@ function runNext(){
   $('rrQ').classList.remove('hidden');$('rqText').textContent=q.q;
   var box=$('rqBtns');box.innerHTML='';
   toArr(q.o).forEach(function(o,k){box.appendChild(el('button',{type:'button',class:'sbtn a'+k,onclick:function(){runAnswer(k);}},[el('span',{class:'shape',text:SHAPES[k]}),el('span',{text:o})]));});
+  if(R.hint)runHint();
+  runItemBtn();
 }
+/* 學生端：道具 */
+function runItemBtn(){
+  var R=S&&S.R,b=$('rrItem');if(!b)return;
+  if(!R||!R.items){b.classList.add('hidden');return;}
+  b.classList.remove('hidden');b.innerHTML='';var I=R.it&&ITEMS[R.it],act=[];
+  if(R.ib>0)act.push('👟 加速中（還有 '+R.ib+' 題）');if(R.sh)act.push('🛡️ 護盾保護中');if(R.hint)act.push('🔍 放大鏡');
+  if(I){b.className='ritem';b.appendChild(el('span',{class:'ie',text:I.e}));b.appendChild(el('span',null,[el('div',{text:I.n}),el('div',{class:'id',text:I.d})]));b.appendChild(el('span',{class:'go',text:'使用！'}));}
+  else{b.className='ritem empty';b.appendChild(el('span',{class:'ie',text:'🎁'}));b.appendChild(el('span',null,[el('div',{text:act.length?act.join('　'):'道具欄空空的'}),el('div',{class:'id',text:act.length?'':'跑到 🎁 道具箱就能抽道具'})]));}
+  if(I&&act.length)b.querySelector('.id').textContent=I.d+'｜'+act.join('　');
+}
+function runHint(){
+  var R=S.R,q=R.qs&&R.qs[R.qi];if(!q||$('rrQ').classList.contains('hidden'))return;
+  var bs=$('rqBtns').children,wrong=[];for(var i=0;i<bs.length;i++)if(i!==q.a)wrong.push(i);
+  shuffle(wrong).slice(0,2).forEach(function(i){bs[i].classList.add('gone');});
+}
+function runUseItem(){
+  var R=S&&S.R;if(!R||!R.it||R.fin||R.over||!R.started)return;
+  var k=R.it,I=ITEMS[k],upd={};R.it=null;R.un++;upd.it=null;upd.un=R.un;upd.ul=k;
+  if(k==='boot'){R.ib=2;upd.ib=2;}
+  else if(k==='shield'){R.sh=1;upd.sh=1;}
+  else if(k==='hint'){R.hint=true;runHint();}
+  else if(k==='bounce'){var nd=Math.max(R.d,Math.min(R.goal-1,R.d+2));if(nd>R.d){R.d=nd;bump($('mtRun'),'hop');}upd.d=R.d;upd.sc=runScore(R.d,R.goal,0);}
+  DB.update('rooms/'+S.code+'/players/'+S.pid,upd).catch(function(e){console.error(e);});
+  if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
+  toast(I.e+' '+I.n+'：'+I.d);runHead();runItemBtn();
+}
+$('rrItem').onclick=runUseItem;
 function runAnswer(k){
   var R=S&&S.R;if(!R||R.busy||R.fin||R.over||!R.started)return;var now=DB.now();
   if(now>=R.end)return runTimeUp();
-  R.busy=true;var qi=R.qi,q=R.qs[qi],ok=k===q.a,upd={},step=0;
+  R.busy=true;var qi=R.qi,q=R.qs[qi],ok=k===q.a,upd={},step=0,d0=R.d,boost=false,saved=false,got=null;R.hint=false;
   if(R.h[qi]==null){R.h[qi]=ok?1:0;upd['h/'+qi]=ok?1:0;}
   R.k++;
-  if(ok){R.st++;R.ok++;step=R.st%3===0?2:1;R.d=Math.min(R.goal,R.d+step);}else{R.st=0;R.wr++;}
+  if(ok){R.st++;R.ok++;step=R.st%3===0?2:1;if(R.ib>0){R.ib--;step++;boost=true;upd.ib=R.ib;}R.d=Math.min(R.goal,R.d+step);}
+  else if(R.sh){R.sh=0;upd.sh=0;R.wr++;saved=true;}
+  else{R.st=0;R.wr++;}
+  if(R.items&&!R.it&&R.d>d0){for(var bi=d0+1;bi<=R.d;bi++)if(runBox(bi,R.goal)){got=drawItem(R.rank||0,R.np||1);break;}if(got){R.it=got;upd.it=got;}}
   if(R.d>=R.goal&&!R.fin){R.fin=true;upd.fin=TS;}
   upd.d=R.d;upd.k=R.k;upd.ok=R.ok;upd.wr=R.wr;upd.st=R.st;upd.sc=runScore(R.d,R.goal,(R.end-now)/1000);
   DB.update('rooms/'+S.code+'/players/'+S.pid,upd).catch(function(e){console.error(e);toast('送出失敗，網路不穩，請稍等');});
   if(navigator.vibrate)try{navigator.vibrate(ok?25:[30,40,30]);}catch(e){}
-  runHead();bump($('mtRun'),ok?'hop':'trip');
+  runHead();runItemBtn();bump($('mtRun'),ok||saved?'hop':'trip');
   $('rrQ').classList.add('hidden');
   var fb=$('rrFb');fb.innerHTML='';fb.classList.remove('hidden');
   if(ok){
-    fb.className='rfb ok';fb.appendChild(el('div',{class:'t',text:step===2?'🔥 連對衝刺！+2 步':'✔ 跳過障礙！+1 步'}));
-    if(R.st>=2&&step!==2)fb.appendChild(el('div',{class:'x',text:'再答對 '+(3-R.st%3)+' 題就能衝刺'}));
-    setTimeout(function(){if(S&&S.R===R)runNext();},R.fin?400:800);
+    fb.className='rfb ok';fb.appendChild(el('div',{class:'t',text:(R.st%3===0?'🔥 連對衝刺！':boost?'👟 加速鞋！':'✔ 跳過障礙！')+'+'+step+' 步'}));
+    if(R.st>=2&&R.st%3!==0)fb.appendChild(el('div',{class:'x',text:'再答對 '+(3-R.st%3)+' 題就能衝刺'}));
+    if(got)fb.appendChild(el('div',{class:'gift',text:'🎁 抽到道具：'+ITEMS[got].e+' '+ITEMS[got].n+'！'}));
+    setTimeout(function(){if(S&&S.R===R)runNext();},R.fin?400:got?1500:800);
+  }else if(saved){
+    fb.className='rfb ok';
+    fb.appendChild(el('div',{class:'t',text:'🛡️ 護盾擋住了！'}));
+    fb.appendChild(el('div',{class:'x',text:'答錯了但沒有絆倒，連對也沒斷｜正解：'+SHAPES[q.a]+' '+toArr(q.o)[q.a]}));
+    fb.appendChild(el('div',{class:'e'},[el('b',{text:q.q}),q.e?el('div',{text:'💡 '+q.e}):null]));
+    fb.appendChild(el('button',{class:'btn primary',type:'button',text:'繼續跑 ▶',onclick:function(){runNext();}}));
   }else{
     fb.className='rfb no';
     fb.appendChild(el('div',{class:'t',text:'💥 絆倒了！'}));
@@ -1281,12 +1363,12 @@ function runAnswer(k){
   }
 }
 function runFinished(){
-  var R=S.R;$('rrQ').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';
+  var R=S.R;$('rrQ').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';$('rrItem').classList.add('hidden');
   fb.appendChild(el('div',{class:'t',text:'🏁 抵達終點！'}));
   fb.appendChild(el('div',{class:'x',text:'答對 '+R.ok+' 題、答錯 '+R.wr+' 題｜看大螢幕，等其他同學跑完'}));
 }
 function runTimeUp(){
-  var R=S.R;R.over=true;$('rrQ').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';
+  var R=S.R;R.over=true;$('rrQ').classList.add('hidden');$('rrItem').classList.add('hidden');var fb=$('rrFb');fb.innerHTML='';fb.className='rfb fin';
   fb.appendChild(el('div',{class:'t',text:R.fin?'🏁 抵達終點！':'⏰ 時間到！'}));
   fb.appendChild(el('div',{class:'x',text:'你跑了 '+R.d+' / '+R.goal+' 步｜看大螢幕公布名次'}));
 }
