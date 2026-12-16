@@ -87,6 +87,18 @@ h2{font-size:21px}
 .mbtn span{font-size:13px;color:var(--muted)}
 
 section.block{margin-top:32px}
+.want{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 18px}
+:root[data-layout="d"] .want{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wbtn{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:var(--panel2);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;min-height:64px;cursor:pointer;font:inherit;text-align:left}
+.wbtn:hover{border-color:var(--sea)}
+.wbtn:active{transform:translateY(2px);border-bottom-width:3px}
+.wbtn .wi{font-size:28px;line-height:1;flex:none}
+.wbtn b{display:block;font-size:16px}
+.wbtn small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--muted);margin-top:2px}
+.wbtn>span:last-child{min-width:0}
+#imap a.hot .ring{stroke-width:4;animation:hot 1s ease-in-out 4}
+@keyframes hot{50%{opacity:.15}}
+@media (prefers-reduced-motion: reduce){#imap a.hot .ring{animation:none}}
 .block-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .sub{font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -455,11 +467,41 @@ function drawTrails(){
 // ===== 島嶼課程 overview map (data-driven from DATA[].isl) =====
 const ISL=()=>flat.filter(c=>c.isl);
 const SEMS=()=>DATA.flatMap(G=>G.sems.map(S=>({g:G.g,s:S.s,label:S.label,ch:S.ch.map(C=>byId(`${G.g}-${S.s}-${C.c}`))})));
+// ===== 「今天你想做什麼？」 quick destinations (follow the selected grade) =====
+const PRACTICE_BANK={"7-1":"g7a","8-2":"g8b"};
+function weekCh(){const wk=parseRange((CFG.progress[grade]||{}).week)[0];return wk?byId(wk.id):null}
+function wantRow(){
+  const c=weekCh(), P=CFG.progress[grade]||{}, gl=GN[grade]||"";
+  const bank=c&&PRACTICE_BANK[`${c.g}-${c.s}`];
+  const prac=bank?`practice/?bank=${bank}&ch=${c.c}`:"practice/";
+  const range=P.exam&&parseRange(P.range).length;
+  const b=(ico,t,s,attr)=>`<a class="wbtn" ${attr}><span class="wi" aria-hidden="true">${ico}</span><span><b>${t}</b><small>${s}</small></span></a>`;
+  return `<nav class="want" aria-label="今天你想做什麼">
+    ${b("📖","跟上這週進度",c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:`${gl}這週進度`,`href="${c?"#ch-"+c.id:"#now"}"`)}
+    ${b("🏝️","闖一座島",c&&c.isl?`這週的島：${c.sl} Ch.${c.c}`:"從群島地圖挑一座",`href="#imap" data-want="isl"`)}
+    ${b("✏️","自己刷題",bank?`${c.sl} Ch.${c.c} 題目，答錯看解析`:`島嶼自習所 · ${gl}`,`href="${prac}" data-want="prac"`)}
+    ${b("📅","段考前複習",range?`${esc(P.exam)} 範圍清單`:"考試時程與範圍",`href="${range?"#range-"+grade:"play/exam-schedule/"}"`)}
+  </nav>`;
+}
+function wantWire(view){
+  view.querySelectorAll('[data-want="prac"]').forEach(a=>a.addEventListener("click",()=>{store.set("isle-study-grade",JSON.stringify(grade))}));
+  view.querySelectorAll('[data-want="isl"]').forEach(a=>a.addEventListener("click",e=>{
+    e.preventDefault();const box=document.getElementById("imap");if(!box)return;box.scrollIntoView({behavior:"smooth",block:"center"});
+    const c=weekCh(), msg=document.getElementById("imsg");
+    const hot=c&&c.isl&&[...box.querySelectorAll("a")].find(x=>x.getAttribute("href")===P(c.isl));
+    box.querySelectorAll("a.hot").forEach(x=>x.classList.remove("hot"));
+    if(hot)hot.classList.add("hot");
+    const say=()=>{if(hot)msg.innerHTML=`🏝️ 這週的島是 <b>${c.sl} Ch.${c.c} ${esc(c.n)}</b>，點閃光的那座出發！`;
+      else msg.innerHTML=c?`🚧 這週的 <b>${c.sl} Ch.${c.c}</b> 島還在建造中，先挑一座發光的島闖闖看！`:"點發光的島就能開始；霧裡的島還在建造中。"};
+    say();setTimeout(say,700);
+  }));
+}
 function islandsBlock(){
   const open=ISL(), soon=flat.length-open.length;
   return `<section class="block" id="islands">
     <div class="block-head"><h2>島嶼<mark class="hl green">課程</mark></h2><span class="sub">已開放 ${open.length} 座 · 還有 ${soon} 座建造中</span></div>
-    <div class="guide" style="margin-bottom:-8px">${mascot("point")}<div class="bubble"><b>選一座發光的島出發！</b><span>每座島就是一章，邊闖關邊把整章重點複習完。</span></div></div>
+    <div class="guide">${mascot("point")}<div class="bubble"><b>今天你想做什麼？</b><span>點一個按鈕，阿豪老師帶你去。</span></div></div>
+    ${wantRow()}
     <div class="imap-wrap" id="imap"></div>
     <p class="imsg" id="imsg" aria-live="polite">點發光的島就能開始；霧裡的島還在建造中。</p>
     <div class="icards">${open.map(c=>`<a class="icard" href="${P(c.isl)}"><span class="mini">${islandArt(c,"clear")}</span><span><small>${c.sl} Ch.${c.c}</small><b>${esc(c.n)}</b></span></a>`).join("")}
@@ -718,6 +760,7 @@ function render(){
   view.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{grade=b.dataset.g;store.set("ahao-grade",grade);render();if(!b.dataset.stay)document.getElementById("map").scrollIntoView()}));
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
+  wantWire(view);
   const qi=document.getElementById("q");if(qi){const sr=document.getElementById("sr");const upd=()=>{query=qi.value;sr.innerHTML=searchResults(query)};qi.addEventListener("input",upd);if(query)upd()}
   if(m||rg){
     const id=m&&m[1];
