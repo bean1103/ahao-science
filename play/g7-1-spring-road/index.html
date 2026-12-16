@@ -143,6 +143,13 @@ html,body{
 .hud-btn:hover{background:var(--panel-hover);border-color:var(--line-hover)}
 .hud-btn.accent-pill{border-color:rgba(77,171,154,.6)}
 .hud-btn .prog-num{color:var(--gold);font-variant-numeric:tabular-nums}
+.visit-pill{cursor:default;gap:4px}
+.visit-pill .visit-unit{color:var(--muted);font-weight:500}
+/* 站點視窗、總覽、全螢幕圖解打開時，手機上先收起「← 阿豪自然」，避免蓋住內容 */
+@media (max-width:640px){
+  body.panel-open #ahao-back{opacity:0;pointer-events:none;transform:translateY(12px)}
+}
+#ahao-back{transition:opacity .2s ease,transform .2s ease}
 
 /* Road Progress Strip (Compact) */
 .road-bar-wrap{
@@ -527,10 +534,11 @@ html,body{
   padding:14px 14px max(68px,env(safe-area-inset-bottom));
 }
 .lb-stage.zoomed{align-items:flex-start;justify-content:flex-start}
+#lb-stage{touch-action:pan-x pan-y}
 #lb-img{
   display:block;max-width:100%;max-height:100%;height:auto;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.6);
-  transition:width .18s ease;
 }
 
 /* Drawer Footer Nav (Next/Prev station) */
@@ -696,6 +704,10 @@ html,body{
   <nav class="station-nav" id="station-nav" aria-label="章節與支線導覽"></nav>
 
   <div class="hud-group">
+    <span class="hud-btn visit-pill" id="hud-visit-pill" role="status" title="已走過的站數／全部站數">
+      <span>🚩 走過</span>
+      <span class="prog-num" id="hud-visit">0/0</span><span class="visit-unit">站</span>
+    </span>
     <button class="hud-btn accent-pill" id="btn-overview" aria-label="開啟關鍵字與學習目標總覽">
       <span>🔍 總覽</span>
       <span class="prog-num" id="hud-prog">0/52</span>
@@ -821,7 +833,7 @@ html,body{
     </div>
   </div>
   <div class="lb-stage" id="lb-stage">
-    <img id="lb-img" src="./圖解POINT.jpg" alt="七上生物 Ch.1 課本 P.28-29 圖解 point 章節統整圖">
+    <img id="lb-img" alt="七上生物 Ch.1 課本 P.28-29 圖解 point 章節統整圖">
   </div>
 </div>
 
@@ -3256,6 +3268,9 @@ html,body{
   /* =========================================================
      2. PERSISTENT STATE (localStorage key: ahao-g7-1-c1-spring)
      ========================================================= */
+  // 圖解POINT：先載入小圖（-s.jpg，約 1400px），全螢幕再換成原圖
+  function smallSrc(src){ return String(src).replace(/\.jpg$/i, '-s.jpg'); }
+
   function loadState(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -3268,11 +3283,12 @@ html,body{
           seenKw: parsed.seenKw || {},
           quizDone: parsed.quizDone || {},
           mapViewedByCh: mv,
+          visitedSt: parsed.visitedSt || {},
           welcomed: !!parsed.welcomed
         };
       }
     }catch(e){}
-    return { goals:{}, seenKw:{}, quizDone:{}, mapViewedByCh:{}, welcomed:false };
+    return { goals:{}, seenKw:{}, quizDone:{}, mapViewedByCh:{}, visitedSt:{}, welcomed:false };
   }
   const state = loadState();
   function saveState(){
@@ -5556,7 +5572,7 @@ html,body{
     unfoldGroup.add(trimMesh);
 
     // Giant 圖解POINT spread laid RIGHT IN THE MIDDLE OF THE ROAD, facing UP and oriented left-to-right from the car's view!
-    const mapTex = new THREE.TextureLoader().load(st.mapImage);
+    const mapTex = new THREE.TextureLoader().load(smallSrc(st.mapImage));
     mapTex.encoding = THREE.sRGBEncoding;
     mapTex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
     const spreadGeo = new THREE.PlaneGeometry(10.0, 6.24);
@@ -6300,6 +6316,12 @@ html,body{
       if(chBadge) chBadge.textContent = chDone + '/' + chAll;
     });
     document.getElementById('hud-prog').textContent = totalDone + '/' + totalAll;
+    let stVisited = 0, stAll = 0;
+    UNLOCKED_CH_IDS.forEach(chId=> CHAPTERS[chId].stations.forEach((st, idx)=>{ stAll++; if(state.visitedSt[chId + ':' + idx]) stVisited++; }));
+    const vEl = document.getElementById('hud-visit');
+    if(vEl) vEl.textContent = stVisited + '/' + stAll;
+    const vBtn = document.getElementById('hud-visit-pill');
+    if(vBtn) vBtn.setAttribute('aria-label', '已走過 ' + stVisited + ' 站，共 ' + stAll + ' 站');
     const curCh = CHAPTERS[activeChId];
     const curSt = curCh && curCh.stations[activeStationIdx];
     if(curSt && !curSt.isSummaryMap){
@@ -6348,9 +6370,9 @@ html,body{
       + '</div>';
 
     html += '<div class="lmap-frame" id="lmap-frame">'
-      + '<img class="lmap-img" id="lmap-img" src="' + imgSrc + '" alt="' + escapeHtml(st.mapAlt || st.title) + '">'
+      + '<img class="lmap-img" id="lmap-img" src="' + smallSrc(imgSrc) + '" decoding="async" alt="' + escapeHtml(st.mapAlt || st.title) + '">'
       + '</div>'
-      + '<div class="lmap-caption">👆 點圖片可開啟全螢幕縮放檢視；橫向滑動或點上方分區鈕可局部放大細看</div>';
+      + '<div class="lmap-caption">👆 點圖片開啟全螢幕：手機可用兩指縮放、點兩下放大；橫向滑動或點上方分區鈕可局部細看</div>';
 
     // Quick back-to-section review links for every regular station in this chapter
     html += '<div class="lmap-quick-row">';
@@ -6430,7 +6452,14 @@ html,body{
     const lb = document.getElementById('map-lightbox');
     const lbImg = document.getElementById('lb-img');
     const lbTitle = document.getElementById('lb-title');
-    if(src) lbImg.src = src;
+    if(src){
+      const full = src;
+      lbImg.src = smallSrc(full);
+      lbImg.dataset.full = full;
+      const pre = new Image();
+      pre.onload = ()=>{ if(lbImg.dataset.full === full) lbImg.src = full; };
+      pre.src = full;
+    }
     if(alt) lbImg.alt = alt;
     if(title && lbTitle) lbTitle.textContent = title;
     lbScale = 1;
@@ -6447,6 +6476,7 @@ html,body{
     activeChId = chId;
     activeStationIdx = idx;
     const st = ch.stations[idx];
+    if(!state.visitedSt[chId + ':' + idx]){ state.visitedSt[chId + ':' + idx] = 1; saveState(); }
     document.getElementById('drawer-kicker').textContent = st.isSummaryMap
       ? ('七上生物 ' + ch.code + ' · 支線終點學習地圖')
       : ('七上生物 ' + ch.code + ' · 站點 ' + st.code);
@@ -6792,9 +6822,61 @@ html,body{
 
   // Fullscreen Lightbox controls for 圖解POINT
   document.getElementById('lb-close').addEventListener('click', closeMapLightbox);
-  document.getElementById('lb-in').addEventListener('click', ()=>{ lbScale = Math.min(2.6, lbScale + 0.4); applyLightboxZoom(); });
+  document.getElementById('lb-in').addEventListener('click', ()=>{ lbScale = Math.min(4, lbScale + 0.4); applyLightboxZoom(); });
   document.getElementById('lb-out').addEventListener('click', ()=>{ lbScale = Math.max(1, lbScale - 0.4); applyLightboxZoom(); });
   document.getElementById('lb-reset').addEventListener('click', ()=>{ lbScale = 1; applyLightboxZoom(); });
+  // 手機雙指縮放／點兩下放大（以手指位置為中心）
+  (function(){
+    const stage = document.getElementById('lb-stage');
+    const lbImg = document.getElementById('lb-img');
+    let pinch = null, lastTap = 0;
+    const dist = (t)=> Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    function zoomAt(newScale, cx, cy){
+      const r = stage.getBoundingClientRect();
+      const ir = lbImg.getBoundingClientRect();
+      // 手指下方那一點在圖片上的比例位置
+      const fx = (cx - ir.left) / Math.max(1, ir.width);
+      const fy = (cy - ir.top) / Math.max(1, ir.height);
+      lbScale = Math.max(1, Math.min(4, newScale));
+      applyLightboxZoom();
+      if(lbScale > 1){
+        const nr = lbImg.getBoundingClientRect();
+        stage.scrollLeft += (nr.left + fx * nr.width) - cx;
+        stage.scrollTop += (nr.top + fy * nr.height) - cy;
+      }
+    }
+    stage.addEventListener('touchstart', (e)=>{
+      if(e.touches.length === 2){
+        pinch = { d: dist(e.touches), s: lbScale };
+        e.preventDefault();
+      } else if(e.touches.length === 1){
+        const now = Date.now();
+        if(now - lastTap < 300 && e.target === lbImg){
+          const t = e.touches[0];
+          zoomAt(lbScale > 1.05 ? 1 : 2.4, t.clientX, t.clientY);
+          e.preventDefault();
+          lastTap = 0;
+        } else lastTap = now;
+      }
+    }, { passive:false });
+    stage.addEventListener('touchmove', (e)=>{
+      if(pinch && e.touches.length === 2){
+        e.preventDefault();
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        zoomAt(pinch.s * dist(e.touches) / pinch.d, cx, cy);
+      }
+    }, { passive:false });
+    stage.addEventListener('touchend', (e)=>{ if(e.touches.length < 2) pinch = null; });
+    lbImg.addEventListener('dblclick', (e)=> zoomAt(lbScale > 1.05 ? 1 : 2.4, e.clientX, e.clientY));
+    // 觸控板／Ctrl+滾輪 縮放
+    stage.addEventListener('wheel', (e)=>{
+      if(!e.ctrlKey) return;
+      e.preventDefault();
+      zoomAt(lbScale * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY);
+    }, { passive:false });
+  })();
+
   document.getElementById('map-lightbox').addEventListener('click', (e)=>{
     if(e.target.id === 'lb-stage') closeMapLightbox();
   });
@@ -6884,6 +6966,16 @@ html,body{
     btn.addEventListener('pointerleave', ()=> setOn(false));
     btn.addEventListener('pointercancel', ()=> setOn(false));
   });
+
+  // 有面板打開時，標記 body.panel-open
+  (function(){
+    const ids = ['study-drawer', 'search-modal', 'map-lightbox'];
+    const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+    const sync = ()=> document.body.classList.toggle('panel-open', els.some(el => el.classList.contains('open')));
+    const mo = new MutationObserver(sync);
+    els.forEach(el => mo.observe(el, { attributes:true, attributeFilter:['class'] }));
+    sync();
+  })();
 
   // Boot!
   init3D();
