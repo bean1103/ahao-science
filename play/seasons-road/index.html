@@ -828,7 +828,7 @@ html,body{
     <p>串接 <b>七上生物（Ch.1～Ch.6 春季櫻花路段）</b> 與 <b>九上自然（Ch.1～Ch.7 秋季楓紅小鎮）</b>！開過七上 Ch.6 就能跨過藍青溪流木拱橋，在 3D 場景中即時體驗春轉秋的季節變換！</p>
     <div class="w-steps">
       <div class="w-step"><span>🌸</span><span>點頂部 <b>🌸 七上（春）</b> 或 <b>🍁 九上（秋）</b> 可一鍵瞬間切換季節與章節導覽。</span></div>
-      <div class="w-step"><span>🛣️</span><span>開到各章入口牌坊按 <b>←／→（或 ◀／▶）</b> 駛入支線，到站可先檢視學習目標、再點課本關鍵字。</span></div>
+      <div class="w-step"><span>🛣️</span><span>手機平板<b>點小車前方的路面前進、後方倒車</b>，到叉路點左右兩側轉入；鍵盤可用 <b>←／→（或 ◀／▶）</b>。到站可先檢視學習目標、再點課本關鍵字。</span></div>
       <div class="w-step"><span>🗺️</span><span>全部 13 條支線末端路中央都鋪開原版課本<b>《圖解 point／圖表關鍵字》</b>，看完即順路匯回主幹道！</span></div>
     </div>
     <div class="w-actions">
@@ -8605,9 +8605,15 @@ html,body{
 
   function onCanvasClick(e){
     if(!raycaster || !camera) return;
+    ignoreBackdropUntil = performance.now() + 600;
     const rect = canvas.getBoundingClientRect();
     pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    const side = tapSide(e);
+    if(side && (drive.nearForkIdx >= 0 || drive.nearStationIdx >= 0 || drive.nearExitToMain) &&
+       !document.getElementById('study-drawer').classList.contains('open')){
+      if(handleDirectionAction(side)) return;
+    }
     raycaster.setFromCamera(pointerVec, camera);
     const meshes = [];
     UNLOCKED_CH_IDS.forEach(chId=>{
@@ -8622,8 +8628,42 @@ html,body{
         const fk = CHAPTER_FORKS[ud.forkIdx];
         enterChapterBranch(fk.id, CHAPTERS[fk.id].stations[0].t, null);
       }
+      return;
     }
+    tapDriveStart(e);
   }
+
+  /* Tap-to-drive (phones/tablets): tap the road ahead of the car to go forward,
+     behind it to reverse, beside it at a fork/station to turn in. Hold to keep going. */
+  let tapKey = null, tapT0 = 0, tapTimer = null, ignoreBackdropUntil = 0;
+  function tapDriveStop(){
+    if(!tapKey) return;
+    const k = tapKey, held = performance.now() - tapT0;
+    const release = ()=>{ if(tapKey === k){ keys[k] = false; tapKey = null; } };
+    clearTimeout(tapTimer);
+    if(held < 650) tapTimer = setTimeout(release, 650 - held); else release();
+  }
+  function tapOffset(e){
+    const rect = canvas.getBoundingClientRect();
+    const v = carGroup.position.clone(); v.y += 0.6; v.project(camera);
+    return { dx: e.clientX - (rect.left + (v.x + 1) / 2 * rect.width), dy: e.clientY - (rect.top + (1 - v.y) / 2 * rect.height) };
+  }
+  function tapSide(e){
+    if(!carGroup) return 0;
+    const o = tapOffset(e);
+    return (Math.abs(o.dx) > 50 && Math.abs(o.dx) > Math.abs(o.dy) * 0.8) ? (o.dx > 0 ? 1 : -1) : 0;
+  }
+  function tapDriveStart(e){
+    if(document.getElementById('study-drawer').classList.contains('open')) return;
+    const dy = tapOffset(e).dy;
+    if(tapSide(e) && (drive.nearForkIdx >= 0 || drive.nearStationIdx >= 0)) return;
+    if(tapKey){ keys[tapKey] = false; clearTimeout(tapTimer); }
+    tapKey = dy > 30 ? 'back' : 'fwd';
+    tapT0 = performance.now();
+    keys[tapKey] = true;
+  }
+  window.addEventListener('pointerup', tapDriveStop);
+  window.addEventListener('pointercancel', tapDriveStop);
 
   function syncRoadBarOffset(){
     const hud = document.querySelector('.hud-top');
@@ -9533,7 +9573,7 @@ html,body{
      ========================================================= */
   document.getElementById('btn-open-near').addEventListener('click', ()=> handleDirectionAction(0));
   document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
-  document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+  document.getElementById('drawer-backdrop').addEventListener('click', ()=>{ if(performance.now() < ignoreBackdropUntil) return; closeDrawer(); });
   document.getElementById('lb-close').addEventListener('click', closeMapLightbox);
   document.getElementById('lb-in').addEventListener('click', ()=>{ lbScale = Math.min(2.6, lbScale + 0.4); applyLightboxZoom(); });
   document.getElementById('lb-out').addEventListener('click', ()=>{ lbScale = Math.max(1, lbScale - 0.4); applyLightboxZoom(); });
@@ -9561,7 +9601,7 @@ html,body{
   if(state.welcomed) welcomeCard.classList.add('hidden');
   document.getElementById('btn-start').addEventListener('click', ()=>{
     welcomeCard.classList.add('hidden'); state.welcomed = true; saveState();
-    showToast('🌸 按住 ▲ 前進，或點上方「🍁 九上秋」瞬間飛越季節木橋！');
+    showToast('🌸 點小車前方的路面前進、後方倒車，到叉路點左右轉入；也可按住 ▲ 或點上方「🍁 九上秋」！');
   });
 
   window.addEventListener('keydown', (e)=>{
