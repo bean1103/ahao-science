@@ -125,6 +125,8 @@ body {
 }
 
 .progress-hud {
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -169,6 +171,7 @@ body {
   position: relative;
   width: 100%;
   height: calc(100vh - 58px);
+  height: calc(100dvh - 58px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -180,15 +183,13 @@ body {
 #houseCanvas {
   width: 100%;
   height: 100%;
-  max-width: 1120px;
-  max-height: 690px;
   border-radius: 18px;
   border: 2px solid #3a342c;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   background: #231e18;
   cursor: pointer;
   touch-action: none;
-  object-fit: contain;
+  flex-shrink: 0;
 }
 
 /* 互動浮動提示 */
@@ -212,6 +213,14 @@ body {
 
 .toast-icon {
   font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.toast-icon img {
+  height: 30px;
+  width: auto;
+  margin: -6px 0 -4px;
 }
 
 .toast-label {
@@ -268,6 +277,13 @@ body {
   justify-content: center;
   font-size: 28px;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.npc-avatar img {
+  width: 118%;
+  height: auto;
+  margin-top: 26%;
 }
 
 .npc-body {
@@ -622,7 +638,27 @@ body {
   }
   .stage-wrap {
     height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
     padding: 8px 8px 12px;
+  }
+  .topbar-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .topbar-left {
+    flex: 1;
+  }
+  .progress-hud {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .npc-dialog {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .npc-close {
+    margin-left: auto;
   }
   .control-hint {
     display: none;
@@ -632,5 +668,54 @@ body {
   }
   .interact-toast {
     bottom: 168px;
+  }
+}
+
+/* 窄手機：按鈕只留圖示 */
+@media (max-width: 560px) {
+  .btn-text {
+    display: none;
+  }
+  .nav-btn {
+    padding: 6px 9px;
+    font-size: 15px;
+  }
+}
+
+/* 直式手機：鏡頭跟隨模式，畫布貼齊上方，下方空間給方向鍵 */
+.stage-wrap.camera-mode {
+  align-items: flex-start;
+}
+.stage-wrap.camera-mode #houseCanvas {
+  border-radius: 14px;
+}
+.stage-wrap.camera-mode .npc-dialog {
+  bottom: 176px;
+}
+
+/* 橫式手機（高度很矮）：方向鍵縮小、提示往下 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar {
+    height: 46px;
+  }
+  .stage-wrap {
+    height: calc(100vh - 46px);
+    height: calc(100dvh - 46px);
+    padding: 6px 150px 6px 8px;
+  }
+  .dpad {
+    width: 126px;
+    height: 126px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .interact-toast {
+    bottom: 14px;
+    left: calc(50% - 70px);
+  }
+  .npc-dialog {
+    bottom: 10px;
+    left: calc(50% - 70px);
+    width: min(560px, calc(100% - 170px));
   }
 }

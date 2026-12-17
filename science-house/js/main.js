@@ -35,6 +35,36 @@
 
     const player = new SH.Player(520, 314);
 
+    // 觸控裝置（手機／平板）沒有 E 鍵：提示文字改成「點我」
+    const isTouch = global.matchMedia && global.matchMedia("(hover: none), (pointer: coarse)").matches;
+    const act = (keyText, touchText) => (isTouch ? touchText : keyText);
+
+    // 阿豪老師吉祥物頭像（對話框／浮動提示）
+    const npcAvatar = document.querySelector(".npc-avatar");
+    function setNpcAvatar(pose) {
+      if (!npcAvatar) return;
+      npcAvatar.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = (SH.MASCOT_BASE || "../assets/chars/") + (pose || "point") + ".webp";
+      img.alt = "阿豪老師";
+      npcAvatar.appendChild(img);
+    }
+    function setToastIcon(text, pose) {
+      toastIcon.innerHTML = "";
+      if (pose) {
+        const img = document.createElement("img");
+        img.src = (SH.MASCOT_BASE || "../assets/chars/") + pose + ".webp";
+        img.alt = "";
+        toastIcon.appendChild(img);
+      } else {
+        toastIcon.textContent = text;
+      }
+    }
+    const isBookReady = (bookId) => {
+      const st = SH.getBookStats ? SH.getBookStats(bookId) : null;
+      return !st || st.total > 0;
+    };
+
     // 更新頂部通關進度 HUD
     function refreshHud() {
       const ids = SH.getAllExperimentIds();
@@ -68,6 +98,14 @@
 
       if (target.kind === "house") {
         const h = target.item;
+        if (!isBookReady(h.bookId)) {
+          showNpcDialog(
+            "阿豪老師",
+            `「${h.title}」還在建造中 🚧 完工後就會開放！現在先到左上角的「G7 上」科學屋做實驗吧！`,
+            "think"
+          );
+          return;
+        }
         roomManager.enterBook(h.bookId, "lobby");
         return;
       }
@@ -96,11 +134,12 @@
       }
 
       if (target.kind === "npc") {
-        showNpcDialog(target.item.name, target.item.dialog);
+        showNpcDialog(target.item.name, target.item.dialog, target.item.pose);
       }
     }
 
-    function showNpcDialog(name, text) {
+    function showNpcDialog(name, text, pose) {
+      setNpcAvatar(pose || "point");
       npcName.textContent = name;
       npcText.textContent = text;
       npcDialog.classList.remove("hidden");
@@ -126,26 +165,27 @@
         return;
       }
       if (nearest.kind === "house") {
-        toastIcon.textContent = "🏠";
-        toastLabel.textContent = `${nearest.item.title}（${nearest.item.roomCount} 間房）`;
-        toastActionBtn.textContent = "按 E 進入這棟房子";
+        const ready = isBookReady(nearest.item.bookId);
+        setToastIcon(ready ? "🏠" : "🚧");
+        toastLabel.textContent = ready ? `${nearest.item.title}（${nearest.item.roomCount} 間房）` : `${nearest.item.title}（建造中）`;
+        toastActionBtn.textContent = ready ? act("按 E 進入這棟房子", "進入房子") : "建造中";
       } else if (nearest.kind === "station") {
-        toastIcon.textContent = nearest.item.icon || "🔬";
+        setToastIcon(nearest.item.icon || "🔬");
         toastLabel.textContent = nearest.item.label;
-        toastActionBtn.textContent = nearest.item.comingSoon ? "按 E 查看藍圖" : "按 E 或點擊操作";
+        toastActionBtn.textContent = nearest.item.comingSoon ? act("按 E 查看藍圖", "查看藍圖") : act("按 E 開始實驗", "開始實驗");
       } else if (nearest.kind === "door") {
         const isExit = nearest.item.targetRoom === "campus";
-        toastIcon.textContent = nearest.item.locked ? "🚧" : isExit ? "🌳" : "🚪";
+        setToastIcon(nearest.item.locked ? "🚧" : isExit ? "🌳" : "🚪");
         toastLabel.textContent = nearest.item.label;
         toastActionBtn.textContent = nearest.item.locked
           ? "建造中"
           : isExit
-            ? "按 E 走出園區"
-            : "按 E 進入房間";
+            ? act("按 E 走出園區", "走出去")
+            : act("按 E 進入房間", "進入房間");
       } else if (nearest.kind === "npc") {
-        toastIcon.textContent = "👨‍🏫";
+        setToastIcon("", nearest.item.pose || "point");
         toastLabel.textContent = nearest.item.name;
-        toastActionBtn.textContent = "按 E 對話";
+        toastActionBtn.textContent = act("按 E 對話", "聊聊");
       }
       interactToast.classList.remove("hidden");
     };
@@ -317,16 +357,19 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "qnav-card" + (isHere ? " active" : "");
-        const tagText = stats.total > 0 ? `★ ${stats.done}/${stats.total} 實驗` : `${stats.rooms} 間房・籌備`;
+        const ready = stats.total > 0;
+        if (!ready) btn.classList.add("locked");
+        const tagText = ready ? `★ ${stats.done}/${stats.total} 實驗` : "🚧 建造中";
         btn.innerHTML = `
           <div class="qnav-top">
             <span style="color:${meta.roofColor}">🏠 ${meta.shortTitle}</span>
             <span class="qnav-tag">${tagText}</span>
           </div>
           <div class="qnav-title">${meta.title}</div>
-          <div class="qnav-desc">${meta.subtitle} · 內含 ${stats.rooms} 間章節實驗室</div>
+          <div class="qnav-desc">${meta.subtitle} · ${ready ? `內含 ${stats.rooms} 間章節實驗室` : "建造中，完工後開放"}</div>
         `;
         btn.addEventListener("click", () => {
+          if (!ready) return;
           roomManager.enterBook(meta.id, "lobby");
           quickNavOverlay.classList.add("hidden");
         });

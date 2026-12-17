@@ -8,6 +8,23 @@
   const WORLD_H = 640;
   const WALL_H = 128;
 
+  // 阿豪老師吉祥物（與主站同一套圖：assets/chars/*.webp）
+  const MASCOT_BASE = "../assets/chars/";
+  const mascotCache = {};
+  function getMascot(pose) {
+    const key = pose || "point";
+    if (!mascotCache[key]) {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = MASCOT_BASE + key + ".webp";
+      mascotCache[key] = img;
+    }
+    const img = mascotCache[key];
+    return img.complete && img.naturalWidth ? img : null;
+  }
+  SH.getMascot = getMascot;
+  SH.MASCOT_BASE = MASCOT_BASE;
+
   class HouseEngine {
     constructor(canvas, player, roomManager) {
       this.canvas = canvas;
@@ -19,6 +36,86 @@
       this.paused = false;
       this.nearest = null;
       this.onNearestChange = null;
+      this.viewScale = 1;
+      this.viewW = WORLD_W;
+      this.viewH = WORLD_H;
+      this.dpr = 1;
+      this.camX = 0;
+      this.camY = 0;
+      ["point", "cheer", "magnify", "flask"].forEach(getMascot);
+      this.fit = this.fit.bind(this);
+      global.addEventListener("resize", this.fit);
+      global.addEventListener("orientationchange", () => setTimeout(this.fit, 200));
+      if (global.ResizeObserver && canvas.parentElement) {
+        new global.ResizeObserver(this.fit).observe(canvas.parentElement);
+      }
+      this.fit();
+    }
+
+    /**
+     * 依舞台大小縮放畫布，並依螢幕像素密度提高解析度。
+     * 直式手機：畫面放大約 2 倍，鏡頭跟著角色左右移動（camera 模式）。
+     */
+    fit() {
+      const wrap = this.canvas.parentElement;
+      if (!wrap) return;
+      const cs = global.getComputedStyle(wrap);
+      const availW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const availH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (availW <= 0 || availH <= 0) return;
+
+      const portraitPhone = availW < 700 && availH > availW * 1.05;
+      let scale;
+      let cssW;
+      let cssH;
+      if (portraitPhone) {
+        // 一次看到約 540 寬的世界（整張地圖的一半），高度整張放得下
+        scale = Math.min(availW / 540, availH / WORLD_H);
+        cssW = Math.floor(availW);
+        cssH = Math.floor(Math.min(availH, WORLD_H * scale));
+      } else {
+        scale = Math.min(availW / WORLD_W, availH / WORLD_H, 1.25);
+        cssW = Math.floor(WORLD_W * scale);
+        cssH = Math.floor(WORLD_H * scale);
+      }
+      this.cameraMode = portraitPhone && cssW / scale < WORLD_W - 1;
+      wrap.classList.toggle("camera-mode", this.cameraMode);
+      this.viewScale = scale;
+      this.viewW = Math.min(WORLD_W, cssW / scale);
+      this.viewH = Math.min(WORLD_H, cssH / scale);
+      this.canvas.style.width = cssW + "px";
+      this.canvas.style.height = cssH + "px";
+      const dpr = Math.min(global.devicePixelRatio || 1, 3);
+      this.dpr = dpr;
+      const backW = Math.round(cssW * dpr);
+      const backH = Math.round(cssH * dpr);
+      if (this.canvas.width !== backW || this.canvas.height !== backH) {
+        this.canvas.width = backW;
+        this.canvas.height = backH;
+      }
+      this._snapCamera = true;
+    }
+
+    _updateCamera(dt) {
+      const room = this.roomManager.currentRoom;
+      const roomKey = room ? room.id + "@" + (this.roomManager.currentBook ? this.roomManager.currentBook.id : "") : "";
+      if (roomKey !== this._camRoomKey) {
+        this._camRoomKey = roomKey;
+        this._snapCamera = true;
+      }
+      const maxX = Math.max(0, WORLD_W - (this.viewW || WORLD_W));
+      const maxY = Math.max(0, WORLD_H - (this.viewH || WORLD_H));
+      const tx = Math.max(0, Math.min(maxX, this.player.x - (this.viewW || WORLD_W) / 2));
+      const ty = Math.max(0, Math.min(maxY, this.player.y - (this.viewH || WORLD_H) / 2));
+      if (this._snapCamera || this.camX === undefined) {
+        this.camX = tx;
+        this.camY = ty;
+        this._snapCamera = false;
+      } else {
+        const k = Math.min(1, dt * 7);
+        this.camX += (tx - this.camX) * k;
+        this.camY += (ty - this.camY) * k;
+      }
     }
 
     getBounds() {
@@ -61,6 +158,7 @@
           this.roomManager.transitionAlpha = Math.max(0, this.roomManager.transitionAlpha - dt * 3.2);
         }
 
+        this._updateCamera(dt);
         this.render();
         global.requestAnimationFrame(loop);
       };
@@ -70,11 +168,11 @@
     /** 將滑鼠／觸控螢幕座標轉換為畫布世界座標 */
     clientToWorld(clientX, clientY) {
       const rect = this.canvas.getBoundingClientRect();
-      const scaleX = WORLD_W / rect.width;
-      const scaleY = WORLD_H / rect.height;
+      const sx = (this.viewW || WORLD_W) / rect.width;
+      const sy = (this.viewH || WORLD_H) / rect.height;
       return {
-        x: (clientX - rect.left) * scaleX,
-        y: (clientY - rect.top) * scaleY,
+        x: (clientX - rect.left) * sx + (this.camX || 0),
+        y: (clientY - rect.top) * sy + (this.camY || 0),
       };
     }
 
@@ -83,6 +181,13 @@
       const room = this.roomManager.currentRoom;
       if (!room) return;
 
+      const k = this.viewScale * this.dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#231e18";
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.setTransform(k, 0, 0, k, -Math.round(this.camX * k), -Math.round(this.camY * k));
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
       if (room.theme === "campus") {
@@ -421,7 +526,7 @@
       // 門前狀態膠囊（顯示房間數與實驗台進度）
       const badgeText = isReady
         ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗`
-        : `${stats.rooms} 間房 · 點擊參觀`;
+        : `🚧 ${stats.rooms} 間房 · 建造中`;
       ctx.font = "800 10.5px 'Noto Sans TC', sans-serif";
       const pillW = Math.max(120, ctx.measureText(badgeText).width + 20);
       ctx.fillStyle = isReady ? "#1f6f54" : "#3b4c57";
@@ -785,93 +890,311 @@
     }
 
     _drawNpc(ctx, n) {
-      const bob = Math.sin(this.time * 2.8) * 1.6;
-      const x = n.x;
-      const y = n.y + bob;
+      const bob = Math.sin(this.time * 2.4) * 1.4;
+      const footY = n.y + 18;
+      const img = getMascot(n.pose || "point");
 
-      ctx.fillStyle = "rgba(40, 28, 16, 0.22)";
+      ctx.fillStyle = "rgba(40, 28, 16, 0.24)";
       ctx.beginPath();
-      ctx.ellipse(n.x, n.y + 18, 18, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(n.x, footY, 22, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#c8a986";
-      this._roundRect(ctx, x - 14, y - 4, 28, 22, 9);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(x - 6, y - 4);
-      ctx.lineTo(x, y + 4);
-      ctx.lineTo(x + 6, y - 4);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#f9d6b8";
-      ctx.beginPath();
-      ctx.arc(x, y - 16, 15, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#4d3627";
-      ctx.beginPath();
-      ctx.arc(x, y - 20, 15, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#2b241d";
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(x - 10, y - 19, 8, 6);
-      ctx.strokeRect(x + 2, y - 19, 8, 6);
-      ctx.beginPath();
-      ctx.moveTo(x - 2, y - 16);
-      ctx.lineTo(x + 2, y - 16);
-      ctx.stroke();
+      let topY;
+      if (img) {
+        const h = n.size || 96;
+        const w = (img.naturalWidth / img.naturalHeight) * h;
+        topY = footY - h + 4 + bob;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.drawImage(img, n.x - w / 2, topY, w, h);
+        ctx.restore();
+      } else {
+        // 圖片還沒載入時的簡易備援
+        const x = n.x;
+        const y = n.y + bob;
+        ctx.fillStyle = "#dcebf5";
+        this._roundRect(ctx, x - 14, y - 4, 28, 22, 9);
+        ctx.fill();
+        ctx.fillStyle = "#f9d6b8";
+        ctx.beginPath();
+        ctx.arc(x, y - 16, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#3b2a20";
+        ctx.beginPath();
+        ctx.arc(x, y - 20, 15, Math.PI, Math.PI * 2);
+        ctx.fill();
+        topY = y - 34;
+      }
 
       ctx.fillStyle = "#2c4636";
-      this._roundRect(ctx, x - 34, y - 54, 68, 20, 999);
+      this._roundRect(ctx, n.x - 34, topY - 22, 68, 20, 999);
       ctx.fill();
       ctx.fillStyle = "#fff";
       ctx.font = "800 11px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(n.name, x, y - 40);
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(n.name, n.x, topY - 8);
     }
 
+    /** 學生角色：制服、書包、手臂擺動，四個方向各有正面／側面／背面 */
     _drawPlayer(ctx) {
       const p = this.player;
-      const bounce = p.isMoving ? Math.abs(Math.sin(p.walkPhase)) * 4.5 : 0;
-      const legSwing = p.isMoving ? Math.sin(p.walkPhase) * 4 : 0;
+      const moving = p.isMoving;
+      const ph = p.walkPhase || 0;
+      const bounce = moving ? Math.abs(Math.sin(ph)) * 3 : Math.sin(this.time * 2.2) * 0.6;
+      const swing = moving ? Math.sin(ph) : 0;
+      const f = p.facing || "down";
+      const side = f === "left" ? -1 : f === "right" ? 1 : 0;
       const x = p.x;
       const y = p.y - bounce;
 
+      const SKIN = "#ffdcc0";
+      const SKIN_SH = "#f0bf9c";
+      const HAIR = "#2a2226";
+      const SHIRT = "#fbfbf7";
+      const SHIRT_SH = "#dfe3e8";
+      const NAVY = "#24364f";
+      const BAG = "#e8774a";
+      const BAG_DK = "#b9552f";
+      const OUT = "rgba(40, 30, 25, 0.55)";
+
+      // 影子
       ctx.fillStyle = "rgba(35, 25, 16, 0.25)";
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 18, 16, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y + 19, 15, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#2b3b49";
-      ctx.beginPath();
-      ctx.arc(x - 6, y + 14 + legSwing * 0.5, 4.5, 0, Math.PI * 2);
-      ctx.arc(x + 6, y + 14 - legSwing * 0.5, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
 
-      ctx.fillStyle = "#e16259";
-      this._roundRect(ctx, x - 13, y - 4, 26, 20, 8);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffe0c2";
-      ctx.beginPath();
-      ctx.arc(x, y - 16, 14, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#2d2a2e";
-      ctx.beginPath();
-      ctx.arc(x, y - 20, 14, Math.PI * 0.95, Math.PI * 2.05);
-      ctx.fill();
-
-      if (p.facing !== "up") {
-        const eyeShift = p.facing === "left" ? -3 : p.facing === "right" ? 3 : 0;
-        ctx.fillStyle = "#1c1c1c";
-        ctx.beginPath();
-        ctx.arc(x - 4.5 + eyeShift, y - 15, 2, 0, Math.PI * 2);
-        ctx.arc(x + 4.5 + eyeShift, y - 15, 2, 0, Math.PI * 2);
+      const drawLeg = (lx, offset) => {
+        // 小腿＋白襪＋球鞋
+        ctx.fillStyle = SKIN;
+        this._roundRect(ctx, lx - 2.6, y + 9 + offset * 0.4, 5.2, 8, 2);
         ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(lx - 2.6, y + 14.5 + offset * 0.4, 5.2, 2.2);
+        ctx.fillStyle = "#3a3f4a";
+        this._roundRect(ctx, lx - 3.6 + side * 1.2, y + 16.2 + offset * 0.4, 7.2 + Math.abs(side) * 1.5, 3.8, 2);
+        ctx.fill();
+      };
+      const drawArm = (ax, dir, offset, behind) => {
+        ctx.save();
+        ctx.translate(ax, y - 1);
+        ctx.rotate(offset * 0.45 * dir);
+        ctx.fillStyle = behind ? SHIRT_SH : SHIRT;
+        this._roundRect(ctx, -3.4, -1, 6.8, 6.5, 3);
+        ctx.fill();
+        ctx.fillStyle = behind ? SKIN_SH : SKIN;
+        this._roundRect(ctx, -2.6, 4.5, 5.2, 8.5, 2.6);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // 腿（走路時前後交錯）
+      if (side === 0) {
+        drawLeg(x - 4.5, swing * 2.2);
+        drawLeg(x + 4.5, -swing * 2.2);
+      } else {
+        drawLeg(x - swing * 3.5, 0);
+        drawLeg(x + swing * 3.5, 0);
+      }
+
+      // 側面時：遠側手臂＋書包在身後
+      if (side !== 0) {
+        drawArm(x - side * 1, 1, -swing, true);
+        ctx.fillStyle = BAG;
+        this._roundRect(ctx, x - side * 15 - 5, y - 6, 10, 17, 4);
+        ctx.fill();
+        ctx.fillStyle = BAG_DK;
+        ctx.fillRect(x - side * 15 - 5, y + 3, 10, 2);
+      }
+
+      // 藍色短褲
+      ctx.fillStyle = NAVY;
+      this._roundRect(ctx, x - (side ? 7 : 9.5), y + 5, side ? 14 : 19, 7.5, 3);
+      ctx.fill();
+
+      // 白色制服上衣
+      const bw = side ? 15 : 21;
+      ctx.fillStyle = SHIRT;
+      this._roundRect(ctx, x - bw / 2, y - 6, bw, 13.5, 5);
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      if (f === "down") {
+        // 海軍領、校徽、書包背帶
+        ctx.fillStyle = NAVY;
+        ctx.beginPath();
+        ctx.moveTo(x - 6.5, y - 6);
+        ctx.lineTo(x, y - 0.5);
+        ctx.lineTo(x + 6.5, y - 6);
+        ctx.lineTo(x + 3.5, y - 6);
+        ctx.lineTo(x, y - 3);
+        ctx.lineTo(x - 3.5, y - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = BAG_DK;
+        ctx.fillRect(x - 8.5, y - 5.5, 2.4, 12);
+        ctx.fillRect(x + 6.1, y - 5.5, 2.4, 12);
+        ctx.fillStyle = "#e16259";
+        ctx.beginPath();
+        ctx.arc(x + 3.2, y + 2.4, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f === "up") {
+        // 背面：整個書包
+        ctx.fillStyle = BAG;
+        this._roundRect(ctx, x - 9, y - 6.5, 18, 16, 5);
+        ctx.fill();
+        ctx.strokeStyle = BAG_DK;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = BAG_DK;
+        this._roundRect(ctx, x - 6, y + 1.5, 12, 5.5, 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffd84a";
+        ctx.fillRect(x - 1, y + 3, 2, 2.5);
+      } else {
+        ctx.fillStyle = NAVY;
+        ctx.beginPath();
+        ctx.moveTo(x + side * 1, y - 6);
+        ctx.lineTo(x + side * 6, y - 6);
+        ctx.lineTo(x + side * 3.5, y - 2.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = BAG_DK;
+        ctx.fillRect(x - side * 4 - 1.2, y - 5.5, 2.4, 12);
+      }
+
+      // 手臂
+      if (side === 0) {
+        drawArm(x - 11.5, 1, swing, false);
+        drawArm(x + 11.5, 1, -swing, false);
+      } else {
+        drawArm(x + side * 1.5, 1, swing, false);
+      }
+
+      // 頭
+      const hx = x + side * 1.5;
+      const hy = y - 17;
+      ctx.fillStyle = SKIN;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // 耳朵
+      if (side !== 0) {
+        ctx.fillStyle = SKIN_SH;
+        ctx.beginPath();
+        ctx.arc(hx - side * 4, hy + 1, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f === "down") {
+        ctx.fillStyle = SKIN;
+        ctx.beginPath();
+        ctx.arc(hx - 12.5, hy + 1.5, 2.8, 0, Math.PI * 2);
+        ctx.arc(hx + 12.5, hy + 1.5, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 頭髮
+      ctx.fillStyle = HAIR;
+      ctx.beginPath();
+      if (f === "up") {
+        ctx.arc(hx, hy, 13.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.beginPath();
+        ctx.ellipse(hx - 4, hy - 6, 5, 2.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (side !== 0) {
+        ctx.arc(hx, hy - 1, 13.8, Math.PI * 1.02, Math.PI * 2.02);
+        ctx.lineTo(hx + side * 13, hy - 3);
+        ctx.fill();
+        ctx.beginPath();
+        // 後腦勺
+        ctx.ellipse(hx - side * 6, hy - 1, 8.5, 10.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 瀏海
+        ctx.beginPath();
+        ctx.moveTo(hx - side * 2, hy - 12);
+        ctx.quadraticCurveTo(hx + side * 13, hy - 12, hx + side * 12, hy - 3);
+        ctx.quadraticCurveTo(hx + side * 6, hy - 6, hx + side * 1, hy - 5);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.arc(hx, hy - 1.5, 13.8, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.fill();
+        // 鋸齒瀏海
+        ctx.beginPath();
+        ctx.moveTo(hx - 13.6, hy - 1.5);
+        ctx.lineTo(hx - 10, hy - 4);
+        ctx.lineTo(hx - 8, hy + 0.5);
+        ctx.lineTo(hx - 4.5, hy - 4.5);
+        ctx.lineTo(hx - 1.5, hy - 0.5);
+        ctx.lineTo(hx + 2, hy - 5);
+        ctx.lineTo(hx + 5, hy - 0.5);
+        ctx.lineTo(hx + 8.5, hy - 4.5);
+        ctx.lineTo(hx + 11, hy - 0.5);
+        ctx.lineTo(hx + 13.6, hy - 1.5);
+        ctx.lineTo(hx + 13.6, hy - 6);
+        ctx.lineTo(hx - 13.6, hy - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath();
+        ctx.ellipse(hx - 5, hy - 9.5, 4.5, 2, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 臉（眨眼）
+      if (f !== "up") {
+        const blink = (this.time % 3.6) > 3.45;
+        const eyes = side === 0 ? [-4.6, 4.6] : [side * 6.5];
+        eyes.forEach((dx) => {
+          const cx = hx + dx;
+          const cy = hy + 2.5;
+          if (blink) {
+            ctx.strokeStyle = "#1c1c1c";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 2, cy);
+            ctx.lineTo(cx + 2, cy);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#1c1c1c";
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 2, 2.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(cx + 0.7, cy - 1, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        // 腮紅
+        ctx.fillStyle = "rgba(240, 120, 110, 0.35)";
+        ctx.beginPath();
+        if (side === 0) {
+          ctx.ellipse(hx - 8, hy + 6.5, 2.6, 1.6, 0, 0, Math.PI * 2);
+          ctx.ellipse(hx + 8, hy + 6.5, 2.6, 1.6, 0, 0, Math.PI * 2);
+        } else {
+          ctx.ellipse(hx + side * 6, hy + 6.5, 2.6, 1.6, 0, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        // 嘴巴
+        ctx.strokeStyle = "#8a4a3a";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const mx = hx + side * 8;
+        ctx.arc(mx, hy + 6.5, 2.2, Math.PI * 0.15, Math.PI * 0.85);
+        ctx.stroke();
       }
     }
 
