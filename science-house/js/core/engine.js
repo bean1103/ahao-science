@@ -369,14 +369,14 @@
       ctx.stroke();
 
       ctx.fillStyle = "#fffaf0";
-      ctx.font = "900 17px 'Noto Sans TC', sans-serif";
+      ctx.font = "900 21px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(b.title, b.x + b.w / 2, b.y + 27);
+      ctx.fillText(b.title, b.x + b.w / 2, b.y + 30);
 
       if (b.subtitle) {
         ctx.fillStyle = "#bce2cc";
-        ctx.font = "600 11.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(b.subtitle, b.x + b.w / 2, b.y + 48);
+        ctx.font = "700 14px 'Noto Sans TC', sans-serif";
+        ctx.fillText(b.subtitle, b.x + b.w / 2, b.y + 53);
       }
     }
 
@@ -508,32 +508,32 @@
 
       // 屋頂中央年級招牌（G7 上 ～ G9 下）
       ctx.fillStyle = "#182c38";
-      this._roundRect(ctx, cx - 78, h.y + 11, 156, 36, 9);
+      this._roundRect(ctx, cx - 98, h.y + 6, 196, 48, 10);
       ctx.fill();
       ctx.strokeStyle = isReady ? "#ffd84a" : "rgba(255,255,255,0.28)";
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 14px 'Noto Sans TC', sans-serif";
+      ctx.font = "900 19px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(h.title, cx, h.y + 27);
+      ctx.fillText(h.title, cx, h.y + 28);
 
       ctx.fillStyle = isReady ? "#8ef0d0" : "#cdd9e0";
-      ctx.font = "700 10.5px 'Noto Sans TC', sans-serif";
-      ctx.fillText(h.subtitle, cx, h.y + 42);
+      ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+      ctx.fillText(h.subtitle, cx, h.y + 47);
 
       // 門前狀態膠囊（顯示房間數與實驗台進度）
       const badgeText = isReady
         ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗`
         : `🚧 ${stats.rooms} 間房 · 建造中`;
-      ctx.font = "800 10.5px 'Noto Sans TC', sans-serif";
-      const pillW = Math.max(120, ctx.measureText(badgeText).width + 20);
+      ctx.font = "800 13px 'Noto Sans TC', sans-serif";
+      const pillW = Math.max(140, ctx.measureText(badgeText).width + 24);
       ctx.fillStyle = isReady ? "#1f6f54" : "#3b4c57";
-      this._roundRect(ctx, cx - pillW / 2, h.y + h.h + 2, pillW, 20, 999);
+      this._roundRect(ctx, cx - pillW / 2, h.y + h.h + 1, pillW, 24, 999);
       ctx.fill();
       ctx.fillStyle = isReady ? "#fff9d6" : "#eef4f8";
-      ctx.fillText(badgeText, cx, h.y + h.h + 15.5);
+      ctx.fillText(badgeText, cx, h.y + h.h + 18);
     }
 
     /* ======================================================================
@@ -929,13 +929,13 @@
       }
 
       ctx.fillStyle = "#2c4636";
-      this._roundRect(ctx, n.x - 34, topY - 22, 68, 20, 999);
+      this._roundRect(ctx, n.x - 42, topY - 26, 84, 24, 999);
       ctx.fill();
       ctx.fillStyle = "#fff";
-      ctx.font = "800 11px 'Noto Sans TC', sans-serif";
+      ctx.font = "800 14px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
-      ctx.fillText(n.name, n.x, topY - 8);
+      ctx.fillText(n.name, n.x, topY - 9);
     }
 
     /** 學生角色：制服、書包、手臂擺動，四個方向各有正面／側面／背面 */
