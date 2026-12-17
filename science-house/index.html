@@ -2,13 +2,15 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>阿豪自然科學屋｜國中六冊互動探究園區（G7上～G9下）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/house.css" />
   <link rel="stylesheet" href="css/lab-modal.css" />
+  <link rel="preload" as="image" href="../assets/chars/point.webp" />
+  <link rel="preload" as="image" href="../assets/chars/cheer.webp" />
 </head>
 <body>
   <!-- 頂部導覽列：呼應《阿豪自然》主站風格 -->
@@ -30,9 +32,9 @@
         <span class="hud-star">★</span>
         <span id="progressCount">0 / 17</span>
       </div>
-      <button class="nav-btn hidden" id="btnCampus" type="button">🏘️ 回園區</button>
-      <button class="nav-btn" id="btnQuickNav" type="button">🗺️ 空間導覽</button>
-      <button class="nav-btn" id="btnHelp" type="button">❓ 操作說明</button>
+      <button class="nav-btn hidden" id="btnCampus" type="button" aria-label="回園區">🏘️<span class="btn-text"> 回園區</span></button>
+      <button class="nav-btn" id="btnQuickNav" type="button" aria-label="空間導覽">🗺️<span class="btn-text"> 空間導覽</span></button>
+      <button class="nav-btn" id="btnHelp" type="button" aria-label="操作說明">❓<span class="btn-text"> 操作說明</span></button>
     </div>
   </header>
 
@@ -49,7 +51,7 @@
 
     <!-- NPC 對話氣泡（阿豪老師導覽） -->
     <div class="npc-dialog hidden" id="npcDialog">
-      <div class="npc-avatar">👨‍🏫</div>
+      <div class="npc-avatar"><img src="../assets/chars/point.webp" alt="阿豪老師" /></div>
       <div class="npc-body">
         <div class="npc-name" id="npcName">阿豪老師</div>
         <div class="npc-text" id="npcText"></div>
