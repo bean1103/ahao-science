@@ -693,6 +693,8 @@ html,body{
   .hud-group{flex-shrink:0}
 }
 
+.d-btn,#stage,.hud-top,#world-labels{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.d-btn{touch-action:none}
 </style>
 </head>
 <body>
@@ -8635,14 +8637,38 @@ html,body{
 
   /* Tap-to-drive (phones/tablets): tap the road ahead of the car to go forward,
      behind it to reverse, beside it at a fork/station to turn in. Hold to keep going. */
-  let tapKey = null, tapT0 = 0, tapTimer = null, ignoreBackdropUntil = 0;
-  function tapDriveStop(){
-    if(!tapKey) return;
-    const k = tapKey, held = performance.now() - tapT0;
-    const release = ()=>{ if(tapKey === k){ keys[k] = false; tapKey = null; } };
-    clearTimeout(tapTimer);
-    if(held < 650) tapTimer = setTimeout(release, 650 - held); else release();
+  /* Tap = one short step and stop; press-and-hold = keep driving until released. */
+  let tapKey = null, tapTimer = null, tapHolding = false, ignoreBackdropUntil = 0;
+  function stepDrive(dir){
+    const onMain = drive.road === 'main';
+    const step = onMain ? 0.022 : 0.08;
+    const lo = onMain ? 0.008 : 0.03, hi = onMain ? 0.994 : 0.95;
+    const base = drive.autoQueue.length && drive.autoQueue[0].road === drive.road ? drive.autoQueue[0].targetT : drive.t;
+    const target = Math.max(lo, Math.min(hi, base + dir * step));
+    drive.autoQueue = [{ road: drive.road, targetT: target }];
   }
+  function pressStart(k, onHold){
+    pressEnd(true);
+    tapKey = k; tapHolding = false;
+    tapTimer = setTimeout(()=>{ tapHolding = true; drive.autoQueue = []; keys[k] = true; if(onHold) onHold(true); }, 280);
+  }
+  function pressEnd(silent){
+    if(!tapKey) return;
+    const k = tapKey; tapKey = null;
+    clearTimeout(tapTimer);
+    if(tapHolding){ keys[k] = false; drive.speed *= 0.3; }
+    else if(!silent && (k === 'fwd' || k === 'back')) stepDrive(k === 'fwd' ? 1 : -1);
+    tapHolding = false;
+    return k;
+  }
+  function tapDriveStop(){ pressEnd(false); }
+  window.addEventListener('pointerup', tapDriveStop);
+  window.addEventListener('pointercancel', ()=> pressEnd(true));
+  window.addEventListener('blur', ()=> pressEnd(true));
+  document.addEventListener('visibilitychange', ()=> pressEnd(true));
+  ['contextmenu','selectstart','gesturestart'].forEach(ev=> document.addEventListener(ev, e=>{
+    if(e.target && e.target.closest && e.target.closest('#stage, .d-btn, .hud-top, #world-labels')) e.preventDefault();
+  }));
   function tapOffset(e){
     const rect = canvas.getBoundingClientRect();
     const v = carGroup.position.clone(); v.y += 0.6; v.project(camera);
@@ -8657,13 +8683,8 @@ html,body{
     if(document.getElementById('study-drawer').classList.contains('open')) return;
     const dy = tapOffset(e).dy;
     if(tapSide(e) && (drive.nearForkIdx >= 0 || drive.nearStationIdx >= 0)) return;
-    if(tapKey){ keys[tapKey] = false; clearTimeout(tapTimer); }
-    tapKey = dy > 30 ? 'back' : 'fwd';
-    tapT0 = performance.now();
-    keys[tapKey] = true;
+    pressStart(dy > 30 ? 'back' : 'fwd');
   }
-  window.addEventListener('pointerup', tapDriveStop);
-  window.addEventListener('pointercancel', tapDriveStop);
 
   function syncRoadBarOffset(){
     const hud = document.querySelector('.hud-top');
@@ -9638,11 +9659,22 @@ html,body{
       if((ctrl === 'left' || ctrl === 'right') && !document.getElementById('study-drawer').classList.contains('open')){
         if(handleDirectionAction(ctrl === 'left' ? -1 : 1)) return;
       }
+      if(ctrl === 'fwd' || ctrl === 'back'){
+        btn.classList.add('pressed');
+        pressStart(ctrl);
+        return;
+      }
       setOn(true);
     });
-    btn.addEventListener('pointerup', ()=> setOn(false));
-    btn.addEventListener('pointerleave', ()=> setOn(false));
-    btn.addEventListener('pointercancel', ()=> setOn(false));
+    const release = (silent)=>{
+      btn.classList.remove('pressed');
+      if(ctrl === 'fwd' || ctrl === 'back'){ if(tapKey === ctrl) pressEnd(silent); return; }
+      keys[ctrl] = false;
+    };
+    btn.addEventListener('pointerup', (e)=>{ e.stopPropagation(); release(false); });
+    btn.addEventListener('pointerleave', ()=> release(true));
+    btn.addEventListener('pointercancel', ()=> release(true));
+    btn.addEventListener('contextmenu', e=> e.preventDefault());
   });
 
   // Boot!
