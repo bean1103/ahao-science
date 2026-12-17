@@ -3315,6 +3315,8 @@ html,body{
   const stationAnchors = { ch1: [], ch2: [], ch3: [], ch4: [], ch5: [], ch6: [] };
   let forkAnchors = [];
   let popProps = [];
+  let waterTex = null, groundMesh = null, riverCurve = null;
+  const RIVER_HALF = 2.6;
   let petalsMesh = null, petalData = [];
   let animatedLandmarks = [];
   let raycaster, pointerVec;
@@ -3365,13 +3367,144 @@ html,body{
     return tex;
   }
 
+  // ===== 毛氈／厚紙板質感（參考春天櫻花紙藝場景） =====
+  function seededRand(seed){
+    let a = seed >>> 0;
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeFeltTexture(base, light, dark, opts){
+    opts = opts || {};
+    const N = opts.size || 256;
+    const c = document.createElement('canvas');
+    c.width = N; c.height = N;
+    const ctx = c.getContext('2d');
+    const rnd = seededRand(opts.seed || 7);
+    ctx.fillStyle = base; ctx.fillRect(0, 0, N, N);
+    // 毛氈纖維：短而彎的細線
+    const fibers = opts.fibers || 1400;
+    ctx.lineCap = 'round';
+    for(let i=0;i<fibers;i++){
+      const x = rnd()*N, y = rnd()*N, a = rnd()*Math.PI*2, l = 2 + rnd()*6;
+      ctx.strokeStyle = rnd() < 0.5 ? light : dark;
+      ctx.globalAlpha = 0.18 + rnd()*0.22;
+      ctx.lineWidth = 0.6 + rnd()*0.9;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + Math.cos(a+0.6)*l*0.5, y + Math.sin(a+0.6)*l*0.5, x + Math.cos(a)*l, y + Math.sin(a)*l);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if(opts.stitch){
+      // 道路兩側的縫線
+      ctx.strokeStyle = opts.stitch; ctx.lineWidth = 2.2; ctx.setLineDash([9, 7]);
+      [0.07, 0.93].forEach(fx=>{ ctx.beginPath(); ctx.moveTo(fx*N, 0); ctx.lineTo(fx*N, N); ctx.stroke(); });
+      ctx.setLineDash([]);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // 剪紙立牌樹：一張畫好的貼圖，兩片十字交叉插在地上
+  const cutoutCache = {};
+  function drawBlobCrown(ctx, rnd, cx, cy, r, fill, outline, dotColors){
+    const lobes = [];
+    for(let i=0;i<9;i++){
+      const a = (i/9)*Math.PI*2 + rnd()*0.3;
+      lobes.push([cx + Math.cos(a)*r*0.55, cy + Math.sin(a)*r*0.5, r*(0.42 + rnd()*0.12)]);
+    }
+    lobes.push([cx, cy, r*0.6]);
+    ctx.fillStyle = outline;
+    lobes.forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2] + 5, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = fill;
+    lobes.forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2], 0, Math.PI*2); ctx.fill(); });
+    // 內層深淺色塊
+    for(let i=0;i<7;i++){
+      const a = rnd()*Math.PI*2, rr = rnd()*r*0.55;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.08 + rnd()*0.1) + ')';
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr, r*(0.2 + rnd()*0.15), 0, Math.PI*2); ctx.fill();
+    }
+    // 小花朵／繡點
+    (dotColors || []).length && (function(){
+      for(let i=0;i<46;i++){
+        const a = rnd()*Math.PI*2, rr = Math.sqrt(rnd())*r*0.82;
+        const x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr*0.9;
+        const col = dotColors[i % dotColors.length];
+        const pr = 2.4 + rnd()*2.2;
+        ctx.fillStyle = col;
+        for(let k=0;k<5;k++){
+          const pa = k*Math.PI*2/5 + a;
+          ctx.beginPath(); ctx.arc(x + Math.cos(pa)*pr, y + Math.sin(pa)*pr, pr*0.75, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle = '#f6c453';
+        ctx.beginPath(); ctx.arc(x, y, pr*0.5, 0, Math.PI*2); ctx.fill();
+      }
+    })();
+  }
+  function cutoutTexture(kind){
+    if(cutoutCache[kind]) return cutoutCache[kind];
+    const W = 256, H = kind === 'bush' ? 160 : 320;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const rnd = seededRand(kind.length * 97 + 11);
+    if(kind === 'bush'){
+      drawBlobCrown(ctx, rnd, W/2, H*0.58, 78, '#7f9d45', '#4f6a2b', ['#f3a7b9', '#fff3e0', '#f6c453']);
+      ctx.clearRect(0, H*0.86, W, H);
+    } else {
+      // 樹幹（厚紙板）
+      ctx.fillStyle = '#5a3d27';
+      ctx.fillRect(W/2 - 16, H*0.45, 32, H*0.55);
+      ctx.fillStyle = '#9a6b45';
+      ctx.fillRect(W/2 - 11, H*0.45, 22, H*0.55 - 3);
+      ctx.strokeStyle = '#6e4a30'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(W/2, H*0.62); ctx.lineTo(W/2 - 42, H*0.44); ctx.moveTo(W/2, H*0.58); ctx.lineTo(W/2 + 38, H*0.4); ctx.stroke();
+      if(kind === 'sakura') drawBlobCrown(ctx, rnd, W/2, H*0.36, 112, '#e7a3a6', '#8a4f45', ['#fbe3e4', '#f6b8c4', '#ffffff']);
+      else if(kind === 'sakura2') drawBlobCrown(ctx, rnd, W/2, H*0.36, 108, '#f1c1c4', '#8a5a4c', ['#ffffff', '#f19aab', '#fde7ea']);
+      else drawBlobCrown(ctx, rnd, W/2, H*0.36, 104, '#8fae4c', '#4d6a2a', ['#d9e88a', '#b6cf6a']);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95, metalness: 0 });
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+    cutoutCache[kind] = { mat, depth, aspect: H / W };
+    return cutoutCache[kind];
+  }
+  const cutoutGeo = {};
+  function createCutout(kind, width){
+    const t = cutoutTexture(kind);
+    const key = kind;
+    if(!cutoutGeo[key]){ cutoutGeo[key] = new THREE.PlaneGeometry(1, t.aspect); cutoutGeo[key].translate(0, t.aspect/2, 0); }
+    const g = new THREE.Group();
+    for(let i=0;i<2;i++){
+      const m = new THREE.Mesh(cutoutGeo[key], t.mat);
+      m.customDepthMaterial = t.depth;
+      m.rotation.y = i * Math.PI / 2;
+      m.castShadow = true;
+      g.add(m);
+    }
+    // 厚紙板底座
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.06, 6), paperMat(0x8a6a48));
+    base.position.y = 0.03;
+    g.add(base);
+    g.scale.setScalar(width);
+    return g;
+  }
+
   function paperMat(colorHex, opts){
     opts = opts || {};
     const m = new THREE.MeshStandardMaterial({
       color: colorHex,
       roughness: opts.roughness !== undefined ? opts.roughness : 0.88,
       metalness: opts.metalness !== undefined ? opts.metalness : 0.02,
-      flatShading: true,
+      flatShading: opts.flat !== undefined ? opts.flat : true,
       map: opts.map || null,
       emissive: opts.emissive || 0x000000,
       emissiveIntensity: opts.emissiveIntensity || 0
@@ -3392,21 +3525,21 @@ html,body{
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
+    renderer.toneMappingExposure = 0.9;
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcde8e8);
-    scene.fog = new THREE.FogExp2(0xd8ece8, 0.0105);
+    scene.background = new THREE.Color(0xeadbb4);
+    scene.fog = new THREE.FogExp2(0xe6d6ab, 0.0085);
 
     camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 240);
     raycaster = new THREE.Raycaster();
     pointerVec = new THREE.Vector2();
 
     // Warm Spring Daylight Lighting (Crisp papercraft shadows, no washout)
-    const hemi = new THREE.HemisphereLight(0xfff7ec, 0x5c9468, 0.58);
+    const hemi = new THREE.HemisphereLight(0xfff0d0, 0x7d6c30, 0.55);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff0d4, 0.92);
+    const sun = new THREE.DirectionalLight(0xffe3b8, 1.0);
     sun.position.set(24, 30, 22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -3420,14 +3553,14 @@ html,body{
     scene.add(sun.target);
     sunLight = sun;
 
-    const fill = new THREE.DirectionalLight(0xffb8d0, 0.28);
+    const fill = new THREE.DirectionalLight(0xffc9a8, 0.24);
     fill.position.set(-25, 16, -28);
     scene.add(fill);
 
     // Richer Tactile Craft-Paper Textures
-    const grassTex = makePaperTexture('#82c886', 'rgba(30,75,38,0.08)', 0.14);
-    grassTex.repeat.set(28, 32);
-    const roadTex = makePaperTexture('#ebd9bf', 'rgba(110,80,50,0.08)', 0.16);
+    const grassTex = makeFeltTexture('#b7ad45', '#d6cc72', '#7f7a2c', { seed: 3, fibers: 1800 });
+    grassTex.repeat.set(30, 48);
+    const roadTex = makeFeltTexture('#e8dbbb', '#f6edd6', '#c4ae82', { seed: 5, fibers: 900, stitch: 'rgba(150,118,80,0.6)' });
     roadTex.repeat.set(1, 32);
     const sakuraTex = makePaperTexture('#f99ab8', 'rgba(255,255,255,0.18)', 0.22);
 
@@ -3551,8 +3684,24 @@ html,body{
     });
     stubCurves.forEach(sc=>{ for(let s=0;s<=8;s++) flatPts.push(sc.curve.getPoint(s/8)); });
 
+    // 春天小河：從右後方斜穿主幹道（在 Ch.1 匯流與 Ch.2 岔路之間），流向左前方
+    riverCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(118, 0, -60),
+      new THREE.Vector3(80, 0, -52),
+      new THREE.Vector3(40, 0, -42),
+      new THREE.Vector3(14, 0, -33.5),
+      new THREE.Vector3(0, 0, -28.6),
+      new THREE.Vector3(-14, 0, -21),
+      new THREE.Vector3(-40, 0, -6),
+      new THREE.Vector3(-80, 0, 4),
+      new THREE.Vector3(-118, 0, 10)
+    ]);
+    const riverPts = [];
+    for(let s=0;s<=120;s++) riverPts.push(riverCurve.getPoint(s/120));
+    window.__riverPts = riverPts;
+
     // Base Layered Paper Meadow Ground covering Main Avenue + Ch.1~Ch.6 + North Horizon
-    const groundGeo = new THREE.PlaneGeometry(240, 390, 62, 92);
+    const groundGeo = new THREE.PlaneGeometry(240, 390, 96, 150);
     groundGeo.rotateX(-Math.PI / 2);
     const gPos = groundGeo.attributes.position;
     for(let i=0;i<gPos.count;i++){
@@ -3562,16 +3711,26 @@ html,body{
         const dist = Math.hypot(vx - flatPts[s].x, vz - flatPts[s].z);
         if(dist < minRoadDist) minRoadDist = dist;
       }
-      if(minRoadDist > 9.5){
+      let minRiver = 999;
+      for(let s=0;s<riverPts.length;s++){
+        const dr = Math.hypot(vx - riverPts[s].x, vz - riverPts[s].z);
+        if(dr < minRiver) minRiver = dr;
+      }
+      if(minRiver < RIVER_HALF + 3.2){
+        gPos.setY(i, -0.32);
+      } else if(minRoadDist > 9.5){
         const ridge = Math.sin(vx*0.11)*Math.cos(vz*0.11)*2.0 + Math.sin((vx+vz)*0.07)*1.4;
         const factor = Math.min(1, (minRoadDist - 9.5) / 13);
-        gPos.setY(i, Math.max(-0.15, ridge * factor + factor * 1.1));
+        const rf = Math.min(1, (minRiver - RIVER_HALF - 3.2) / 8);
+        gPos.setY(i, Math.max(-0.15, (ridge * factor + factor * 1.1) * rf));
       } else {
         gPos.setY(i, -0.06);
       }
     }
     groundGeo.computeVertexNormals();
-    const ground = new THREE.Mesh(groundGeo, paperMat(0x88cc8a, { map: grassTex, roughness: 0.95 }));
+    // 毛氈草地：柔和起伏（不用 flat shading）
+    groundMesh = new THREE.Mesh(groundGeo, paperMat(0xffffff, { map: grassTex, roughness: 1, flat: false }));
+    const ground = groundMesh;
     ground.position.set(0, 0, -106);
     ground.receiveShadow = true;
     scene.add(ground);
@@ -3594,6 +3753,9 @@ html,body{
 
     // Spring Sakura Trees, Mint Pines & Wildflowers along Main + Ch.1~Ch.6 (3D Pop-up!)
     buildSpringFoliage(sakuraTex);
+
+    // 參考圖風格：小河＋木橋、小房子、綿羊、籬笆、灌木叢
+    buildRiverAndBridge(flatPts);
 
     // Ch.1 Landmarks + Ch.1 Road-Center 圖解 point Map
     buildStationLandmark11();
@@ -3634,6 +3796,9 @@ html,body{
     buildStationLandmark62();
     buildStationLandmark63();
     buildStationLandmarkMap('ch6', 3);
+
+    // 田園小村莊（放在站點地標之後，才能避開它們）
+    buildCraftCountryside(flatPts);
 
     // Origami Explorer Car
     buildPaperCar();
@@ -3681,13 +3846,13 @@ html,body{
     }
 
     // Creamy kraft-paper road surface + coral-pink curbs
-    scene.add(buildRibbon(-roadHalfW, roadHalfW, baseY, paperMat(0xefe0c8, { map: roadTex })));
-    scene.add(buildRibbon(-roadHalfW - curbW, -roadHalfW, baseY + 0.055, paperMat(0xe596aa)));
-    scene.add(buildRibbon(roadHalfW, roadHalfW + curbW, baseY + 0.055, paperMat(0xe596aa)));
+    scene.add(buildRibbon(-roadHalfW, roadHalfW, baseY, paperMat(0xffffff, { map: roadTex, roughness: 1 })));
+    scene.add(buildRibbon(-roadHalfW - curbW, -roadHalfW, baseY + 0.055, paperMat(0xd9c49a)));
+    scene.add(buildRibbon(roadHalfW, roadHalfW + curbW, baseY + 0.055, paperMat(0xd9c49a)));
 
     if(withDashes){
-      const dashGeo = new THREE.BoxGeometry(0.18, 0.04, 0.95);
-      const dashMat = paperMat(0x4dab9a);
+      const dashGeo = new THREE.BoxGeometry(0.13, 0.03, 0.8);
+      const dashMat = paperMat(0xc4a878);
       for(let i=3;i<segments-2;i+=4){
         const u = i / segments;
         const p = curve.getPoint(u);
@@ -3772,6 +3937,9 @@ html,body{
   }
 
   function createSakuraTree(sakuraTex, scale){
+    return createCutout(((scale * 100) | 0) % 2 ? 'sakura' : 'sakura2', 3.3 * (scale || 1));
+  }
+  function createSakuraTreeOld(sakuraTex, scale){
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 2.2, 5), paperMat(0x8c6249));
     trunk.position.y = 1.1;
@@ -3797,6 +3965,9 @@ html,body{
   }
 
   function createOrigamiPine(scale){
+    return createCutout('green', 3.0 * (scale || 1));
+  }
+  function createOrigamiPineOld(scale){
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.1, 5), paperMat(0x7c5840));
     trunk.position.y = 0.55;
@@ -3873,6 +4044,298 @@ html,body{
     item.hinge.scale.set(1, sy, 1);
   }
 
+  function nearRiver(x, z, pad){
+    const pts = window.__riverPts;
+    if(!pts) return false;
+    for(let s=0;s<pts.length;s++){
+      if(Math.hypot(x - pts[s].x, z - pts[s].z) < RIVER_HALF + (pad || 0)) return true;
+    }
+    return false;
+  }
+
+  function buildRiverAndBridge(flatPts){
+    // 水面：藍綠毛氈＋白色水紋，會慢慢流動
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#3fa7ad'; ctx.fillRect(0, 0, 128, 256);
+    const rnd = seededRand(21);
+    for(let i=0;i<500;i++){
+      ctx.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(20,80,90,0.08)';
+      ctx.fillRect(rnd()*128, rnd()*256, 1 + rnd()*3, 1 + rnd()*2);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for(let i=0;i<22;i++){
+      const x = 12 + rnd()*104, y = rnd()*256, l = 10 + rnd()*18;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd()-0.5)*3, y + l); ctx.stroke();
+    }
+    waterTex = new THREE.CanvasTexture(c);
+    waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping;
+    waterTex.encoding = THREE.sRGBEncoding;
+
+    function ribbon(curve, segs, hl, hr, y, mat, vRep){
+      const pos = [], uv = [], idx = [];
+      for(let i=0;i<=segs;i++){
+        const u = i/segs, p = curve.getPoint(u), t = curve.getTangent(u).normalize();
+        const r = new THREE.Vector3(-t.z, 0, t.x).normalize();
+        const a = p.clone().addScaledVector(r, hl), b = p.clone().addScaledVector(r, hr);
+        pos.push(a.x, y, a.z, b.x, y, b.z);
+        uv.push(0, u*vRep, 1, u*vRep);
+        if(i < segs){ const k = i*2; idx.push(k, k+1, k+2, k+1, k+3, k+2); }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+    }
+    const L = riverCurve.getLength();
+    scene.add(ribbon(riverCurve, 160, -RIVER_HALF, RIVER_HALF, 0.0, new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.55, metalness: 0.05 }), L / 7));
+    // 河岸：奶油色毛氈邊
+    const bankTex = makeFeltTexture('#efe3c4', '#fff6e2', '#c9b68c', { seed: 9, fibers: 700 });
+    bankTex.repeat.set(1, 40);
+    const bankMat = paperMat(0xffffff, { map: bankTex, roughness: 1 });
+    scene.add(ribbon(riverCurve, 160, -RIVER_HALF - 0.9, -RIVER_HALF + 0.05, 0.03, bankMat, L / 3));
+    scene.add(ribbon(riverCurve, 160, RIVER_HALF - 0.05, RIVER_HALF + 0.9, 0.03, bankMat, L / 3));
+
+    // 河邊的蘆葦（小木樁剪影）
+    const reedMat = paperMat(0x5b4630);
+    const rr = seededRand(33);
+    for(let i=0;i<26;i++){
+      const u = 0.04 + rr()*0.92;
+      const p = riverCurve.getPoint(u), t = riverCurve.getTangent(u).normalize();
+      const r = new THREE.Vector3(-t.z, 0, t.x).normalize();
+      const side = rr() < 0.5 ? -1 : 1;
+      const at = p.clone().addScaledVector(r, side * (RIVER_HALF + 0.9 + rr()*0.6));
+      if(flatPts && flatPts.some(q => Math.hypot(at.x - q.x, at.z - q.z) < 5)) continue;
+      const g = new THREE.Group();
+      for(let k=0;k<5;k++){
+        const h = 0.5 + rr()*0.5;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), reedMat);
+        m.position.set((k - 2) * 0.16, h/2, (rr()-0.5)*0.12);
+        m.castShadow = true;
+        g.add(m);
+      }
+      g.position.set(at.x, 0, at.z);
+      g.rotation.y = Math.atan2(t.x, t.z);
+      scene.add(g);
+    }
+
+    // 主幹道上的木拱橋
+    const crossT = 0.5;
+    const cp = riverCurve.getPoint(crossT);
+    let bestU = 0, bestD = 1e9;
+    for(let s=0;s<=400;s++){
+      const q = mainCurve.getPoint(s/400);
+      const dd = Math.hypot(q.x - cp.x, q.z - cp.z);
+      if(dd < bestD){ bestD = dd; bestU = s/400; }
+    }
+    const bp = mainCurve.getPoint(bestU), bt = mainCurve.getTangent(bestU).normalize();
+    const bridge = new THREE.Group();
+    bridge.position.set(bp.x, 0, bp.z);
+    bridge.rotation.y = Math.atan2(bt.x, bt.z);
+    const span = (RIVER_HALF + 1.8) * 2, halfW = 3.35;
+    const plankA = paperMat(0xc98a44), plankB = paperMat(0xb5763a), beamMat = paperMat(0x8a5a2e);
+    const nPl = 18;
+    for(let i=0;i<nPl;i++){
+      const z = -span/2 + (i + 0.5) * span / nPl;
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(halfW*2, 0.07, span/nPl - 0.04), i % 2 ? plankA : plankB);
+      pl.position.set(0, 0.13, z);
+      pl.receiveShadow = true; pl.castShadow = true;
+      bridge.add(pl);
+    }
+    // 兩側拱形欄杆
+    [-1, 1].forEach(sd=>{
+      const segs = 10;
+      for(let i=0;i<segs;i++){
+        const z0 = -span/2 + i*span/segs, z1 = z0 + span/segs;
+        const y0 = 0.55 + Math.sin(Math.PI * (i/segs)) * 0.35, y1 = 0.55 + Math.sin(Math.PI * ((i+1)/segs)) * 0.35;
+        const len = Math.hypot(z1 - z0, y1 - y0);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, len + 0.02), beamMat);
+        rail.position.set(sd * (halfW + 0.05), (y0 + y1)/2 + 0.1, (z0 + z1)/2);
+        rail.rotation.x = -Math.atan2(y1 - y0, z1 - z0);
+        rail.castShadow = true;
+        bridge.add(rail);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, y0 + 0.1, 0.16), beamMat);
+        post.position.set(sd * (halfW + 0.05), (y0 + 0.1)/2, z0);
+        post.castShadow = true;
+        bridge.add(post);
+      }
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, span + 0.6), beamMat);
+      side.position.set(sd * (halfW + 0.05), 0.02, 0);
+      bridge.add(side);
+    });
+    scene.add(bridge);
+  }
+
+  function groundHeightAt(x, z){
+    if(!groundMesh) return 0;
+    const rc = new THREE.Raycaster(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0), 0, 60);
+    const hit = rc.intersectObject(groundMesh, false)[0];
+    return hit ? hit.point.y : 0;
+  }
+
+  function createCottage(rnd){
+    const g = new THREE.Group();
+    const W = 2.6, D = 2.2, H = 1.7;
+    // 正面牆貼圖：門＋亮著的窗
+    const c = document.createElement('canvas'); c.width = 256; c.height = 168;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#efe4cc'; ctx.fillRect(0, 0, 256, 168);
+    for(let i=0;i<300;i++){ ctx.fillStyle = 'rgba(150,120,80,0.07)'; ctx.fillRect(Math.random()*256, Math.random()*168, 2, 1); }
+    ctx.strokeStyle = '#5d4630'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 162);
+    ctx.fillStyle = '#6b4a32'; ctx.beginPath(); ctx.moveTo(104, 168); ctx.lineTo(104, 92); ctx.arc(128, 92, 24, Math.PI, 0); ctx.lineTo(152, 168); ctx.fill();
+    [[38, 60], [184, 60]].forEach(w=>{
+      ctx.fillStyle = '#5d4630'; ctx.fillRect(w[0]-4, w[1]-4, 44, 40);
+      ctx.fillStyle = '#ffd25e'; ctx.fillRect(w[0], w[1], 36, 32);
+      ctx.fillStyle = '#5d4630'; ctx.fillRect(w[0]+16, w[1], 4, 32); ctx.fillRect(w[0], w[1]+14, 36, 4);
+    });
+    const front = new THREE.CanvasTexture(c); front.encoding = THREE.sRGBEncoding;
+    const wallM = paperMat(0xefe4cc), frontM = new THREE.MeshStandardMaterial({ map: front, roughness: 0.95 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [wallM, wallM, wallM, wallM, frontM, wallM]);
+    body.position.y = H/2; body.castShadow = true; body.receiveShadow = true;
+    g.add(body);
+    // 魚鱗瓦屋頂
+    if(!cutoutCache.roof){
+      const rc = document.createElement('canvas'); rc.width = 128; rc.height = 128;
+      const r2 = rc.getContext('2d');
+      r2.fillStyle = '#e2683c'; r2.fillRect(0, 0, 128, 128);
+      r2.strokeStyle = '#fbe2c8'; r2.lineWidth = 3;
+      for(let row=0; row<8; row++){
+        for(let col=-1; col<9; col++){
+          const x = col*16 + (row%2 ? 8 : 0), y = row*16 + 12;
+          r2.beginPath(); r2.arc(x + 8, y, 8, 0, Math.PI); r2.stroke();
+        }
+      }
+      const t = new THREE.CanvasTexture(rc); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1.4);
+      cutoutCache.roof = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 });
+    }
+    const slope = Math.hypot(D/2 + 0.25, 1.05);
+    [-1, 1].forEach(sd=>{
+      const r = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.12, slope), cutoutCache.roof);
+      r.position.set(0, H + 0.52, sd * (D/4 + 0.06));
+      r.rotation.x = sd * Math.atan2(1.05, D/2 + 0.25);
+      r.castShadow = true;
+      g.add(r);
+    });
+    // 山牆三角
+    const tri = new THREE.Shape(); tri.moveTo(-D/2, 0); tri.lineTo(D/2, 0); tri.lineTo(0, 1.0); tri.closePath();
+    const gable = new THREE.ShapeGeometry(tri);
+    [-1, 1].forEach(sd=>{
+      const m = new THREE.Mesh(gable, wallM);
+      m.rotation.y = Math.PI/2; m.position.set(sd * W/2 * 0.999, H, 0);
+      g.add(m);
+      const m2 = m.clone(); m2.rotation.y = -Math.PI/2; g.add(m2);
+    });
+    const chim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.7, 0.32), paperMat(0xa0543a));
+    chim.position.set(W*0.28, H + 0.95, -0.3); chim.castShadow = true;
+    g.add(chim);
+    g.scale.setScalar(0.95 + rnd()*0.3);
+    return g;
+  }
+
+  function createSheep(rnd){
+    const g = new THREE.Group();
+    const wool = paperMat(0xf7f2e6), dark = paperMat(0x4a3b33);
+    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), wool);
+    body.scale.set(1.25, 0.85, 0.9); body.position.y = 0.55; body.castShadow = true;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.3), dark);
+    head.position.set(0.55, 0.66, 0); head.rotation.z = -0.25; head.rotation.y = Math.PI/2;
+    g.add(head);
+    [[0.25, 0.2], [0.25, -0.2], [-0.25, 0.2], [-0.25, -0.2]].forEach(l=>{
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.08), dark);
+      leg.position.set(l[0], 0.16, l[1]); g.add(leg);
+    });
+    g.rotation.y = rnd()*Math.PI*2;
+    return g;
+  }
+
+  function createFence(rnd){
+    const g = new THREE.Group();
+    const wood = paperMat(0xa8713f);
+    const n = 4 + ((rnd()*3) | 0);
+    for(let i=0;i<n;i++){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.7, 0.1), wood);
+      post.position.set(i*0.55, 0.35, 0); post.castShadow = true; g.add(post);
+    }
+    [0.24, 0.5].forEach(y=>{
+      const rail = new THREE.Mesh(new THREE.BoxGeometry((n-1)*0.55 + 0.2, 0.08, 0.06), wood);
+      rail.position.set((n-1)*0.55/2, y, 0.06); g.add(rail);
+    });
+    return g;
+  }
+
+  function createSignpost(){
+    const g = new THREE.Group();
+    const wood = paperMat(0x9c6a3c), board = paperMat(0xd9a566);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.14), wood);
+    post.position.y = 0.7; post.castShadow = true; g.add(post);
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.8, 0); sh.lineTo(1.0, 0.14); sh.lineTo(0.8, 0.28); sh.lineTo(0, 0.28); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false });
+    const a = new THREE.Mesh(geo, board); a.position.set(-0.1, 1.05, -0.03); a.castShadow = true; g.add(a);
+    const b = new THREE.Mesh(geo, board); b.rotation.y = Math.PI; b.position.set(0.1, 0.72, 0.03); g.add(b);
+    return g;
+  }
+
+  // 在道路之間的草地上撒小房子、綿羊、籬笆、樹叢（固定亂數，每次長一樣）
+  function buildCraftCountryside(flatPts){
+    const rnd = seededRand(2026);
+    const bays = [];
+    UNLOCKED_CH_IDS.forEach(id => (stationAnchors[id] || []).forEach(a=>{
+      if(a && a.group){ const v = new THREE.Vector3(); a.group.getWorldPosition(v); bays.push(v); }
+    }));
+    forkAnchors.forEach(f=>{ if(f && f.group){ const v = new THREE.Vector3(); f.group.getWorldPosition(v); bays.push(v); } });
+    const placed = [];
+    let houses = 0, sheep = 0;
+    for(let z = 26; z > -232; z -= 7.5){
+      for(let x = -84; x <= 84; x += 7.5){
+        const px = x + (rnd() - 0.5) * 5, pz = z + (rnd() - 0.5) * 5;
+        let d = 999;
+        for(let s=0;s<flatPts.length;s++){
+          const dd = Math.hypot(px - flatPts[s].x, pz - flatPts[s].z);
+          if(dd < d) d = dd;
+        }
+        if(d < 7.2 || d > 42) continue;
+        if(nearRiver(px, pz, 1.8)) continue;
+        if(bays.some(b => Math.hypot(px - b.x, pz - b.z) < 11.5)) continue;
+        if(placed.some(q => Math.hypot(px - q[0], pz - q[1]) < 3.2)) continue;
+        const roll = rnd();
+        let obj = null, kind = '';
+        if(d > 11 && roll < 0.14 && houses < 26){ obj = createCottage(rnd); kind = 'house'; houses++; }
+        else if(d > 9 && roll < 0.24 && sheep < 30){ obj = createSheep(rnd); kind = 'sheep'; sheep++; }
+        else if(d > 9 && roll < 0.30){ obj = createFence(rnd); kind = 'fence'; }
+        else if(roll < 0.55){ obj = createCutout('bush', 1.9 + rnd()*0.8); kind = 'bush'; }
+        else { obj = createCutout(rnd() < 0.72 ? (rnd() < 0.5 ? 'sakura' : 'sakura2') : 'green', 2.9 + rnd()*1.3); kind = 'tree'; }
+        // 朝向最近的路
+        let nx = 0, nz = 0, nd = 1e9;
+        for(let s=0;s<flatPts.length;s+=2){
+          const dd = Math.hypot(px - flatPts[s].x, pz - flatPts[s].z);
+          if(dd < nd){ nd = dd; nx = flatPts[s].x; nz = flatPts[s].z; }
+        }
+        obj.position.set(px, groundHeightAt(px, pz) - 0.02, pz);
+        if(kind === 'house' || kind === 'fence') obj.rotation.y = Math.atan2(nx - px, nz - pz) + (kind === 'fence' ? Math.PI/2 : 0);
+        else if(kind !== 'sheep') obj.rotation.y = rnd() * Math.PI;
+        scene.add(obj);
+        placed.push([px, pz]);
+        // 房子旁邊加棵樹或灌木
+        if(kind === 'house'){
+          const bx = px + (rnd() < 0.5 ? -2.6 : 2.6), bz = pz + (rnd() - 0.5) * 2;
+          const b = createCutout('bush', 1.7);
+          b.position.set(bx, groundHeightAt(bx, bz), bz);
+          scene.add(b);
+        }
+      }
+    }
+    // 起點附近的路標
+    const sp = mainCurve.getPoint(0.03), st = mainCurve.getTangent(0.03).normalize();
+    const sr = new THREE.Vector3(-st.z, 0, st.x).normalize();
+    const sign = createSignpost();
+    const spos = sp.clone().addScaledVector(sr, -4.6);
+    sign.position.set(spos.x, 0, spos.z);
+    sign.rotation.y = Math.atan2(st.x, st.z) + Math.PI/2;
+    scene.add(sign);
+  }
+
   function buildSpringFoliage(sakuraTex){
     const flowerColors = [0xff8fab, 0xffd84a, 0xffffff, 0xb8a3ff, 0xffb38a];
     const allCurves = [mainCurve].concat(UNLOCKED_CH_IDS.map(id => branchCurves[id]));
@@ -3889,6 +4352,7 @@ html,body{
           if(blockCheck && blockCheck(u, side)) continue;
           const dist = 5.2 + ((i * 23 + (side > 0 ? 7 : 0)) % 6) * 1.15;
           const pos = p.clone().addScaledVector(right, side * dist);
+          if(nearRiver(pos.x, pos.z, 2.2) || nearRiver(p.x, p.z, 4.5)) continue;
           // Avoid overlapping any other road!
           let hitsOther = false;
           for(const oc of allCurves){
@@ -5822,6 +6286,7 @@ html,body{
     lastTime = now;
 
     if(!renderer || !scene || !camera || !mainCurve || !branchCurves.ch1) return;
+    if(waterTex && !prefersReducedMotion) waterTex.offset.y -= dt * 0.12;
 
     // 1) Driving Physics across Main Avenue <-> Ch.1 / Ch.2 Side Branches
     const manualInput = keys.fwd || keys.back || keys.left || keys.right;
