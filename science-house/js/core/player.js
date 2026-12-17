@@ -1,0 +1,146 @@
+/**
+ * player.js｜角色控制器（支援 WASD / 方向鍵、手機虛擬鍵、點擊自動尋路／多節點路徑與碰撞阻擋）
+ */
+(function (global) {
+  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+
+  class Player {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.radius = 16;
+      this.speed = 245; // px/sec
+      this.facing = "down"; // up | down | left | right
+      this.walkPhase = 0;
+      this.isMoving = false;
+      this.keys = { up: false, down: false, left: false, right: false };
+      this.target = null; // 顯示於腳下的最終目標 { x, y }
+      this.waypoints = []; // [{ x, y }, ...]
+      this.onArrive = null;
+    }
+
+    setPosition(x, y) {
+      this.x = x;
+      this.y = y;
+      this.target = null;
+      this.waypoints = [];
+      this.onArrive = null;
+      this.isMoving = false;
+    }
+
+    moveTo(x, y, onArrive) {
+      this.movePath([{ x, y }], onArrive);
+    }
+
+    movePath(points, onArrive) {
+      if (!points || !points.length) return;
+      this.waypoints = points.map((p) => ({ x: p.x, y: p.y }));
+      this.target = this.waypoints[this.waypoints.length - 1];
+      this.onArrive = onArrive || null;
+    }
+
+    clearInputs() {
+      this.keys.up = false;
+      this.keys.down = false;
+      this.keys.left = false;
+      this.keys.right = false;
+      this.target = null;
+      this.waypoints = [];
+      this.onArrive = null;
+    }
+
+    update(dt, bounds, obstacles) {
+      let dx = 0;
+      let dy = 0;
+
+      if (this.keys.up) dy -= 1;
+      if (this.keys.down) dy += 1;
+      if (this.keys.left) dx -= 1;
+      if (this.keys.right) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        // 鍵盤操作優先，取消點擊目標
+        this.target = null;
+        this.waypoints = [];
+        this.onArrive = null;
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+      } else if (this.waypoints.length > 0) {
+        const cur = this.waypoints[0];
+        const tx = cur.x - this.x;
+        const ty = cur.y - this.y;
+        const dist = Math.hypot(tx, ty);
+        if (dist <= 11) {
+          this.waypoints.shift();
+          if (this.waypoints.length === 0) {
+            const cb = this.onArrive;
+            this.target = null;
+            this.onArrive = null;
+            this.isMoving = false;
+            if (typeof cb === "function") cb();
+            return;
+          }
+          const nextPt = this.waypoints[0];
+          const nd = Math.hypot(nextPt.x - this.x, nextPt.y - this.y) || 1;
+          dx = (nextPt.x - this.x) / nd;
+          dy = (nextPt.y - this.y) / nd;
+        } else {
+          dx = tx / dist;
+          dy = ty / dist;
+        }
+      }
+
+      if (dx === 0 && dy === 0) {
+        this.isMoving = false;
+        return;
+      }
+
+      this.isMoving = true;
+      this.walkPhase += dt * 11;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        this.facing = dx > 0 ? "right" : "left";
+      } else {
+        this.facing = dy > 0 ? "down" : "up";
+      }
+
+      const nextX = this.x + dx * this.speed * dt;
+      const nextY = this.y + dy * this.speed * dt;
+
+      // 分軸滑牆碰撞偵測
+      if (!this._collides(nextX, this.y, bounds, obstacles)) {
+        this.x = nextX;
+      }
+      if (!this._collides(this.x, nextY, bounds, obstacles)) {
+        this.y = nextY;
+      }
+    }
+
+    _collides(nx, ny, bounds, obstacles) {
+      const r = this.radius;
+      if (
+        nx - r < bounds.left ||
+        nx + r > bounds.right ||
+        ny - r < bounds.top ||
+        ny + r > bounds.bottom
+      ) {
+        return true;
+      }
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        if (
+          nx + r > o.x &&
+          nx - r < o.x + o.w &&
+          ny + r > o.y &&
+          ny - r < o.y + o.h
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  SH.Player = Player;
+})(window);

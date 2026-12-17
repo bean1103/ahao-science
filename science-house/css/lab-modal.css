@@ -1,0 +1,526 @@
+/* ==========================================================================
+   「把世界放桌上」風格互動實驗台彈窗樣式（深藍綠格線工作台 × 雙色儀器操作）
+   ========================================================================== */
+.lab-shell {
+  width: min(980px, 100%);
+  max-height: calc(100vh - 28px);
+  background: #f3efe6;
+  color: #1c2c38;
+  border: 3px solid #d4ccb8;
+  border-radius: 22px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lab-header {
+  padding: 14px 20px;
+  background: #ebe4d5;
+  border-bottom: 1.5px solid #d7ceb9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lab-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lab-ep-tag {
+  background: #172b3a;
+  color: #f3efe6;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.lab-title-group h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #172b3a;
+}
+
+.lab-title-group p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #5b6670;
+}
+
+.lab-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lab-badge-status {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ded6c4;
+  color: #5b5344;
+  white-space: nowrap;
+}
+
+.lab-badge-status.done {
+  background: #1f7a5c;
+  color: #fff;
+}
+
+.lab-shell .icon-close {
+  background: #dfd7c5;
+  border-color: #c5bba4;
+  color: #172b3a;
+}
+
+.lab-shell .icon-close:hover {
+  background: #d2c8b2;
+}
+
+/* 步驟進度條 */
+.lab-stepper {
+  display: flex;
+  gap: 6px;
+  padding: 10px 20px;
+  background: #f7f4ec;
+  border-bottom: 1px solid #e3dccb;
+  overflow-x: auto;
+}
+
+.step-chip {
+  flex: 1;
+  min-width: 118px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #dfd7c6;
+  background: #ffffff;
+  color: #6b727a;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.step-chip.active {
+  border-color: #172b3a;
+  background: #172b3a;
+  color: #fff;
+}
+
+.step-chip.completed {
+  border-color: #3cc6a3;
+  background: #e6f7f2;
+  color: #145c47;
+}
+
+.step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.step-chip.active .step-num {
+  background: #f28c38;
+  color: #fff;
+}
+
+.step-chip.completed .step-num {
+  background: #3cc6a3;
+  color: #fff;
+}
+
+/* 主內容兩欄布局：左格線工作台、右儀器操作面板 */
+.lab-content {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* 「把世界放桌上」深藍綠格線工作台 */
+.bench-box {
+  background-color: #173242;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 2px solid #0f2430;
+  border-radius: 16px;
+  padding: 12px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.bench-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bench-round {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.bench-premise {
+  background: rgba(12, 24, 34, 0.65);
+  color: #b7d3e3;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.bench-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+/* 雙色圖例與即時數據卡 */
+.data-subcard {
+  margin-top: 12px;
+  background: #faf6ed;
+  border: 1.5px solid #dfd6c3;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.subcard-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #172b3a;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2c3e4c;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.dot.teal { background: #3cc6a3; }
+.dot.orange { background: #f28c38; }
+.dot.purple { background: #8f7ae5; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 62px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bar-track {
+  height: 12px;
+  background: #e4ddce;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.bar-fill.teal { background: #3cc6a3; }
+.bar-fill.orange { background: #f28c38; }
+.bar-fill.purple { background: #8f7ae5; }
+
+/* 右側儀器操作控制區 */
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-card {
+  background: #ffffff;
+  border: 1.5px solid #dfd7c5;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.panel-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  color: #d97121;
+  letter-spacing: 0.04em;
+  margin-bottom: 3px;
+}
+
+.panel-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #172b3a;
+}
+
+.panel-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #485662;
+}
+
+/* 儀器按鈕群 */
+.tool-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.tool-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #d5ccb7;
+  background: #faf7f0;
+  color: #172b3a;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tool-btn:hover:not(:disabled) {
+  border-color: #172b3a;
+  background: #f0eadc;
+}
+
+.tool-btn.active {
+  background: #172b3a;
+  border-color: #172b3a;
+  color: #ffffff;
+}
+
+.tool-btn.teal-action {
+  background: #22997b;
+  border-color: #1b7e65;
+  color: #fff;
+}
+
+.tool-btn.orange-action {
+  background: #e67d28;
+  border-color: #c9681a;
+  color: #fff;
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 選項與快問按鈕 */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.choice-btn {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #d8d0be;
+  background: #faf7f0;
+  color: #1c2c38;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.choice-btn:hover {
+  border-color: #172b3a;
+}
+
+.choice-btn.selected {
+  border-color: #172b3a;
+  background: #e5eff5;
+}
+
+.choice-btn.correct {
+  border-color: #1f8a65;
+  background: #dff6ee;
+  color: #0e4f39;
+}
+
+.choice-btn.wrong {
+  border-color: #d64545;
+  background: #fdeaea;
+  color: #821d1d;
+}
+
+/* 滑桿控制 */
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #172b3a;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  accent-color: #172b3a;
+  cursor: pointer;
+}
+
+/* 底部深藍結論／觀察提示膠囊（呼應把世界放桌上字幕條） */
+.insight-pill {
+  margin-top: 10px;
+  background: #172b3a;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.insight-pill.warn {
+  background: #7c2424;
+  border: 1.5px solid #f08a8a;
+}
+
+.insight-pill.success {
+  background: #185c47;
+  border: 1.5px solid #59d9b6;
+}
+
+/* 顯微鏡方向十字鍵 */
+.scope-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 38px);
+  gap: 5px;
+  justify-content: center;
+  margin: 6px 0;
+}
+
+.scope-pad button {
+  border-radius: 9px;
+  border: 1.5px solid #c9c0ac;
+  background: #faf6ed;
+  color: #172b3a;
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.scope-pad button:hover {
+  background: #172b3a;
+  color: #fff;
+}
+
+.scope-pad .center-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6a747d;
+}
+
+/* 數據小表格 */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.mini-table th,
+.mini-table td {
+  border: 1px solid #ddd5c3;
+  padding: 6px 7px;
+  text-align: center;
+}
+
+.mini-table th {
+  background: #efe9dc;
+  color: #172b3a;
+  font-weight: 800;
+}
+
+@media (max-width: 820px) {
+  .lab-shell {
+    max-height: calc(100vh - 16px);
+    border-radius: 16px;
+  }
+  .lab-header {
+    padding: 10px 14px;
+  }
+  .lab-title-group h2 {
+    font-size: 15px;
+  }
+  .lab-content {
+    padding: 12px;
+  }
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
