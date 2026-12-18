@@ -5981,30 +5981,31 @@ html,body{
   let forkSigns = [];
 
   function makeForkSignTexture(fk, ch, words){
-    const W = 768, H = 512;
+    const W = 560, H = 960, FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     const isG9 = ch.grade === 'g9';
     x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, W, H);
     x.fillStyle = 'rgba(120,80,40,0.05)';
-    for(let i=0;i<1400;i++) x.fillRect(Math.random()*W, Math.random()*H, Math.random()*3+1, Math.random()*1.6+0.5);
+    for(let i=0;i<1600;i++) x.fillRect(Math.random()*W, Math.random()*H, Math.random()*3+1, Math.random()*1.6+0.5);
     const band = '#' + (ch.archColor || 0xe57a95).toString(16).padStart(6, '0');
-    x.fillStyle = band; x.fillRect(0, 0, W, 118);
-    x.fillStyle = '#ffffff'; x.textBaseline = 'middle';
-    x.font = '900 54px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
-    const arrow = fk.side > 0 ? '  →' : '';
-    const arrowL = fk.side < 0 ? '←  ' : '';
-    x.textAlign = 'center';
-    x.fillText(arrowL + (isG9 ? '🍁 ' : '🌸 ') + fk.code + ' ' + ch.short + arrow, W/2, 62);
+    const fit = (txt, size, weight, maxW)=>{ let f = size; do { x.font = weight + ' ' + f + 'px ' + FONT; f -= 2; } while(x.measureText(txt).width > maxW && f > 24); };
+    x.fillStyle = band; x.fillRect(0, 0, W, 250);
+    x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    const arrow = fk.side > 0 ? '→' : '←';
+    const l1 = (isG9 ? '🍁 ' : '🌸 ') + fk.code;
+    fit(l1, 66, '900', W - 50); x.fillText(l1, W/2, 78);
+    fit(ch.short, 84, '900', W - 50); x.fillText(ch.short, W/2, 178);
     const n = words.length;
-    const fs = n >= 5 ? 50 : 56, lh = n >= 5 ? 66 : 80;
-    const top = 118 + (H - 118 - 60 - lh * n) / 2 + lh / 2;
-    x.textAlign = 'left'; x.fillStyle = '#3b2a1e';
-    x.font = '700 ' + fs + 'px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
-    words.forEach((w, i)=> x.fillText('👉 ' + w, 70, top + i * lh));
-    x.fillStyle = band; x.font = '700 30px "Noto Sans TC", "PingFang TC", sans-serif'; x.textAlign = 'right';
-    x.fillText('點告示牌轉入支線 ' + (fk.side > 0 ? '→' : '←'), W - 34, H - 34);
-    x.strokeStyle = '#8c6249'; x.lineWidth = 14; x.strokeRect(7, 7, W - 14, H - 14);
+    const area = H - 250 - 120, lh = Math.min(132, area / n);
+    const top = 250 + (area - lh * n) / 2 + lh / 2;
+    x.fillStyle = '#3b2a1e'; x.textAlign = 'left';
+    words.forEach((w, i)=>{ const t = '👉 ' + w; fit(t, 66, '800', W - 56); x.fillText(t, 30, top + i * lh); });
+    x.fillStyle = band; x.fillRect(0, H - 120, W, 120);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    const tip = (fk.side < 0 ? arrow + ' ' : '') + '點我轉入支線' + (fk.side > 0 ? ' ' + arrow : '');
+    fit(tip, 54, '900', W - 50); x.fillText(tip, W/2, H - 60);
+    x.strokeStyle = '#8c6249'; x.lineWidth = 16; x.strokeRect(8, 8, W - 16, H - 16);
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
@@ -6020,20 +6021,19 @@ html,body{
       const tan = mainCurve.getTangent(fk.t).normalize();
       const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
       const roadYaw = Math.atan2(tan.x, tan.z);
-      const pos = mainCurve.getPoint(fk.t).addScaledVector(tan, -5.0).addScaledVector(right, -fk.side * 4.5);
+      const pos = mainCurve.getPoint(fk.t).addScaledVector(tan, 8).addScaledVector(right, -fk.side * 3.9);
       const g = new THREE.Group();
       const wood = paperMat(0x8c6249);
-      [-1.75, 1.75].forEach(px=>{
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.3, 0.26), wood);
-        post.position.set(px, 1.65, 0.12); post.castShadow = true; g.add(post);
-      });
-      const back = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 0.16), paperMat(0xd9b98c));
-      back.position.set(0, 2.55, 0); back.castShadow = true; g.add(back);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(4.05, 2.7),
+      const BW = 2.7, BH = BW * 960 / 560, BY = 0.3 + BH / 2;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, BY, 0.3), wood);
+      post.position.set(0, BY / 2, 0.16); post.castShadow = true; g.add(post);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, BH + 0.16, 0.16), paperMat(0xd9b98c));
+      back.position.set(0, BY, 0); back.castShadow = true; g.add(back);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
         new THREE.MeshBasicMaterial({ map: makeForkSignTexture(fk, ch, words) }));
-      face.rotation.y = Math.PI; face.position.set(0, 2.55, -0.09); g.add(face);
-      // tilt slightly toward the road so it reads well from the car
-      g.rotation.y = fk.side * 0.32;
+      face.rotation.y = Math.PI; face.position.set(0, BY, -0.09); g.add(face);
+      // turn toward the road so the car can still read it up close
+      g.rotation.y = fk.side * 0.5;
       g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
       scene.add(mountPopUp(g, pos.x, pos.z, roadYaw, 24, -1));
       forkSigns.push(g);
