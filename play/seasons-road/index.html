@@ -5632,6 +5632,7 @@ html,body{
 
     // Chapter Fork Gates on Main Avenue (all 13 unlocked!)
     buildChapterForks();
+    buildForkSigns();
 
     // Dual-Season Pop-up Foliage (Spring Sakura for z > -210, Autumn Maple/Ginkgo for z <= -210!)
     buildDualSeasonFoliage(sakuraTex, mapleTex, ginkgoTex);
@@ -5973,6 +5974,69 @@ html,body{
         group: g,
         labelPos: gatePos.clone().add(new THREE.Vector3(0, 4.8, 0))
       });
+    });
+  }
+
+  const FORK_SIGN_KEYWORDS = {"g7-ch1": ["生命現象", "科學方法", "操縱變因", "顯微鏡"], "g7-ch2": ["細胞構造", "擴散與滲透", "細胞→組織→器官", "動植物細胞差異"], "g7-ch3": ["六大養分", "酵素", "光合作用", "消化系統"], "g7-ch4": ["維管束", "蒸散作用", "心臟與血管", "血液循環"], "g7-ch5": ["受器與動器", "神經系統", "反射", "激素"], "g7-ch6": ["呼吸作用", "腎臟與泌尿", "體溫恆定", "血糖恆定"], "g9-ch1": ["位移與路徑長", "速率與速度", "加速度", "自由落體"], "g9-ch2": ["慣性定律", "F＝ma", "作用力與反作用力", "萬有引力", "力矩與槓桿"], "g9-ch3": ["功與功率", "動能與位能", "能量守恆", "簡單機械"], "g9-ch4": ["靜電感應", "電流", "電壓", "歐姆定律"], "g9-ch5": ["水循環", "風化侵蝕沉積", "岩石三大類", "礦物"], "g9-ch6": ["地球分層", "板塊交界", "地震與火山", "地層與化石"], "g9-ch7": ["太陽系", "晝夜與四季", "月相", "日食月食與潮汐"]};
+  let forkSigns = [];
+
+  function makeForkSignTexture(fk, ch, words){
+    const W = 768, H = 512;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const isG9 = ch.grade === 'g9';
+    x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(120,80,40,0.05)';
+    for(let i=0;i<1400;i++) x.fillRect(Math.random()*W, Math.random()*H, Math.random()*3+1, Math.random()*1.6+0.5);
+    const band = '#' + (ch.archColor || 0xe57a95).toString(16).padStart(6, '0');
+    x.fillStyle = band; x.fillRect(0, 0, W, 118);
+    x.fillStyle = '#ffffff'; x.textBaseline = 'middle';
+    x.font = '900 54px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    const arrow = fk.side > 0 ? '  →' : '';
+    const arrowL = fk.side < 0 ? '←  ' : '';
+    x.textAlign = 'center';
+    x.fillText(arrowL + (isG9 ? '🍁 ' : '🌸 ') + fk.code + ' ' + ch.short + arrow, W/2, 62);
+    const n = words.length;
+    const fs = n >= 5 ? 50 : 56, lh = n >= 5 ? 66 : 80;
+    const top = 118 + (H - 118 - 60 - lh * n) / 2 + lh / 2;
+    x.textAlign = 'left'; x.fillStyle = '#3b2a1e';
+    x.font = '700 ' + fs + 'px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    words.forEach((w, i)=> x.fillText('👉 ' + w, 70, top + i * lh));
+    x.fillStyle = band; x.font = '700 30px "Noto Sans TC", "PingFang TC", sans-serif'; x.textAlign = 'right';
+    x.fillText('點告示牌轉入支線 ' + (fk.side > 0 ? '→' : '←'), W - 34, H - 34);
+    x.strokeStyle = '#8c6249'; x.lineWidth = 14; x.strokeRect(7, 7, W - 14, H - 14);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+    return tex;
+  }
+
+  function buildForkSigns(){
+    forkSigns = [];
+    CHAPTER_FORKS.forEach((fk, idx)=>{
+      const ch = CHAPTERS[fk.id];
+      const words = FORK_SIGN_KEYWORDS[fk.id];
+      if(!ch || !words) return;
+      const tan = mainCurve.getTangent(fk.t).normalize();
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const roadYaw = Math.atan2(tan.x, tan.z);
+      const pos = mainCurve.getPoint(fk.t).addScaledVector(tan, -5.0).addScaledVector(right, -fk.side * 4.5);
+      const g = new THREE.Group();
+      const wood = paperMat(0x8c6249);
+      [-1.75, 1.75].forEach(px=>{
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.3, 0.26), wood);
+        post.position.set(px, 1.65, 0.12); post.castShadow = true; g.add(post);
+      });
+      const back = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 0.16), paperMat(0xd9b98c));
+      back.position.set(0, 2.55, 0); back.castShadow = true; g.add(back);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(4.05, 2.7),
+        new THREE.MeshBasicMaterial({ map: makeForkSignTexture(fk, ch, words) }));
+      face.rotation.y = Math.PI; face.position.set(0, 2.55, -0.09); g.add(face);
+      // tilt slightly toward the road so it reads well from the car
+      g.rotation.y = fk.side * 0.32;
+      g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
+      scene.add(mountPopUp(g, pos.x, pos.z, roadYaw, 24, -1));
+      forkSigns.push(g);
     });
   }
 
@@ -8622,6 +8686,7 @@ html,body{
       stationAnchors[chId].forEach(a => a && a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
     });
     forkAnchors.forEach(a => a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    forkSigns.forEach(g => g.traverse(o => { if(o.isMesh) meshes.push(o); }));
     const hits = raycaster.intersectObjects(meshes, false);
     if(hits.length > 0){
       const ud = hits[0].object.userData;
