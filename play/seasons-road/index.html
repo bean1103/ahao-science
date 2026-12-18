@@ -5452,16 +5452,16 @@ html,body{
 
     scene = new THREE.Scene();
     scene.background = SPRING_SKY.clone();
-    scene.fog = new THREE.FogExp2(SPRING_FOG.getHex(), 0.0094);
+    scene.fog = new THREE.FogExp2(SPRING_FOG.getHex(), 0.0072);
 
-    camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 240);
+    camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 400);
     raycaster = new THREE.Raycaster();
     pointerVec = new THREE.Vector2();
 
-    hemiLight = new THREE.HemisphereLight(0xfff7ec, SPRING_HEMI_GROUND.getHex(), 0.62);
+    hemiLight = new THREE.HemisphereLight(0xfff7ec, SPRING_HEMI_GROUND.getHex(), 0.46);
     scene.add(hemiLight);
 
-    const sun = new THREE.DirectionalLight(SPRING_SUN.getHex(), 0.95);
+    const sun = new THREE.DirectionalLight(SPRING_SUN.getHex(), 1.15);
     sun.position.set(24, 30, 22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -5475,7 +5475,7 @@ html,body{
     scene.add(sun.target);
     sunLight = sun;
 
-    fillLight = new THREE.DirectionalLight(SPRING_FILL.getHex(), 0.28);
+    fillLight = new THREE.DirectionalLight(SPRING_FILL.getHex(), 0.06);
     fillLight.position.set(-25, 16, -28);
     scene.add(fillLight);
 
@@ -5611,8 +5611,11 @@ html,body{
         gPos.setY(i, -0.06);
       }
       // Smooth Spring->Autumn ground blend around z = -196 .. -210!
-      const mix = Math.max(0, Math.min(1, (-196 - vz) / 14));
-      tmpCol.copy(springGrassCol).lerp(autumnGrassCol, mix);
+      const mix = (-196 - vz) > 7 ? 1 : 0;
+      const yNow = gPos.getY(i);
+      const step = yNow > 0 ? Math.round(yNow / 0.7) : 0;
+      if(yNow > 0) gPos.setY(i, step * 0.7);
+      tmpCol.copy(mix ? autumnGrassCol : springGrassCol).offsetHSL(0, 0, Math.min(3, step) * 0.035);
       gCols[i*3] = tmpCol.r; gCols[i*3+1] = tmpCol.g; gCols[i*3+2] = tmpCol.b;
     }
     groundGeo.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
@@ -5633,6 +5636,8 @@ html,body{
     // Chapter Fork Gates on Main Avenue (all 13 unlocked!)
     buildChapterForks();
     buildForkSigns();
+    buildPaperBackdrops();
+    buildPaperMascots();
 
     // Dual-Season Pop-up Foliage (Spring Sakura for z > -210, Autumn Maple/Ginkgo for z <= -210!)
     buildDualSeasonFoliage(sakuraTex, mapleTex, ginkgoTex);
@@ -6037,6 +6042,256 @@ html,body{
       g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
       scene.add(mountPopUp(g, pos.x, pos.z, roadYaw, 24, -1));
       forkSigns.push(g);
+    });
+  }
+
+
+  /* ===== PAPERCRAFT PREVIEW: layered cut-paper backdrops, single light, Ch.7 night sky ===== */
+  let starGroup = null, moonMesh = null, nightMix = 0, lastNight = false;
+  const NIGHT_SKY = new THREE.Color(0x1d2754), NIGHT_FOG = new THREE.Color(0x2a3466), MOON_LIGHT = new THREE.Color(0xc4ccff);
+
+  function cutProfile(width, baseH, amp, kind, rnd){
+    const pts = [];
+    const ph1 = rnd() * 6.28, ph2 = rnd() * 6.28;
+    let treeAt = 0, treeW = 0, treeH = 0;
+    for(let u = 0; u <= width; u += 0.45){
+      let h;
+      if(kind === 'trees'){
+        if(u >= treeAt + treeW){ treeAt = u; treeW = 2.2 + rnd() * 2.6; treeH = amp * (0.55 + rnd() * 0.6); }
+        const k = (u - treeAt) / treeW;
+        h = baseH + (rnd() < 0.5 ? treeH * (1 - Math.abs(k - 0.5) * 2) : treeH * Math.sqrt(Math.max(0, 1 - Math.pow(k * 2 - 1, 2))));
+      } else if(kind === 'peaks'){
+        h = baseH + amp * (0.55 + 0.45 * Math.abs(Math.sin(u * 0.045 + ph1)) * Math.abs(Math.sin(u * 0.11 + ph2))) ;
+        h += Math.abs(Math.sin(u * 0.23 + ph2)) * amp * 0.22;
+      } else {
+        h = baseH + amp * (0.5 + 0.3 * Math.sin(u * 0.07 + ph1) + 0.2 * Math.sin(u * 0.19 + ph2));
+      }
+      pts.push([u, h + (rnd() - 0.5) * 0.18]); // hand-cut wobble
+    }
+    return pts;
+  }
+
+  function cutStripGeometry(profile, place){
+    const shape = new THREE.Shape();
+    shape.moveTo(profile[0][0], -3);
+    profile.forEach(p => shape.lineTo(p[0], p[1]));
+    shape.lineTo(profile[profile.length - 1][0], -3);
+    shape.closePath();
+    const g = new THREE.ShapeGeometry(shape).toNonIndexed();
+    const pos = g.attributes.position;
+    for(let i = 0; i < pos.count; i++){
+      const w = place(pos.getX(i), pos.getY(i));
+      pos.setXYZ(i, w.x, w.y, w.z);
+    }
+    return g;
+  }
+
+  function mergeGeos(list){
+    let n = 0; list.forEach(g => n += g.attributes.position.count);
+    const arr = new Float32Array(n * 3); let o = 0;
+    list.forEach(g => { arr.set(g.attributes.position.array, o); o += g.attributes.position.array.length; g.dispose(); });
+    const m = new THREE.BufferGeometry();
+    m.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    m.computeVertexNormals();
+    return m;
+  }
+
+  let backdropRig = null, cloudHolder = null, cloudMat = null; const backdropLayers = [];
+  function buildPaperBackdrops(){
+    let seed = 7;
+    const rnd = ()=>{ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    // near -> far "theatre flats" that travel with the camera; each drifts sideways at its own speed (parallax)
+    const LAYERS = [
+      { d: 62,  kind: 'trees', base: 1.5,  amp: 7,  drift: 0.55, spring: 0x6fbf86, autumn: 0xd9632f },
+      { d: 82,  kind: 'hills', base: 4.0,  amp: 9,  drift: 0.38, spring: 0xf0a0ba, autumn: 0xf0a33c },
+      { d: 104, kind: 'trees', base: 7.0,  amp: 10, drift: 0.26, spring: 0x9fd3a4, autumn: 0xc4552f },
+      { d: 132, kind: 'peaks', base: 11.0, amp: 20, drift: 0.15, spring: 0xc9b8e8, autumn: 0xe8b98a },
+      { d: 168, kind: 'peaks', base: 17.0, amp: 30, drift: 0.07, spring: 0xe1e7f5, autumn: 0xf4dfc6 }
+    ];
+    const PERIOD = 160;
+    backdropRig = new THREE.Group();
+    LAYERS.forEach((L)=>{
+      const prof = cutProfile(PERIOD, L.base, L.amp, L.kind, rnd);
+      prof[prof.length - 1][1] = prof[0][1];
+      const front = [], back = [];
+      for(let k = -2; k <= 1; k++){
+        front.push(cutStripGeometry(prof, (u, v)=> new THREE.Vector3(u + k * PERIOD, v - 8, 0)));
+        back.push(cutStripGeometry(prof, (u, v)=> new THREE.Vector3(u + k * PERIOD + 1.1, v - 8.9, -0.6)));
+      }
+      const mat = new THREE.MeshBasicMaterial({ color: L.spring, fog: false, side: THREE.DoubleSide, toneMapped: false });
+      const smat = new THREE.MeshBasicMaterial({ color: 0x2e2238, transparent: true, opacity: 0.22, fog: false, side: THREE.DoubleSide, depthWrite: false });
+      const holder = new THREE.Group();
+      holder.add(new THREE.Mesh(mergeGeos(back), smat));
+      holder.add(new THREE.Mesh(mergeGeos(front), mat));
+      holder.position.z = -L.d;
+      backdropRig.add(holder);
+      backdropLayers.push({ L, holder, mat, spring: new THREE.Color(L.spring).convertSRGBToLinear(), autumn: new THREE.Color(L.autumn).convertSRGBToLinear(), period: PERIOD });
+    });
+    // slow-drifting paper clouds
+    const cloudGeos = [], cloudShadow = [];
+    for(let c = 0; c < 7; c++){
+      const cx = c * (PERIOD * 1.5 / 7) + rnd() * 8, cy = 30 + rnd() * 18, w = 9 + rnd() * 8;
+      const sh = new THREE.Shape();
+      sh.moveTo(cx - w, cy);
+      const bumps = 3 + Math.floor(rnd() * 3);
+      for(let b = 0; b < bumps; b++){
+        const x0 = cx - w + (2 * w) * b / bumps, x1 = cx - w + (2 * w) * (b + 1) / bumps;
+        sh.quadraticCurveTo((x0 + x1) / 2, cy + 3 + rnd() * 4, x1, cy + (rnd() - 0.5) * 0.4);
+      }
+      sh.lineTo(cx - w, cy);
+      const g1 = new THREE.ShapeGeometry(sh).toNonIndexed(); cloudGeos.push(g1);
+      const g2 = g1.clone(); g2.translate(0.9, -0.8, -0.4); cloudShadow.push(g2);
+    }
+    const tileClouds = (list)=>{ const out = []; [-1, 0].forEach(k => list.forEach(g => { const t = g.clone(); t.translate(k * PERIOD * 1.5, 0, 0); out.push(t); })); list.forEach(g => g.dispose()); return mergeGeos(out); };
+    cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: 0.95 });
+    cloudHolder = new THREE.Group();
+    cloudHolder.add(new THREE.Mesh(tileClouds(cloudShadow), new THREE.MeshBasicMaterial({ color: 0x2e2238, transparent: true, opacity: 0.12, fog: false, side: THREE.DoubleSide, depthWrite: false })));
+    cloudHolder.add(new THREE.Mesh(tileClouds(cloudGeos), cloudMat));
+    cloudHolder.position.z = -150;
+    backdropRig.add(cloudHolder);
+    scene.add(backdropRig);
+
+    // Night sky for Ch.7 (stars + paper moon), follows the camera like a sky dome
+    starGroup = new THREE.Group();
+    const starShape = new THREE.Shape();
+    for(let i = 0; i < 10; i++){
+      const r = i % 2 ? 0.45 : 1, a = Math.PI / 2 + i * Math.PI / 5;
+      i ? starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    const starGeo = new THREE.ShapeGeometry(starShape);
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3, transparent: true, opacity: 0, fog: false, side: THREE.DoubleSide, depthWrite: false });
+    for(let i = 0; i < 70; i++){
+      const st = new THREE.Mesh(starGeo, starMat);
+      const az = rnd() * Math.PI * 2, el = 0.12 + rnd() * 1.1, R = 170;
+      st.position.set(Math.cos(az) * Math.cos(el) * R, Math.sin(el) * R * 0.75 + 10, Math.sin(az) * Math.cos(el) * R);
+      st.scale.setScalar(0.9 + rnd() * 2.2);
+      st.lookAt(0, 0, 0);
+      st.rotation.z += rnd() * 6;
+      starGroup.add(st);
+    }
+    const moonMat = new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0, fog: false, depthWrite: false });
+    moonMesh = new THREE.Mesh(new THREE.CircleGeometry(11, 40), moonMat);
+    const halo = new THREE.Mesh(new THREE.RingGeometry(12.2, 15.5, 40), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+    moonMesh.add(halo); halo.position.z = -0.2;
+    moonMesh.position.set(-40, 70, -150); moonMesh.lookAt(0, 0, 0);
+    starGroup.add(moonMesh);
+    starGroup.visible = false;
+    scene.add(starGroup);
+  }
+
+  const _tmpC = new THREE.Color(), _sky = new THREE.Color();
+  function updateBackdrops(autumnMix){
+    if(!backdropRig) return;
+    backdropRig.position.set(camera.position.x, 0, camera.position.z);
+    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+    backdropRig.rotation.y = Math.atan2(-fwd.x, -fwd.z);
+    const travel = -carGroup.position.z + carGroup.position.x * 0.6;
+    backdropLayers.forEach((b, i)=>{
+      const off = ((travel * b.L.drift) % b.period + b.period) % b.period;
+      b.holder.position.x = -off + b.period * 0.5;
+      _tmpC.copy(b.spring).lerp(b.autumn, autumnMix);
+      _sky.copy(scene.background).convertSRGBToLinear();
+      _tmpC.lerp(_sky, 0.08 + i * 0.1);           // paper layers fade toward the sky with distance
+      _tmpC.lerp(_sky, nightMix * (0.45 + i * 0.08)).multiplyScalar(1 - nightMix * 0.35); // night: deep blue silhouettes
+      b.mat.color.copy(_tmpC);
+    });
+    if(cloudHolder){
+      const P = 160 * 1.5;
+      const off = (((performance.now() * 0.0012) + travel * 0.04) % P + P) % P;
+      cloudHolder.position.x = off - P * 0.25;
+      cloudMat.opacity = 0.95 - nightMix * 0.75;
+    }
+  }
+
+  function updateNightSky(dt){
+    const target = (drive.road === 'g9-ch7' || (drive.road === 'main' && drive.t > 0.925)) ? 1 : 0;
+    nightMix += (target - nightMix) * Math.min(1, dt * 1.6);
+    if(nightMix < 0.002) nightMix = 0;
+    if(starGroup){
+      starGroup.visible = nightMix > 0;
+      starGroup.position.copy(camera.position);
+      starGroup.children.forEach(c => { c.material.opacity = nightMix; c.children.forEach(h => h.material.opacity = nightMix * 0.35); });
+    }
+    scene.background.lerp(NIGHT_SKY, nightMix);
+    scene.fog.color.lerp(NIGHT_FOG, nightMix);
+    scene.fog.density = 0.0072 + 0.009 * nightMix;
+    if(sunLight){ sunLight.color.lerp(MOON_LIGHT, nightMix); sunLight.intensity = 1.15 - 0.7 * nightMix; }
+    hemiLight.intensity = 0.46 - 0.26 * nightMix;
+    hemiLight.color.setHex(0xfff7ec).lerp(MOON_LIGHT, nightMix);
+    renderer.toneMappingExposure = 0.94 - 0.2 * nightMix;
+    const isNight = target === 1;
+    if(isNight !== lastNight){
+      lastNight = isNight;
+      if(isNight) showToast('🌙 進入浩瀚宇宙 · 剪紙夜空路段！');
+    }
+  }
+
+
+  /* Cut-paper 阿豪老師 standees: one beside every station, hops and waves when the car arrives */
+  const paperMascots = [];
+  const MASCOT_POSES = ['point', 'idea', 'magnify', 'think', 'book', 'cheer'];
+  const mascotTexCache = {};
+  function mascotTexture(pose){
+    if(mascotTexCache[pose]) return mascotTexCache[pose];
+    const c = document.createElement('canvas'); c.width = 320; c.height = 400;
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const img = new Image();
+    img.onload = ()=>{
+      const x = c.getContext('2d');
+      const sc = Math.min(280 / img.width, 360 / img.height), w = img.width * sc, h = img.height * sc;
+      const ox = (320 - w) / 2, oy = 400 - h - 14;
+      const t = document.createElement('canvas'); t.width = 320; t.height = 400;
+      const tx = t.getContext('2d'); tx.drawImage(img, ox, oy, w, h);
+      tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fffaf0'; tx.fillRect(0, 0, 320, 400);
+      for(let a = 0; a < 16; a++){ const r = 9; x.drawImage(t, Math.cos(a / 16 * 6.283) * r, Math.sin(a / 16 * 6.283) * r); }
+      x.drawImage(img, ox, oy, w, h);
+      tex.needsUpdate = true;
+    };
+    img.src = '../../assets/chars/' + pose + '.webp';
+    mascotTexCache[pose] = tex;
+    return tex;
+  }
+  function buildPaperMascots(){
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      CHAPTERS[chId].stations.forEach((st, idx)=>{
+        const curve = branchCurves[chId];
+        const side = st.side || 1;
+        const p = curve.getPoint(st.t);
+        const tan = curve.getTangent(st.t).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pos = p.clone().addScaledVector(right, side * 4.2).addScaledVector(tan, 3.4);
+        const pose = st.isSummaryMap ? 'present' : MASCOT_POSES[(idx + chId.length) % MASCOT_POSES.length];
+        const tex = mascotTexture(pose);
+        const H = 2.7, W = H * 0.8;
+        const root = new THREE.Group(); root.position.set(pos.x, 0, pos.z);
+        const body = new THREE.Group(); root.add(body);
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.22, alphaTest: 0.3, depthWrite: false }));
+        shadow.position.set(0.18, H / 2 + 0.1, -0.12); body.add(shadow);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+        card.position.y = H / 2 + 0.25; body.add(card);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.5), paperMat(CHAPTERS[chId].archColor));
+        foot.position.y = 0.09; root.add(foot);
+        root.traverse(o => { if(o.isMesh) o.userData = { chId, stationIdx: idx }; });
+        scene.add(root);
+        paperMascots.push({ root, body, chId, idx, phase: Math.random() * 6, hop: 0 });
+      });
+    });
+  }
+  function updatePaperMascots(dt, now){
+    const camYaw = Math.atan2(camera.position.x - carGroup.position.x, camera.position.z - carGroup.position.z);
+    paperMascots.forEach(m=>{
+      const dx = m.root.position.x - carGroup.position.x, dz = m.root.position.z - carGroup.position.z;
+      const d2 = dx * dx + dz * dz;
+      m.root.visible = d2 < 70 * 70;
+      if(!m.root.visible) return;
+      m.root.rotation.y = camYaw;
+      const near = drive.road === m.chId && d2 < 10 * 10;
+      m.hop += ((near ? 1 : 0) - m.hop) * Math.min(1, dt * 5);
+      if(prefersReducedMotion){ m.body.position.y = 0; m.body.rotation.z = 0; return; }
+      const t = now * 0.001 + m.phase;
+      m.body.position.y = m.hop * Math.abs(Math.sin(t * 6)) * 0.55;
+      m.body.rotation.z = Math.sin(t * (near ? 7 : 1.6)) * (0.03 + m.hop * 0.09);
     });
   }
 
@@ -8614,12 +8869,17 @@ html,body{
   function buildDualSeasonParticles(){
     if(prefersReducedMotion) return;
     const count = 100;
-    const geoS = new THREE.PlaneGeometry(0.24, 0.16);
+    const petal = new THREE.Shape();
+    petal.moveTo(0, -0.16); petal.quadraticCurveTo(0.15, -0.02, 0.06, 0.13); petal.lineTo(0, 0.08); petal.lineTo(-0.06, 0.13); petal.quadraticCurveTo(-0.15, -0.02, 0, -0.16);
+    const geoS = new THREE.ShapeGeometry(petal);
     const matS = new THREE.MeshBasicMaterial({ color: 0xffb7cc, side: THREE.DoubleSide, transparent: true, opacity: 0.88 });
     springPetalsMesh = new THREE.InstancedMesh(geoS, matS, count);
     scene.add(springPetalsMesh);
 
-    const geoA = new THREE.PlaneGeometry(0.28, 0.22);
+    const maple = new THREE.Shape();
+    for(let i=0;i<10;i++){ const r = (i % 2 ? 0.09 : 0.2) * (i === 0 ? 1.15 : 1), a = Math.PI/2 + i*Math.PI/5; const x = Math.cos(a)*r, y = Math.sin(a)*r; i ? maple.lineTo(x, y) : maple.moveTo(x, y); }
+    maple.closePath();
+    const geoA = new THREE.ShapeGeometry(maple);
     const matA = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.0 });
     autumnLeavesMesh = new THREE.InstancedMesh(geoA, matA, count);
     const palette = [new THREE.Color(0xe05238), new THREE.Color(0xf28b3c), new THREE.Color(0xf7c948)];
@@ -8687,6 +8947,7 @@ html,body{
     });
     forkAnchors.forEach(a => a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
     forkSigns.forEach(g => g.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    paperMascots.forEach(m => { if(m.root.visible) m.root.traverse(o => { if(o.isMesh) meshes.push(o); }); });
     const hits = raycaster.intersectObjects(meshes, false);
     if(hits.length > 0){
       const ud = hits[0].object.userData;
@@ -8883,6 +9144,9 @@ html,body{
       sunLight.position.set(carGroup.position.x + 24, 30, carGroup.position.z + 22);
     }
     if(fillLight) fillLight.color.copy(SPRING_FILL).lerp(AUTUMN_FILL, autumnMix);
+    updateNightSky(dt);
+    updateBackdrops(autumnMix);
+    updatePaperMascots(dt, now);
     if(springPetalsMesh && autumnLeavesMesh){
       springPetalsMesh.material.opacity = (1 - autumnMix) * 0.88;
       springPetalsMesh.visible = autumnMix < 0.98;
@@ -8961,9 +9225,9 @@ html,body{
       let biasSide = 0.8;
       if(drive.road === 'main' && newFork >= 0) biasSide = CHAPTER_FORKS[newFork].side * 1.25;
       else if(activeCh) biasSide = (activeCh.stations[closestStationIdx].side || 0) * 1.15;
-      const camOffset = tan.clone().multiplyScalar(-13.6).addScaledVector(right, biasSide).add(new THREE.Vector3(0, 9.2, 0));
+      const camOffset = tan.clone().multiplyScalar(-12.2).addScaledVector(right, biasSide).add(new THREE.Vector3(0, 6.6, 0));
       desiredCam = carGroup.position.clone().add(camOffset);
-      lookTarget = carGroup.position.clone().addScaledVector(tan, 4.0).addScaledVector(right, biasSide * 0.7).add(new THREE.Vector3(0, 1.1, 0));
+      lookTarget = carGroup.position.clone().addScaledVector(tan, 13.0).addScaledVector(right, biasSide * 0.7).add(new THREE.Vector3(0, 2.4, 0));
     }
     camera.position.lerp(desiredCam, Math.min(1, dt * 4.8));
     camera.lookAt(lookTarget);
