@@ -330,6 +330,7 @@ h2{font-size:22px}
 :root[data-layout="d"] .menu.six{grid-template-columns:repeat(4,minmax(0,1fr))}
 .gcard.soon{opacity:.55;border-style:dashed}
 .gcard.soon b{color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -772,5 +773,51 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 </script>
 
 <script src="play/float.js"></script>
+<!-- 阿豪虛擬角色：把這整段貼到網站 </body> 前，poses/ 資料夾放在同一層 -->
+<div id="ahao-mascot">
+  <div id="ahao-bubble" role="status"></div>
+  <button id="ahao-close" type="button" aria-label="關閉阿豪">×</button>
+  <img id="ahao-img" alt="阿豪虛擬角色，點我換姿勢" tabindex="0" role="button">
+</div>
+<style>
+#ahao-mascot{display:none;position:fixed;right:18px;bottom:14px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+#ahao-img{width:180px;max-width:42vw;display:block;cursor:pointer;animation:ahao-bob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+@keyframes ahao-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#ahao-bubble{position:absolute;right:185px;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#ahao-close{position:absolute;z-index:2;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
+@media(max-width:560px){#ahao-img{width:118px}#ahao-bubble{right:8px;bottom:150px;max-width:calc(100vw - 48px);font-size:16px}}
+@media(prefers-reduced-motion:reduce){#ahao-img{animation:none}}
+/* 網站整合：只在首頁出現；按 × 後這次瀏覽都不再出現；手機/電腦切換鈕也套用尺寸 */
+body.ahao-home #ahao-mascot{display:block}
+#ahao-mascot.ahao-closed{display:none!important}
+body.ahao-home .app{padding-bottom:170px}
+:root[data-layout="m"] #ahao-img{width:118px}
+:root[data-layout="m"] #ahao-bubble{right:8px;bottom:150px;max-width:calc(100vw - 48px);font-size:16px}
+</style>
+<script>
+(function(){
+  // 要改台詞就改這裡的 line；src 是 poses/ 裡的檔名
+  const poses = [{"src": "poses/01-labcoat-pointer.png", "line": "今天我們來做實驗！"}, {"src": "poses/02-blazer.png", "line": "嗨，我是阿豪！自然學好不難。"}, {"src": "poses/03-thinking.png", "line": "想一想：為什麼會這樣？"}, {"src": "poses/04-reading.png", "line": "課本認真讀三次，真的有用。"}, {"src": "poses/05-magnifier.png", "line": "仔細看，線索就在這裡。"}, {"src": "poses/06-flask.png", "line": "做實驗之前，先想好變因。"}, {"src": "poses/07-ppe.png", "line": "安全第一，護目鏡戴好！"}, {"src": "poses/08-molecule.png", "line": "分子在動，溫度就在變。"}, {"src": "poses/09-tablet.png", "line": "今天想學哪一章？"}, {"src": "poses/10-caliper.png", "line": "量一量，數據會說話。"}, {"src": "poses/11-camera.png", "line": "把觀察記錄下來！"}, {"src": "poses/12-cheering.png", "line": "你做得到，加油！"}];
+  let i = 1; // 開場用 02 黑西裝阿豪
+  const img = document.getElementById('ahao-img');
+  const bubble = document.getElementById('ahao-bubble');
+  function show(n){ img.src = poses[n].src; bubble.textContent = poses[n].line; }
+  function next(){ i = (i + 1) % poses.length; show(i); }
+  show(i);
+  // 預先載入下一張，點了馬上換
+  img.addEventListener('load', () => { new Image().src = poses[(i + 1) % poses.length].src; });
+  // 只在首頁（有封面圖那頁）顯示
+  const view = document.getElementById('view');
+  const sync = () => document.body.classList.toggle('ahao-home', !!view.querySelector('.cover'));
+  new MutationObserver(sync).observe(view, {childList: true}); sync();
+  img.addEventListener('click', next);
+  img.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); next(); } });
+  document.getElementById('ahao-close').addEventListener('click', () => {
+    document.getElementById('ahao-mascot').classList.add('ahao-closed');
+  });
+})();
+</script>
+
+
 </body>
 </html>
