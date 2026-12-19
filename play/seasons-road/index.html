@@ -6255,13 +6255,14 @@ html,body{
   function buildPaperMascots(){
     UNLOCKED_CH_IDS.forEach(chId=>{
       CHAPTERS[chId].stations.forEach((st, idx)=>{
+        if(idx !== 0) return; // one standee per chapter, greeting at the first station
         const curve = branchCurves[chId];
         const side = st.side || 1;
         const p = curve.getPoint(st.t);
         const tan = curve.getTangent(st.t).normalize();
         const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
         const pos = p.clone().addScaledVector(right, side * 4.2).addScaledVector(tan, 3.4);
-        const pose = st.isSummaryMap ? 'present' : MASCOT_POSES[(idx + chId.length) % MASCOT_POSES.length];
+        const pose = MASCOT_POSES[UNLOCKED_CH_IDS.indexOf(chId) % MASCOT_POSES.length];
         const tex = mascotTexture(pose);
         const H = 2.7, W = H * 0.8;
         const root = new THREE.Group(); root.position.set(pos.x, 0, pos.z);
