@@ -677,20 +677,24 @@ html,body{
 
 
 /* Season Switcher Pills & Crisp Single-Row Desktop Nav */
-.season-sep{width:1px;height:22px;background:var(--line-hover);margin:0 2px;flex-shrink:0}
-.st-btn{white-space:nowrap;flex-shrink:0;padding:0 9px;font-size:12.5px}
+.season-sep{width:1px;height:20px;background:var(--line-hover);margin:0 1px;flex-shrink:0}
+.st-btn{white-space:nowrap;flex-shrink:0;padding:0 7px;font-size:12px;gap:4px}
+.st-btn .st-badge{font-size:10.5px;padding:1px 5px}
 .st-btn.season-g7{border-color:rgba(255,158,181,.45);color:#ffd1df}
 .st-btn.season-g7.active{background:linear-gradient(135deg,#ff9eb5,#ffd84a);color:#2b151e;border-color:transparent}
 .st-btn.season-g9{border-color:rgba(224,109,71,.55);color:#ffbe85}
 .st-btn.season-g9.active{background:linear-gradient(135deg,#e06d47,#ffd84a);color:#2b1508;border-color:transparent}
+.hud-btn.dof-pill{padding:0 9px;font-size:12px;background:rgba(28,28,32,.86);border:1.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.72)}
+.hud-btn.dof-pill.on{background:rgba(32,26,14,.92);color:#ffd84a;border-color:#ffd84a;box-shadow:0 0 10px rgba(255,216,74,.22)}
+@media (max-width:760px){.hud-btn.dof-pill span{display:none}}
 @media (min-width:960px){
-  .hud-top{flex-wrap:nowrap;align-items:center}
-  .brand-chip{flex-shrink:0;padding:7px 11px}
-  .brand-title{font-size:14px;white-space:nowrap}
-  .brand-sub{font-size:11px;white-space:nowrap}
-  .station-nav{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:center}
+  .hud-top{flex-wrap:nowrap;align-items:center;gap:6px;padding:10px 10px 0}
+  .brand-chip{flex-shrink:0;padding:6px 10px}
+  .brand-title{font-size:13.5px;white-space:nowrap}
+  .brand-sub{font-size:10.5px;white-space:nowrap}
+  .station-nav{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:center;gap:3px;padding:4px 6px}
   .station-nav::-webkit-scrollbar{display:none}
-  .hud-group{flex-shrink:0}
+  .hud-group{flex-shrink:0;gap:6px}
 }
 
 .d-btn,#stage,.hud-top,#world-labels{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -719,6 +723,7 @@ html,body{
   <nav class="station-nav" id="station-nav" aria-label="年級與章節支線導覽"></nav>
 
   <div class="hud-group">
+    <button class="hud-btn dof-pill on" id="btn-dof" aria-pressed="true" title="切換微縮模型移軸淺景深（低階手機可關閉以提升流暢度）">📷<span>微距</span></button>
     <button class="hud-btn accent-pill" id="btn-overview" aria-label="開啟學習目標與關鍵字總覽">
       <span>🔍 總覽</span>
       <span class="prog-num" id="hud-prog">0/114</span>
@@ -854,7 +859,7 @@ html,body{
     </div>
   </div>
   <div class="lb-stage" id="lb-stage">
-    <img id="lb-img" src="./g7-map-ch1.jpg" alt="章節統整圖">
+    <img id="lb-img" src="./maps/g7-1-ch1.jpg" alt="章節統整圖">
   </div>
 </div>
 
@@ -1170,7 +1175,7 @@ html,body{
       t: 0.82,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch1.jpg',
+      mapImage: './maps/g7-1-ch1.jpg',
       mapAlt: '七上生物 Ch.1 課本 P.28-29 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.1 圖解 point（課本 P.28–29）',
       mapZoomClass: 'col-zoom',
@@ -1550,7 +1555,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch2.jpg',
+      mapImage: './maps/g7-1-ch2.jpg',
       mapAlt: '七上生物 Ch.2 課本 P.62-63 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.2 圖解 point（課本 P.62–63）',
       mapZoomClass: 'col-zoom-2',
@@ -1942,7 +1947,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch3.jpg',
+      mapImage: './maps/g7-1-ch3.jpg',
       mapAlt: '七上生物 Ch.3 課本 P.94-95 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.3 圖解 point（課本 P.94–95）',
       mapZoomClass: 'col-zoom-2',
@@ -2442,7 +2447,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch4.jpg',
+      mapImage: './maps/g7-1-ch4.jpg',
       mapAlt: '七上生物 Ch.4 課本 P.132-133 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.4 圖解 point（課本 P.132–133）',
       mapZoomClass: 'col-zoom-2',
@@ -2835,7 +2840,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch5.jpg',
+      mapImage: './maps/g7-1-ch5.jpg',
       mapAlt: '七上生物 Ch.5 課本 P.164-165 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.5 圖解 point（課本 P.164–165）',
       mapZoomClass: 'col-zoom-2',
@@ -3164,7 +3169,7 @@ html,body{
       t: 0.82,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g7-map-ch6.jpg',
+      mapImage: './maps/g7-1-ch6.jpg',
       mapAlt: '七上生物 Ch.6 課本 P.194-195 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.6 圖解 point（課本 P.194–195）',
       mapZoomClass: 'col-zoom-2',
@@ -3510,7 +3515,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch1.jpg',
+      mapImage: './maps/g9-1-ch1.jpg',
       mapAlt: '九上理化 Ch.1 課本 P.26-27 圖表關鍵字章節統整圖',
       mapLightboxTitle: '🗺️ Ch.1 圖表關鍵字（課本 P.26–27）',
       mapZoomClass: 'col-zoom-2',
@@ -3860,7 +3865,7 @@ html,body{
       t: 0.86,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch2.jpg',
+      mapImage: './maps/g9-1-ch2.jpg',
       mapAlt: '九上理化 Ch.2 課本 P.58-59 圖表關鍵字章節統整圖',
       mapLightboxTitle: '🗺️ Ch.2 圖表關鍵字（課本 P.58–59）',
       mapZoomClass: 'col-zoom-2',
@@ -4157,7 +4162,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch3.jpg',
+      mapImage: './maps/g9-1-ch3.jpg',
       mapAlt: '九上理化 Ch.3 課本 P.86-87 圖表關鍵字章節統整圖',
       mapLightboxTitle: '🗺️ Ch.3 圖表關鍵字（課本 P.86–87）',
       mapZoomClass: 'col-zoom-2',
@@ -4441,7 +4446,7 @@ html,body{
       t: 0.84,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch4.jpg',
+      mapImage: './maps/g9-1-ch4.jpg',
       mapAlt: '九上理化 Ch.4 課本 P.112-113 圖表關鍵字章節統整圖',
       mapLightboxTitle: '🗺️ Ch.4 圖表關鍵字（課本 P.112–113）',
       mapZoomClass: 'col-zoom-2',
@@ -4676,7 +4681,7 @@ html,body{
       t: 0.82,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch5.jpg',
+      mapImage: './maps/g9-1-ch5.jpg',
       mapAlt: '九上地科 Ch.5 課本 P.160-161 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.5 圖解 point（課本 P.160–161）',
       mapZoomClass: 'col-zoom-2',
@@ -4910,7 +4915,7 @@ html,body{
       t: 0.82,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch6.jpg',
+      mapImage: './maps/g9-1-ch6.jpg',
       mapAlt: '九上地科 Ch.6 課本 P.184-185 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.6 圖解 point（課本 P.184–185）',
       mapZoomClass: 'col-zoom-2',
@@ -5179,7 +5184,7 @@ html,body{
       t: 0.82,
       side: 0,
       isSummaryMap: true,
-      mapImage: './g9-map-ch7.jpg',
+      mapImage: './maps/g9-1-ch7.jpg',
       mapAlt: '九上地科 Ch.7 課本 P.210-211 圖解 point 章節統整圖',
       mapLightboxTitle: '🗺️ Ch.7 圖解 point（課本 P.210–211）',
       mapZoomClass: 'col-zoom-2',
@@ -5301,17 +5306,28 @@ html,body{
   let animatedLandmarks = [];
   let raycaster, pointerVec;
 
-  // Dynamic Season Atmosphere Colors
-  const SPRING_SKY = new THREE.Color(0xcde8e8);
-  const AUTUMN_SKY = new THREE.Color(0xf6dfba);
-  const SPRING_FOG = new THREE.Color(0xd8ece8);
-  const AUTUMN_FOG = new THREE.Color(0xf4dcba);
-  const SPRING_HEMI_GROUND = new THREE.Color(0x5c9468);
-  const AUTUMN_HEMI_GROUND = new THREE.Color(0xa87634);
-  const SPRING_SUN = new THREE.Color(0xfff0d4);
-  const AUTUMN_SUN = new THREE.Color(0xffe1a8);
-  const SPRING_FILL = new THREE.Color(0xffb8d0);
-  const AUTUMN_FILL = new THREE.Color(0xf2935c);
+  // Dynamic Season Atmosphere Colors (Daytime Storybook with World-Tinted Cool Shadows!)
+  const SPRING_SKY = new THREE.Color(0xc4e2e6);
+  const AUTUMN_SKY = new THREE.Color(0xf2d3a4);
+  const SPRING_FOG = new THREE.Color(0xd2e9e6);
+  const AUTUMN_FOG = new THREE.Color(0xefd0a2);
+  const SPRING_HEMI_GROUND = new THREE.Color(0x467387); // Cool teal-slate shadow tint
+  const AUTUMN_HEMI_GROUND = new THREE.Color(0x63485e); // Deep warm plum-umber shadow tint
+  const SPRING_SUN = new THREE.Color(0xfff0ca);
+  const AUTUMN_SUN = new THREE.Color(0xffd78e);
+  const SPRING_FILL = new THREE.Color(0xffbad0);
+  const AUTUMN_FILL = new THREE.Color(0xf28d4b);
+
+  // Pure-WebGL 2-Pass Tilt-Shift Macro DOF + Selective Glow + Vignette Pipeline
+  let tiltShiftEnabled = !prefersReducedMotion;
+  let currentBlurStrength = 1.0;
+  let rtScene = null, rtBlurH = null;
+  let postCam = null, postSceneH = null, postSceneV = null;
+  let postMatH = null, postMatV = null;
+  let _cardFiberTex = null, _warmGlowTex = null;
+  const _cutoutTreeCache = {};
+  const _cutoutBushCache = {};
+  const _cutEdgeMat = new THREE.LineBasicMaterial({ color: 0x3b2416, transparent: true, opacity: 0.42 });
 
   const drive = {
     road: 'main',
@@ -5332,19 +5348,182 @@ html,body{
     return drive.road === 'main' ? mainCurve : (branchCurves[drive.road] || mainCurve);
   }
 
+  // Shared Dead-Matte Cotton Cardstock Fiber Texture (subtle tactile paper grain on every surface!)
+  function getCardFiberTex(){
+    if(_cardFiberTex) return _cardFiberTex;
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fdfbf6';
+    ctx.fillRect(0, 0, 256, 256);
+    for(let i=0;i<1400;i++){
+      const x = Math.random()*256, y = Math.random()*256;
+      const w = Math.random()*3.2 + 0.6, h = Math.random()*1.2 + 0.4;
+      ctx.fillStyle = (i % 3 === 0) ? 'rgba(92,70,48,0.036)' : 'rgba(255,255,255,0.075)';
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.strokeStyle = 'rgba(110,85,60,0.032)';
+    ctx.lineWidth = 0.8;
+    for(let i=0;i<90;i++){
+      const x = Math.random()*256, y = Math.random()*256;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random()-0.5)*16, y + (Math.random()-0.5)*16); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.encoding = THREE.sRGBEncoding;
+    _cardFiberTex = tex;
+    return tex;
+  }
+
+  // Printed Patchwork Storybook Cardstock Ground Texture (mosaic paper tiles + crease seams!)
+  function makePatchworkGroundTexture(){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f4f0e6';
+    ctx.fillRect(0, 0, 512, 512);
+    const cols = 8, rows = 8, cw = 512 / cols, rh = 512 / rows;
+    const shades = ['#f8f5ec', '#ede8da', '#f3efe4', '#e8e2d2', '#faf7f0'];
+    for(let r=0;r<rows;r++){
+      for(let cl=0;cl<cols;cl++){
+        const shade = shades[(r * 5 + cl * 3) % shades.length];
+        ctx.fillStyle = shade;
+        ctx.fillRect(cl * cw, r * rh, cw, rh);
+        // Subtle hand-cut paper seam shadow + pale lit top-left highlight
+        ctx.strokeStyle = 'rgba(72,52,32,0.085)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cl * cw + 0.6, r * rh + 0.6, cw - 1.2, rh - 1.2);
+        ctx.strokeStyle = 'rgba(255,252,242,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(cl * cw + 2, (r + 1) * rh - 2);
+        ctx.lineTo(cl * cw + 2, r * rh + 2);
+        ctx.lineTo((cl + 1) * cw - 2, r * rh + 2);
+        ctx.stroke();
+      }
+    }
+    // Fine cotton paper flecks & diagonal origami fold hints
+    for(let i=0;i<2400;i++){
+      ctx.fillStyle = (i % 4 === 0) ? 'rgba(65,45,24,0.055)' : 'rgba(255,255,255,0.08)';
+      ctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*2.6 + 0.7, Math.random()*1.4 + 0.5);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(512, 512); ctx.moveTo(512, 0); ctx.lineTo(0, 512); ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(18, 36);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Hand-Cut Cardstock Paver / Stitched Paper Road Texture
+  function makePapercraftRoadTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f2e5cd';
+    ctx.fillRect(0, 0, 256, 512);
+    // Subtle cut-paper paving blocks (staggered)
+    const rows = 16, rh = 512 / rows;
+    const tones = ['#f5e9d3', '#ebdcb9', '#f2e3c7', '#e8d6b2'];
+    for(let r=0;r<rows;r++){
+      const y = r * rh, off = (r % 2) * 32;
+      for(let cl=-1;cl<5;cl++){
+        const x = cl * 64 + off;
+        ctx.fillStyle = tones[(r * 3 + cl + 4) % tones.length];
+        ctx.fillRect(x + 1, y + 1, 62, rh - 2);
+        ctx.strokeStyle = 'rgba(110,74,40,0.11)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 1, y + 1, 62, rh - 2);
+      }
+    }
+    // Stitched cardstock edge borders along road margins
+    ctx.strokeStyle = 'rgba(130,86,44,0.22)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(14, 512); ctx.moveTo(242, 0); ctx.lineTo(242, 512); ctx.stroke();
+    ctx.setLineDash([]);
+    // Paper fibers
+    for(let i=0;i<1100;i++){
+      ctx.fillStyle = 'rgba(100,68,36,0.045)';
+      ctx.fillRect(Math.random()*256, Math.random()*512, Math.random()*2.5+0.6, Math.random()*1.4+0.5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 36);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Warm Radial Diorama Glow Halo Sprite (for glowing cottage windows & street lanterns!)
+  function createWarmGlowSprite(colorHex, size, opacity){
+    if(!_warmGlowTex){
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(255,244,205,1)');
+      grad.addColorStop(0.32, 'rgba(255,205,105,0.62)');
+      grad.addColorStop(0.7, 'rgba(245,148,58,0.18)');
+      grad.addColorStop(1, 'rgba(245,148,58,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      _warmGlowTex = new THREE.CanvasTexture(c);
+      _warmGlowTex.encoding = THREE.sRGBEncoding;
+    }
+    const mat = new THREE.SpriteMaterial({
+      map: _warmGlowTex,
+      color: colorHex || 0xffd27a,
+      transparent: true,
+      opacity: opacity !== undefined ? opacity : 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(size || 1.6, size || 1.6, 1);
+    sp.raycast = ()=>{};
+    return sp;
+  }
+
+  // Automatically attach fine dark hand-cut cardstock edge lines to 3D papercraft meshes!
+  function addPaperCutEdges(root, thresholdAngle){
+    if(!root) return root;
+    const meshes = [];
+    root.traverse(o => {
+      if(o.isMesh && !o.userData.noEdge && !o.userData._hasCutEdge && o.geometry){
+        const pos = o.geometry.attributes && o.geometry.attributes.position;
+        if(pos && pos.count <= 480 && !(o.geometry instanceof THREE.PlaneGeometry) && !(o.geometry instanceof THREE.RingGeometry)){
+          meshes.push(o);
+        }
+      }
+    });
+    for(const m of meshes){
+      try{
+        const eg = new THREE.EdgesGeometry(m.geometry, thresholdAngle || 24);
+        const line = new THREE.LineSegments(eg, _cutEdgeMat);
+        line.raycast = ()=>{};
+        line.userData.noEdge = true;
+        m.add(line);
+        m.userData._hasCutEdge = true;
+      }catch(e){}
+    }
+    return root;
+  }
+
   function makePaperTexture(baseHex, speckHex, creaseOpacity){
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
     ctx.fillStyle = baseHex;
     ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = speckHex || 'rgba(0,0,0,0.04)';
-    for(let i=0;i<900;i++){
+    ctx.fillStyle = speckHex || 'rgba(0,0,0,0.045)';
+    for(let i=0;i<1100;i++){
       const x = Math.random()*256, y = Math.random()*256;
-      const w = Math.random()*2.3+0.6, h = Math.random()*1.4+0.5;
+      const w = Math.random()*2.5+0.6, h = Math.random()*1.4+0.5;
       ctx.fillRect(x, y, w, h);
     }
-    ctx.strokeStyle = 'rgba(255,255,255,' + (creaseOpacity || 0.13) + ')';
+    ctx.strokeStyle = 'rgba(255,255,255,' + (creaseOpacity || 0.14) + ')';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, 128); ctx.lineTo(256, 128);
@@ -5353,6 +5532,7 @@ html,body{
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(2, 2);
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
 
@@ -5410,10 +5590,17 @@ html,body{
     ctx.fillRect(0, 0, 256, 256);
     const planks = 12, ph = 256 / planks;
     for(let i=0;i<planks;i++){
-      ctx.fillStyle = i % 2 === 0 ? '#c97f3f' : '#b86f33';
+      ctx.fillStyle = i % 2 === 0 ? '#ca803e' : '#b66c30';
       ctx.fillRect(0, i * ph, 256, ph - 2);
-      ctx.fillStyle = '#733e18';
-      ctx.fillRect(0, (i + 1) * ph - 2.5, 256, 2.5);
+      // Pale lit paper edge on top of each plank
+      ctx.fillStyle = 'rgba(255,236,204,0.34)';
+      ctx.fillRect(0, i * ph, 256, 1.8);
+      // Fine printed woodgrain strokes
+      ctx.fillStyle = 'rgba(92,46,16,0.12)';
+      for(let g=0;g<4;g++) ctx.fillRect((i*37 + g*61)%210, i*ph + 5 + g*3.5, 42, 1.4);
+      // Dark scissor-cut plank gap
+      ctx.fillStyle = '#5c2e10';
+      ctx.fillRect(0, (i + 1) * ph - 2.6, 256, 2.6);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -5423,16 +5610,174 @@ html,body{
 
   function paperMat(colorHex, opts){
     opts = opts || {};
+    const useMap = opts.map !== undefined ? opts.map : (opts.noFiber ? null : getCardFiberTex());
     return new THREE.MeshStandardMaterial({
       color: colorHex,
-      roughness: opts.roughness !== undefined ? opts.roughness : 0.88,
-      metalness: opts.metalness !== undefined ? opts.metalness : 0.02,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.96,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.0,
       flatShading: true,
-      map: opts.map || null,
+      map: useMap,
       vertexColors: !!opts.vertexColors,
       emissive: opts.emissive || 0x000000,
       emissiveIntensity: opts.emissiveIntensity || 0
     });
+  }
+
+  // Pure-WebGL 2-Pass Tilt-Shift Macro DOF + Selective Warm Glow + Vignette Pipeline
+  function initTiltShiftPost(){
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 760 ? 1.35 : 1.75);
+    const w = Math.max(2, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(2, Math.floor(window.innerHeight * dpr));
+    const rtOpts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: THREE.UnsignedByteType };
+    rtScene = new THREE.WebGLRenderTarget(w, h, rtOpts);
+    rtBlurH = new THREE.WebGLRenderTarget(w, h, rtOpts);
+
+    postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    const vShader = `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `;
+
+    // Pass 1: Horizontal Tilt-Shift Macro Bokeh + Subtle Highlight Lift
+    postMatH = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: rtScene.texture },
+        uTexel: { value: new THREE.Vector2(1.0 / w, 1.0 / h) },
+        uBlurStrength: { value: 1.0 },
+        uFocusY: { value: 0.45 }
+      },
+      vertexShader: vShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 uTexel;
+        uniform float uBlurStrength;
+        uniform float uFocusY;
+        varying vec2 vUv;
+
+        float tiltFactor(float y){
+          float dTop = max(0.0, (y - (uFocusY + 0.14)) / 0.36);
+          float dBot = max(0.0, ((uFocusY - 0.17) - y) / 0.28);
+          float f = clamp(max(dTop, dBot * 0.72), 0.0, 1.0);
+          return f * f * (3.0 - 2.0 * f);
+        }
+
+        void main(){
+          float radius = tiltFactor(vUv.y) * 5.2 * uBlurStrength;
+          vec2 stepX = vec2(uTexel.x * radius, 0.0);
+          vec4 acc = vec4(0.0);
+          acc += texture2D(tDiffuse, vUv - stepX * 3.0) * 0.07;
+          acc += texture2D(tDiffuse, vUv - stepX * 2.0) * 0.12;
+          acc += texture2D(tDiffuse, vUv - stepX * 1.0) * 0.19;
+          acc += texture2D(tDiffuse, vUv)               * 0.24;
+          acc += texture2D(tDiffuse, vUv + stepX * 1.0) * 0.19;
+          acc += texture2D(tDiffuse, vUv + stepX * 2.0) * 0.12;
+          acc += texture2D(tDiffuse, vUv + stepX * 3.0) * 0.07;
+          gl_FragColor = acc;
+        }
+      `,
+      depthTest: false, depthWrite: false
+    });
+
+    // Pass 2: Vertical Tilt-Shift Macro Bokeh + Selective Warm Glow + ACES Filmic + Micro Vignette & Paper Grain
+    postMatV = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: rtBlurH.texture },
+        tSharp: { value: rtScene.texture },
+        uTexel: { value: new THREE.Vector2(1.0 / w, 1.0 / h) },
+        uBlurStrength: { value: 1.0 },
+        uFocusY: { value: 0.45 }
+      },
+      vertexShader: vShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform sampler2D tSharp;
+        uniform vec2 uTexel;
+        uniform float uBlurStrength;
+        uniform float uFocusY;
+        varying vec2 vUv;
+
+        float tiltFactor(float y){
+          float dTop = max(0.0, (y - (uFocusY + 0.14)) / 0.36);
+          float dBot = max(0.0, ((uFocusY - 0.17) - y) / 0.28);
+          float f = clamp(max(dTop, dBot * 0.72), 0.0, 1.0);
+          return f * f * (3.0 - 2.0 * f);
+        }
+
+        vec3 acesTone(vec3 x){
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        void main(){
+          float tf = tiltFactor(vUv.y);
+          float radius = tf * 5.2 * uBlurStrength;
+          vec2 stepY = vec2(0.0, uTexel.y * radius);
+          vec3 col = vec3(0.0);
+          col += texture2D(tDiffuse, vUv - stepY * 3.0).rgb * 0.07;
+          col += texture2D(tDiffuse, vUv - stepY * 2.0).rgb * 0.12;
+          col += texture2D(tDiffuse, vUv - stepY * 1.0).rgb * 0.19;
+          col += texture2D(tDiffuse, vUv).rgb               * 0.24;
+          col += texture2D(tDiffuse, vUv + stepY * 1.0).rgb * 0.19;
+          col += texture2D(tDiffuse, vUv + stepY * 2.0).rgb * 0.12;
+          col += texture2D(tDiffuse, vUv + stepY * 3.0).rgb * 0.07;
+
+          // Keep center band extra crisp by blending with original sharp sample when tf is tiny
+          vec3 sharp = texture2D(tSharp, vUv).rgb;
+          col = mix(sharp, col, clamp(tf * 3.0 * uBlurStrength, 0.0, 1.0));
+
+          // Soft selective warm glow halo around bright lit windows & lanterns
+          vec3 bloomSample = (
+            texture2D(tDiffuse, vUv + vec2(uTexel.x * 6.0, 0.0)).rgb +
+            texture2D(tDiffuse, vUv - vec2(uTexel.x * 6.0, 0.0)).rgb +
+            texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y * 6.0)).rgb +
+            texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y * 6.0)).rgb
+          ) * 0.25;
+          float lum = dot(bloomSample, vec3(0.299, 0.587, 0.114));
+          col += max(0.0, lum - 0.78) * vec3(1.0, 0.88, 0.66) * 0.26 * uBlurStrength;
+
+          // ACES filmic tone map + slight miniature richness + sRGB output
+          col = acesTone(col * 0.96);
+          col = pow(col, vec3(1.0 / 2.2));
+
+          // Gentle warm-sepia macro lens vignette framing
+          vec2 dv = vUv - 0.5;
+          float vig = 1.0 - dot(dv, dv) * (0.28 * uBlurStrength);
+          col *= clamp(vig, 0.80, 1.0);
+
+          // Ultra-fine tactile cardstock film grain
+          float grain = (fract(sin(dot(vUv * vec2(1280.0, 800.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.016;
+          col = clamp(col + grain, 0.0, 1.0);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      depthTest: false, depthWrite: false
+    });
+
+    postSceneH = new THREE.Scene();
+    postSceneH.add(new THREE.Mesh(quadGeo, postMatH));
+    postSceneV = new THREE.Scene();
+    postSceneV.add(new THREE.Mesh(quadGeo, postMatV));
+  }
+
+  function resizeTiltShiftPost(){
+    if(!rtScene || !rtBlurH) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 760 ? 1.35 : 1.75);
+    const w = Math.max(2, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(2, Math.floor(window.innerHeight * dpr));
+    rtScene.setSize(w, h);
+    rtBlurH.setSize(w, h);
+    if(postMatH) postMatH.uniforms.uTexel.value.set(1.0 / w, 1.0 / h);
+    if(postMatV) postMatV.uniforms.uTexel.value.set(1.0 / w, 1.0 / h);
   }
 
   function init3D(){
@@ -5458,32 +5803,31 @@ html,body{
     raycaster = new THREE.Raycaster();
     pointerVec = new THREE.Vector2();
 
-    hemiLight = new THREE.HemisphereLight(0xfff7ec, SPRING_HEMI_GROUND.getHex(), 0.62);
+    hemiLight = new THREE.HemisphereLight(0xfffaf0, SPRING_HEMI_GROUND.getHex(), 0.50);
     scene.add(hemiLight);
 
-    const sun = new THREE.DirectionalLight(SPRING_SUN.getHex(), 0.95);
-    sun.position.set(24, 30, 22);
+    const sun = new THREE.DirectionalLight(SPRING_SUN.getHex(), 1.24);
+    sun.position.set(28, 24, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 5;
     sun.shadow.camera.far = 160;
-    const d = 62;
+    const d = 58;
     sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
     sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
-    sun.shadow.bias = -0.0004;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.03;
     scene.add(sun);
     scene.add(sun.target);
     sunLight = sun;
 
     fillLight = new THREE.DirectionalLight(SPRING_FILL.getHex(), 0.28);
-    fillLight.position.set(-25, 16, -28);
+    fillLight.position.set(-24, 14, -22);
     scene.add(fillLight);
 
-    // Neutral Paper Grain Texture for Vertex-Colored Spring->Autumn Ground!
-    const neutralPaperTex = makePaperTexture('#f7f4ec', 'rgba(65,50,25,0.06)', 0.12);
-    neutralPaperTex.repeat.set(34, 62);
-    const roadTex = makePaperTexture('#f3e7d1', 'rgba(130,90,50,0.06)', 0.14);
-    roadTex.repeat.set(1, 56);
+    // Printed Patchwork Storybook Ground + Hand-Cut Stitched Paper Road!
+    const neutralPaperTex = makePatchworkGroundTexture();
+    const roadTex = makePapercraftRoadTexture();
     const sakuraTex = makePaperTexture('#f99ab8', 'rgba(255,255,255,0.18)', 0.2);
     const mapleTex = makePaperTexture('#d44d28', 'rgba(255,215,150,0.18)', 0.18);
     const ginkgoTex = makePaperTexture('#e5902c', 'rgba(255,235,175,0.2)', 0.18);
@@ -5592,8 +5936,8 @@ html,body{
     groundGeo.rotateX(-Math.PI / 2);
     const gPos = groundGeo.attributes.position;
     const gCols = new Float32Array(gPos.count * 3);
-    const springGrassCol = new THREE.Color(0x88cc8a);
-    const autumnGrassCol = new THREE.Color(0xe5b146);
+    const springGrassCol = new THREE.Color(0x78bf7c);
+    const autumnGrassCol = new THREE.Color(0xd99b2e);
     const tmpCol = new THREE.Color();
 
     for(let i=0;i<gPos.count;i++){
@@ -5632,6 +5976,8 @@ html,body{
 
     // Chapter Fork Gates on Main Avenue (all 13 unlocked!)
     buildChapterForks();
+    buildForkSigns();
+    buildPaperMascots();
 
     // Dual-Season Pop-up Foliage (Spring Sakura for z > -210, Autumn Maple/Ginkgo for z <= -210!)
     buildDualSeasonFoliage(sakuraTex, mapleTex, ginkgoTex);
@@ -5657,6 +6003,19 @@ html,body{
     buildPaperCar();
     buildDualSeasonParticles();
     buildWorldLabels();
+
+    // Apply hand-cut dark cardstock edge outlines to all 48 chapter landmarks & arches!
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      stationAnchors[chId].forEach((a, idx)=>{
+        const st = CHAPTERS[chId].stations[idx];
+        if(a && a.group && !(st && st.isSummaryMap)) addPaperCutEdges(a.group, 25);
+      });
+    });
+    forkAnchors.forEach(fa => { if(fa && fa.group) addPaperCutEdges(fa.group, 24); });
+    if(carGroup) addPaperCutEdges(carGroup, 24);
+
+    // Initialize Pure-WebGL Tilt-Shift Macro DOF Post-Processing!
+    initTiltShiftPost();
 
     window.addEventListener('resize', onResize);
     canvas.addEventListener('pointerdown', onCanvasClick);
@@ -5719,15 +6078,17 @@ html,body{
     walls.position.y = 0.88; walls.castShadow = true; walls.receiveShadow = true; g.add(walls);
     const door = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.92, 0.12), paperMat(0x5c361e));
     door.position.set(0, 0.46, 1.09); g.add(door);
-    const winMat = paperMat(0xffe169, { emissive: 0xffc83d, emissiveIntensity: 0.65 });
+    const winMat = paperMat(0xffe169, { emissive: 0xffc83d, emissiveIntensity: 0.95, noFiber: true });
     const frameMat = paperMat(0x6e4324);
     for(const sx of [-0.76, 0.76]){
       const wf = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.1), frameMat);
       wf.position.set(sx, 0.88, 1.08); g.add(wf);
       const wg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.13), winMat);
       wg.position.set(sx, 0.88, 1.09); g.add(wg);
+      const glow = createWarmGlowSprite(0xffc95c, 1.45, 0.62);
+      glow.position.set(sx, 0.88, 1.24); g.add(glow);
     }
-    const roofMat = paperMat(0xffffff, { map: roofTex, roughness: 0.84 });
+    const roofMat = paperMat(0xffffff, { map: roofTex, roughness: 0.94 });
     const roofL = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.16, 1.78), roofMat);
     roofL.position.set(0, 2.28, -0.66); roofL.rotation.x = -0.62; roofL.castShadow = true; g.add(roofL);
     const roofR = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.16, 1.78), roofMat);
@@ -5737,7 +6098,7 @@ html,body{
     const chim = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.85, 0.38), paperMat(0xb85232));
     chim.position.set(-0.78, 2.65, -0.35); g.add(chim);
     const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), paperMat(0xfffaf0));
-    puff.position.set(-0.78, 3.3, -0.35); g.add(puff);
+    puff.position.set(-0.78, 3.3, -0.35); puff.userData.noEdge = true; g.add(puff);
     let ph = Math.random() * 6;
     animatedLandmarks.push((dt)=>{
       ph += dt * 1.4;
@@ -5745,6 +6106,7 @@ html,body{
       puff.position.y = 3.15 + u * 1.1;
       puff.scale.setScalar(0.55 + Math.sin(u * Math.PI) * 0.75);
     });
+    addPaperCutEdges(g, 24);
     g.scale.setScalar(scale || 1);
     return g;
   }
@@ -5772,6 +6134,7 @@ html,body{
     }
     g.add(rotor);
     animatedLandmarks.push((dt)=>{ rotor.rotation.z -= dt * 0.85; });
+    addPaperCutEdges(g, 24);
     g.scale.setScalar(scale || 1);
     return g;
   }
@@ -5816,17 +6179,26 @@ html,body{
     }
     let ph = Math.random() * 6;
     animatedLandmarks.push((dt)=>{ ph += dt * 1.8; head.position.y = 0.54 + Math.sin(ph) * 0.1; });
+    addPaperCutEdges(g, 28);
     return g;
   }
 
-  function createLampPost(){
+  function createLampPost(withWarmLight){
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.0, 5), paperMat(0x5e3920));
-    pole.position.y = 1.0; g.add(pole);
+    pole.position.y = 1.0; pole.castShadow = true; g.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.08), paperMat(0x5e3920));
     arm.position.set(0.28, 1.96, 0); g.add(arm);
-    const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), paperMat(0xffe67a, { emissive: 0xffc83d, emissiveIntensity: 0.7 }));
+    const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), paperMat(0xffe885, { emissive: 0xffc83d, emissiveIntensity: 1.05, noFiber: true }));
     lantern.position.set(0.55, 1.72, 0); g.add(lantern);
+    const glow = createWarmGlowSprite(0xffd066, 1.95, 0.78);
+    glow.position.set(0.55, 1.72, 0); g.add(glow);
+    if(withWarmLight){
+      const pl = new THREE.PointLight(0xffbe55, 1.05, 14, 1.8);
+      pl.position.set(0.55, 1.7, 0);
+      g.add(pl);
+    }
+    addPaperCutEdges(g, 24);
     return g;
   }
 
@@ -5835,19 +6207,69 @@ html,body{
     const fMat = paperMat(0x8c552b);
     for(let i=-2;i<=2;i++){
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.1), fMat);
-      p.position.set(i * 0.42, 0.29, 0); g.add(p);
+      p.position.set(i * 0.42, 0.29, 0); p.castShadow = true; g.add(p);
     }
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.1, 0.08), fMat);
     bar.position.set(0, 0.38, 0.04); g.add(bar);
+    addPaperCutEdges(g, 24);
     return g;
+  }
+
+  // Hand-Cut 2.5D Layered Cardstock Bush Texture (white cardstock trim + dark ink cut outline!)
+  function makeCutoutBushTexture(variant){
+    if(_cutoutBushCache[variant]) return _cutoutBushCache[variant];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 160;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 160);
+
+    const palettes = {
+      'autumn-warm': { back: '#b8431e', mid: '#df6b2d', hi: '#f4a93e', dot: '#fff1c8' },
+      'autumn-teal': { back: '#375c48', mid: '#4e7d60', hi: '#73a684', dot: '#f5b84b' },
+      'spring-blossom': { back: '#4d8f62', mid: '#6eb87f', hi: '#9bd8a4', dot: '#ff9eb8' }
+    };
+    const pal = palettes[variant] || palettes['autumn-warm'];
+    const puffs = [[56,118,40],[102,94,50],[156,96,48],[202,118,38],[128,116,52]];
+
+    // 1. Dark scissor-cut edge shadow
+    ctx.fillStyle = '#3b2416';
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2]+6, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillRect(24, 118, 208, 36);
+    // 2. Cream cardstock cut-margin border (shows paper thickness!)
+    ctx.fillStyle = '#f8f0dc';
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2]+3.5, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillRect(26, 118, 204, 32);
+    // 3. Layered cardstock foliage body
+    ctx.fillStyle = pal.back;
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = pal.mid;
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]-2, p[1]-4, p[2]*0.82, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = pal.hi;
+    [[96,82,26],[152,84,24],[126,102,22]].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill(); });
+    // 4. Tiny painted blossoms / berries & paper grain
+    ctx.fillStyle = pal.dot;
+    [[68,108,5],[112,86,6],[146,102,5.5],[184,114,5],[128,74,5]].forEach(d=>{ ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill(); });
+    ctx.strokeStyle = 'rgba(60,36,20,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(128, 56); ctx.lineTo(128, 148); ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    _cutoutBushCache[variant] = tex;
+    return tex;
   }
 
   function createAutumnBush(isTealGreen){
     const g = new THREE.Group();
-    const b1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), paperMat(isTealGreen ? 0x4c785c : 0xd95f2e));
-    b1.scale.set(1.25, 0.62, 0.82); b1.position.y = 0.26; g.add(b1);
-    const b2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 0), paperMat(isTealGreen ? 0x649473 : 0xf2a33a));
-    b2.scale.set(1.15, 0.65, 0.78); b2.position.set(0.38, 0.22, 0.12); g.add(b2);
+    const tex = makeCutoutBushTexture(isTealGreen ? 'autumn-teal' : 'autumn-warm');
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.42, transparent: false, side: THREE.DoubleSide, roughness: 0.96, metalness: 0.0 });
+    const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.42 });
+    const card1 = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.05), mat);
+    card1.position.y = 0.50; card1.castShadow = true; card1.receiveShadow = true; card1.customDepthMaterial = depthMat; card1.userData.noEdge = true;
+    g.add(card1);
+    const card2 = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.96), mat);
+    card2.position.set(0, 0.46, 0); card2.rotation.y = Math.PI / 2; card2.castShadow = true; card2.receiveShadow = true; card2.customDepthMaterial = depthMat; card2.userData.noEdge = true;
+    g.add(card2);
     return g;
   }
 
@@ -5908,20 +6330,32 @@ html,body{
       const bRail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 2.9), woodMid);
       bRail.position.set(sx, 0.78, -2.85); bRail.rotation.x = -0.18; br.add(bRail);
     }
+    addPaperCutEdges(br, 24);
     scene.add(br);
 
     // Storybook Autumn Village clustered cleanly around the Cross-Season Bridge (zero creek/branch overlap!)
     scene.add(mountPopUp(createAutumnCottage(roofTex, 1.02), -8.8, Z0 - 7.4, 0.55, 24, -1));
     scene.add(mountPopUp(createWindmill(roofTex, 1.05), -13.4, Z0 - 12.6, 0.45, 26, -1));
     scene.add(mountPopUp(createAutumnCottage(roofTex, 0.96), -10.5, Z0 - 19.5, 0.65, 24, -1));
-    scene.add(mountPopUp(createLampPost(), -4.8, Z0 + 4.4, 0.2, 20, -1));
+    scene.add(mountPopUp(createLampPost(true), -4.8, Z0 + 4.4, 0.2, 20, -1));
     scene.add(mountPopUp(createFenceSegment(), -7.0, Z0 + 4.0, 0.12, 20, -1));
     scene.add(mountPopUp(createSheep(), -5.8, Z0 + 6.4, 0.5, 20, -1));
     scene.add(mountPopUp(createSheep(), -7.3, Z0 + 7.2, -0.3, 20, -1));
     const pond1 = createAutumnPond(waterTex);
     pond1.position.set(11.6, 0, Z0 + 6.2);
     scene.add(pond1);
-    scene.add(mountPopUp(createLampPost(), 4.8, Z0 - 4.2, -0.35, 20, -1));
+    scene.add(mountPopUp(createLampPost(true), 4.8, Z0 - 4.2, -0.35, 20, -1));
+
+    // Hand-placed Slotted-Cross Maple/Ginkgo Trees & Layered Cardstock Bushes framing the Wooden Bridge!
+    scene.add(mountPopUp(createSlottedCardTree('maple', 1.08), -5.6, Z0 - 9.8, 0.35, 26, -1));
+    scene.add(mountPopUp(createSlottedCardTree('ginkgo', 0.95), -12.6, Z0 - 5.2, 0.9, 26, -1));
+    scene.add(mountPopUp(createSlottedCardTree('maple', 0.92), -15.4, Z0 - 9.6, 0.2, 26, -1));
+    scene.add(mountPopUp(createSlottedCardTree('maple', 1.02), 8.2, Z0 + 10.6, -0.45, 26, -1));
+    scene.add(mountPopUp(createSlottedCardTree('ginkgo', 0.96), 14.8, Z0 + 1.8, -0.7, 26, -1));
+    scene.add(mountPopUp(createSlottedCardTree('sakura', 0.95), -10.8, Z0 + 7.4, 0.4, 24, -1));
+    scene.add(mountPopUp(createAutumnBush(false), -4.5, Z0 - 5.6, 0.3, 22, -1));
+    scene.add(mountPopUp(createAutumnBush(true), 6.2, Z0 + 5.8, -0.3, 22, -1));
+    scene.add(mountPopUp(createAutumnBush(false), 12.2, Z0 - 5.0, 0.2, 24, -1));
 
     // Additional cozy autumn village accents well clear of G9 Ch.2~Ch.7 branches & road maps!
     scene.add(mountPopUp(createAutumnCottage(roofTex, 1.0), 12.2, Z0 - 62.0, -0.8, 22, -1));
@@ -5976,59 +6410,299 @@ html,body{
     });
   }
 
-  function createSakuraTree(sakuraTex, scale){
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 2.2, 5), paperMat(0x8c6249));
-    trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
-    const pinks = [0xffb7cc, 0xffd1e0, 0xff9db8];
-    [[0,2.8,0,1.45],[-0.85,2.35,0.4,0.95],[0.8,2.45,-0.3,1.05],[0.1,3.55,0.15,0.85]].forEach((c, i)=>{
-      const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(c[3], 0), paperMat(pinks[i % pinks.length], { map: sakuraTex }));
-      ico.position.set(c[0], c[1], c[2]); ico.rotation.set(i*0.5, i*0.9, 0.2); ico.castShadow = true; g.add(ico);
+  // Hand-Cut Slotted-Cross Cardstock Tree Generator (inspired by xikhar/papercraft!)
+  function makeCutoutTreeTexture(kind){
+    if(_cutoutTreeCache[kind]) return _cutoutTreeCache[kind];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 320;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 320);
+
+    function drawTreeSilhouette(pad, fillStyle){
+      ctx.fillStyle = fillStyle;
+      if(kind === 'pine'){
+        // 3 scalloped cardstock origami pine tiers
+        const tiers = [[128, 36, 46, 86], [128, 86, 66, 94], [128, 146, 84, 98]];
+        tiers.forEach(t=>{
+          ctx.beginPath();
+          ctx.moveTo(t[0], t[1] - pad);
+          ctx.quadraticCurveTo(t[0] + t[2]*0.62 + pad, t[1] + t[3]*0.55, t[0] + t[2] + pad, t[1] + t[3] + pad*0.6);
+          ctx.quadraticCurveTo(t[0], t[1] + t[3] + 12 + pad, t[0] - t[2] - pad, t[1] + t[3] + pad*0.6);
+          ctx.quadraticCurveTo(t[0] - t[2]*0.62 - pad, t[1] + t[3]*0.55, t[0], t[1] - pad);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.fillRect(112 - pad*0.5, 226, 32 + pad, 88 + pad*0.5);
+      } else {
+        // Sculpted hand-cut cloud/scallop canopy
+        const lobes = (kind === 'ginkgo')
+          ? [[128,92,56],[82,132,44],[174,132,44],[104,174,40],[152,174,40],[128,144,54]]
+          : [[128,96,60],[78,128,46],[178,128,46],[96,174,44],[160,174,44],[128,150,58]];
+        lobes.forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2] + pad, 0, Math.PI*2); ctx.fill(); });
+        // Flared paper trunk with slotted base tab
+        ctx.beginPath();
+        ctx.moveTo(114 - pad*0.6, 178);
+        ctx.lineTo(142 + pad*0.6, 178);
+        ctx.lineTo(150 + pad*0.6, 314 + pad*0.4);
+        ctx.lineTo(106 - pad*0.6, 314 + pad*0.4);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    const palettes = {
+      'sakura': { bark:'#6b4234', barkHi:'#8c5b48', c1:'#e3749a', c2:'#fba5c2', c3:'#ffd4e4', dots:'#fff8fb' },
+      'pine':   { bark:'#5e3a24', barkHi:'#7c5136', c1:'#3e805e', c2:'#5ca87c', c3:'#87cf9f', dots:'#d9f5de' },
+      'maple':  { bark:'#4d2914', barkHi:'#6e3d1e', c1:'#b33018', c2:'#d95324', c3:'#f28c32', dots:'#ffe094' },
+      'ginkgo': { bark:'#593218', barkHi:'#7a4826', c1:'#c96a1c', c2:'#e69324', c3:'#f7c442', dots:'#fff2b0' }
+    };
+    const pal = palettes[kind] || palettes['maple'];
+
+    // 1. Thin dark cut-edge ink outline (laser/scissor cut shadow!)
+    drawTreeSilhouette(7.5, '#3b2416');
+    // 2. Pale cream cardstock cut border (reveals physical card thickness!)
+    drawTreeSilhouette(4.2, '#faf2df');
+    // 3. Base layer color
+    drawTreeSilhouette(0, pal.c1);
+
+    // 4. Paint trunk & fork branches explicitly
+    ctx.fillStyle = pal.bark;
+    ctx.beginPath();
+    ctx.moveTo(115, 184); ctx.lineTo(141, 184); ctx.lineTo(149, 314); ctx.lineTo(107, 314); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.barkHi;
+    ctx.beginPath();
+    ctx.moveTo(118, 188); ctx.lineTo(128, 188); ctx.lineTo(128, 312); ctx.lineTo(112, 312); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.bark; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(128, 206); ctx.lineTo(102, 168); ctx.moveTo(128, 198); ctx.lineTo(154, 164); ctx.stroke();
+
+    // 5. Layered paper-collage foliage clusters + subtle highlight scallops
+    if(kind === 'pine'){
+      const midTiers = [[128, 44, 38, 72], [128, 94, 56, 78], [128, 152, 70, 82]];
+      midTiers.forEach((t, idx)=>{
+        ctx.fillStyle = idx === 0 ? pal.c3 : pal.c2;
+        ctx.beginPath();
+        ctx.moveTo(t[0], t[1]); ctx.lineTo(t[0]+t[2], t[1]+t[3]); ctx.lineTo(t[0]-t[2], t[1]+t[3]); ctx.closePath(); ctx.fill();
+      });
+    } else {
+      ctx.fillStyle = pal.c2;
+      [[126,96,49],[82,126,38],[172,126,38],[102,164,34],[154,164,34]].forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2], 0, Math.PI*2); ctx.fill(); });
+      ctx.fillStyle = pal.c3;
+      [[118,82,32],[88,116,24],[162,114,24],[128,132,30]].forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2], 0, Math.PI*2); ctx.fill(); });
+    }
+
+    // 6. Hand-painted leaf/petal accents + paper fiber grain + center slot crease!
+    ctx.fillStyle = pal.dots;
+    [[96,92,5],[144,78,6],[168,124,5],[84,142,4.5],[124,116,5.5],[148,154,5],[110,162,4.5]].forEach(d=>{
+      ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill();
     });
-    g.scale.setScalar(scale || 1); return g;
+    // Fine horizontal cardstock fiber ticks & center slotted fold crease
+    ctx.strokeStyle = 'rgba(58,34,18,0.22)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(128, 48); ctx.lineTo(128, 312); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,250,235,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(130, 48); ctx.lineTo(130, 312); ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    _cutoutTreeCache[kind] = tex;
+    return tex;
   }
 
-  function createOrigamiPine(scale){
+  function createSlottedCardTree(kind, scale){
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.1, 5), paperMat(0x7c5840));
-    trunk.position.y = 0.55; trunk.castShadow = true; g.add(trunk);
-    [0x6eb88d, 0x83cca0, 0x9adeb4].forEach((c, i)=>{
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.25 - i*0.28, 1.5 - i*0.18, 6), paperMat(c));
-      cone.position.y = 1.45 + i*0.85; cone.rotation.y = i * 0.5; cone.castShadow = true; g.add(cone);
+    const tex = makeCutoutTreeTexture(kind);
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      alphaTest: 0.44,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.96,
+      metalness: 0.0
     });
-    g.scale.setScalar(scale || 1); return g;
+    const depthMat = new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: tex,
+      alphaTest: 0.44
+    });
+    const w = (kind === 'pine') ? 3.25 : 3.55;
+    const h = (kind === 'pine') ? 4.25 : 4.45;
+    const geo = new THREE.PlaneGeometry(w, h);
+
+    // Two interlocking cardstock pieces forming a physical 90° slotted cross!
+    const cardA = new THREE.Mesh(geo, mat);
+    cardA.position.y = h * 0.5 - 0.06;
+    cardA.castShadow = true; cardA.receiveShadow = true;
+    cardA.customDepthMaterial = depthMat;
+    cardA.userData.noEdge = true;
+    g.add(cardA);
+
+    const cardB = new THREE.Mesh(geo, mat);
+    cardB.position.y = h * 0.5 - 0.06;
+    cardB.rotation.y = Math.PI / 2;
+    cardB.castShadow = true; cardB.receiveShadow = true;
+    cardB.customDepthMaterial = depthMat;
+    cardB.userData.noEdge = true;
+    g.add(cardB);
+
+    // Small slotted cardstock base tab on ground
+    const tab = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.06, 6), paperMat(kind === 'sakura' || kind === 'pine' ? 0x6ea874 : 0xb8863c));
+    tab.position.y = 0.03; tab.receiveShadow = true; tab.userData.noEdge = true;
+    g.add(tab);
+
+    g.scale.setScalar(scale || 1);
+    return g;
   }
 
-  function createMapleTree(mapleTex, scale){
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 2.2, 5), paperMat(0x63391e));
-    trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
-    const reds = [0xc94222, 0xde6028, 0xeb8434, 0xb3341c];
-    [[0,2.88,0,1.48],[-0.88,2.42,0.4,0.98],[0.85,2.48,-0.32,1.06],[0.1,3.65,0.15,0.88]].forEach((c, i)=>{
-      const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(c[3], 0), paperMat(reds[i % reds.length], { map: mapleTex }));
-      ico.position.set(c[0], c[1], c[2]); ico.rotation.set(i*0.5, i*0.9, 0.2); ico.castShadow = true; g.add(ico);
-    });
-    g.scale.setScalar(scale || 1); return g;
+  const FORK_SIGN_KEYWORDS = {"g7-ch1": ["生命現象", "科學方法", "操縱變因", "顯微鏡"], "g7-ch2": ["細胞構造", "擴散與滲透", "細胞→組織→器官", "動植物細胞差異"], "g7-ch3": ["六大養分", "酵素", "光合作用", "消化系統"], "g7-ch4": ["維管束", "蒸散作用", "心臟與血管", "血液循環"], "g7-ch5": ["受器與動器", "神經系統", "反射", "激素"], "g7-ch6": ["呼吸作用", "腎臟與泌尿", "體溫恆定", "血糖恆定"], "g9-ch1": ["位移與路徑長", "速率與速度", "加速度", "自由落體"], "g9-ch2": ["慣性定律", "F＝ma", "作用力與反作用力", "萬有引力", "力矩與槓桿"], "g9-ch3": ["功與功率", "動能與位能", "能量守恆", "簡單機械"], "g9-ch4": ["靜電感應", "電流", "電壓", "歐姆定律"], "g9-ch5": ["水循環", "風化侵蝕沉積", "岩石三大類", "礦物"], "g9-ch6": ["地球分層", "板塊交界", "地震與火山", "地層與化石"], "g9-ch7": ["太陽系", "晝夜與四季", "月相", "日食月食與潮汐"]};
+  let forkSigns = [];
+
+  function makeForkSignTexture(fk, ch, words){
+    const W = 560, H = 960, FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const isG9 = ch.grade === 'g9';
+    x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(120,80,40,0.05)';
+    for(let i=0;i<1600;i++) x.fillRect(Math.random()*W, Math.random()*H, Math.random()*3+1, Math.random()*1.6+0.5);
+    const band = '#' + (ch.archColor || 0xe57a95).toString(16).padStart(6, '0');
+    const fit = (txt, size, weight, maxW)=>{ let f = size; do { x.font = weight + ' ' + f + 'px ' + FONT; f -= 2; } while(x.measureText(txt).width > maxW && f > 24); };
+    x.fillStyle = band; x.fillRect(0, 0, W, 250);
+    x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    const arrow = fk.side > 0 ? '→' : '←';
+    const l1 = (isG9 ? '🍁 ' : '🌸 ') + fk.code;
+    fit(l1, 66, '900', W - 50); x.fillText(l1, W/2, 78);
+    fit(ch.short, 84, '900', W - 50); x.fillText(ch.short, W/2, 178);
+    const n = words.length;
+    const area = H - 250 - 120, lh = Math.min(132, area / n);
+    const top = 250 + (area - lh * n) / 2 + lh / 2;
+    x.fillStyle = '#3b2a1e'; x.textAlign = 'left';
+    words.forEach((w, i)=>{ const t = '👉 ' + w; fit(t, 66, '800', W - 56); x.fillText(t, 30, top + i * lh); });
+    x.fillStyle = band; x.fillRect(0, H - 120, W, 120);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    const tip = (fk.side < 0 ? arrow + ' ' : '') + '點我轉入支線' + (fk.side > 0 ? ' ' + arrow : '');
+    fit(tip, 54, '900', W - 50); x.fillText(tip, W/2, H - 60);
+    x.strokeStyle = '#8c6249'; x.lineWidth = 16; x.strokeRect(8, 8, W - 16, H - 16);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+    return tex;
   }
 
-  function createGinkgoTree(ginkgoTex, scale){
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.0, 5), paperMat(0x6b3f22));
-    trunk.position.y = 1.0; trunk.castShadow = true; g.add(trunk);
-    const golds = [0xe88b2a, 0xf2ab38, 0xd66b22];
-    [[0,2.38,0,1.28],[-0.55,2.98,0.3,0.86],[0.55,2.92,-0.25,0.88],[0,3.68,0,0.72]].forEach((c, i)=>{
-      const dod = new THREE.Mesh(new THREE.DodecahedronGeometry(c[3], 0), paperMat(golds[i % golds.length], { map: ginkgoTex }));
-      dod.position.set(c[0], c[1], c[2]); dod.scale.set(1.08, 0.9, 1.08); dod.rotation.y = i * 0.7; dod.castShadow = true; g.add(dod);
+  function buildForkSigns(){
+    forkSigns = [];
+    CHAPTER_FORKS.forEach((fk, idx)=>{
+      const ch = CHAPTERS[fk.id];
+      const words = FORK_SIGN_KEYWORDS[fk.id];
+      if(!ch || !words) return;
+      const tan = mainCurve.getTangent(fk.t).normalize();
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const roadYaw = Math.atan2(tan.x, tan.z);
+      const pos = mainCurve.getPoint(fk.t).addScaledVector(tan, 8).addScaledVector(right, -fk.side * 3.9);
+      const g = new THREE.Group();
+      const wood = paperMat(0x8c6249);
+      const BW = 2.7, BH = BW * 960 / 560, BY = 0.3 + BH / 2;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, BY, 0.3), wood);
+      post.position.set(0, BY / 2, 0.16); post.castShadow = true; g.add(post);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, BH + 0.16, 0.16), paperMat(0xd9b98c));
+      back.position.set(0, BY, 0); back.castShadow = true; g.add(back);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
+        new THREE.MeshBasicMaterial({ map: makeForkSignTexture(fk, ch, words) }));
+      face.rotation.y = Math.PI; face.position.set(0, BY, -0.09); g.add(face);
+      // turn toward the road so the car can still read it up close
+      g.rotation.y = fk.side * 0.5;
+      g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
+      scene.add(mountPopUp(g, pos.x, pos.z, roadYaw, 24, -1));
+      forkSigns.push(g);
     });
-    g.scale.setScalar(scale || 1); return g;
   }
+
+
+  /* Cut-paper 阿豪老師 standees: one beside every station, hops and waves when the car arrives */
+  const paperMascots = [];
+  const MASCOT_POSES = ['point', 'idea', 'magnify', 'think', 'book', 'cheer'];
+  const mascotTexCache = {};
+  function mascotTexture(pose){
+    if(mascotTexCache[pose]) return mascotTexCache[pose];
+    const c = document.createElement('canvas'); c.width = 320; c.height = 400;
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const img = new Image();
+    img.onload = ()=>{
+      const x = c.getContext('2d');
+      const sc = Math.min(280 / img.width, 360 / img.height), w = img.width * sc, h = img.height * sc;
+      const ox = (320 - w) / 2, oy = 400 - h - 14;
+      const t = document.createElement('canvas'); t.width = 320; t.height = 400;
+      const tx = t.getContext('2d'); tx.drawImage(img, ox, oy, w, h);
+      tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fffaf0'; tx.fillRect(0, 0, 320, 400);
+      for(let a = 0; a < 16; a++){ const r = 9; x.drawImage(t, Math.cos(a / 16 * 6.283) * r, Math.sin(a / 16 * 6.283) * r); }
+      x.drawImage(img, ox, oy, w, h);
+      tex.needsUpdate = true;
+    };
+    img.src = '../../assets/chars/' + pose + '.webp';
+    mascotTexCache[pose] = tex;
+    return tex;
+  }
+  function buildPaperMascots(){
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      CHAPTERS[chId].stations.forEach((st, idx)=>{
+        if(idx !== 0) return; // one standee per chapter, greeting at the first station
+        const curve = branchCurves[chId];
+        const side = st.side || 1;
+        const p = curve.getPoint(st.t);
+        const tan = curve.getTangent(st.t).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pos = p.clone().addScaledVector(right, side * 4.2).addScaledVector(tan, 3.4);
+        const pose = MASCOT_POSES[UNLOCKED_CH_IDS.indexOf(chId) % MASCOT_POSES.length];
+        const tex = mascotTexture(pose);
+        const H = 2.7, W = H * 0.8;
+        const root = new THREE.Group(); root.position.set(pos.x, 0, pos.z);
+        const body = new THREE.Group(); root.add(body);
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.22, alphaTest: 0.3, depthWrite: false }));
+        shadow.position.set(0.18, H / 2 + 0.1, -0.12); body.add(shadow);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+        card.position.y = H / 2 + 0.25; body.add(card);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.5), paperMat(CHAPTERS[chId].archColor));
+        foot.position.y = 0.09; root.add(foot);
+        root.traverse(o => { if(o.isMesh) o.userData = { chId, stationIdx: idx }; });
+        scene.add(root);
+        paperMascots.push({ root, body, chId, idx, phase: Math.random() * 6, hop: 0 });
+      });
+    });
+  }
+  function updatePaperMascots(dt, now){
+    const camYaw = Math.atan2(camera.position.x - carGroup.position.x, camera.position.z - carGroup.position.z);
+    paperMascots.forEach(m=>{
+      const dx = m.root.position.x - carGroup.position.x, dz = m.root.position.z - carGroup.position.z;
+      const d2 = dx * dx + dz * dz;
+      m.root.visible = d2 < 70 * 70;
+      if(!m.root.visible) return;
+      m.root.rotation.y = camYaw;
+      const near = drive.road === m.chId && d2 < 10 * 10;
+      m.hop += ((near ? 1 : 0) - m.hop) * Math.min(1, dt * 5);
+      if(prefersReducedMotion){ m.body.position.y = 0; m.body.rotation.z = 0; return; }
+      const t = now * 0.001 + m.phase;
+      m.body.position.y = m.hop * Math.abs(Math.sin(t * 6)) * 0.55;
+      m.body.rotation.z = Math.sin(t * (near ? 7 : 1.6)) * (0.03 + m.hop * 0.09);
+    });
+  }
+
+  function createSakuraTree(sakuraTex, scale){ return createSlottedCardTree('sakura', scale); }
+  function createOrigamiPine(scale){ return createSlottedCardTree('pine', scale); }
+  function createMapleTree(mapleTex, scale){ return createSlottedCardTree('maple', scale); }
+  function createGinkgoTree(ginkgoTex, scale){ return createSlottedCardTree('ginkgo', scale); }
 
   function createPaperFlower(colorHex){
     const g = new THREE.Group();
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.55, 4), paperMat(0x5ea66d));
-    stem.position.y = 0.27; g.add(stem);
-    const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), paperMat(colorHex));
-    head.position.y = 0.62; head.scale.set(1, 0.65, 1); g.add(head);
+    const tex = makeCutoutBushTexture('spring-blossom');
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.42, transparent: false, side: THREE.DoubleSide, roughness: 0.96, metalness: 0.0 });
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.72), mat);
+    card.position.y = 0.34; card.castShadow = true; card.receiveShadow = true; card.userData.noEdge = true;
+    g.add(card);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.62, 4), paperMat(0x529460));
+    stem.position.set(0.18, 0.31, 0.14); g.add(stem);
+    const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), paperMat(colorHex));
+    head.position.set(0.18, 0.66, 0.14); head.scale.set(1, 0.65, 1); g.add(head);
     return g;
   }
 
@@ -8622,6 +9296,8 @@ html,body{
       stationAnchors[chId].forEach(a => a && a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
     });
     forkAnchors.forEach(a => a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    forkSigns.forEach(g => g.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    paperMascots.forEach(m => { if(m.root.visible) m.root.traverse(o => { if(o.isMesh) meshes.push(o); }); });
     const hits = raycaster.intersectObjects(meshes, false);
     if(hits.length > 0){
       const ud = hits[0].object.userData;
@@ -8697,6 +9373,7 @@ html,body{
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    resizeTiltShiftPost();
     syncRoadBarOffset();
   }
 
@@ -8818,6 +9495,7 @@ html,body{
       sunLight.position.set(carGroup.position.x + 24, 30, carGroup.position.z + 22);
     }
     if(fillLight) fillLight.color.copy(SPRING_FILL).lerp(AUTUMN_FILL, autumnMix);
+    updatePaperMascots(dt, now);
     if(springPetalsMesh && autumnLeavesMesh){
       springPetalsMesh.material.opacity = (1 - autumnMix) * 0.88;
       springPetalsMesh.visible = autumnMix < 0.98;
@@ -9019,7 +9697,27 @@ html,body{
       }
     });
 
-    renderer.render(scene, camera);
+    // Render with Pure-WebGL Tilt-Shift Macro DOF (auto-clears blur when reading road-center textbook maps!)
+    const targetBlur = (!tiltShiftEnabled || isOnSummaryMap) ? 0.0 : 1.0;
+    currentBlurStrength += (targetBlur - currentBlurStrength) * Math.min(1, dt * 6.5);
+    if(tiltShiftEnabled && rtScene && rtBlurH && postSceneH && postSceneV){
+      postMatH.uniforms.uBlurStrength.value = currentBlurStrength;
+      postMatV.uniforms.uBlurStrength.value = currentBlurStrength;
+      const prevTM = renderer.toneMapping;
+      const prevEnc = renderer.outputEncoding;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.outputEncoding = THREE.LinearEncoding;
+      renderer.setRenderTarget(rtScene);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(rtBlurH);
+      renderer.render(postSceneH, postCam);
+      renderer.setRenderTarget(null);
+      renderer.render(postSceneV, postCam);
+      renderer.toneMapping = prevTM;
+      renderer.outputEncoding = prevEnc;
+    } else {
+      renderer.render(scene, camera);
+    }
   }
 
   function enterChapterBranch(chId, targetBranchT, openStationIdx){
@@ -9677,8 +10375,39 @@ html,body{
     btn.addEventListener('contextmenu', e=> e.preventDefault());
   });
 
+  // Tilt-Shift Macro DOF Toggle Button
+  const btnDof = document.getElementById('btn-dof');
+  if(btnDof){
+    btnDof.classList.toggle('on', tiltShiftEnabled);
+    btnDof.setAttribute('aria-pressed', String(tiltShiftEnabled));
+    btnDof.addEventListener('click', ()=>{
+      tiltShiftEnabled = !tiltShiftEnabled;
+      btnDof.classList.toggle('on', tiltShiftEnabled);
+      btnDof.setAttribute('aria-pressed', String(tiltShiftEnabled));
+      showToast(tiltShiftEnabled ? '📷 已開啟微縮模型移軸淺景深' : '📷 已切換為全域清晰模式');
+    });
+  }
+
   // Boot!
   init3D();
+
+  // Support Direct URL Parameters: ?season=g7|g9 or ?ch=g7-ch1..g9-ch7
+  try{
+    const qp = new URLSearchParams(window.location.search);
+    const paramCh = qp.get('ch');
+    const paramSeason = qp.get('season');
+    if(paramCh && CHAPTERS[paramCh]){
+      welcomeCard.classList.add('hidden');
+      enterChapterBranch(paramCh, CHAPTERS[paramCh].stations[0].t, null);
+    } else if(paramSeason === 'g9' || paramSeason === 'autumn'){
+      welcomeCard.classList.add('hidden');
+      jumpToSeason('g9');
+    } else if(paramSeason === 'g7' || paramSeason === 'spring'){
+      welcomeCard.classList.add('hidden');
+      jumpToSeason('g7');
+    }
+  }catch(e){}
+
   renderTopNav();
   lastNavKey = drive.road + ':' + activeSeason;
   updateProgressBadges();
