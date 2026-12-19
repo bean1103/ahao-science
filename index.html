@@ -781,18 +781,23 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 </div>
 <style>
 #ahao-mascot{display:none;position:fixed;right:18px;bottom:14px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
-#ahao-img{width:180px;max-width:42vw;display:block;cursor:pointer;animation:ahao-bob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-@keyframes ahao-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-#ahao-bubble{position:absolute;right:185px;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#ahao-img{width:170px;max-width:42vw;display:block;cursor:pointer;animation:ahao-idle 2.6s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+/* idle：上下浮動＋左右輕搖；點一下：跳起來（落地壓扁再彈一下） */
+@keyframes ahao-idle{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
+#ahao-img.ahao-jump{animation:ahao-jump .7s ease}
+@keyframes ahao-jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-60px) scale(.95,1.05)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+#ahao-bubble.ahao-pop{animation:ahao-pop .3s ease}
+@keyframes ahao-pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
+#ahao-bubble{position:absolute;z-index:1;right:175px;transform-origin:100% 100%;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #ahao-close{position:absolute;z-index:2;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
-@media(max-width:560px){#ahao-img{width:118px}#ahao-bubble{right:8px;bottom:150px;max-width:calc(100vw - 48px);font-size:16px}}
-@media(prefers-reduced-motion:reduce){#ahao-img{animation:none}}
+@media(max-width:560px){#ahao-img{width:110px}#ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}}
+@media(prefers-reduced-motion:reduce){#ahao-img,#ahao-img.ahao-jump,#ahao-bubble.ahao-pop{animation:none}}
 /* 網站整合：只在首頁出現；按 × 後這次瀏覽都不再出現；手機/電腦切換鈕也套用尺寸 */
 body.ahao-home #ahao-mascot{display:block}
 #ahao-mascot.ahao-closed{display:none!important}
 body.ahao-home .app{padding-bottom:170px}
-:root[data-layout="m"] #ahao-img{width:118px}
-:root[data-layout="m"] #ahao-bubble{right:8px;bottom:150px;max-width:calc(100vw - 48px);font-size:16px}
+:root[data-layout="m"] #ahao-img{width:110px}
+:root[data-layout="m"] #ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}
 </style>
 <script>
 (function(){
@@ -802,7 +807,14 @@ body.ahao-home .app{padding-bottom:170px}
   const img = document.getElementById('ahao-img');
   const bubble = document.getElementById('ahao-bubble');
   function show(n){ img.src = poses[n].src; bubble.textContent = poses[n].line; }
-  function next(){ i = (i + 1) % poses.length; show(i); }
+  function next(){
+    i = (i + 1) % poses.length; show(i);
+    // 重新觸發跳起＋對話框彈出動畫
+    img.classList.remove('ahao-jump'); bubble.classList.remove('ahao-pop');
+    void img.offsetWidth;
+    img.classList.add('ahao-jump'); bubble.classList.add('ahao-pop');
+  }
+  img.addEventListener('animationend', e => { if(e.animationName === 'ahao-jump') img.classList.remove('ahao-jump'); });
   show(i);
   // 預先載入下一張，點了馬上換
   img.addEventListener('load', () => { new Image().src = poses[(i + 1) % poses.length].src; });
