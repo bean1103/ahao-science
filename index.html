@@ -314,6 +314,22 @@ h2{font-size:22px}
 .parents .lk b{display:block;margin-bottom:2px}
 .parents .lk{font-weight:400;font-size:14px;line-height:1.7}
 :root[data-layout="d"] .parents{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* six-section top nav */
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:8px max(16px,env(safe-area-inset-left,0px));background:rgba(25,25,25,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;display:flex;align-items:center;gap:3px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;padding:6px 10px;border-radius:999px;background:#262626;border:1px solid var(--line);color:var(--muted)}
+.nav a[aria-current="page"]{background:#fff;color:#191919;border-color:#fff}
+:root[data-layout="d"] .nav{margin-inline:0;border-radius:12px;border:1px solid var(--line);justify-content:center}
+.sechead{display:flex;align-items:flex-end;gap:12px;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 0;overflow:hidden}
+.sechead .mascot{width:84px}
+.sechead div{padding-bottom:14px}.sechead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.menu.six .mbtn{min-height:104px}
+.menu.six .mbtn b{max-width:100%;white-space:nowrap}.menu.six .mbtn .pic{width:70px}
+:root[data-layout="d"] .menu.six{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gcard.soon{opacity:.55;border-style:dashed}
+.gcard.soon b{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -331,8 +347,9 @@ h2{font-size:22px}
       <button id="lay-d" data-set="d">💻 電腦</button>
     </div>
   </header>
+  <div id="navslot"></div>
   <main id="view"></main>
-  <div class="foot">阿豪自然 · 每天自動從 YouTube 更新影片 · <a href="#parents">給家長</a></div>
+  <div class="foot">阿豪自然 · 每天自動從 YouTube 更新影片 · <a href="#more">給家長</a></div>
 </div>
 
 
@@ -522,8 +539,69 @@ function drawIslMap(force){
     g.addEventListener("click",say);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})});
   box.querySelectorAll("a").forEach(a=>{const say=()=>{msg.innerHTML=`🏝️ <b>${a.dataset.tip}</b> 已開放，點下去出發！`};a.addEventListener("mouseenter",say);a.addEventListener("focus",say)});
 }
-function home(){
+// ===== six sections (+ 其他) =====
+const SECS=[
+ {k:"videos",ico:"🎬",n:"影片",d:"講解、重點整理、解題，每天自動更新",pose:"laptop"},
+ {k:"islands",ico:"🏝️",n:"島嶼課程",d:"每章一座島，闖關式複習整章",pose:"cheer"},
+ {k:"road",ico:"🛣️",n:"學習公路",d:"整冊學習目標＋統整圖解一路走完",pose:"point"},
+ {k:"lab",ico:"🏠",n:"探究實作屋",d:"走進實驗室，動手操作儀器",pose:"flask"},
+ {k:"bank",ico:"🧭",n:"題庫練習",d:"自己刷題、基會試煉，答錯看解析",pose:"think"},
+ {k:"tools",ico:"🧰",n:"課程工具",d:"計時器、抽籤、分組、考試時程",pose:"present"},
+ {k:"more",ico:"✨",n:"其他",d:"會考解析、對戰、小遊戲、段考範圍",pose:"book"}];
+const OLDHASH={map:"videos",exam:"more",games:"more",parents:"more"};
+function navBar(cur){return `<nav class="nav" aria-label="網站分區"><a href="#home" ${cur==="home"?'aria-current="page"':""}><span aria-hidden="true">🏠</span>首頁</a>${SECS.map(x=>`<a href="#${x.k}" ${cur===x.k?'aria-current="page"':""}><span aria-hidden="true">${x.ico}</span>${x.n}</a>`).join("")}</nav>`}
+function secHead(k,extra=""){const x=SECS.find(y=>y.k===k);return `<div class="sechead">${mascot(x.pose)}<div><h1>${x.ico} ${x.n}</h1><p>${x.d}</p>${extra}</div></div>`}
+const card=(href,ico,title,desc,small,cls="")=>`<a class="gcard ${cls}" href="${href}"><span class="gico" aria-hidden="true">${ico}</span><b>${title}</b><span>${desc}</span>${small?`<small>${small}</small>`:""}</a>`;
+const lk=(href,t,sm,extra="")=>`<a class="lk" href="${href}" ${extra}>${t}<small>${sm}</small></a>`;
+function chapterMap(){
   const G=DATA.find(x=>x.g===grade)||DATA[1];
+  return `<section class="block" id="map">
+    <div class="block-head"><h2>依<mark class="hl pink">章節</mark>看影片</h2><span class="sub">點一章看影片任務</span></div>
+    <div class="tabs" role="tablist">${DATA.map(x=>`<button role="tab" data-g="${x.g}" data-stay="1" aria-selected="${x.g===G.g}">${x.label}</button>`).join("")}</div>
+    <div class="worlds">${G.sems.map(S=>`<div class="world"><div class="world-head"><div><h3>${S.label}</h3><span class="pixel sub">${S.ch.length} CH</span></div></div>
+      <div class="trail">${S.ch.map(C=>isle(byId(`${G.g}-${S.s}-${C.c}`))).join("")}</div></div>`).join("")}</div>
+  </section>`;
+}
+const SECVIEW={
+ videos:()=>`${secHead("videos")}${searchBlock()}
+  <section class="block" id="newvids"><div class="block-head"><h2><mark class="hl green">新影片</mark></h2><span class="sub">每天自動從 YouTube 更新</span></div>
+    <div class="vids">${VIDEOS.filter(v=>v.chapter).slice(0,8).map((v,i)=>{const c=byId(v.chapter);return `<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${i<2?'<span class="new">NEW</span>　':""}${v.date||""}　${c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:""}</small></span></a>`}).join("")}</div></section>
+  ${chapterMap()}`,
+ islands:()=>`${islandsBlock()}`,
+ road:()=>`${secHead("road")}
+  <div class="gcards" style="margin-top:20px">${card("play/seasons-road/","🌸🍁","四季紙藝公路","七上春（Ch.1～6）× 九上秋（Ch.1～7）：學習目標、課本關鍵字、章節統整圖解，13 章一條路走完","七上、九上")}
+    <div class="gcard soon"><span class="gico" aria-hidden="true">☀️❄️</span><b>夏季、冬季公路</b><span>其他冊的公路建造中</span></div></div>`,
+ lab:()=>`${secHead("lab")}
+  <div class="gcards" style="margin-top:20px">${card("./science-house/index.html","🏠","阿豪自然科學屋","走進科學園區，在每間實驗室動手操作代表性儀器","七上 Ch.1～6 已開放，其他冊建造中")}</div>
+  <section class="block"><div class="block-head"><h2>直達<mark class="hl green">七上</mark>實驗室</h2></div>
+    <div class="links">${flat.filter(c=>c.g==="7"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g7-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>`,
+ bank:()=>`${secHead("bank")}
+  <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八下")}</div>
+  <section class="block"><div class="block-head"><h2><mark class="hl yellow">基會</mark>試煉</h2><span class="sub">會考程度的 Boss</span></div>
+    <div class="links">${flat.filter(c=>c.quiz).map(c=>lk(P(c.quiz),`👑 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"基會試煉")).join("")}</div></section>`,
+ tools:()=>`${secHead("tools")}
+  <div class="links" style="margin-top:20px">
+    ${lk("play/timer/","⏱️ 課堂漂浮時鐘","倒數計時，可浮在 GoodNotes、投影片上")}
+    ${lk("play/draw/","🎲 抽籤","依座號抽學生，可一次抽好幾位")}
+    ${lk("play/group/","👥 隨機分組","選要分幾組，一鍵把全班隨機分好")}
+    ${lk("play/float/","📌 懸浮小工具","計時＋抽籤浮在投影片上（電腦版 Chrome／Edge）",`onclick="event.preventDefault();ahaoFloat('timer')"`)}
+    ${lk("play/exam-schedule/","🗓️ 考試時程","本學期段考日期與範圍")}
+    ${lk("play/mock-schedule/","🗓️ 模擬考時程","九年級模擬考日期")}
+    ${lk("play/g8-2-battle/?edit","🛠 題庫管理","老師專用：新增、修改題目，或從 Excel 貼上")}
+  </div>`,
+ more:()=>`${secHead("more")}
+  <section class="block" id="exam"><div class="block-head"><h2>會考<mark class="hl yellow">大魔王</mark></h2><span class="sub">九年級最終關卡</span></div>
+    <div class="links">${lk("play/exam-110-115/","🏆 110～115 會考自然解析","歷屆試題逐題解析")}${lk("play/mock-answers/","📝 模擬考詳解","每次模擬考的題目解說")}</div></section>
+  <section class="block" id="battle"><div class="block-head"><h2>全班<mark class="hl pink">對戰</mark></h2><span class="sub">老師開房投影，平板一起搶答</span></div>
+    <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}</div></section>
+  <section class="block" id="games"><div class="block-head"><h2>互動<mark class="hl green">小遊戲</mark></h2><span class="sub">邊玩邊複習觀念</span></div>
+    <div class="links">${flat.filter(c=>c.game).map(c=>lk(P(c.game),`🎮 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"互動小遊戲")).join("")}</div></section>
+  <section class="block" id="ranges"><div class="block-head"><h2>段考<mark class="hl orange">範圍</mark></h2><span class="sub">照清單複習影片</span></div>
+    <div class="links">${["7","8","9"].map(g=>{const P=CFG.progress[g]||{};return lk(`#range-${g}`,`📝 ${GN[g]}`,P.exam?esc(P.exam):"目前沒有設定")}).join("")}</div></section>
+  ${parentsBlock()}`
+};
+function secPage(k){return SECVIEW[k]()}
+function home(){
   const total=flat.length, cleared=flat.filter(c=>state(c.id)==="clear").length;
   const lv=1+cleared;
   return `
@@ -534,61 +612,7 @@ function home(){
     <div class="hud-row"><span><span class="pixel lv">LV.${lv}</span>　自然冒險者</span><span class="sub">已通關 ${cleared} / ${total} 座島</span></div>
     <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${Math.max(3,cleared/total*100)}%"></i></div>
   </div>
-  <div class="menu">
-    <a class="mbtn feature" href="#islands"><img class="pic" src="${CHAR.cheer}" alt=""><b>🏝️ 島嶼課程<span class="cnt">${ISL().length} 座開放</span></b><span>每章一座島，闖關式複習整章重點</span></a>
-    <a class="mbtn" href="#map"><img class="pic" style="width:63px" src="${CHAR.magnify}" alt=""><b>冒險地圖</b><span>依章節複習</span></a>
-    <a class="mbtn" href="#exam"><img class="pic" style="width:76px" src="${CHAR.book}" alt=""><b>會考大魔王</b><span>110～115 解析、模擬考</span></a>
-    <a class="mbtn" href="#videos"><img class="pic" style="width:74px" src="${CHAR.laptop}" alt=""><b>新影片</b><span>上傳後自動出現</span></a>
-    <a class="mbtn" href="#tools"><img class="pic" style="width:84px" src="${CHAR.present}" alt=""><b>教室工具</b><span>計時器、抽籤、考試時程</span></a>
-  </div>
-
-  ${islandsBlock()}
-
-  <section class="block" id="games">
-    <div class="block-head"><h2>島嶼<mark class="hl yellow">遊戲場</mark></h2><span class="sub">全班對戰、自己練習</span></div>
-    <div class="gcards">
-      <a class="gcard" href="practice/"><span class="gico" aria-hidden="true">🧭</span><b>島嶼自習所</b><span>選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本</span><small>目前開放：七上、八下</small></a>
-      <a class="gcard" href="play/g8-2-battle/"><span class="gico" aria-hidden="true">⚔️</span><b>八下對戰群島</b><span>老師開房投影，全班用平板輸入房號一起搶答</span><small>上課時用</small></a>
-      <a class="gcard" href="play/g7-1-battle/"><span class="gico" aria-hidden="true">⚔️</span><b>七上對戰群島</b><span>七上 1～6 章，老師開房投影，全班用平板一起搶答</span><small>上課時用</small></a>
-      <a class="gcard" href="play/seasons-road/"><span class="gico" aria-hidden="true">🌸🍁</span><b>四季紙藝公路（七上春 × 九上秋）</b><span>七上 Ch.1～Ch.6、九上 Ch.1～Ch.7 學習目標、課本關鍵字和章節統整圖解，13 章一條路走完</span><small>自己複習用</small></a>
-      <a class="gcard" href="./science-house/index.html"><span class="gico" aria-hidden="true">🏠</span><b>阿豪自然科學屋（互動實驗）</b><span>走進科學園區，在每間實驗室動手操作代表性儀器，七上 Ch.1～Ch.6 已開放</span><small>自己動手做實驗</small></a>
-    </div>
-  </section>
-
-  <section class="block" id="map">
-    <div class="block-head"><h2>冒險<mark class="hl pink">地圖</mark></h2><span class="sub">每章是一座島</span></div>
-    <div class="tabs" role="tablist">${DATA.map(x=>`<button role="tab" id="tab-${x.g}" data-g="${x.g}" aria-selected="${x.g===G.g}">${x.label}</button>`).join("")}</div>
-    <div class="worlds">${G.sems.map(S=>`<div class="world"><div class="world-head"><div><h3>${S.label}群島</h3><span class="pixel sub">${S.ch.length} ISLANDS</span></div><span class="moon" aria-hidden="true"></span></div>
-      <div class="trail">${S.ch.map(C=>isle(byId(`${G.g}-${S.s}-${C.c}`))).join("")}</div></div>`).join("")}</div>
-    <div class="legend"><span><i class="dot" style="background:var(--lock)"></i>未探索</span><span><i class="dot" style="background:var(--sea)"></i>進行中</span><span><i class="dot" style="background:var(--glow)"></i>已通關</span></div>
-  </section>
-
-  <section class="block" id="videos">
-    <div class="block-head"><h2><mark class="hl green">新影片</mark> | Videos</h2><span class="sub">每天自動從 YouTube 更新</span></div>
-    <div class="vids">${VIDEOS.filter(v=>v.chapter).slice(0,5).map((v,i)=>{const c=byId(v.chapter);return `<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${i<2?'<span class="new">NEW</span>　':""}${v.date||""}　${c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:""}</small></span></a>`}).join("")}</div>
-  </section>
-
-  <section class="block" id="exam">
-    <div class="block-head"><h2>會考<mark class="hl yellow">大魔王</mark></h2><span class="sub">九年級最終關卡</span></div>
-    <div class="links">
-      <a class="lk" href="play/exam-110-115/">🏆 110～115 會考自然解析<small>歷屆試題逐題解析</small></a>
-      <a class="lk" href="play/mock-answers/">📝 模擬考詳解<small>每次模擬考的題目解說</small></a>
-    </div>
-  </section>
-
-  <section class="block" id="tools">
-    <div class="block-head"><h2><mark class="hl blue">教室工具</mark></h2><span class="sub">上課時用</span></div>
-    <div class="links">
-      <a class="lk" href="play/exam-schedule/">🗓️ 考試時程<small>本學期段考日期與範圍</small></a>
-      <a class="lk" href="play/mock-schedule/">🗓️ 模擬考時程<small>九年級模擬考日期</small></a>
-      <a class="lk" href="play/timer/">⏱️ 課堂漂浮時鐘<small>倒數計時，可浮在 GoodNotes、投影片上</small></a>
-      <a class="lk" href="play/g8-2-battle/?edit">🛠 題庫管理<small>老師專用：新增、修改題目，或從 Excel 貼上</small></a>
-      <a class="lk" href="play/draw/">🎲 抽籤<small>依座號抽學生，可一次抽好幾位</small></a>
-      <a class="lk" href="play/group/">👥 隨機分組<small>選要分幾組，一鍵把全班隨機分好</small></a>
-      <a class="lk" href="play/float/" onclick="event.preventDefault();ahaoFloat('timer')">📌 懸浮小工具<small>計時＋抽籤浮在投影片上（電腦版 Chrome／Edge）</small></a>
-    </div>
-  </section>
-  ${parentsBlock()}`;
+  <div class="menu six">${SECS.map(x=>`<a class="mbtn" href="#${x.k}"><img class="pic" src="${CHAR[x.pose]}" alt=""><b>${x.ico} ${x.n}</b><span>${x.d}</span></a>`).join("")}</div>`;
 }
 
 
@@ -685,7 +709,7 @@ function level(id){
   const i=flat.indexOf(c), prev=flat[i-1], next=flat[i+1];
   const vs=vidsOf(c), p=prog[id]||{q:[]}, st=state(id), done=vs.filter(v=>(p.q||[]).includes(v.id)).length;
   return `
-  <div class="crumb"><a href="#map">冒險地圖</a> › ${c.sl}群島</div>
+  <div class="crumb"><a href="#videos">影片</a> › ${c.sl}</div>
   <div class="stage">
     <div class="stage-top"><span class="art" style="width:150px;height:116px">${islandArt(c,st)}</span>
       <div><span class="pixel sub">${c.sl} · CH${c.c}</span><h1>${esc(c.n)}</h1><span class="sub">影片任務 ${done} / ${vs.length}</span></div></div>
@@ -717,13 +741,16 @@ function level(id){
 }
 
 function render(){
-  const h=location.hash.slice(1), m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), view=document.getElementById("view");
-  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):home();
+  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), view=document.getElementById("view");
+  const sec=SECVIEW[h]?h:null;
+  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":"home"));
+  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):sec?secPage(sec):home();
+  const cur=document.querySelector('.nav a[aria-current]');if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=cur.offsetLeft-cur.parentNode.clientWidth/2+cur.offsetWidth/2;
   view.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{grade=b.dataset.g;store.set("ahao-grade",grade);render();if(!b.dataset.stay)document.getElementById("map").scrollIntoView()}));
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
   const qi=document.getElementById("q");if(qi){const sr=document.getElementById("sr");const upd=()=>{query=qi.value;sr.innerHTML=searchResults(query)};qi.addEventListener("input",upd);if(query)upd()}
-  if(m||rg){
+  if(m||rg||sec){
     const id=m&&m[1];
     if(m)document.getElementById("clear").addEventListener("click",()=>{const p=prog[id]||(prog[id]={q:[]});p.clear=p.clear?0:1;save();render()});
     if(!render.keep) window.scrollTo(0,0);
