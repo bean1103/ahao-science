@@ -120,6 +120,17 @@
 
     getBounds() {
       const room = this.roomManager.currentRoom;
+      if (room && room.theme === "campus" && room.walkPoly) {
+        const xs = room.walkPoly.map((p) => p.x);
+        const ys = room.walkPoly.map((p) => p.y);
+        return {
+          left: Math.min.apply(null, xs),
+          right: Math.max.apply(null, xs),
+          top: Math.min.apply(null, ys),
+          bottom: Math.max.apply(null, ys),
+          poly: room.walkPoly,
+        };
+      }
       if (room && room.theme === "campus") {
         return {
           left: 26,
@@ -183,7 +194,7 @@
 
       const k = this.viewScale * this.dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = "#231e18";
+      ctx.fillStyle = room.theme === "campus" ? "#cbe6f7" : "#231e18";
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.setTransform(k, 0, 0, k, -Math.round(this.camX * k), -Math.round(this.camY * k));
       ctx.imageSmoothingEnabled = true;
@@ -202,7 +213,7 @@
       // 依 Y 座標做 2.5D 深度排序（房子、家具、實驗台、NPC、角色）
       const drawables = [];
       (room.houses || []).forEach((h) => {
-        drawables.push({ y: h.y + h.h, draw: () => this._drawHouse(ctx, h) });
+        drawables.push({ y: h.sortY !== undefined ? h.sortY : h.y + h.h, draw: () => this._drawHouse(ctx, h) });
       });
       (room.furniture || []).forEach((f) => {
         drawables.push({ y: f.y + f.h, draw: () => this._drawFurniture(ctx, f) });
@@ -244,296 +255,509 @@
     }
 
     /* ======================================================================
-       戶外 6 棟科學屋園區（Campus Plaza）繪製
+       戶外 6 棟科學屋園區（Campus）｜45 度斜角微縮街區模型
+       藍天白雲 × 漂浮地塊 × 後排六棟街屋 × 人行道 × 柏油路斑馬線 × 前方廣場
        ====================================================================== */
+    _drawCloud(ctx, x, y, s) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "rgba(120, 160, 190, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(4, 15, 36, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-18, 5, 13, 0, Math.PI * 2);
+      ctx.arc(0, -4, 17, 0, Math.PI * 2);
+      ctx.arc(18, 4, 13, 0, Math.PI * 2);
+      ctx.arc(2, 8, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e4eef6";
+      ctx.beginPath();
+      ctx.ellipse(2, 13, 28, 5, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /** 在地塊 (u, v) 座標上畫一個平面四邊形 */
+    _isoQuad(ctx, P, u0, v0, u1, v1, fill) {
+      const a = P(u0, v0);
+      const b = P(u1, v0);
+      const c = P(u1, v1);
+      const d = P(u0, v1);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(c.x, c.y);
+      ctx.lineTo(d.x, d.y);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+    }
+
     _drawCampusGround(ctx, room) {
-      // 暖陽草地底色
-      const grassGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-      grassGrad.addColorStop(0, "#b8d99a");
-      grassGrad.addColorStop(0.5, "#a9ce8b");
-      grassGrad.addColorStop(1, "#9cc37e");
-      ctx.fillStyle = grassGrad;
+      const t = this.time;
+      const ISO = room.iso;
+      const P = ISO.P;
+      const Z = ISO.zones;
+
+      // 藍天漸層
+      const sky = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+      sky.addColorStop(0, "#a5d3f2");
+      sky.addColorStop(0.6, "#d3ebf9");
+      sky.addColorStop(1, "#eef7fd");
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-      // 草皮深淺區塊點綴
-      ctx.fillStyle = "rgba(120, 168, 86, 0.28)";
-      [
-        [180, 150, 130, 56],
-        [860, 160, 120, 52],
-        [200, 460, 135, 62],
-        [840, 455, 128, 58],
-      ].forEach(([cx, cy, rx, ry]) => {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      // 白雲（緩慢飄動）
+      const drift = (base, speed) => ((base + t * speed) % (WORLD_W + 200)) - 100;
+      this._drawCloud(ctx, drift(70, 5), 48, 0.95);
+      this._drawCloud(ctx, drift(190, 3), 150, 0.75);
+      this._drawCloud(ctx, drift(900, 4), 300, 0.85);
+      this._drawCloud(ctx, drift(60, 3.5), 560, 0.8);
+      this._drawCloud(ctx, drift(980, 4.5), 560, 0.7);
 
-      // 石板人行步道網（上下兩條主大道 + 四條直向石板道）
-      const drawPathRect = (x, y, w, h, r) => {
-        ctx.fillStyle = "#cbbca0";
-        this._roundRect(ctx, x - 3, y - 3, w + 6, h + 6, r + 2);
-        ctx.fill();
-        ctx.fillStyle = "#ece2cc";
-        this._roundRect(ctx, x, y, w, h, r);
-        ctx.fill();
-      };
+      // 地塊厚度（左前側面 × 右前側面）
+      const L = ISO.L;
+      const D = ISO.D;
+      const TH = ISO.thick;
+      const fl = P(0, D);
+      const fr = P(L, D);
+      const br = P(L, 0);
+      // 地塊下方淡淡的投影
+      ctx.fillStyle = "rgba(60, 90, 120, 0.12)";
+      ctx.beginPath();
+      ctx.moveTo(fl.x + 20, fl.y + TH + 6);
+      ctx.lineTo(fr.x, fr.y + TH + 12);
+      ctx.lineTo(br.x - 20, br.y + TH + 6);
+      ctx.lineTo(fr.x, fr.y + TH);
+      ctx.closePath();
+      ctx.fill();
+      // 左前側面（較亮）
+      ctx.fillStyle = "#8e5d3a";
+      ctx.beginPath();
+      ctx.moveTo(fl.x, fl.y);
+      ctx.lineTo(fr.x, fr.y);
+      ctx.lineTo(fr.x, fr.y + TH);
+      ctx.lineTo(fl.x, fl.y + TH);
+      ctx.closePath();
+      ctx.fill();
+      // 右前側面（較暗）
+      ctx.fillStyle = "#6f4529";
+      ctx.beginPath();
+      ctx.moveTo(fr.x, fr.y);
+      ctx.lineTo(br.x, br.y);
+      ctx.lineTo(br.x, br.y + TH);
+      ctx.lineTo(fr.x, fr.y + TH);
+      ctx.closePath();
+      ctx.fill();
+      // 草皮切口綠邊
+      ctx.fillStyle = "#4f8f3a";
+      ctx.beginPath();
+      ctx.moveTo(fl.x, fl.y);
+      ctx.lineTo(fr.x, fr.y);
+      ctx.lineTo(br.x, br.y);
+      ctx.lineTo(br.x, br.y + 5);
+      ctx.lineTo(fr.x, fr.y + 5);
+      ctx.lineTo(fl.x, fl.y + 5);
+      ctx.closePath();
+      ctx.fill();
 
-      // 四條直向步道
-      drawPathRect(38, 250, 42, 344, 14);
-      drawPathRect(342, 250, 44, 344, 14);
-      drawPathRect(654, 250, 44, 344, 14);
-      drawPathRect(960, 250, 42, 344, 14);
-
-      // 中央主大道（上排三屋門前）
-      drawPathRect(38, 254, 964, 98, 20);
-      // 下排主大道（下排三屋門前）
-      drawPathRect(38, 536, 964, 62, 18);
-
-      // 補畫石板磚縫線（增加繪本手感）
+      // 草皮上表面
+      this._isoQuad(ctx, P, 0, 0, L, D, "#93cd6d");
       ctx.save();
-      ctx.strokeStyle = "rgba(176, 158, 126, 0.35)";
-      ctx.lineWidth = 1.2;
-      for (let x = 70; x < 980; x += 48) {
+      this._isoQuad(ctx, P, 0, 0, L, D);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(70, 130, 50, 0.22)";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 90; i++) {
+        const p = P((i * 137) % L, 165 + ((i * 53) % 92));
         ctx.beginPath();
-        ctx.moveTo(x, 258);
-        ctx.lineTo(x, 348);
-        ctx.moveTo(x + 20, 540);
-        ctx.lineTo(x + 20, 594);
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - 2, p.y - 4);
+        ctx.moveTo(p.x + 3, p.y);
+        ctx.lineTo(p.x + 4, p.y - 4);
         ctx.stroke();
       }
       ctx.restore();
 
-      // 中央圓形石磚廣場
-      ctx.save();
-      ctx.fillStyle = "#f4ecdb";
-      ctx.strokeStyle = "#c9b592";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(520, 304, 108, 44, 0, 0, Math.PI * 2);
+      // 後排房子地基（淺灰水泥）
+      this._isoQuad(ctx, P, 6, 4, L - 6, Z.walkV0, "#d9d6cd");
+
+      // 騎樓人行道（地磚）
+      this._isoQuad(ctx, P, 0, Z.walkV0, L, Z.roadV0, "#e8e5dd");
+      ctx.strokeStyle = "rgba(150, 144, 132, 0.35)";
+      ctx.lineWidth = 1;
+      for (let u = 0; u <= L; u += 20) {
+        const a = P(u, Z.walkV0);
+        const b = P(u, Z.roadV0);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // 柏油馬路
+      this._isoQuad(ctx, P, 0, Z.roadV0, L, Z.roadV1, "#555b63");
+      // 後側紅色路緣、前側白色路緣
+      this._isoQuad(ctx, P, 0, Z.roadV0, L, Z.roadV0 + 3, "#d9534f");
+      this._isoQuad(ctx, P, 0, Z.roadV1 - 3, L, Z.roadV1, "#f1efe8");
+      // 中央白色虛線
+      const midV = (Z.roadV0 + Z.roadV1) / 2;
+      const crossU0 = 318;
+      const crossU1 = 372;
+      for (let u = 10; u < L - 10; u += 30) {
+        if (u + 16 > crossU0 - 8 && u < crossU1 + 8) continue;
+        this._isoQuad(ctx, P, u, midV - 1.5, u + 16, midV + 1.5, "rgba(255,255,255,0.88)");
+      }
+      // 斑馬線（對著中央廣場）
+      for (let u = crossU0; u < crossU1; u += 9) {
+        this._isoQuad(ctx, P, u, Z.roadV0 + 6, u + 5, Z.roadV1 - 6, "rgba(250, 250, 248, 0.94)");
+      }
+
+      // 前方廣場鋪面（淺灰石磚）
+      this._isoQuad(ctx, P, 150, Z.roadV1, 610, 250, "#e2e0da");
+      this._isoQuad(ctx, P, 150, Z.roadV1, 610, Z.roadV1 + 4, "#cfccc3");
+      ctx.strokeStyle = "rgba(160, 154, 142, 0.3)";
+      for (let u = 150; u <= 610; u += 23) {
+        const a = P(u, Z.roadV1);
+        const b = P(u, 250);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      for (let v = Z.roadV1; v <= 250; v += 23) {
+        const a = P(150, v);
+        const b = P(610, v);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // 中央六角形廣場（深藍框 × 彩色節點，地面平貼）
+      const pc = room.plaza || { u: 360, v: 210 };
+      const hexPts = (r) => {
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i + Math.PI / 6;
+          pts.push(P(pc.u + Math.cos(ang) * r, pc.v + Math.sin(ang) * r));
+        }
+        return pts;
+      };
+      const pathHex = (pts) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+      };
+      const outer = hexPts(40);
+      pathHex(outer);
+      ctx.fillStyle = "#f4f6f9";
       ctx.fill();
+      ctx.strokeStyle = "#22406e";
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
       ctx.stroke();
-
-      ctx.setLineDash([6, 5]);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "#b79e72";
-      ctx.beginPath();
-      ctx.ellipse(520, 304, 92, 34, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 64, 110, 0.25)";
+      ctx.lineWidth = 1.2;
+      [28, 16].forEach((r) => {
+        pathHex(hexPts(r));
+        ctx.stroke();
+      });
+      const center = P(pc.u, pc.v);
+      outer.forEach((p) => {
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
       ctx.restore();
-
-      // 小花與草叢點綴（避開通道）
-      const flowers = [
-        [24, 120, "#fff5c0"], [366, 140, "#ffd1cc"], [676, 148, "#fff5c0"], [1014, 130, "#d4ecff"],
-        [26, 420, "#ffd1cc"], [364, 430, "#fff5c0"], [676, 426, "#d4ecff"], [1012, 415, "#fff5c0"],
-        [110, 616, "#fff5c0"], [310, 618, "#ffd1cc"], [730, 616, "#d4ecff"], [920, 618, "#fff5c0"],
-      ];
-      flowers.forEach(([fx, fy, col]) => {
-        ctx.fillStyle = col;
+      const nodeCols = ["#f0c43a", "#e2574c", "#4fb07a", "#5b8bd9", "#9b6cc8", "#f28c38"];
+      outer.forEach((p, i) => {
+        ctx.fillStyle = nodeCols[i];
+        ctx.strokeStyle = "#22406e";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, 6, 4, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#f4b942";
-        ctx.beginPath();
-        ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.stroke();
       });
 
-      // 園區木頭圍籬外框
-      ctx.strokeStyle = "#8d6840";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(5, 5, WORLD_W - 10, WORLD_H - 10);
-      ctx.strokeStyle = "#b78d5c";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(11, 11, WORLD_W - 22, WORLD_H - 22);
+      // 騎樓前停放的機車（每兩棟房子之間）
+      const scooter = (u, v, col) => {
+        const p = P(u, v);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.fillStyle = "rgba(20, 24, 30, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 13, 4, -0.52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(0.52);
+        ctx.fillStyle = "#2b2f36";
+        ctx.beginPath();
+        ctx.arc(-8, 0, 3.4, 0, Math.PI * 2);
+        ctx.arc(8, 0, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = col;
+        this._roundRect(ctx, -10, -9, 20, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = "#3a3f47";
+        this._roundRect(ctx, -5, -12, 9, 3.5, 2);
+        ctx.fill();
+        ctx.fillStyle = "#9aa3ad";
+        ctx.fillRect(7, -16, 2, 8);
+        ctx.restore();
+      };
+      const cols = ["#e2574c", "#4fb07a", "#f0c43a", "#5b8bd9", "#f2f2f2", "#e2574c"];
+      (room.houses || []).forEach((h, i) => {
+        if (!h.iso || i === room.houses.length - 1) return;
+        const u = h.iso.u1 + 7;
+        scooter(u - 3, 100, cols[i % cols.length]);
+        scooter(u + 3, 108, cols[(i + 2) % cols.length]);
+      });
     }
 
     _drawCampusBanner(ctx, b) {
-      // 木牌支架
-      ctx.fillStyle = "#7a5330";
-      ctx.fillRect(b.x + 28, b.y + b.h - 2, 10, 14);
-      ctx.fillRect(b.x + b.w - 38, b.y + b.h - 2, 10, 14);
-
-      // 牌樓外框
-      ctx.fillStyle = "#7c5432";
-      this._roundRect(ctx, b.x - 5, b.y - 4, b.w + 10, b.h + 8, 12);
+      // 白色圓角標題卡（深藍框）＋橘色副標膠囊
+      ctx.fillStyle = "rgba(30, 58, 107, 0.16)";
+      this._roundRect(ctx, b.x + 4, b.y + 6, b.w, b.h, 18);
       ctx.fill();
-
-      // 深墨綠招牌底
-      ctx.fillStyle = "#264234";
-      this._roundRect(ctx, b.x, b.y, b.w, b.h, 9);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      this._roundRect(ctx, b.x, b.y, b.w, b.h, 18);
       ctx.fill();
-
-      ctx.strokeStyle = "#d9c293";
-      ctx.lineWidth = 1.5;
-      this._roundRect(ctx, b.x + 4, b.y + 4, b.w - 8, b.h - 8, 6);
+      ctx.strokeStyle = "#1e3a6b";
+      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#fffaf0";
-      ctx.font = "900 21px 'Noto Sans TC', sans-serif";
+      ctx.fillStyle = "#1e3a6b";
+      ctx.font = "900 18px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(b.title, b.x + b.w / 2, b.y + 30);
+      ctx.fillText(b.title, b.x + b.w / 2, b.y + 27);
 
       if (b.subtitle) {
-        ctx.fillStyle = "#bce2cc";
-        ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-        ctx.fillText(b.subtitle, b.x + b.w / 2, b.y + 53);
+        ctx.font = "800 12px 'Noto Sans TC', sans-serif";
+        const pw = ctx.measureText(b.subtitle).width + 26;
+        ctx.fillStyle = "#c4521a";
+        this._roundRect(ctx, b.x + b.w / 2 - pw / 2, b.y + 38, pw, 21, 999);
+        ctx.fill();
+        ctx.fillStyle = "#f2702a";
+        this._roundRect(ctx, b.x + b.w / 2 - pw / 2, b.y + 36, pw, 21, 999);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(b.subtitle, b.x + b.w / 2, b.y + 51);
       }
     }
 
     _drawHouse(ctx, h) {
+      const room = this.roomManager.currentRoom;
+      if (!h.iso || !room || !room.iso) return;
+      const P = room.iso.P;
+      const { u0, u1, v0, v1, H, idx } = h.iso;
       const isNear = this.nearest && this.nearest.kind === "house" && this.nearest.item === h;
       const glow = 0.5 + 0.5 * Math.sin(this.time * 4);
-      const cx = h.x + h.w / 2;
 
-      // 計算該棟房子的即時實驗通關進度
       const stats = typeof SH.getBookStats === "function" ? SH.getBookStats(h.bookId) : { rooms: h.roomCount || 6, total: 0, done: 0 };
       const isReady = stats.total > 0;
       const allClear = isReady && stats.done >= stats.total;
+      const accent = h.roofColor || "#4a8fb8";
 
-      // 門前石階迎賓墊
-      ctx.fillStyle = isNear ? "#3cc6a3" : "#d8c7a7";
-      this._roundRect(ctx, cx - 34, h.y + h.h - 2, 68, 18, 6);
-      ctx.fill();
+      const up = (p, dz) => ({ x: p.x, y: p.y - dz });
+      const poly = (pts, fill, stroke, lw) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw || 1;
+          ctx.stroke();
+        }
+      };
+      // 正面（朝馬路）上的點：s 沿街 0~1、z 高度
+      const F = (s, z) => up(P(u0 + (u1 - u0) * s, v1), z);
+      const fq = (s0, s1, z0, z1, fill, stroke, lw) => poly([F(s0, z0), F(s1, z0), F(s1, z1), F(s0, z1)], fill, stroke, lw);
+      // 右側面上的點：t 往後 0~1
+      const S = (t, z) => up(P(u1, v1 + (v0 - v1) * t), z);
+      const sq = (t0, t1, z0, z1, fill) => poly([S(t0, z0), S(t1, z0), S(t1, z1), S(t0, z1)], fill);
 
-      // 房子主體柔和陰影
-      ctx.fillStyle = "rgba(32, 48, 24, 0.24)";
-      this._roundRect(ctx, h.x + 12, h.y + 46, h.w - 14, h.h - 40, 12);
-      ctx.fill();
+      const a = P(u0, v1);
+      const b = P(u1, v1);
+      const c = P(u1, v0);
+      const d = P(u0, v0);
 
-      // 互動高亮光圈（靠近或已完工微微發光）
+      // 地面陰影（往右後方投射）
+      poly([b, P(u1 + 14, v1 - 4), P(u1 + 14, v0 + 4), c], "rgba(30, 50, 30, 0.22)");
+
+      // 靠近／已開放時的地面光暈
       if (isNear || isReady) {
-        ctx.save();
-        ctx.strokeStyle = isNear
-          ? "rgba(60, 198, 163, 0.96)"
+        const col = isNear
+          ? "rgba(60, 198, 163, 0.95)"
           : allClear
-            ? "rgba(255, 216, 74, 0.7)"
-            : `rgba(255, 216, 74, ${0.28 + glow * 0.28})`;
-        ctx.lineWidth = isNear ? 4 : 2.5;
-        this._roundRect(ctx, h.x - 4, h.y + 4, h.w + 8, h.h + 12, 16);
-        ctx.stroke();
-        ctx.restore();
+            ? "rgba(255, 216, 74, 0.8)"
+            : `rgba(255, 216, 74, ${0.35 + glow * 0.35})`;
+        poly([P(u0 - 4, v1 + 6), P(u1 + 4, v1 + 6), P(u1 + 4, v0 - 4), P(u0 - 4, v0 - 4)], null, col, isNear ? 4 : 2.5);
       }
 
-      // 房屋主體牆面（繪本暖白牆）
-      const wallX = h.x + 14;
-      const wallY = h.y + 52;
-      const wallW = h.w - 28;
-      const wallH = h.h - 52;
-
-      ctx.fillStyle = "#faf3e3";
-      this._roundRect(ctx, wallX, wallY, wallW, wallH, 8);
-      ctx.fill();
-      ctx.strokeStyle = "#8a6744";
-      ctx.lineWidth = 2.5;
+      // 牆體三面
+      poly([b, c, up(c, H), up(b, H)], "#c7beae");
+      poly([a, b, up(b, H), up(a, H)], "#efe9de");
+      poly([up(a, H), up(b, H), up(c, H), up(d, H)], "#f5f1e9");
+      // 女兒牆邊線
+      poly([up(a, H), up(b, H), up(c, H)], null, "#a59b8a", 1.5);
+      ctx.beginPath();
+      ctx.moveTo(up(a, H).x, up(a, H).y);
+      ctx.lineTo(up(d, H).x, up(d, H).y);
+      ctx.lineTo(up(c, H).x, up(c, H).y);
+      ctx.strokeStyle = "#d8d0c2";
       ctx.stroke();
 
-      // 地基磚條
-      ctx.fillStyle = "#c5ab87";
-      ctx.fillRect(wallX + 2, wallY + wallH - 12, wallW - 4, 10);
-
-      // 左右雙窗
-      const winY = wallY + 20;
-      const drawWin = (wx) => {
-        ctx.fillStyle = "#825c39";
-        this._roundRect(ctx, wx - 3, winY - 3, 34, 30, 5);
-        ctx.fill();
-        ctx.fillStyle = isReady ? "#ffe9a8" : "#cde6f5";
-        this._roundRect(ctx, wx, winY, 28, 24, 3);
-        ctx.fill();
-        ctx.strokeStyle = "#faf3e3";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(wx + 14, winY);
-        ctx.lineTo(wx + 14, winY + 24);
-        ctx.moveTo(wx, winY + 12);
-        ctx.lineTo(wx + 28, winY + 12);
-        ctx.stroke();
-      };
-      drawWin(wallX + 18);
-      drawWin(wallX + wallW - 46);
-
-      // 拱形木頭大門
-      const doorW = 42;
-      const doorH = 54;
-      const doorX = cx - doorW / 2;
-      const doorY = wallY + wallH - doorH;
-      ctx.fillStyle = "#6c4525";
-      this._roundRect(ctx, doorX - 3, doorY - 3, doorW + 6, doorH + 3, 10);
-      ctx.fill();
-      ctx.fillStyle = h.doorColor || "#a76c3d";
-      this._roundRect(ctx, doorX, doorY, doorW, doorH, 8);
-      ctx.fill();
-      // 門把
+      // 一樓：櫥窗 × 大門 × 店招 × 遮雨棚
+      const g = 34;
+      const glass = isReady ? "#fff1c4" : "#cfe5f2";
+      fq(0.06, 0.36, 3, g - 6, "#5b636b");
+      fq(0.08, 0.34, 5, g - 8, glass);
+      fq(0.64, 0.94, 3, g - 6, "#5b636b");
+      fq(0.66, 0.92, 5, g - 8, glass);
+      fq(0.41, 0.59, 0, g - 4, "#4a3a2c");
+      fq(0.43, 0.57, 0, g - 6, h.doorColor || "#a76c3d");
+      fq(0.45, 0.55, g - 18, g - 8, "rgba(205, 230, 245, 0.8)");
+      const knob = F(0.54, 12);
       ctx.fillStyle = "#ffd84a";
       ctx.beginPath();
-      ctx.arc(doorX + doorW - 10, doorY + doorH * 0.56, 3.2, 0, Math.PI * 2);
+      ctx.arc(knob.x, knob.y, 2, 0, Math.PI * 2);
       ctx.fill();
+      // 店招帶
+      fq(0, 1, g, g + 10, this._shade(accent, -0.1));
+      fq(0.08, 0.3, g + 3, g + 7, "rgba(255,255,255,0.85)");
+      fq(0.7, 0.92, g + 3, g + 7, "rgba(255,255,255,0.85)");
+      // 條紋遮雨棚（從牆面往外伸）
+      const out = (p) => ({ x: p.x - 7, y: p.y + 4 });
+      for (let i = 0; i < 6; i++) {
+        const s0 = 0.36 + (0.28 / 6) * i;
+        const s1 = s0 + 0.28 / 6;
+        poly([F(s0, g - 1), F(s1, g - 1), out(F(s1, g - 9)), out(F(s0, g - 9))], i % 2 ? "#fbfaf6" : accent);
+      }
 
-      // 小煙囪
-      ctx.fillStyle = "#a35b49";
-      this._roundRect(ctx, h.x + h.w - 48, h.y + 6, 20, 32, 3);
-      ctx.fill();
-      ctx.fillStyle = "#7c3f31";
-      ctx.fillRect(h.x + h.w - 51, h.y + 4, 26, 6);
+      // 樓上各層：四扇鐵窗＋冷氣機
+      const floors = Math.max(2, Math.floor((H - g - 14) / 28));
+      const floorH = (H - g - 14) / floors;
+      for (let f = 0; f < floors; f++) {
+        const z0 = g + 14 + f * floorH + 5;
+        const z1 = z0 + floorH - 10;
+        for (let w = 0; w < 4; w++) {
+          const s0 = 0.07 + w * 0.225;
+          const s1 = s0 + 0.16;
+          fq(s0 - 0.012, s1 + 0.012, z0 - 2, z1 + 2, "#5b636b");
+          fq(s0, s1, z0, z1, isReady ? "#ffe9a8" : "#bcdcf0");
+          // 鐵窗直條
+          ctx.strokeStyle = "rgba(70, 78, 86, 0.75)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let k = 1; k < 4; k++) {
+            const sk = s0 + ((s1 - s0) * k) / 4;
+            const p0 = F(sk, z0);
+            const p1 = F(sk, z1);
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+          }
+          ctx.stroke();
+        }
+        if ((f + idx) % 2 === 0) fq(0.3, 0.4, z0 - 9, z0 - 3, "#f4f4f2", "#a3a6a8", 1);
+      }
 
-      // 2.5D 斜屋頂（梯形繪本屋瓦）
-      ctx.save();
-      ctx.fillStyle = h.roofColor || "#4c9a7b";
+      // 側面小窗
+      for (let f = 0; f < floors; f++) {
+        const z0 = g + 14 + f * floorH + 6;
+        sq(0.25, 0.45, z0, z0 + floorH - 12, "#93a9b8");
+        sq(0.6, 0.8, z0, z0 + floorH - 12, "#93a9b8");
+      }
+      sq(0.2, 0.8, 4, g - 8, "#a9a090");
+
+      // 頂樓鐵皮加蓋（主題色）
+      const ru0 = u0 + 10;
+      const ru1 = u0 + 58;
+      const rv0 = v0 + 8;
+      const rv1 = v0 + 52;
+      const RH = 18;
+      const ra = up(P(ru0, rv1), H);
+      const rb = up(P(ru1, rv1), H);
+      const rc = up(P(ru1, rv0), H);
+      const rd = up(P(ru0, rv0), H);
+      poly([rb, rc, up(rc, RH), up(rb, RH)], this._shade(accent, -0.25));
+      poly([ra, rb, up(rb, RH), up(ra, RH)], this._shade(accent, -0.05));
+      poly([up(ra, RH), up(rb, RH), up(rc, RH + 4), up(rd, RH + 4)], this._shade(accent, 0.15));
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.lineWidth = 1;
+      for (let k = 1; k < 6; k++) {
+        const pu = ru0 + ((ru1 - ru0) * k) / 6;
+        const p0 = up(P(pu, rv1), H + RH);
+        const p1 = up(P(pu, rv0), H + RH + 4);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+
+      // 頂樓水塔
+      const tp = up(P(u1 - 18, v0 + 22), H);
+      ctx.fillStyle = "#6f767e";
+      ctx.fillRect(tp.x - 8, tp.y - 10, 2.5, 10);
+      ctx.fillRect(tp.x + 6, tp.y - 10, 2.5, 10);
+      ctx.fillStyle = "#b9bfc5";
+      ctx.fillRect(tp.x - 10, tp.y - 30, 20, 20);
+      ctx.fillStyle = "#9aa1a8";
       ctx.beginPath();
-      ctx.moveTo(h.x + 28, h.y + 4);
-      ctx.lineTo(h.x + h.w - 28, h.y + 4);
-      ctx.lineTo(h.x + h.w + 2, h.y + 56);
-      ctx.lineTo(h.x - 2, h.y + 56);
-      ctx.closePath();
+      ctx.ellipse(tp.x, tp.y - 10, 10, 3.5, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#dfe3e6";
+      ctx.beginPath();
+      ctx.ellipse(tp.x, tp.y - 30, 10, 3.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 屋頂瓦片線與亮暗立體感
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.16)";
-      ctx.lineWidth = 2;
+      // 屋頂年級招牌（G7 上 ～ G9 下）＋開放進度
+      const sg = h.sign;
+      const scx = sg.x + sg.w / 2;
+      ctx.fillStyle = "#4b535c";
+      ctx.fillRect(scx - 50, sg.y + sg.h - 2, 3, 12);
+      ctx.fillRect(scx + 47, sg.y + sg.h - 2, 3, 12);
+      ctx.fillStyle = "rgba(20, 30, 50, 0.2)";
+      this._roundRect(ctx, sg.x + 3, sg.y + 4, sg.w, sg.h, 11);
+      ctx.fill();
+      ctx.fillStyle = "#1e3a6b";
+      this._roundRect(ctx, sg.x, sg.y, sg.w, sg.h, 11);
+      ctx.fill();
+      ctx.strokeStyle = isNear ? "#3cc6a3" : isReady ? "#ffd84a" : "rgba(255,255,255,0.35)";
+      ctx.lineWidth = isNear ? 3 : 2;
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-      ctx.beginPath();
-      ctx.moveTo(h.x + 30, h.y + 7);
-      ctx.lineTo(h.x + h.w - 30, h.y + 7);
-      ctx.lineTo(h.x + h.w - 16, h.y + 24);
-      ctx.lineTo(h.x + 16, h.y + 24);
-      ctx.closePath();
-      ctx.fill();
-
-      // 屋簷深色木條
-      ctx.fillStyle = "rgba(28, 22, 16, 0.25)";
-      ctx.fillRect(h.x + 2, h.y + 53, h.w - 4, 6);
-      ctx.restore();
-
-      // 屋頂中央年級招牌（G7 上 ～ G9 下）
-      ctx.fillStyle = "#182c38";
-      this._roundRect(ctx, cx - 98, h.y + 6, 196, 48, 10);
-      ctx.fill();
-      ctx.strokeStyle = isReady ? "#ffd84a" : "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 19px 'Noto Sans TC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(h.title, cx, h.y + 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText(h.title, scx, sg.y + 20);
+      const badgeText = isReady ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗` : `🚧 ${stats.rooms} 間房 · 建造中`;
+      ctx.fillStyle = isReady ? "#ffd27a" : "#cbd6e6";
+      ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+      ctx.fillText(badgeText, scx, sg.y + 38);
+    }
 
-      ctx.fillStyle = isReady ? "#8ef0d0" : "#cdd9e0";
-      ctx.font = "700 13px 'Noto Sans TC', sans-serif";
-      ctx.fillText(h.subtitle, cx, h.y + 47);
-
-      // 門前狀態膠囊（顯示房間數與實驗台進度）
-      const badgeText = isReady
-        ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗`
-        : `🚧 ${stats.rooms} 間房 · 建造中`;
-      ctx.font = "800 13px 'Noto Sans TC', sans-serif";
-      const pillW = Math.max(140, ctx.measureText(badgeText).width + 24);
-      ctx.fillStyle = isReady ? "#1f6f54" : "#3b4c57";
-      this._roundRect(ctx, cx - pillW / 2, h.y + h.h + 1, pillW, 24, 999);
-      ctx.fill();
-      ctx.fillStyle = isReady ? "#fff9d6" : "#eef4f8";
-      ctx.fillText(badgeText, cx, h.y + h.h + 18);
+    /** 將 #rrggbb 顏色調亮（amt>0）或調暗（amt<0） */
+    _shade(hex, amt) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+      if (!m) return hex;
+      const n = parseInt(m[1], 16);
+      const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+      const r = f((n >> 16) & 255);
+      const g = f((n >> 8) & 255);
+      const b = f(n & 255);
+      return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
     }
 
     /* ======================================================================
@@ -736,47 +960,173 @@
     }
 
     _drawFurniture(ctx, f) {
-      // 戶外樹木
+      // 戶外樹木（微縮模型風：圓潤分層樹冠 × 左上受光）
       if (f.type === "tree") {
         const cx = f.x + f.w / 2;
-        const cy = f.y + f.h / 2;
-        ctx.fillStyle = "rgba(32, 48, 22, 0.22)";
+        const by = f.y + f.h;
+        const r = f.w / 2;
+        ctx.fillStyle = "rgba(30, 60, 30, 0.25)";
         ctx.beginPath();
-        ctx.ellipse(cx + 3, cy + 16, 20, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 6, by - 2, r * 0.8, r * 0.32, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#7e5432";
-        ctx.fillRect(cx - 5, cy, 10, 18);
-        ctx.fillStyle = "#3f8750";
-        ctx.beginPath();
-        ctx.arc(cx - 10, cy - 4, 15, 0, Math.PI * 2);
-        ctx.arc(cx + 10, cy - 3, 14, 0, Math.PI * 2);
-        ctx.arc(cx, cy - 14, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#5ba668";
-        ctx.beginPath();
-        ctx.arc(cx - 3, cy - 16, 9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "#7a5233";
+        ctx.fillRect(cx - 3.5, by - 16, 7, 15);
+        const blob = (yy, rr, dark, mid, light) => {
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.arc(cx, yy, rr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = mid;
+          ctx.beginPath();
+          ctx.arc(cx - rr * 0.18, yy - rr * 0.18, rr * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = light;
+          ctx.beginPath();
+          ctx.arc(cx - rr * 0.38, yy - rr * 0.4, rr * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        blob(by - 22, r * 0.72, "#2f7a3e", "#47a052", "#74c46c");
+        blob(by - 22 - r * 0.62, r * 0.6, "#2f7a3e", "#4dab57", "#7fcd74");
         return;
       }
 
-      // 戶外路燈
-      if (f.type === "lamp") {
+      // 電線桿兼路燈
+      if (f.type === "pole") {
         const cx = f.x + f.w / 2;
         const by = f.y + f.h;
         ctx.fillStyle = "rgba(32, 42, 24, 0.22)";
         ctx.beginPath();
-        ctx.ellipse(cx, by, 10, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 3, by, 8, 3, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#3c4a52";
-        ctx.fillRect(cx - 2.5, f.y + 8, 5, f.h - 8);
-        ctx.fillStyle = "#ffe58a";
+        ctx.fillStyle = "#7d858d";
+        ctx.fillRect(cx - 2.5, f.y + 6, 5, f.h - 6);
+        ctx.fillStyle = "#5d656d";
+        ctx.fillRect(cx - 12, f.y + 10, 24, 3);
+        ctx.fillStyle = "#e9eef2";
+        [-10, 0, 10].forEach((dx) => ctx.fillRect(cx + dx - 1.5, f.y + 6, 3, 4));
+        // 路燈彎臂
+        ctx.strokeStyle = "#7d858d";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(cx, f.y + 8, 7, 0, Math.PI * 2);
+        ctx.moveTo(cx, f.y + 30);
+        ctx.quadraticCurveTo(cx - 2, f.y + 22, cx - 12, f.y + 22);
+        ctx.stroke();
+        ctx.fillStyle = "#3f474f";
+        this._roundRect(ctx, cx - 18, f.y + 19, 10, 5, 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(255, 232, 138, 0.26)";
+        ctx.fillStyle = `rgba(255, 236, 150, ${0.22 + 0.06 * Math.sin(this.time * 2)})`;
         ctx.beginPath();
-        ctx.arc(cx, f.y + 8, 14, 0, Math.PI * 2);
+        ctx.arc(cx - 13, f.y + 27, 8, 0, Math.PI * 2);
         ctx.fill();
+        return;
+      }
+
+      // 公布欄
+      if (f.type === "board") {
+        const x = f.x;
+        const y = f.y;
+        ctx.fillStyle = "rgba(30, 40, 30, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(x + f.w / 2 + 6, y + f.h, f.w / 2, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#6c4a2e";
+        ctx.fillRect(x + 6, y + 18, 4, f.h - 18);
+        ctx.fillRect(x + f.w - 10, y + 18, 4, f.h - 18);
+        ctx.fillStyle = "#1e3a6b";
+        ctx.beginPath();
+        ctx.moveTo(x - 2, y + 4);
+        ctx.lineTo(x + f.w + 2, y + 4);
+        ctx.lineTo(x + f.w - 2, y - 3);
+        ctx.lineTo(x + 2, y - 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#c49a66";
+        ctx.fillRect(x, y + 4, f.w, 26);
+        ctx.fillStyle = "#e9d9b8";
+        ctx.fillRect(x + 4, y + 7, f.w - 8, 20);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + 8, y + 9, 16, 12);
+        ctx.fillStyle = "#ffe08a";
+        ctx.fillRect(x + 28, y + 10, 14, 10);
+        ctx.fillStyle = "#cfe5f2";
+        ctx.fillRect(x + 46, y + 9, 14, 13);
+        return;
+      }
+
+      // 長椅
+      if (f.type === "bench") {
+        const x = f.x;
+        const y = f.y;
+        ctx.fillStyle = "rgba(30, 40, 30, 0.22)";
+        ctx.fillRect(x + 4, y + f.h - 3, f.w, 3);
+        ctx.fillStyle = "#5d4129";
+        ctx.fillRect(x + 4, y + 10, 3, 12);
+        ctx.fillRect(x + f.w - 7, y + 10, 3, 12);
+        ctx.fillStyle = "#b9824f";
+        this._roundRect(ctx, x, y, f.w, 5, 2);
+        ctx.fill();
+        this._roundRect(ctx, x, y + 8, f.w, 5, 2);
+        ctx.fill();
+        return;
+      }
+
+      // 紅色郵筒
+      if (f.type === "mailbox") {
+        const x = f.x;
+        const y = f.y;
+        ctx.fillStyle = "rgba(30, 40, 30, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(x + 10, y + f.h, 10, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#a8241f";
+        ctx.fillRect(x + 10, y + 2, 6, f.h - 2);
+        ctx.fillStyle = "#cf352e";
+        this._roundRect(ctx, x, y, 12, f.h, 4);
+        ctx.fill();
+        ctx.fillStyle = "#e8524a";
+        this._roundRect(ctx, x, y, 14, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = "#3a1e1c";
+        ctx.fillRect(x + 2, y + 10, 8, 2);
+        return;
+      }
+
+      // 公車亭（條紋頂棚＋站牌）
+      if (f.type === "busstop") {
+        const x = f.x;
+        const y = f.y;
+        const w = f.w;
+        ctx.fillStyle = "rgba(30, 40, 30, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2 + 8, y + f.h, w / 2, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1e3a6b";
+        ctx.fillRect(x + 4, y + 26, w - 8, f.h - 30);
+        ctx.fillStyle = "rgba(205, 230, 245, 0.85)";
+        ctx.fillRect(x + 8, y + 28, w - 16, f.h - 40);
+        ctx.fillStyle = "#3b4c57";
+        this._roundRect(ctx, x + 10, y + f.h - 12, w - 20, 5, 2);
+        ctx.fill();
+        for (let i = 0; i < 7; i++) {
+          ctx.fillStyle = i % 2 ? "#fbfaf6" : "#f2702a";
+          ctx.beginPath();
+          const sx = x + (w / 7) * i;
+          ctx.moveTo(sx, y + 12);
+          ctx.lineTo(sx + w / 7, y + 12);
+          ctx.lineTo(sx + w / 7 - 3, y + 26);
+          ctx.lineTo(sx - 3, y + 26);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = "#1e3a6b";
+        ctx.fillRect(x - 2, y + 8, w + 2, 5);
+        ctx.fillStyle = "#1e3a6b";
+        this._roundRect(ctx, x + w * 0.3, y - 4, w * 0.4, 13, 4);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 8px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("公車站", x + w / 2, y + 6);
         return;
       }
 
