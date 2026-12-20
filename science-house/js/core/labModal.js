@@ -89,8 +89,10 @@
           this.lastStepIdx = currentIdx;
         },
         markComplete: () => {
+          const firstTime = !SH.Progress.isDone(exp.id);
           SH.Progress.markDone(exp.id);
           this._refreshStatus();
+          if (firstTime) this._celebrate();
         },
         isComplete: () => SH.Progress.isDone(exp.id),
         close: () => this.close(),
@@ -143,6 +145,23 @@
       }
     }
 
+    // 第一次通關時跳出「★ 通關！」提示，2 秒後自動消失
+    _celebrate() {
+      const shell = this.overlay.querySelector(".lab-shell");
+      if (!shell) return;
+      let toast = shell.querySelector(".lab-clear-toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.className = "lab-clear-toast";
+        toast.setAttribute("role", "status");
+        toast.innerHTML = '<span class="big">★ 通關！</span><span class="small">這座實驗台的星星點亮了</span>';
+        shell.appendChild(toast);
+      }
+      clearTimeout(this._toastTimer);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      this._toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
     _refreshStatus() {
       if (!this.activeExp) return;
       const done = SH.Progress.isDone(this.activeExp.id);
@@ -156,6 +175,9 @@
         this.cleanupFn = null;
       }
       this.observer.disconnect();
+      clearTimeout(this._toastTimer);
+      const toast = this.overlay.querySelector(".lab-clear-toast");
+      if (toast) toast.classList.remove("show");
       this.activeExp = null;
       this.contentEl.classList.remove("pin-bench");
       this.overlay.classList.add("hidden");

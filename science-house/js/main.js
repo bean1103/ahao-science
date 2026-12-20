@@ -99,9 +99,13 @@
       if (target.kind === "house") {
         const h = target.item;
         if (!isBookReady(h.bookId)) {
+          const openNames = SH.BookCatalog.filter((b) => isBookReady(b.id)).map((b) => `「${b.shortTitle}」`);
+          const hint = openNames.length
+            ? `現在可以先到已開放的 ${openNames.join("、")} 科學屋做實驗喔！`
+            : "請稍候，科學屋即將陸續開放！";
           showNpcDialog(
             "阿豪老師",
-            `「${h.title}」還在建造中 🚧 完工後就會開放！現在先到左上角的「G7 上」科學屋做實驗吧！`,
+            `「${h.title}」還在建造中 🚧 完工後就會開放！${hint}`,
             "think"
           );
           return;
@@ -175,13 +179,16 @@
         toastActionBtn.textContent = nearest.item.comingSoon ? act("按 E 查看藍圖", "查看藍圖") : act("按 E 開始實驗", "開始實驗");
       } else if (nearest.kind === "door") {
         const isExit = nearest.item.targetRoom === "campus";
+        const isBack = nearest.item.targetRoom === "lobby";
         setToastIcon(nearest.item.locked ? "🚧" : isExit ? "🌳" : "🚪");
         toastLabel.textContent = nearest.item.label;
         toastActionBtn.textContent = nearest.item.locked
           ? "建造中"
           : isExit
             ? act("按 E 走出園區", "走出去")
-            : act("按 E 進入房間", "進入房間");
+            : isBack
+              ? act("按 E 回大廳", "回大廳")
+              : act("按 E 進入房間", "進入房間");
       } else if (nearest.kind === "npc") {
         setToastIcon("", nearest.item.pose || "point");
         toastLabel.textContent = nearest.item.name;
