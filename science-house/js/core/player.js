@@ -4,6 +4,19 @@
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
 
+  /** 點是否在多邊形內（射線法） */
+  SH.pointInPoly = function (x, y, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x;
+      const yi = poly[i].y;
+      const xj = poly[j].x;
+      const yj = poly[j].y;
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
   class Player {
     constructor(x, y) {
       this.x = x;
@@ -109,11 +122,20 @@
       const nextY = this.y + dy * this.speed * dt;
 
       // 分軸滑牆碰撞偵測
+      const ox = this.x;
+      const oy = this.y;
       if (!this._collides(nextX, this.y, bounds, obstacles)) {
         this.x = nextX;
       }
       if (!this._collides(this.x, nextY, bounds, obstacles)) {
         this.y = nextY;
+      }
+      // 點擊目標走不到（被邊界擋住）時就地停下，不原地踏步
+      if (this.x === ox && this.y === oy && this.waypoints.length > 0) {
+        this.waypoints = [];
+        this.target = null;
+        this.onArrive = null;
+        this.isMoving = false;
       }
     }
 
@@ -125,6 +147,9 @@
         ny - r < bounds.top ||
         ny + r > bounds.bottom
       ) {
+        return true;
+      }
+      if (bounds.poly && !SH.pointInPoly(nx, ny, bounds.poly)) {
         return true;
       }
       for (let i = 0; i < obstacles.length; i++) {

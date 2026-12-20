@@ -29,7 +29,7 @@
       if (!sp && prevBookId && this.campus && this.campus.houses) {
         const h = this.campus.houses.find((item) => item.bookId === prevBookId);
         if (h) {
-          sp = { x: h.x + h.w / 2, y: h.y + h.h + 26 };
+          sp = h.standX !== undefined ? { x: h.standX, y: h.standY + 22 } : { x: h.x + h.w / 2, y: h.y + h.h + 26 };
         }
       }
       sp = sp || (this.campus && this.campus.spawn) || { x: 520, y: 310 };
@@ -98,6 +98,7 @@
       if (!this.currentRoom) return [];
       const obs = [];
       (this.currentRoom.houses || []).forEach((h) => {
+        if (h.iso) return; // 斜角街區由可走範圍多邊形擋住房子
         obs.push({ x: h.x + 10, y: h.y + 24, w: h.w - 20, h: h.h - 28 });
       });
       (this.currentRoom.furniture || []).forEach((f) => {
@@ -129,7 +130,8 @@
       };
 
       (this.currentRoom.houses || []).forEach((h) => {
-        check(h, h.x + h.w / 2, h.y + h.h + 10, 72, "house");
+        if (h.standX !== undefined) check(h, h.standX, h.standY, 58, "house");
+        else check(h, h.x + h.w / 2, h.y + h.h + 10, 72, "house");
       });
 
       (this.currentRoom.doors || []).forEach((d) => {
@@ -151,7 +153,19 @@
     hitTestInteractable(wx, wy) {
       if (!this.currentRoom) return null;
 
+      // 斜角街區：依房子輪廓與屋頂招牌判斷（後畫的在上層，所以倒序檢查）
+      const isoHouses = (this.currentRoom.houses || []).filter((h) => h.hitPoly);
+      for (let i = isoHouses.length - 1; i >= 0; i--) {
+        const h = isoHouses[i];
+        const sg = h.sign;
+        const inSign = sg && wx >= sg.x && wx <= sg.x + sg.w && wy >= sg.y && wy <= sg.y + sg.h;
+        if (inSign || SH.pointInPoly(wx, wy, h.hitPoly)) {
+          return { kind: "house", item: h, standX: h.standX, standY: h.standY };
+        }
+      }
+
       for (const h of this.currentRoom.houses || []) {
+        if (h.hitPoly) continue;
         if (wx >= h.x - 6 && wx <= h.x + h.w + 6 && wy >= h.y - 10 && wy <= h.y + h.h + 22) {
           return {
             kind: "house",
@@ -203,7 +217,7 @@
     computeCampusPath(targetX, targetY) {
       const px = this.player.x;
       const py = this.player.y;
-      if (!this.isInCampus()) return [{ x: targetX, y: targetY }];
+      if (!this.isInCampus() || this.currentRoom.iso) return [{ x: targetX, y: targetY }];
 
       const upperBandY = 306;
       const lowerBandY = 562;
