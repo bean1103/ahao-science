@@ -193,13 +193,13 @@
       rugColor: "#e4dcf2",
       rugBorder: "#8368b0",
       chapters: [
-        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 直線運動", label: "Ch1 直線運動", color: "#8368b0", desc: "打點計時器紙帶分析、速度與加速度圖形" },
-        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 力與運動", label: "Ch2 力與運動", color: "#5d7db8", desc: "牛頓三大運動定律、滑車實驗與圓周運動" },
-        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 功與能", label: "Ch3 功與能", color: "#4d9480", desc: "槓桿滑輪簡單機械、動能與位能轉換" },
-        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 靜電與電路", label: "Ch4 基本的靜電現象與電路", color: "#c7863c", desc: "摩擦起電、串並聯電路與歐姆定律實測" },
-        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 水與陸地", label: "Ch5 水與陸地", color: "#4a8fb8", desc: "水循環、河流侵蝕沉積與三大岩類辨識" },
-        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 板塊與地史", label: "Ch6 板塊運動與地球歷史", color: "#b85c5c", desc: "板塊邊界構造、地震波模擬與地層事件排序" },
-        { id: "ch07", chapter: "CH7", shortLabel: "Ch7 探索星空", label: "Ch7 探索星空與宇宙", color: "#485987", desc: "四季星空、日地月相對運動、月相與日月食" },
+        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 直線運動", label: "Ch1 直線運動", color: "#8368b0", desc: "1-2 位置-時間關係圖、1-3 打點計時器與運動圖形" },
+        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 力與運動", label: "Ch2 力與運動", color: "#5d7db8", desc: "慣性定律、F=ma、作用力與反作用力、向心力與力矩槓桿" },
+        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 功與能", label: "Ch3 功與能", color: "#4d9480", desc: "功、動能與重力位能、單擺力學能轉換、簡單機械分類" },
+        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 電學與歐姆", label: "Ch4 電流、電壓與歐姆定律", color: "#c7863c", desc: "摩擦起電、驗電瓶、串並聯電流電壓與歐姆定律實測" },
+        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 地球的環境", label: "Ch5 地球的環境", color: "#4a8fb8", desc: "5-3 三大岩類辨別、常見礦物硬度刻劃與滴鹽酸檢驗" },
+        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 板塊與岩層", label: "Ch6 板塊運動與岩層的秘密", color: "#b85c5c", desc: "6-1 白紙模擬冰島中洋脊、6-2 紙黏土模擬褶皺與斷層" },
+        { id: "ch07", chapter: "CH7", shortLabel: "Ch7 浩瀚的宇宙", label: "Ch7 浩瀚的宇宙", color: "#485987", desc: "7-2 晝夜交替與四季直射斜射、7-3 月相變化與日月食模擬" },
       ],
     },
     {
@@ -320,7 +320,7 @@
                 icon: "📐",
                 label: `${ch.shortLabel}｜實驗台設計中`,
                 sublabel: "點擊查看本單元預計探究主題",
-                previewDialog: `這裡是「${meta.title} — ${ch.label}」專屬實驗室！預計打造「${ch.desc}」的互動儀器工作台。目前「G7 上（6 間房・17 座實驗台）」已全面完工，歡迎先回園區走進 G7 上動手挑戰！`,
+                previewDialog: `這裡是「${meta.title} — ${ch.label}」專屬實驗室！預計打造「${ch.desc}」的互動儀器工作台。目前「G7 上（6 間房・17 座實驗台）」與「G9 上（7 間房・26 座實驗台）」已全面完工，歡迎先回園區走進去動手挑戰！`,
               },
             ],
             doors: [
@@ -473,7 +473,7 @@
           x: 452,
           y: 334,
           dialog:
-            "歡迎來到「阿豪自然科學園區」！這裡共有 G7上～G9下 6 棟科學屋，每棟裡面依章節規劃了 4～7 間專屬實驗室。其中「G7 上」的 6 間房、17 座互動實驗台已經全面完工，快走進去試玩！其他 5 棟還在建造中，完工後會陸續開放喔！",
+            "歡迎來到「阿豪自然科學園區」！這裡共有 G7上～G9下 6 棟科學屋，每棟依章節規劃了 4～7 間專屬實驗室。目前「G7 上（6 間房・17 座實驗台）」與「G9 上（7 間房・26 座實驗台）」都已經全面完工開放，快走進去動手操作儀器吧！其他 4 棟也在陸續建造中喔！",
         },
       ],
     };
