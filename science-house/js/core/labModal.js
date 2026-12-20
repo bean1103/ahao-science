@@ -31,6 +31,12 @@
 
       this.activeExp = null;
       this.cleanupFn = null;
+      this.lastStepIdx = null;
+      this.phoneMq = global.matchMedia ? global.matchMedia("(max-width: 820px)") : null;
+
+      // 手機版：內容每次重繪後，修正「左圖／右側」字眼並決定是否把工作台釘在上方
+      this.observer = new MutationObserver(() => this._afterRender());
+      global.addEventListener("resize", () => { if (this.isOpen()) this._afterRender(); });
 
       this.closeBtn.addEventListener("click", () => this.close());
       this.overlay.addEventListener("click", (e) => {
@@ -57,6 +63,8 @@
 
       this.contentEl.innerHTML = "";
       this.stepperEl.innerHTML = "";
+      this.contentEl.scrollTop = 0;
+      this.lastStepIdx = null;
 
       const api = {
         setSteps: (steps, currentIdx, onSelectStep) => {
@@ -71,6 +79,14 @@
             });
             this.stepperEl.appendChild(btn);
           });
+          // 換步驟時：步驟條捲到目前這一步，內容回到最上面
+          const active = this.stepperEl.children[currentIdx];
+          if (active) {
+            const left = active.offsetLeft - (this.stepperEl.clientWidth - active.offsetWidth) / 2;
+            this.stepperEl.scrollTo({ left: Math.max(0, left), behavior: this.lastStepIdx === null ? "auto" : "smooth" });
+          }
+          if (this.lastStepIdx !== null && this.lastStepIdx !== currentIdx) this.contentEl.scrollTop = 0;
+          this.lastStepIdx = currentIdx;
         },
         markComplete: () => {
           SH.Progress.markDone(exp.id);
@@ -81,6 +97,50 @@
       };
 
       this.cleanupFn = exp.mount(this.contentEl, api) || null;
+      this.observer.disconnect();
+      this._afterRender();
+      this.observer.observe(this.contentEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    _isPhone() {
+      return !!(this.phoneMq && this.phoneMq.matches);
+    }
+
+    _afterRender() {
+      this.observer.disconnect();
+      const phone = this._isPhone();
+      if (phone) this._fixDirectionWords();
+      // 工作台不超過可視高度的 55% 才釘住，避免小手機上把操作區擠不見
+      const bench = this.contentEl.querySelector(".bench-box");
+      let pin = false;
+      if (phone && bench) {
+        pin = bench.offsetHeight <= this.contentEl.clientHeight * 0.55;
+      }
+      this.contentEl.classList.toggle("pin-bench", pin);
+      if (this.activeExp) this.observer.observe(this.contentEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    // 手機版是上下排列：把指向「左邊的圖」「右邊的面板」的字改成上／下
+    _fixDirectionWords() {
+      const rules = [
+        [/左圖/g, "上圖"],
+        [/左側刻度尺/g, "上方刻度尺"],
+        [/左邊刻度尺/g, "上方刻度尺"],
+        [/左邊兩把檢測尺/g, "上方兩把檢測尺"],
+        [/左側梅花盤/g, "上方梅花盤"],
+        [/跟著右側「/g, "跟著下方「"],
+        [/點右側「/g, "點下方「"],
+        [/按下左側「主試者/g, "按下「主試者"],
+      ];
+      const walker = document.createTreeWalker(this.contentEl, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        let t = node.nodeValue;
+        if (!/[左右]/.test(t)) continue;
+        let changed = t;
+        rules.forEach(([re, rep]) => { changed = changed.replace(re, rep); });
+        if (changed !== t) node.nodeValue = changed;
+      }
     }
 
     _refreshStatus() {
@@ -95,7 +155,9 @@
         this.cleanupFn();
         this.cleanupFn = null;
       }
+      this.observer.disconnect();
       this.activeExp = null;
+      this.contentEl.classList.remove("pin-bench");
       this.overlay.classList.add("hidden");
       if (typeof this.onTogglePause === "function") this.onTogglePause(false);
     }
