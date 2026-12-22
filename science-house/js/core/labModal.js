@@ -28,6 +28,7 @@
       this.stepperEl = document.getElementById("labStepper");
       this.contentEl = document.getElementById("labContent");
       this.closeBtn = document.getElementById("closeLabModal");
+      this.zoomBtn = document.getElementById("labZoomBtn");
 
       this.activeExp = null;
       this.cleanupFn = null;
@@ -39,6 +40,7 @@
       global.addEventListener("resize", () => { if (this.isOpen()) this._afterRender(); });
 
       this.closeBtn.addEventListener("click", () => this.close());
+      this.zoomBtn.addEventListener("click", () => this._setZoom(!this.contentEl.classList.contains("bench-zoom")));
       this.overlay.addEventListener("click", (e) => {
         if (e.target === this.overlay) this.close();
       });
@@ -52,6 +54,7 @@
       const exp = SH.getExperiment(expId);
       if (!exp) return;
 
+      this._setZoom(false);
       this.activeExp = exp;
       this.epTag.textContent = exp.code || exp.id;
       this.titleEl.textContent = exp.title;
@@ -102,6 +105,17 @@
       this.observer.disconnect();
       this._afterRender();
       this.observer.observe(this.contentEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    // 手機版「放大圖」：放大後置中，並重新判斷工作台要不要釘住
+    _setZoom(on) {
+      this.contentEl.classList.toggle("bench-zoom", on);
+      this.zoomBtn.setAttribute("aria-pressed", String(on));
+      this.zoomBtn.textContent = on ? "↩ 縮回" : "🔍 放大圖";
+      if (!this.activeExp) return;
+      this._afterRender();
+      const bench = this.contentEl.querySelector(".bench-box");
+      if (on && bench) bench.scrollLeft = (bench.scrollWidth - bench.clientWidth) / 2;
     }
 
     _isPhone() {

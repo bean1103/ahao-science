@@ -42,6 +42,8 @@
       this.dpr = 1;
       this.camX = 0;
       this.camY = 0;
+      this.avail = null; // 直式版面時的舞台可用空間
+      roomManager.layoutFn = (room) => this._layoutRoom(room);
       ["point", "cheer", "magnify", "flask"].forEach(getMascot);
       this.fit = this.fit.bind(this);
       global.addEventListener("resize", this.fit);
@@ -54,7 +56,7 @@
 
     /**
      * 依舞台大小縮放畫布，並依螢幕像素密度提高解析度。
-     * 直式手機：畫面放大約 2 倍，鏡頭跟著角色左右移動（camera 模式）。
+     * 手機、平板直拿時改用 portrait.js 的直式版面，整個場景一頁看完。
      */
     fit() {
       const wrap = this.canvas.parentElement;
@@ -64,25 +66,24 @@
       const availH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       if (availW <= 0 || availH <= 0) return;
 
-      const portraitPhone = availW < 700 && availH > availW * 1.05;
-      let scale;
+      const portrait = SH.Portrait.isPortrait(availW, availH);
       let cssW;
       let cssH;
-      if (portraitPhone) {
-        // 一次看到約 540 寬的世界（整張地圖的一半），高度整張放得下
-        scale = Math.min(availW / 540, availH / WORLD_H);
+      if (portrait) {
         cssW = Math.floor(availW);
-        cssH = Math.floor(Math.min(availH, WORLD_H * scale));
+        cssH = Math.floor(availH);
+        this.avail = { w: cssW, h: cssH };
       } else {
-        scale = Math.min(availW / WORLD_W, availH / WORLD_H, 1.25);
+        this.avail = null;
+        const scale = Math.min(availW / WORLD_W, availH / WORLD_H, 1.25);
         cssW = Math.floor(WORLD_W * scale);
         cssH = Math.floor(WORLD_H * scale);
+        this.viewScale = scale;
+        this.viewW = Math.min(WORLD_W, cssW / scale);
+        this.viewH = Math.min(WORLD_H, cssH / scale);
       }
-      this.cameraMode = portraitPhone && cssW / scale < WORLD_W - 1;
-      wrap.classList.toggle("camera-mode", this.cameraMode);
-      this.viewScale = scale;
-      this.viewW = Math.min(WORLD_W, cssW / scale);
-      this.viewH = Math.min(WORLD_H, cssH / scale);
+      document.body.classList.toggle("portrait-stage", portrait);
+      this.roomManager.relayout();
       this.canvas.style.width = cssW + "px";
       this.canvas.style.height = cssH + "px";
       const dpr = Math.min(global.devicePixelRatio || 1, 3);
@@ -96,6 +97,28 @@
       this._snapCamera = true;
     }
 
+    /** 依目前載具決定房間版面（直式重排／橫式原樣），並同步畫面縮放 */
+    _layoutRoom(room) {
+      if (!this.avail) return room;
+      const view = SH.Portrait.layout(room, this.avail.w, this.avail.h);
+      this.viewScale = view.scale;
+      this.viewW = view.worldW;
+      this.viewH = view.worldH;
+      return view;
+    }
+
+    _worldSize() {
+      const room = this.roomManager.currentRoom;
+      return room && room.portrait ? { w: room.worldW, h: room.worldH } : { w: WORLD_W, h: WORLD_H };
+    }
+
+    _isNear(kind, item) {
+      const same = (t) => t && t.kind === kind && t.item.id === item.id;
+      // 直式版面點下去就先亮起，讓學生知道有點到
+      const tapped = this.player.target ? this.tapped : null;
+      return Boolean(tapped ? same(tapped) : same(this.nearest));
+    }
+
     _updateCamera(dt) {
       const room = this.roomManager.currentRoom;
       const roomKey = room ? room.id + "@" + (this.roomManager.currentBook ? this.roomManager.currentBook.id : "") : "";
@@ -103,8 +126,9 @@
         this._camRoomKey = roomKey;
         this._snapCamera = true;
       }
-      const maxX = Math.max(0, WORLD_W - (this.viewW || WORLD_W));
-      const maxY = Math.max(0, WORLD_H - (this.viewH || WORLD_H));
+      const world = this._worldSize();
+      const maxX = Math.max(0, world.w - (this.viewW || WORLD_W));
+      const maxY = Math.max(0, world.h - (this.viewH || WORLD_H));
       const tx = Math.max(0, Math.min(maxX, this.player.x - (this.viewW || WORLD_W) / 2));
       const ty = Math.max(0, Math.min(maxY, this.player.y - (this.viewH || WORLD_H) / 2));
       if (this._snapCamera || this.camX === undefined) {
@@ -120,6 +144,9 @@
 
     getBounds() {
       const room = this.roomManager.currentRoom;
+      if (room && room.portrait) {
+        return { left: 0, right: room.worldW, top: room.wallH || 0, bottom: room.worldH, followPath: true };
+      }
       if (room && room.theme === "campus" && room.walkPoly) {
         const xs = room.walkPoly.map((p) => p.x);
         const ys = room.walkPoly.map((p) => p.y);
@@ -194,14 +221,20 @@
 
       const k = this.viewScale * this.dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const world = this._worldSize();
       ctx.fillStyle = room.theme === "campus" ? "#cbe6f7" : "#231e18";
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.setTransform(k, 0, 0, k, -Math.round(this.camX * k), -Math.round(this.camY * k));
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      ctx.clearRect(0, 0, world.w, world.h);
 
-      if (room.theme === "campus") {
+      if (room.portrait && room.theme === "campus") {
+        SH.Portrait.drawCampusGround(this, ctx, room);
+      } else if (room.portrait) {
+        SH.Portrait.drawIndoor(this, ctx, room);
+        (room.doors || []).forEach((d) => SH.Portrait.drawDoor(this, ctx, d, this._isNear("door", d)));
+      } else if (room.theme === "campus") {
         this._drawCampusGround(ctx, room);
       } else {
         this._drawFloor(ctx, room);
@@ -219,7 +252,7 @@
         drawables.push({ y: f.y + f.h, draw: () => this._drawFurniture(ctx, f) });
       });
       (room.stations || []).forEach((s) => {
-        drawables.push({ y: s.y + s.h, draw: () => this._drawStation(ctx, s) });
+        drawables.push({ y: s.y + s.h, draw: () => (room.portrait ? SH.Portrait.drawStation(this, ctx, s, this._isNear("station", s)) : this._drawStation(ctx, s)) });
       });
       (room.npcs || []).forEach((n) => {
         drawables.push({ y: n.y + 18, draw: () => this._drawNpc(ctx, n) });
@@ -250,7 +283,7 @@
       // 切換房間淡入轉場
       if (this.roomManager.transitionAlpha > 0) {
         ctx.fillStyle = `rgba(20, 22, 24, ${this.roomManager.transitionAlpha})`;
-        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        ctx.fillRect(0, 0, world.w, world.h);
       }
     }
 
@@ -556,9 +589,9 @@
     _drawHouse(ctx, h) {
       const room = this.roomManager.currentRoom;
       if (!h.iso || !room || !room.iso) return;
-      const P = room.iso.P;
+      const P = h.P || room.iso.P;
       const { u0, u1, v0, v1, H, idx } = h.iso;
-      const isNear = this.nearest && this.nearest.kind === "house" && this.nearest.item === h;
+      const isNear = this._isNear("house", h);
       const glow = 0.5 + 0.5 * Math.sin(this.time * 4);
 
       const stats = typeof SH.getBookStats === "function" ? SH.getBookStats(h.bookId) : { rooms: h.roomCount || 6, total: 0, done: 0 };
@@ -647,7 +680,7 @@
       }
 
       // 樓上各層：四扇鐵窗＋冷氣機
-      const floors = Math.max(2, Math.floor((H - g - 14) / 28));
+      const floors = h.iso.floors || Math.max(2, Math.floor((H - g - 14) / 28));
       const floorH = (H - g - 14) / floors;
       for (let f = 0; f < floors; f++) {
         const z0 = g + 14 + f * floorH + 5;
@@ -740,11 +773,15 @@
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 16px 'Noto Sans TC', sans-serif";
-      ctx.fillText(h.title, scx, sg.y + 20);
-      const badgeText = isReady ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗` : `🚧 ${stats.rooms} 間房 · 建造中`;
+      ctx.font = `900 ${h.P ? 15 : 16}px 'Noto Sans TC', sans-serif`;
+      ctx.fillText(h.title, scx, sg.y + 20, sg.w - 12);
+      const badgeText = h.P
+        ? isReady
+          ? `★ ${stats.done}/${stats.total} 實驗`
+          : "🚧 建造中"
+        : isReady ? `★ ${stats.rooms}間房 · ${stats.done}/${stats.total}實驗` : `🚧 ${stats.rooms} 間房 · 建造中`;
       ctx.fillStyle = isReady ? "#ffd27a" : "#cbd6e6";
-      ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+      ctx.font = `800 ${h.P ? 13 : 11.5}px 'Noto Sans TC', sans-serif`;
       ctx.fillText(badgeText, scx, sg.y + 38);
     }
 
@@ -1278,6 +1315,7 @@
         topY = y - 34;
       }
 
+      if (n.hideName) return;
       ctx.fillStyle = "#2c4636";
       this._roundRect(ctx, n.x - 42, topY - 26, 84, 24, 999);
       ctx.fill();

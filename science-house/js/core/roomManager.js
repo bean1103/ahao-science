@@ -13,26 +13,43 @@
       this.currentBook = null; // null 代表位於戶外園區
       this.currentRoom = null;
       this.transitionAlpha = 0;
+      this.baseRoom = null; // 原始（橫式）房間設定；currentRoom 是目前載具實際使用的版面
+      this.layoutFn = null; // 由 engine 設定：把原始房間轉成目前載具的版面
+    }
+
+    _setRoom(room) {
+      this.baseRoom = room;
+      this.currentRoom = this.layoutFn ? this.layoutFn(room) : room;
+      return this.currentRoom;
+    }
+
+    /** 畫面大小或方向改變時重新排版；版面有變才把角色放回出發點 */
+    relayout() {
+      if (!this.baseRoom) return;
+      const prev = this.currentRoom;
+      const next = this._setRoom(this.baseRoom);
+      const same = prev && Boolean(prev.portrait) === Boolean(next.portrait) && prev.worldW === next.worldW && prev.worldH === next.worldH;
+      if (!same && next.spawn) this.player.setPosition(next.spawn.x, next.spawn.y);
     }
 
     isInCampus() {
-      return !this.currentBook && this.currentRoom === this.campus;
+      return !this.currentBook && this.baseRoom === this.campus;
     }
 
     /** 進入最外層的 6 棟科學屋戶外園區 */
     enterCampus(spawnOverride, fromBookId) {
       const prevBookId = fromBookId || (this.currentBook ? this.currentBook.id : null);
       this.currentBook = null;
-      this.currentRoom = this.campus;
+      const view = this._setRoom(this.campus);
 
       let sp = spawnOverride;
-      if (!sp && prevBookId && this.campus && this.campus.houses) {
-        const h = this.campus.houses.find((item) => item.bookId === prevBookId);
+      if (!sp && prevBookId && view && view.houses) {
+        const h = view.houses.find((item) => item.bookId === prevBookId);
         if (h) {
-          sp = h.standX !== undefined ? { x: h.standX, y: h.standY + 22 } : { x: h.x + h.w / 2, y: h.y + h.h + 26 };
+          sp = h.standX !== undefined ? { x: h.standX, y: h.standY + (view.portrait ? 0 : 22) } : { x: h.x + h.w / 2, y: h.y + h.h + 26 };
         }
       }
-      sp = sp || (this.campus && this.campus.spawn) || { x: 520, y: 310 };
+      sp = sp || (view && view.spawn) || { x: 520, y: 310 };
 
       this.player.setPosition(sp.x, sp.y);
       this.transitionAlpha = 1;
@@ -51,8 +68,8 @@
       if (!room) return false;
 
       this.currentBook = book;
-      this.currentRoom = room;
-      const sp = spawnOverride || room.spawn || { x: 520, y: 460 };
+      const view = this._setRoom(room);
+      const sp = (!view.portrait && spawnOverride) || view.spawn || { x: 520, y: 460 };
       this.player.setPosition(sp.x, sp.y);
       this.transitionAlpha = 1;
       if (typeof this.onLocationChanged === "function") {
@@ -71,11 +88,15 @@
       const room = this.currentBook.rooms[roomId];
       if (!room) return false;
 
-      let sp = spawnOverride;
+      const view = this._setRoom(room);
+      // 設定檔裡的 targetSpawn 是橫式座標，直式版面不適用
+      let sp = view.portrait ? null : spawnOverride;
       // 從章節房返回大廳時，自動對齊該章節門牌正前方，免受 4~7 門排版差異影響
-      if (roomId === "lobby" && prevRoomId && prevRoomId !== "lobby" && room.doors) {
-        const matchedDoor = room.doors.find((d) => d.targetRoom === prevRoomId);
-        if (matchedDoor) {
+      if (roomId === "lobby" && prevRoomId && prevRoomId !== "lobby" && view.doors) {
+        const matchedDoor = view.doors.find((d) => d.targetRoom === prevRoomId);
+        if (matchedDoor && view.portrait) {
+          sp = { x: matchedDoor.standX, y: matchedDoor.standY };
+        } else if (matchedDoor) {
           const isBottom = matchedDoor.y > 450;
           sp = {
             x: matchedDoor.x + matchedDoor.w / 2,
@@ -84,8 +105,7 @@
         }
       }
 
-      this.currentRoom = room;
-      sp = sp || room.spawn || { x: 520, y: 420 };
+      sp = sp || view.spawn || { x: 520, y: 420 };
       this.player.setPosition(sp.x, sp.y);
       this.transitionAlpha = 1;
       if (typeof this.onLocationChanged === "function") {
@@ -108,6 +128,7 @@
         obs.push({ x: s.x, y: s.y, w: s.w, h: s.h });
       });
       (this.currentRoom.npcs || []).forEach((n) => {
+        if (this.currentRoom.portrait) return; // 直式版面的老師站在門邊，不擋路
         obs.push({ x: n.x - 16, y: n.y - 14, w: 32, h: 28 });
       });
       return obs;
@@ -152,6 +173,7 @@
     /** 點擊畫布座標時判斷是否直接點到房子、門、實驗台或 NPC */
     hitTestInteractable(wx, wy) {
       if (!this.currentRoom) return null;
+      if (this.currentRoom.portrait) return SH.Portrait.hitTest(this.currentRoom, wx, wy);
 
       // 斜角街區：依房子輪廓與屋頂招牌判斷（後畫的在上層，所以倒序檢查）
       const isoHouses = (this.currentRoom.houses || []).filter((h) => h.hitPoly);
@@ -217,6 +239,9 @@
     computeCampusPath(targetX, targetY) {
       const px = this.player.x;
       const py = this.player.y;
+      if (this.currentRoom.portrait) {
+        return SH.Portrait.path(this.currentRoom, { x: px, y: py }, { x: targetX, y: targetY });
+      }
       if (!this.isInCampus() || this.currentRoom.iso) return [{ x: targetX, y: targetY }];
 
       const upperBandY = 306;
