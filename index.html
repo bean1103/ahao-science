@@ -327,7 +327,23 @@ h2{font-size:22px}
 .sechead div{padding-bottom:14px}.sechead p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .menu.six .mbtn{min-height:104px}
 .menu.six .mbtn b{max-width:100%;white-space:nowrap}.menu.six .mbtn .pic{width:70px}
-:root[data-layout="d"] .menu.six{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root[data-layout="d"] .menu.six{grid-template-columns:repeat(5,minmax(0,1fr))}
+.menu.six .mbtn:last-child:nth-child(odd){grid-column:1/-1}
+:root[data-layout="d"] .menu.six .mbtn:last-child:nth-child(odd){grid-column:auto}
+/* home: 探究實作屋 + 學習公路 pulled out as big entries */
+.feats{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0 24px}
+:root[data-layout="d"] .feats{gap:16px}
+.feat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.feat:hover{border-color:#5a5a5a}
+.feat a{text-decoration:none}
+.feat .go{flex:1;display:block}
+.feat img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.feat .go span,.feat .go b{display:block;padding:0 12px}
+.feat .go b{font-size:18px;padding-block:10px;white-space:nowrap}
+.feat .go span{font-size:13px;line-height:1.5;color:var(--muted);margin-top:10px}
+.feat .pick{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:10px;padding:0 12px;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+:root[data-layout="d"] .feat .go b{font-size:22px}
+:root[data-layout="d"] .feat .go span{font-size:14px}
 .gcard.soon{opacity:.55;border-style:dashed}
 .gcard.soon b{color:var(--muted)}
 
@@ -603,19 +619,24 @@ const SECVIEW={
     <div class="links">${["7","8","9"].map(g=>{const P=CFG.progress[g]||{};return lk(`#range-${g}`,`📝 ${GN[g]}`,P.exam?esc(P.exam):"目前沒有設定")}).join("")}</div></section>
   ${parentsBlock()}`
 };
+// home: these two sections get big picture cards of their own (not in the small grid below)
+const FEATS=[
+ {k:"lab",href:"./science-house/index.html",img:"assets/home/lab.webp",pick:"選章節進實驗室"},
+ {k:"road",href:"play/seasons-road/",img:"assets/home/road.webp",pick:"看有哪些公路"}];
+function featRow(){return `<div class="feats">${FEATS.map(f=>{const x=SECS.find(y=>y.k===f.k);return `<div class="feat"><a class="go" href="${f.href}"><b>${x.ico} ${x.n}</b><img src="${f.img}" width="800" height="500" alt=""><span>${x.d}</span></a><a class="pick" href="#${f.k}">${f.pick}<span aria-hidden="true">›</span></a></div>`}).join("")}</div>`}
 function secPage(k){return SECVIEW[k]()}
 function home(){
   const total=flat.length, cleared=flat.filter(c=>state(c.id)==="clear").length;
   const lv=1+cleared;
   return `
-  <div class="cover" role="img" aria-label="阿豪老師在教室裡拿著平板"><div class="board"><span class="chalk" style="left:62%;top:12%">F = ma</span><span class="chalk c2" style="left:40%;top:40%">E = mc²</span><span class="chalk" style="left:64%;top:62%">V = IR</span></div><div class="sun"></div><div class="desk"></div><span class="flask" style="left:46%">⚗️</span><span class="flask" style="left:52%">🧪</span><span class="flask" style="right:5%">🔬</span><div class="title">阿豪自然<small>阿豪自然 學好不難</small></div><img class="who" src="${CHAR.tablet}" alt=""></div><div class="page-ico" aria-hidden="true"></div><h1 class="page-title">阿豪的自然教學網頁</h1><p class="intro">我是 <b>豪強 No.1 教師——阿豪</b>。這裡不是傳統的填鴨教室，而是你的大腦健身房。我們透過 <b>「學思達開放教室」</b> 的講義與影片，把學習的發球權交回你手上，讓你從被動聽講變成主動思考的探究者。</p><div class="values"><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="glffd23f"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glffd23f)"><path d="M48 78c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26z"/><path d="M49 84h22M51 90h18M55 96h10"/><path d="M52 48c0-5 4-8 8-8s8 3 8 8M60 40v26M52 56c3 2 5 2 8 0M60 58c3 2 5 2 8 0"/><path d="M60 14v6M33 26l4 4M87 26l-4 4M24 52h6M90 52h6"/></g></svg><b>學思達</b><span>影片自學、思考、表達，練帶得走的能力</span></div><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="gl6dff6a"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#6dff6a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl6dff6a)"><path d="M60 96V44"/><path d="M60 70c-8-2-14-8-16-16 8 0 14 6 16 16zM60 62c8-2 14-8 16-16-8 0-14 6-16 16z"/><path d="M44 74V38M38 44l6-6 6 6M76 74V34M70 40l6-6 6 6M60 34l-6 6M60 34l6 6"/><path d="M40 96h40"/></g></svg><b>七個習慣</b><span>從主動積極到不斷更新，學會管理時間</span></div><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="gl33e6ff"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#33e6ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl33e6ff)"><path d="M22 64h76"/><path d="M42 64l10-26 6 8 6-14 14 32"/><path d="M38 64l8 22 14 10 16-12 6-20" stroke-dasharray="0"/><path d="M55 42l3 6 4-4"/></g></svg><b>薩提爾</b><span>看見內在冰山，在安全溫暖中學習</span></div></div>
+  <div class="cover" role="img" aria-label="阿豪老師在教室裡拿著平板"><div class="board"><span class="chalk" style="left:62%;top:12%">F = ma</span><span class="chalk c2" style="left:40%;top:40%">E = mc²</span><span class="chalk" style="left:64%;top:62%">V = IR</span></div><div class="sun"></div><div class="desk"></div><span class="flask" style="left:46%">⚗️</span><span class="flask" style="left:52%">🧪</span><span class="flask" style="right:5%">🔬</span><div class="title">阿豪自然<small>阿豪自然 學好不難</small></div><img class="who" src="${CHAR.tablet}" alt=""></div><div class="page-ico" aria-hidden="true"></div><h1 class="page-title">阿豪的自然教學網頁</h1><p class="intro">我是 <b>豪強 No.1 教師——阿豪</b>。這裡不是傳統的填鴨教室，而是你的大腦健身房。我們透過 <b>「學思達開放教室」</b> 的講義與影片，把學習的發球權交回你手上，讓你從被動聽講變成主動思考的探究者。</p>${featRow()}<div class="values"><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="glffd23f"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glffd23f)"><path d="M48 78c0-8-10-12-10-26a22 22 0 0 1 44 0c0 14-10 18-10 26z"/><path d="M49 84h22M51 90h18M55 96h10"/><path d="M52 48c0-5 4-8 8-8s8 3 8 8M60 40v26M52 56c3 2 5 2 8 0M60 58c3 2 5 2 8 0"/><path d="M60 14v6M33 26l4 4M87 26l-4 4M24 52h6M90 52h6"/></g></svg><b>學思達</b><span>影片自學、思考、表達，練帶得走的能力</span></div><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="gl6dff6a"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#6dff6a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl6dff6a)"><path d="M60 96V44"/><path d="M60 70c-8-2-14-8-16-16 8 0 14 6 16 16zM60 62c8-2 14-8 16-16-8 0-14 6-16 16z"/><path d="M44 74V38M38 44l6-6 6 6M76 74V34M70 40l6-6 6 6M60 34l-6 6M60 34l6 6"/><path d="M40 96h40"/></g></svg><b>七個習慣</b><span>從主動積極到不斷更新，學會管理時間</span></div><div class="val"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33ed1"/><stop offset="1" stop-color="#f08a2c"/></linearGradient><filter id="gl33e6ff"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="60" cy="60" r="55" fill="#0d0d0d" stroke="url(#rg)" stroke-width="6"/><g fill="none" stroke="#33e6ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl33e6ff)"><path d="M22 64h76"/><path d="M42 64l10-26 6 8 6-14 14 32"/><path d="M38 64l8 22 14 10 16-12 6-20" stroke-dasharray="0"/><path d="M55 42l3 6 4-4"/></g></svg><b>薩提爾</b><span>看見內在冰山，在安全溫暖中學習</span></div></div>
   ${nowBlock()}
   ${searchBlock()}
   <div class="hud" style="margin-top:24px">
     <div class="hud-row"><span><span class="pixel lv">LV.${lv}</span>　自然冒險者</span><span class="sub">已通關 ${cleared} / ${total} 座島</span></div>
     <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${Math.max(3,cleared/total*100)}%"></i></div>
   </div>
-  <div class="menu six">${SECS.map(x=>`<a class="mbtn" href="#${x.k}"><img class="pic" src="${CHAR[x.pose]}" alt=""><b>${x.ico} ${x.n}</b><span>${x.d}</span></a>`).join("")}</div>`;
+  <div class="menu six">${SECS.filter(x=>!FEATS.some(f=>f.k===x.k)).map(x=>`<a class="mbtn" href="#${x.k}"><img class="pic" src="${CHAR[x.pose]}" alt=""><b>${x.ico} ${x.n}</b><span>${x.d}</span></a>`).join("")}</div>`;
 }
 
 
@@ -790,7 +811,7 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 @keyframes ahao-jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-60px) scale(.95,1.05)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-18px)}100%{transform:translateY(0)}}
 #ahao-bubble.ahao-pop{animation:ahao-pop .3s ease}
 @keyframes ahao-pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
-#ahao-bubble{position:absolute;z-index:1;right:175px;transform-origin:100% 100%;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#ahao-bubble{pointer-events:none;position:absolute;z-index:1;right:175px;transform-origin:100% 100%;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #ahao-close{position:absolute;z-index:2;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
 @media(max-width:560px){#ahao-img{width:110px}#ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}}
 @media(prefers-reduced-motion:reduce){#ahao-img,#ahao-img.ahao-jump,#ahao-bubble.ahao-pop{animation:none}}
