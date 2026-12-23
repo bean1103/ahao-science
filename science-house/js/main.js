@@ -255,6 +255,7 @@
       const bounds = engine.getBounds();
 
       if (hit) {
+        engine.tapped = hit;
         const destX = Math.max(bounds.left + 16, Math.min(bounds.right - 16, hit.standX));
         const destY = Math.max(bounds.top + 16, Math.min(bounds.bottom - 16, hit.standY));
         const path = roomManager.computeCampusPath(destX, destY);
@@ -262,6 +263,7 @@
           triggerInteract(hit);
         });
       } else {
+        engine.tapped = null;
         const clampedX = Math.max(bounds.left + 18, Math.min(bounds.right - 18, pos.x));
         const clampedY = Math.max(bounds.top + 18, Math.min(bounds.bottom - 18, pos.y));
         const path = roomManager.computeCampusPath(clampedX, clampedY);

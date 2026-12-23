@@ -62,7 +62,43 @@
       this.onArrive = null;
     }
 
+    /** 直式版面：路線已避開障礙物，精準沿節點走，每個節點都踩到 */
+    _followPath(dt) {
+      let left = this.speed * 1.7 * dt;
+      this.isMoving = true;
+      this.walkPhase += dt * 14;
+      while (this.waypoints.length > 0) {
+        const cur = this.waypoints[0];
+        const dx = cur.x - this.x;
+        const dy = cur.y - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.5) {
+          this.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+        }
+        if (dist > left) {
+          this.x += (dx / dist) * left;
+          this.y += (dy / dist) * left;
+          return;
+        }
+        this.x = cur.x;
+        this.y = cur.y;
+        left -= dist;
+        this.waypoints.shift();
+      }
+      const cb = this.onArrive;
+      this.target = null;
+      this.onArrive = null;
+      this.isMoving = false;
+      if (typeof cb === "function") cb();
+    }
+
     update(dt, bounds, obstacles) {
+      const k = this.keys;
+      if (bounds.followPath && this.waypoints.length > 0 && !(k.up || k.down || k.left || k.right)) {
+        this._followPath(dt);
+        return;
+      }
+
       let dx = 0;
       let dy = 0;
 

@@ -682,15 +682,26 @@ body {
   }
 }
 
-/* 直式手機：鏡頭跟隨模式，畫布貼齊上方，下方空間給方向鍵 */
-.stage-wrap.camera-mode {
-  align-items: flex-start;
+/* 直式版面（portrait.js）：整個場景一頁看完，點一下就會走過去，不需要方向鍵與浮動提示 */
+.portrait-stage .stage-wrap {
+  padding: 0;
 }
-.stage-wrap.camera-mode #houseCanvas {
-  border-radius: 14px;
+.portrait-stage #houseCanvas {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
-.stage-wrap.camera-mode .npc-dialog {
-  bottom: 176px;
+.portrait-stage .dpad,
+.portrait-stage .control-hint,
+.portrait-stage .interact-toast {
+  display: none;
+}
+.portrait-stage .npc-dialog {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.portrait-stage .nav-btn {
+  min-width: 42px;
+  min-height: 40px;
 }
 
 /* 橫式手機（高度很矮）：方向鍵縮小、提示往下 */
