@@ -30,7 +30,7 @@
       { x: 154, y: 26, w: 92, h: 72, title: "波的種類", lines: ["橫波：互相垂直", "縱波：互相平行"] },
       { x: 794, y: 26, w: 92, h: 72, title: "聲音三要素", lines: ["響度 · 音調", "音色"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#687cb8" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#dbe0ee", border: "#687cb8" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

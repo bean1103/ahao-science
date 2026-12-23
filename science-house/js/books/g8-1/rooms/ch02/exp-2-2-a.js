@@ -5,7 +5,7 @@
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
   const pct = (g, w) => (g + w ? (g / (g + w)) * 100 : 0);
-  const dots = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.circle(x + ((i * 0.618) % 1) * w, y + ((i * 0.414 + 0.1) % 1) * h, 4, "#fff", { s: "#f28c38", sw: 1.5 })).join("");
+  const dots = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.circle(x + D.rnd(i, 0) * w, y + D.rnd(i, 1) * h, 4, "#fff", { s: "#f28c38", sw: 1.5 })).join("");
 
   define({
     id: "g8-1-exp-2-2-a",
@@ -20,7 +20,7 @@
         svg: (s) => [["A 牌", 330, 35, "#e07a5f"], ["B 牌", 600, 48, "#4a8fb8"]].map(([n, v, g, c], i) => {
           const x = 40 + i * 240;
           const hh = v / 4.6;
-          return D.rect(x, 200 - hh, 66, hh, c, { r: 8, s: "#fff" }) + D.text(x + 33, 224, n, { size: 17 }) + D.rect(x + 80, 60, 122, 140, "#fff", { r: 4 }) + D.text(x + 141, 84, "營養標示", { fill: "#172b3a" }) + D.line(x + 88, 94, x + 194, 94, "#172b3a", 2) + D.text(x + 141, 122, `容量 ${v} mL`, { fill: "#172b3a" }) + D.text(x + 141, 150, `糖 ${g} g`, { fill: "#a03232", size: 18 }) + (s.per ? D.text(x + 141, 184, `每 100 mL`, { fill: "#172b3a", size: 14 }) + D.text(x + 120, 250, `每 100 mL 有 ${(g / v * 100).toFixed(1)} g 糖`, { fill: "#ffd84a", size: 17 }) : "");
+          return D.rect(x, 200 - hh, 66, hh, c, { r: 8, s: "#fff" }) + D.text(x + 33, 224, n, { size: 17 }) + D.rect(x + 80, 60, 122, 140, "#fff", { r: 4 }) + D.text(x + 141, 84, "營養標示", { fill: "#172b3a" }) + D.line(x + 88, 94, x + 194, 94, "#172b3a", 2) + D.text(x + 141, 122, `容量 ${v} mL`, { fill: "#172b3a" }) + D.text(x + 141, 150, `糖 ${g} g`, { fill: "#a03232", size: 18 }) + (s.per ? D.text(x + 141, 184, `每 100 mL：${(g / v * 100).toFixed(1)} g`, { fill: "#172b3a", size: 12 }) + D.text(x + 120, 250, `每 100 mL 有 ${(g / v * 100).toFixed(1)} g 糖`, { fill: "#ffd84a", size: 17 }) : "");
         }).join(""),
         tasks: (s) => [["先猜哪一種比較甜", s.pickd !== ""], ["換算成每 100 mL 再比一次", s.per]],
         panel: (s) => H.pick(s, "pickd", [["A", "A 牌比較甜"], ["B", "B 牌比較甜"]]) + H.btn("換算成每 100 mL", "per", null, { kind: "orange", disabled: !s.pickd }) + (s.per ? H.pill("B 牌整瓶的糖比較多，但水也比較多。每 100 mL 的糖是 A 牌比較多，所以 A 牌比較甜。比甜度要看「比例」。", "success") : ""),

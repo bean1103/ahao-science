@@ -573,7 +573,7 @@ const SECVIEW={
   <div class="gcards" style="margin-top:20px">${card("play/seasons-road/","🌸🍁","四季紙藝公路","七上春（Ch.1～6）× 九上秋（Ch.1～7）：學習目標、課本關鍵字、章節統整圖解，13 章一條路走完","七上、九上")}
     <div class="gcard soon"><span class="gico" aria-hidden="true">☀️❄️</span><b>夏季、冬季公路</b><span>其他冊的公路建造中</span></div></div>`,
  lab:()=>`${secHead("lab")}
-  <div class="gcards" style="margin-top:20px">${card("./science-house/index.html","🏠","阿豪自然科學屋","走進科學園區，在每間實驗室動手操作代表性儀器","七上 Ch.1～6、八上 Ch.1～6、九上 Ch.1～7 已開放，其他冊建造中")}</div>
+  <div class="gcards" style="margin-top:20px">${card("./science-house/index.html","🏠","探究實作屋","走進園區，在每間實驗室動手操作代表性儀器","七上 Ch.1～6、八上 Ch.1～6、九上 Ch.1～7 已開放，其他冊建造中")}</div>
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">七上</mark>實驗室</h2></div>
     <div class="links">${flat.filter(c=>c.g==="7"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g7-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">八上</mark>實驗室</h2></div>
@@ -733,7 +733,7 @@ function level(id){
         ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="practice/?bank=g8b&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss game" href="play/g7-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，七上 1～6 章</small></span></a>`:""}
         ${(c.g==="7"||c.g==="9")&&c.s==="1"?`<a class="boss isl" href="play/seasons-road/?ch=g${c.g}-ch${c.c}"><span class="ico">🌸🍁</span><span>四季紙藝公路（七上春 × 九上秋）<small>七上 1～6 章、九上 1～7 章學習目標＋統整圖解</small></span></a>`:""}
-        ${c.s==="1"?`<a class="boss isl" href="./science-house/index.html?book=g${c.g}-1&room=ch0${c.c}"><span class="ico">🏠</span><span>阿豪自然科學屋（互動實驗）<small>直達${{7:"七",8:"八",9:"九"}[c.g]}上 Ch.${c.c} 實驗室，動手操作儀器</small></span></a>`:""}
+        ${c.s==="1"?`<a class="boss isl" href="./science-house/index.html?book=g${c.g}-1&room=ch0${c.c}"><span class="ico">🏠</span><span>探究實作屋（互動實驗）<small>直達${{7:"七",8:"八",9:"九"}[c.g]}上 Ch.${c.c} 實驗室，動手操作儀器</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g7a&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>

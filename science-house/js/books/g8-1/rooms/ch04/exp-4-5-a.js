@@ -25,7 +25,7 @@
           else g += D.path(`M 288 150 L 462 ${s.ang < 30 ? 90 : 240}`, "rgba(255,251,230,.35)", 6);
           g += `<g transform="rotate(${s.ang - 38} 256 150)">${D.path("M 256 84 L 320 192 L 192 192 Z", "#dff3ff", 4, { fill: "rgba(170,225,255,.35)" })}</g>` + D.rect(462, 60, 12, 220, "#dfe8ee", { r: 2 }) + D.text(468, 48, "白紙");
           if (on) g += RB.map(([n, c], i) => D.text(494, 128 + i * 21, n, { fill: i > 4 ? "#c9b6ff" : c, size: 17 })).join("");
-          return g + D.circle(24, 40, 22, "#ffd84a") + D.text(96, 46, "陽光", { size: 17 });
+          return g + D.text(100, 238, "窗縫射入的陽光", { size: 16, fill: "#ffd84a" });
         },
         tasks: (s) => [["轉到看見彩色光帶", s.found]],
         panel: (s) => H.slider(s, "ang", "三稜鏡的角度", 0, 70, 5, "°") + H.pill(good(s) ? "白光被分成紅、橙、黃、綠、藍、靛、紫。不同色光偏折的程度不同，紫光偏折最多，這就是色散。" : "慢慢轉，彩色光只在某些角度才會照到白紙上。", good(s) ? "success" : ""),
@@ -38,7 +38,7 @@
           let g = D.rect(80, 10, 360, 280, "#050b10", { r: 14 }) + '<g style="isolation:isolate">';
           on.forEach(([k, x, y, c]) => { g += D.circle(x, y, 84, s[k] ? c : "#000", { extra: 'style="mix-blend-mode:screen"' }); });
           g += "</g>" + on.map(([, x, y]) => D.circle(x, y, 84, "none", { s: "rgba(255,255,255,.35)", sw: 1.5 })).join("");
-          return g + D.text(150, 60, "紅燈", { fill: "#ff9a9a", size: 17 }) + D.text(372, 60, "綠燈", { fill: "#9affb0", size: 17 }) + D.text(372, 250, "藍燈", { fill: "#a9b8ff", size: 17 });
+          return g + D.text(114, 52, "紅燈", { fill: "#ff9a9a", size: 17 }) + D.text(408, 52, "綠燈", { fill: "#9affb0", size: 17 }) + D.text(372, 250, "藍燈", { fill: "#a9b8ff", size: 17 });
         },
         sub: (s) => H.card("混合紀錄", "", H.table(["紅＋綠", "紅＋藍", "綠＋藍", "紅＋綠＋藍"], [["rg", "rb", "gb", "rgb"].map((k) => (s.got[k] ? MIX[k][0] : "—"))])),
         tasks: (s) => [["紅、藍", "rb"], ["綠、藍", "gb"], ["紅、綠", "rg"], ["三色一起", "rgb"]].map(([n, k]) => [`打開${n}${k === "rgb" ? "，調出白光" : "兩種燈"}`, Boolean(s.got[k])]),

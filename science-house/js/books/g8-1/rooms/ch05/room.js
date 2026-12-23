@@ -30,7 +30,7 @@
       { x: 154, y: 26, w: 92, h: 72, title: "熱量", lines: ["H = M × S × ΔT", "水的比熱是 1"] },
       { x: 794, y: 26, w: 92, h: 72, title: "熱的傳播", lines: ["傳導 · 對流", "輻射"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#c75d4f" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#f2d8d5", border: "#c75d4f" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

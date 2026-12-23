@@ -22,7 +22,7 @@
         round: "抽氣玻璃罩", premise: (s) => `罩內空氣 ${s.air}%`,
         svg: (s) => {
           let g = D.path("M 130 250 L 130 130 Q 130 40 230 40 Q 330 40 330 130 L 330 250", "#cfe6f0", 5, { fill: "rgba(255,255,255,.05)" }) + D.rect(110, 250, 240, 16, "#7d95a3") + D.path("M 350 258 L 410 258 L 410 216", "#7d95a3", 8) + D.rect(386, 178, 48, 40, "#5d7684") + D.text(410, 204, "幫浦", { size: 14 });
-          g += Array.from({ length: Math.round(s.air * 0.6) }, (_, i) => D.circle(144 + ((i * 0.618) % 1) * 172, 78 + ((i * 0.383 + 0.2) % 1) * 164, 2.6, "#9fd0ff")).join("");
+          g += Array.from({ length: Math.round(s.air * 0.6) }, (_, i) => D.circle(144 + D.rnd(i, 0) * 172, 78 + D.rnd(i, 1) * 164, 2.6, "#9fd0ff")).join("");
           g += clock(230, 206, s.t, true) + D.text(440, 60, "聽到的音量") + loud(382, 130, s.air / 100);
           return g + D.text(230, 290, "藍點代表空氣粒子", { fill: "#9fd0ff", size: 14 });
         },
@@ -55,7 +55,7 @@
           return M.map(([n, v, c], i) => {
             const y = 70 + i * 82;
             const p = Math.min(1, (v * t) / LEN);
-            return D.text(30, y - 18, `${n}　約 ${v} m/s`, { a: "start", size: 16 }) + D.rect(30, y - 6, 440, 14, "rgba(255,255,255,.14)", { r: 7 }) + D.rect(30, y - 6, 440 * p, 14, c, { r: 7 }) + D.circle(30 + 440 * p, y + 1, 12, c, { s: "#fff" }) + (p >= 1 ? D.text(496, y + 7, `${(LEN / v).toFixed(1)} 秒`, { a: "end", size: 14, fill: "#fff" }) : "");
+            return D.text(30, y - 18, `${n}　約 ${v} m/s`, { a: "start", size: 16 }) + D.rect(30, y - 6, 440, 14, "rgba(255,255,255,.14)", { r: 7 }) + D.rect(30, y - 6, 440 * p, 14, c, { r: 7 }) + D.circle(30 + 440 * p, y + 1, 12, c, { s: "#fff" }) + (p >= 1 ? D.text(470, y - 18, `${(LEN / v).toFixed(1)} 秒`, { a: "end", size: 16, fill: "#ffd84a" }) : "");
           }).join("");
         },
         anim: (s) => s.race >= 0 && !s.done,

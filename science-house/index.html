@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>阿豪自然科學屋｜國中六冊互動探究園區（G7上～G9下）</title>
+  <title>探究實作屋｜阿豪自然（國中六冊 G7上～G9下）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -22,8 +22,8 @@
       </a>
       <div class="divider"></div>
       <div class="room-indicator">
-        <span class="room-pill" id="roomPill">阿豪自然科學園區</span>
-        <span class="room-title" id="roomTitle">國中六冊探索村（G7上～G9下）</span>
+        <span class="room-pill" id="roomPill">六棟園區</span>
+        <span class="room-title" id="roomTitle">探究實作屋（G7上～G9下）</span>
       </div>
     </div>
 
@@ -40,7 +40,7 @@
 
   <!-- 主要探索舞台：2.5D 俯視溫暖教室風 HTML5 Canvas -->
   <main class="stage-wrap">
-    <canvas id="houseCanvas" width="1040" height="640" aria-label="阿豪自然科學屋互動探索空間"></canvas>
+    <canvas id="houseCanvas" width="1040" height="640" aria-label="探究實作屋互動探索空間"></canvas>
 
     <!-- 角色靠近互動物件時的浮動按鈕（電腦/手機都好點） -->
     <div class="interact-toast hidden" id="interactToast">
@@ -81,8 +81,8 @@
     <div class="sheet-card">
       <div class="sheet-head">
         <div>
-          <div class="sheet-kicker">一冊一棟房子 · G7上～G9下 六冊探索村</div>
-          <h2>🗺️ 科學園區與房間導覽（快速傳送）</h2>
+          <div class="sheet-kicker">一冊一棟房子 · G7上～G9下</div>
+          <h2>🗺️ 園區與房間導覽（快速傳送）</h2>
         </div>
         <button class="icon-close" id="closeQuickNav" type="button" aria-label="關閉">✕</button>
       </div>
@@ -96,7 +96,7 @@
       <div class="sheet-head">
         <div>
           <div class="sheet-kicker">SCIENCE HOUSE GUIDE</div>
-          <h2>❓ 怎麼在科學屋裡做實驗？</h2>
+          <h2>❓ 怎麼在探究實作屋裡做實驗？</h2>
         </div>
         <button class="icon-close" id="closeHelp" type="button" aria-label="關閉">✕</button>
       </div>
@@ -112,7 +112,7 @@
           <div class="help-badge">2</div>
           <div>
             <strong>選擇 6 棟房子與章節房間</strong>
-            <p>最外層園區共有 <code>G7上～G9下</code> 6 棟科學屋，每棟內含 4～7 間章節實驗室！走到房子門口或章節門前按 <code>E</code>（或直接點擊）即可進出。</p>
+            <p>最外層園區共有 <code>G7上～G9下</code> 6 棟探究實作屋，每棟內含 4～7 間章節實驗室！走到房子門口或章節門前按 <code>E</code>（或直接點擊）即可進出。</p>
           </div>
         </div>
         <div class="help-item">
@@ -132,7 +132,7 @@
       </div>
       <div class="help-foot">
         <button class="btn-danger-ghost" id="btnResetProgress" type="button">重設本機通關紀錄</button>
-        <button class="btn-primary" id="btnStartExplore" type="button">開始探索科學屋</button>
+        <button class="btn-primary" id="btnStartExplore" type="button">進入探究實作屋</button>
       </div>
     </div>
   </div>
@@ -171,7 +171,7 @@
   <script src="js/core/engine.js"></script>
   <script src="js/core/labModal.js"></script>
 
-  <!-- 最外層 6 棟科學屋園區（G7上～G9下）與自動大廳配置器 -->
+  <!-- 最外層 6 棟探究實作屋園區（G7上～G9下）與自動大廳配置器 -->
   <script src="js/books/campus.config.js"></script>
 
   <!-- 第 1 冊（G7 上）：房子總藍圖與各章節模組（未來 G7下～G9下 照此模式往下加即可） -->

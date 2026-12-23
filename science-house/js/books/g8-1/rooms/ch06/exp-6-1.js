@@ -4,7 +4,7 @@
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
-  const TH = { A: ["亞里斯多德", "四元素：水、火、土、氣", "古希臘"], B: ["帕拉塞爾蘇斯", "三元素：硫、汞、鹽", "中世紀煉金術"], C: ["波以耳", "不能再分解的物質才是元素", "近代化學"] };
+  const TH = { A: ["亞里斯多德", "四元素：|水、火、土、氣", "古希臘"], B: ["帕拉塞爾蘇斯", "三元素：|硫、汞、鹽", "中世紀煉金術"], C: ["波以耳", "不能再分解的|物質才是元素", "近代化學"] };
   const cfg = {
     groups: [["e", "元素"], ["c", "化合物"], ["m", "混合物"]],
     items: [
@@ -27,10 +27,10 @@
         svg: (s) => D.line(30, 210, 490, 210, "#ffd84a", 4) + D.arrow(460, 210, 498, 210, "#ffd84a", 4) + [0, 1, 2].map((i) => {
           const k = s.order[i];
           const x = 16 + i * 164;
-          return D.rect(x, 50, 156, 130, k ? "#22485c" : "rgba(255,255,255,.06)", { r: 10, s: k ? "#ffd84a" : "#6f8c9b" }) + (k ? D.text(x + 78, 82, TH[k][0], { size: 18 }) + D.text(x + 78, 116, TH[k][1].slice(0, 9), { size: 14, fill: "#b7d3e3" }) + D.text(x + 78, 138, TH[k][1].slice(9), { size: 14, fill: "#b7d3e3" }) : D.text(x + 78, 124, `第 ${i + 1} 個`, { fill: "#6f8c9b", size: 18 })) + D.circle(x + 78, 210, 8, "#ffd84a") + (s.order.join("") === "ABC" ? D.text(x + 78, 244, TH[k][2], { fill: "#7ee3bd", size: 16 }) : "");
+          return D.rect(x, 50, 156, 130, k ? "#22485c" : "rgba(255,255,255,.06)", { r: 10, s: k ? "#ffd84a" : "#6f8c9b" }) + (k ? D.text(x + 78, 82, TH[k][0], { size: 18 }) + D.text(x + 78, 116, TH[k][1].split("|")[0], { size: 14, fill: "#b7d3e3" }) + D.text(x + 78, 138, TH[k][1].split("|")[1], { size: 14, fill: "#b7d3e3" }) : D.text(x + 78, 124, `第 ${i + 1} 個`, { fill: "#6f8c9b", size: 18 })) + D.circle(x + 78, 210, 8, "#ffd84a") + (s.order.join("") === "ABC" ? D.text(x + 78, 244, TH[k][2], { fill: "#7ee3bd", size: 16 }) : "");
         }).join(""),
         tasks: (s) => [["排出正確的先後順序", s.order.join("") === "ABC"]],
-        panel: (s) => ["C", "A", "B"].map((k) => H.btn(`${TH[k][0]}：${TH[k][1]}`, "ord", k, { disabled: s.order.includes(k) })).join("") + H.btn("重新排列", "clr", null, { disabled: !s.order.length }) + (s.order.length === 3 ? H.pill(s.order.join("") === "ABC" ? "正確！人們對元素的想法，會隨著新的證據一直修正。" : "順序不對。提示：古希臘最早，煉金術在中世紀，用實驗證據的化學最晚。", s.order.join("") === "ABC" ? "success" : "warn") : ""),
+        panel: (s) => ["C", "A", "B"].map((k) => H.btn(`${TH[k][0]}：${TH[k][1].replace("|", "")}`, "ord", k, { disabled: s.order.includes(k) })).join("") + H.btn("重新排列", "clr", null, { disabled: !s.order.length }) + (s.order.length === 3 ? H.pill(s.order.join("") === "ABC" ? "正確！人們對元素的想法，會隨著新的證據一直修正。" : "順序不對。提示：古希臘最早，煉金術在中世紀，用實驗證據的化學最晚。", s.order.join("") === "ABC" ? "success" : "warn") : ""),
       },
       {
         name: "分解化合物", kicker: "步驟 2 · 它們還能再分解嗎？", title: "把水通電、用陽光加熱氧化汞",

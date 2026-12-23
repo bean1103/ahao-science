@@ -104,6 +104,7 @@ summary{cursor:pointer;font-weight:700}
 const KEY="ahao-draw";const $=id=>document.getElementById(id);
 const DEF={cur:0,sound:true,norep:true,n:1,classes:[{name:"902",count:30,names:[]},{name:"907",count:30,names:[]},{name:"908",count:30,names:[]},{name:"豪幸運七",count:30,names:[]}].map(c=>({...c,off:[],used:[]}))};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||DEF}catch(e){S=DEF}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}   // ask Safari not to clear the draw memory
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const C=()=>S.classes[S.cur]||S.classes[0];
 const name=(c,i)=>(c.names[i-1]||"").trim();
@@ -116,13 +117,25 @@ function clack(d,v,f){if(!S.sound)return;try{ac=ac||new (window.AudioContext||wi
   const g=ac.createGain();g.gain.value=v;src.connect(q);q.connect(g);g.connect(ac.destination);src.start(ac.currentTime+d)}catch(e){}}
 const dtick=()=>{if(Math.random()<.3)return;clack(0,.35+Math.random()*.45,1400+Math.random()*2600)};
 const dland=()=>{clack(0,.95,900);clack(.11,.7,1700);clack(.21,.4,2600)};
+// Fair draw: the memory is a per-seat draw count that is never thrown away at the end of a round.
+// People with the fewest draws always go first (so nobody is skipped, even when n doesn't divide the class),
+// and whoever was just drawn goes to the back of their group (so a new round never opens with the same people).
+function fairPick(c,all,k){
+  if(!c.cnt){c.cnt={};(c.used||[]).forEach(x=>c.cnt[x]=1)}   // upgrade old saves
+  const ex=all.map(x=>c.cnt[x]).filter(v=>v>=0);const base=ex.length?Math.min(...ex):0;
+  all.forEach(x=>{if(!(c.cnt[x]>=0))c.cnt[x]=base});            // new / returning seats join at the lowest count
+  const lp=c.lastp||[];
+  const pick=all.map(x=>({x,s:c.cnt[x]+(lp.includes(x)?.5:0)+rnd(1000)/2500})).sort((a,b)=>a.s-b.s).slice(0,k).map(o=>o.x);
+  pick.forEach(x=>c.cnt[x]++);c.lastp=pick;
+  const m=Math.min(...all.map(x=>c.cnt[x]));if(m>0)all.forEach(x=>c.cnt[x]-=m);   // keep numbers small
+  return pick}
 function pool(c){const all=[...Array(+c.count||0)].map((_,i)=>i+1).filter(x=>!c.off.includes(x));const left=S.norep?all.filter(x=>!c.used.includes(x)):all;return {all,left}}
 function render(){
   const c=C();
   $("cls").innerHTML=S.classes.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===S.cur}">${x.name}</button>`).join("");
   $("seats").innerHTML=[...Array(+c.count||0)].map((_,k)=>{const i=k+1,nm=name(c,i);return `<button class="seat ${c.off.includes(i)?"off":""} ${S.norep&&c.used.includes(i)?"used":""}" data-s="${i}" aria-pressed="${c.off.includes(i)}">${i}${nm?`<small>${nm.replace(/</g,"&lt;")}</small>`:""}</button>`}).join("");
   $("n").textContent=S.n+" 位";$("norep").checked=S.norep;$("snd").textContent=S.sound?"🔔 音效":"🔕 靜音";
-  const p=pool(c);$("hint").textContent=S.norep?`還沒抽到 ${p.left.length} / ${p.all.length} 位`:`共 ${p.all.length} 位可抽`;
+  const p=pool(c);$("hint").textContent=S.norep?`還沒抽到 ${p.left.length} / ${p.all.length} 位（累計已抽 ${c.hist||0} 次，重新連線也會記得）`:`共 ${p.all.length} 位可抽`;
   if(!last.length)$("res").innerHTML=`<div class="card"><b>?</b><span>${c.name}</span></div>`;
   $("cname").value=c.name;$("ccount").value=c.count;$("cnames").value=(c.names||[]).join("\n");
   if(typeof renderGd==="function")renderGd();
@@ -132,14 +145,15 @@ function show(nums,final){const c=C();$("res").className="res"+(nums.length>2?" 
 function draw(){
   if(spinning)return;const c=C();let {left,all}=pool(c);
   if(!all.length){$("hint").textContent="這班沒有可以抽的座號";return}
-  if(S.norep&&left.length<S.n){c.used=[];left=all;save()}
-  const k=Math.min(S.n,left.length);const pick=[];const L=[...left];
-  for(let i=0;i<k;i++){pick.push(L.splice(Math.floor(Math.random()*L.length),1)[0])}
+  const k=Math.min(S.n,all.length);let pick;
+  if(S.norep){if(all.every(x=>c.used.includes(x)))c.used=[];pick=fairPick(c,all,k);c.used.push(...pick);c.hist=(c.hist||0)+k}
+  else{pick=[];const L=[...all];for(let i=0;i<k;i++)pick.push(L.splice(rnd(L.length),1)[0])}
+  save(); // recorded BEFORE the animation, so reloading / reconnecting mid-spin still counts
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
   spinning=true;$("m").src="../../assets/chars/think.webp";let t=0,steps=18;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;if(reduce)steps=1;
   (function step(){t++;if(t<steps){show(pick.map(()=>all[Math.floor(Math.random()*all.length)]),false);dtick();setTimeout(step,30+t*t*.6)}
-    else{show(pick,true);last=pick;dland();if(S.norep)c.used.push(...pick);save();spinning=false;$("m").src="../../assets/chars/cheer.webp";render()}})();
+    else{show(pick,true);last=pick;dland();save();spinning=false;$("m").src="../../assets/chars/cheer.webp";render()}})();
 }
 $("go").onclick=draw;
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();draw()}});

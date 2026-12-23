@@ -27,7 +27,7 @@
           const ly = y(330);
           g += D.line(330, 84, 330, 250, "#ffd84a", 1.5, 'stroke-dasharray="5 5"') + D.path(`M 306 ${ly - 5} Q 330 ${ly - 22} 354 ${ly - 5} Q 330 ${ly + 5} 306 ${ly - 5} Z`, "#2f7d3c", 2, { fill: "#6cc06f" });
           g += D.line(70, 40 + (s.tap ? 8 * Math.sin(t * 6) : 0), 70, 140 + (s.tap ? 8 * Math.sin(t * 6) : 0), "#f28c38", 8) + D.text(70, 28, "筆");
-          if (s.tap) g += D.arrow(150, 110, 260, 110, "#ffd84a", 4) + D.text(205, 98, "波前進的方向", { fill: "#ffd84a" }) + D.arrow(382, 158, 382, 132, "#7ee3bd", 3) + D.arrow(382, 158, 382, 176, "#7ee3bd", 3) + D.text(392, 160, "葉片上下動", { a: "start", fill: "#7ee3bd" });
+          if (s.tap) g += D.arrow(150, 110, 260, 110, "#ffd84a", 4) + D.text(205, 98, "波前進的方向", { fill: "#ffd84a" }) + D.arrow(382, 158, 382, 132, "#7ee3bd", 3) + D.arrow(382, 158, 382, 176, "#7ee3bd", 3) + D.text(392, 128, "葉片上下動", { a: "start", fill: "#7ee3bd" });
           return g;
         },
         anim: (s) => s.tap,

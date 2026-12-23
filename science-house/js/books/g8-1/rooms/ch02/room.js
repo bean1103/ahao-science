@@ -30,7 +30,7 @@
       { x: 154, y: 26, w: 92, h: 72, title: "物質變化", lines: ["有新物質", "就是化學變化"] },
       { x: 794, y: 26, w: 92, h: 72, title: "分離方法", lines: ["溶解 · 過濾", "結晶 · 色層分析"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#46968c" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#d3e6e3", border: "#46968c" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

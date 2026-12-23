@@ -30,7 +30,7 @@
       { x: 154, y: 26, w: 92, h: 72, title: "純物質", lines: ["元素：不能再分解", "化合物：可再分解"] },
       { x: 794, y: 26, w: 92, h: 72, title: "週期表", lines: ["直的一行叫「族」", "同族性質相似"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#7968a6" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#dfdbea", border: "#7968a6" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

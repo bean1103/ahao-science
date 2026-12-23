@@ -27,10 +27,10 @@
       { x: 898, y: 26, w: 90, h: 66 },
     ],
     posters: [
-      { x: 154, y: 26, w: 92, h: 72, title: "長度・質量・時間", lines: ["左物右碼", "先大後小"] },
+      { x: 154, y: 26, w: 92, h: 72, title: "基本測量", lines: ["左物右碼", "先大後小"] },
       { x: 794, y: 26, w: 92, h: 72, title: "密度", lines: ["D = M ÷ V", "單位 g/cm³"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#4a8fb8" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#d4e4ee", border: "#4a8fb8" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

@@ -46,9 +46,11 @@
           // 正面看紙屏
           const px = 440;
           const py = 120;
-          const m = (s.v / s.u) * 38;
+          const m = (s.v / s.u) * 22;
           g += D.rect(376, 40, 130, 160, "#0c1c26", { r: 8, s: "#eaf4f9" }) + D.text(441, 224, "紙屏上的像", { fill: "#ffd84a" });
+          g += '<clipPath id="g81-screen"><rect x="377" y="41" width="128" height="158" rx="8"/></clipPath><g clip-path="url(#g81-screen)">';
           LED.forEach(([, c, dx, dy]) => { g += D.circle(px - dx * m, py - dy * m, 5 + m * 0.12 + s.hole * 3, c, { extra: `opacity="${D.n1(0.55 + s.hole * 0.09)}" ${s.hole > 2 ? `style="filter:blur(${s.hole - 1}px)"` : ""}` }); });
+          g += "</g>";
           g += LED.map(([, c, dx, dy]) => D.circle(56 + dx * 14, 268 + dy * 12, 6, c)).join("") + D.text(82, 274, "← LED 正面排列：紅在上", { a: "start", size: 15 });
           return g;
         },

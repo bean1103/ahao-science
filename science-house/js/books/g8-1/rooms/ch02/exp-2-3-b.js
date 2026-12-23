@@ -4,8 +4,8 @@
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
-  const salt = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.rect(x + ((i * 0.618) % 1) * w, y + ((i * 0.37 + 0.2) % 1) * h, 6, 6, "#fff", { r: 1, s: "#9fb4c0", sw: 0.8 })).join("");
-  const sand = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.circle(x + ((i * 0.713) % 1) * w, y + ((i * 0.53 + 0.1) % 1) * h, 4, "#b5854a", { s: "#6b4a22", sw: 0.8 })).join("");
+  const salt = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.rect(x + D.rnd(i, 0) * w, y + D.rnd(i, 1) * h, 6, 6, "#fff", { r: 1, s: "#9fb4c0", sw: 0.8 })).join("");
+  const sand = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.circle(x + D.rnd(i, 2) * w, y + D.rnd(i, 3) * h, 4, "#b5854a", { s: "#6b4a22", sw: 0.8 })).join("");
 
   define({
     id: "g8-1-exp-2-3-b",
@@ -21,7 +21,7 @@
           const lv = s.water ? 0.62 : 0.0;
           let g = D.beaker(170, 60, 180, 200, lv, `rgba(150,205,230,${s.stir >= 3 ? 0.45 : 0.6})`);
           g += sand(184, 226, 146, 24, 28);
-          g += s.stir >= 3 ? salt(190, 150, 140, 70, 0) + D.text(260, 180, "食鹽溶在水裡，看不見", { size: 16, fill: "#eaf4f9" }) : salt(184, 210, 146, 36, 26 - s.stir * 8);
+          g += s.stir >= 3 ? salt(190, 150, 140, 70, 0) + D.text(260, 284, "食鹽溶在水裡，看不見", { size: 16, fill: "#ffd84a" }) : salt(184, 210, 146, 36, 26 - s.stir * 8);
           if (s.water) { const dx = [0, 26, -26, 0][Math.min(3, s.stir)]; g += D.line(300 + dx, 20, 246 + dx, 244, "#dff3ff", 7); }
           return g + D.text(440, 210, "□ 食鹽", { fill: "#fff" }) + D.text(440, 236, "● 細砂", { fill: "#d9a565" });
         },
@@ -36,12 +36,12 @@
           let g = D.line(60, 280, 460, 280, "#9fb4c0", 4) + D.line(400, 280, 400, 60, "#9fb4c0", 6) + D.line(400, 110, 318, 110, "#9fb4c0", 5);
           g += D.path("M 190 96 L 330 96 L 272 176 L 272 226 L 262 232 L 262 176 L 250 176 Z", "#cfe6f0", 3, { fill: "rgba(255,255,255,.08)" });
           if (s.fold) g += D.path("M 200 100 L 320 100 L 261 172 Z", "#e8e2cf", 2, { fill: "rgba(255,252,240,.9)" });
-          if (k > 0 && !s.bad) g += sand(240, 126, 38, 24, Math.round(22 * k)) + (s.pouring ? D.path("M 212 108 L 308 108 L 268 158 L 254 158 Z", "none", 0, { fill: "rgba(120,195,230,.55)" }) + D.circle(264, 234 + ((s.t * 60) % 26), 3, "#9fe0ff") : "");
-          g += D.beaker(196, 210, 130, 68, k * 0.62, "rgba(150,205,230,.6)");
+          if (k > 0 && !s.bad) g += sand(240, 126, 38, 24, Math.round(22 * k)) + (s.pouring ? D.path("M 212 108 L 308 108 L 268 158 L 254 158 Z", "none", 0, { fill: "rgba(120,195,230,.55)" }) + D.circle(265, 232 + ((s.t * 60) % 30), 3, "#9fe0ff") : "");
+          g += D.beaker(258, 210, 122, 68, k * 0.62, "rgba(150,205,230,.6)");
           if (s.rod === "yes") g += D.line(150, 20, 232, 128, "#dff3ff", 6);
           g += `<g transform="rotate(${s.pouring ? 62 : 20} 110 80)">${D.beaker(70, 40, 76, 82, 0.6 * (1 - k) + 0.05, "rgba(150,205,230,.7)")}</g>`;
           if (s.bad) g += D.text(260, 34, "水直接倒，濺出來或沖破濾紙了！", { fill: "#ff9a8a", size: 17 });
-          if (k >= 1) g += D.text(436, 150, "濾紙上：砂子", { fill: "#d9a565", size: 15 }) + D.text(104, 250, "濾液：食鹽水", { fill: "#9fe0ff", size: 15 });
+          if (k >= 1) g += D.text(410, 140, "濾紙上：砂子", { a: "start", fill: "#d9a565", size: 15 }) + D.text(190, 254, "濾液：食鹽水", { fill: "#9fe0ff", size: 15 });
           return g;
         },
         anim: (s) => s.pouring,

@@ -30,7 +30,7 @@
       { x: 154, y: 26, w: 92, h: 72, title: "光的路徑", lines: ["直線前進", "反射與折射"] },
       { x: 794, y: 26, w: 92, h: 72, title: "光的三原色", lines: ["紅 · 綠 · 藍", "合起來是白光"] },
     ],
-    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#ffffff", border: "#c98b3e" },
+    rug: { x: 520, y: 318, rx: 145, ry: 44, color: "#f2e3d1", border: "#c98b3e" },
     furniture: [
       { type: "plant", x: 38, y: 128, w: 34, h: 34 },
       { type: "plant", x: 968, y: 128, w: 34, h: 34 },

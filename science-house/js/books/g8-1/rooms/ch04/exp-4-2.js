@@ -37,7 +37,7 @@
             if (cc) { const t = 1.75; g += D.arrow(hx, 140 + dy, hx + (fx - hx) * t, 140 + dy - dy * t, "#ff8a5c", 3); } else if (dy) { const m = dy / (fx - hx); g += D.arrow(hx, 140 + dy, hx - 170, 140 + dy + m * 170 * 0.9, "#ff8a5c", 3) + D.line(hx, 140 + dy, fx, 140, "#ff8a5c", 2, 'stroke-dasharray="5 5"'); } else g += D.arrow(hx, 134, hx - 150, 134, "#ff8a5c", 3);
           });
           if (s.light) g += D.circle(fx, 140, 6, "#fff") + D.text(fx, cc ? 176 : 172, cc ? "焦點" : "虛焦點", { size: 16 });
-          return g + D.text(100, 274, "黃：入射光", { fill: "#ffd84a", size: 16 }) + D.text(240, 274, "橘：反射光", { fill: "#ff8a5c", size: 16 });
+          return g + D.text(100, 274, "黃：入射光", { fill: "#ffd84a", size: 16 }) + D.text(100, 296, "橘：反射光", { fill: "#ff8a5c", size: 16 });
         },
         tasks: (s) => [["看凹面鏡的反射光", Boolean(s.l.cc)], ["看凸面鏡的反射光", Boolean(s.l.cv)]],
         panel: (s) => H.pick(s, "mir", [["cc", "凹面鏡"], ["cv", "凸面鏡"]]) + H.btn("🔦 打開三道平行光", "light", null, { kind: "orange", disabled: s.light }) + (s.light ? H.pill(s.mir === "cc" ? "凹面鏡讓平行光會聚在焦點，太陽爐就是這樣加熱的。反過來，把燈放在焦點，就會射出平行光，像手電筒。" : "凸面鏡讓平行光發散，把反射光往鏡後延長，會交在一點。", "success") : ""),

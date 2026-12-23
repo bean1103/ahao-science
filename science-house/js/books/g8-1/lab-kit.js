@@ -129,6 +129,11 @@
   const n1 = (v) => Math.round(v * 10) / 10;
   const D = {
     n1,
+    /** 固定的亂數 0~1：同一個 i、k 每次都一樣，粒子不會亂跳 */
+    rnd(i, k) {
+      const v = Math.sin((i + 1) * 12.9898 + (k + 1) * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    },
     text(x, y, str, o) {
       const p = Object.assign({ size: 15, fill: "#eaf4f9", a: "middle", w: 800 }, o);
       return `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${p.a}" fill="${p.fill}" font-size="${p.size}" font-weight="${p.w}">${str}</text>`;

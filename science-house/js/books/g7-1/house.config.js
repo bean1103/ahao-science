@@ -1,6 +1,6 @@
 /**
- * house.config.js｜七年級自然科學第一冊（g7-1）科學屋總藍圖
- * ★ 使用 SH.layoutLobbyDoors 配置 6 扇章節門（上排 4 扇＋下排左右 2 扇）與中央「走出科學園區」大門
+ * house.config.js｜七年級自然科學第一冊（g7-1）探究實作屋總藍圖
+ * ★ 使用 SH.layoutLobbyDoors 配置 6 扇章節門（上排 4 扇＋下排左右 2 扇）與中央「走出園區」大門
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -9,7 +9,7 @@
 
   book.id = "g7-1";
   book.shortTitle = "G7 上";
-  book.name = "G7 上自然科學屋";
+  book.name = "G7 上探究實作屋";
 
   // 大廳 6 扇章節門註冊表
   book.chapterDoors = [
@@ -84,9 +84,9 @@
   // 中央探索大廳房間定義
   book.rooms.lobby = {
     id: "lobby",
-    pill: "G7 上科學屋",
+    pill: "G7 上探究實作屋",
     title: "G7 上｜生物（一）大廳（6 間房）",
-    desc: "從大廳走向 Ch1～Ch6 門牌進入專屬實驗室，或由下方大門走出六棟科學園區。",
+    desc: "從大廳走向 Ch1～Ch6 門牌進入專屬實驗室，或由下方大門走回園區。",
     floorColor: "#e8d8bd",
     floorLineColor: "#d8c4a2",
     wallColor: "#f5ebd8",
@@ -97,7 +97,7 @@
       y: 22,
       w: 470,
       h: 72,
-      title: "G7 上自然科學屋｜生物（一）6 間實驗室",
+      title: "G7 上探究實作屋｜生物（一）6 間實驗室",
       subtitle: "Ch1～Ch6 共 17 座互動實驗台全數開放！點亮全部星星吧！",
     },
 
@@ -141,7 +141,7 @@
         x: 520,
         y: 298,
         dialog:
-          "歡迎來到「G7 上自然科學屋」！Ch1～Ch6 共 6 間章節實驗室、17 座互動實驗台都已全面開放啦！想逛其他年級（G7下～G9下）的話，隨時從下方正中央的「走出科學園區」大門出去喔！",
+          "歡迎來到「G7 上探究實作屋」！Ch1～Ch6 共 6 間章節實驗室、17 座互動實驗台都已全面開放啦！想逛其他年級（G7下～G9下）的話，隨時從下方正中央的「走出園區」大門出去喔！",
       },
     ],
 
