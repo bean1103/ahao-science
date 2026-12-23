@@ -775,183 +775,86 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 </script>
 
 <script src="play/float.js"></script>
-<!-- 阿豪虛擬角色：12 個姿勢，每個姿勢有自己的小動作＋小特效；點一下跳起來換下一個姿勢和台詞 -->
-<div id="ahao-mascot" data-pose="02">
+<!-- 阿豪虛擬角色（圓框影片版）：平常循環「揮手」，點一下播「用平板」並說一句話，播完回到揮手 -->
+<div id="ahao-mascot">
   <div id="ahao-bubble" role="status"></div>
   <button id="ahao-close" type="button" aria-label="關閉阿豪">×</button>
-  <div id="ahao-fig"><div id="ahao-body">
-    <img id="ahao-img" alt="阿豪虛擬角色，點我換姿勢" tabindex="0" role="button">
-    <div id="ahao-fx" aria-hidden="true"></div>
-  </div></div>
+  <div id="ahao-orb" role="button" tabindex="0" aria-label="阿豪老師，點我聽他說話">
+    <video id="ahao-wave" src="assets/ahao/wave.mp4" poster="assets/ahao/wave.webp" muted loop playsinline autoplay preload="auto"></video>
+    <video id="ahao-tablet" muted playsinline preload="auto"></video>
+  </div>
 </div>
 <style>
-#ahao-mascot{display:none;position:fixed;right:18px;bottom:14px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
-#ahao-fig{position:relative;font-size:16px}
-#ahao-body{position:relative;transform-origin:50% 92%;animation:ahao-idle 2.6s ease-in-out infinite}
-#ahao-img{width:170px;max-width:42vw;display:block;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-#ahao-fx{position:absolute;inset:0;pointer-events:none}
-
-/* 點一下：跳起來（落地壓扁再彈一下） */
-#ahao-fig.ahao-jump{animation:ahao-jump .7s ease}
-@keyframes ahao-jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-60px) scale(.95,1.05)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-18px)}100%{transform:translateY(0)}}
-#ahao-bubble.ahao-pop{animation:ahao-pop .3s ease}
-@keyframes ahao-pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
-
-/* ===== 每個姿勢自己的小動作（身體） ===== */
-@keyframes ahao-idle{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
-/* 01 實驗衣指揮棒：往指揮棒那邊點一下、點一下 */
-[data-pose="01"] #ahao-body{animation:ahao-point 2.4s ease-in-out infinite}
-@keyframes ahao-point{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-6px) rotate(3deg)}30%{transform:translateY(-4px) rotate(1deg)}40%{transform:translateY(-6px) rotate(3deg)}60%{transform:translateY(-8px) rotate(-1deg)}}
-/* 02 黑西裝攤手：歡迎的左右搖＋微微放大 */
-[data-pose="02"] #ahao-body{animation:ahao-welcome 2.8s ease-in-out infinite}
-@keyframes ahao-welcome{0%,100%{transform:translateY(0) rotate(-2deg) scale(1)}50%{transform:translateY(-10px) rotate(2deg) scale(1.03)}}
-/* 03 思考：歪頭想一想，停一下再換邊 */
-[data-pose="03"] #ahao-body{animation:ahao-think 4.2s ease-in-out infinite}
-@keyframes ahao-think{0%,100%{transform:translateY(0) rotate(0)}25%,45%{transform:translateY(-5px) rotate(-4deg)}70%,85%{transform:translateY(-3px) rotate(2.5deg)}}
-/* 04 看書：慢慢點頭 */
-[data-pose="04"] #ahao-body{animation:ahao-nod 3s ease-in-out infinite}
-@keyframes ahao-nod{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-4px) rotate(2.5deg)}55%{transform:translateY(-2px) rotate(-.5deg)}75%{transform:translateY(-4px) rotate(2deg)}}
-/* 05 放大鏡：左右移動找線索 */
-[data-pose="05"] #ahao-body{animation:ahao-search 3.6s ease-in-out infinite}
-@keyframes ahao-search{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-8px,-4px) rotate(-2deg)}50%{transform:translate(0,-6px) rotate(0)}75%{transform:translate(8px,-4px) rotate(2deg)}}
-/* 06 錐形瓶：開心地輕輕彈 */
-[data-pose="06"] #ahao-body{animation:ahao-happy 1.6s ease-in-out infinite}
-@keyframes ahao-happy{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-10px) scale(.98,1.02)}70%{transform:translateY(0) scale(1.02,.98)}}
-/* 07 防護衣：比讚，連按兩下 */
-[data-pose="07"] #ahao-body{animation:ahao-thumb 2.2s ease-in-out infinite}
-@keyframes ahao-thumb{0%,50%,100%{transform:translateY(0) scale(1)}10%{transform:translateY(-8px) scale(1.04)}20%{transform:translateY(0) scale(1)}30%{transform:translateY(-8px) scale(1.04)}40%{transform:translateY(0)}}
-/* 08 分子模型：搖一搖，像分子在振動 */
-[data-pose="08"] #ahao-body{animation:ahao-wobble 2s ease-in-out infinite}
-@keyframes ahao-wobble{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-5px) rotate(-2.5deg)}40%{transform:translateY(-8px) rotate(2.5deg)}60%{transform:translateY(-5px) rotate(-1.5deg)}80%{transform:translateY(-2px) rotate(1deg)}}
-/* 09 平板：打字的小抖動＋呼吸 */
-[data-pose="09"] #ahao-body{animation:ahao-type .5s steps(2) infinite,ahao-breathe 3s ease-in-out infinite}
-@keyframes ahao-type{0%{translate:0 0}50%{translate:0 -1.5px}}
-@keyframes ahao-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
-/* 10 游標卡尺：左右滑一下，量一量 */
-[data-pose="10"] #ahao-body{animation:ahao-measure 3s ease-in-out infinite}
-@keyframes ahao-measure{0%,100%{transform:translate(0,0)}30%,45%{transform:translate(-6px,-3px)}70%,85%{transform:translate(4px,-5px)}}
-/* 11 相機：穩穩拿著，按快門時往後一縮 */
-[data-pose="11"] #ahao-body{animation:ahao-shoot 2.6s ease-in-out infinite}
-@keyframes ahao-shoot{0%,100%{transform:translateY(0) scale(1)}55%{transform:translateY(-4px) scale(1)}60%{transform:translateY(-1px) scale(.97)}68%{transform:translateY(-4px) scale(1.01)}}
-/* 12 歡呼：一直跳 */
-[data-pose="12"] #ahao-body{animation:ahao-cheer .9s cubic-bezier(.3,.6,.4,1) infinite}
-@keyframes ahao-cheer{0%,100%{transform:translateY(0) scale(1.04,.96)}15%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-18px) scale(.98,1.03)}85%{transform:translateY(0) scale(1,1)}}
-
-/* ===== 小特效（位置用圖片的百分比，跟著身體一起動） ===== */
-.ahao-fx{position:absolute;width:0;height:0}
-.ahao-fx b{position:absolute;left:-.5em;top:-.5em;width:1em;height:1em;line-height:1em;text-align:center;font-weight:700;font-style:normal;animation-delay:inherit}
-/* 星星閃 */
-.ahao-fx.spark b{color:#ffe46b;text-shadow:0 0 .4em #fff7b0;animation:ahao-twinkle 1.8s ease-in-out infinite;animation-delay:inherit}
-@keyframes ahao-twinkle{0%,100%{transform:scale(.2) rotate(0);opacity:0}40%{transform:scale(1.1) rotate(60deg);opacity:1}70%{transform:scale(.7) rotate(90deg);opacity:.8}}
-/* 燈泡發光 */
-.ahao-fx.glow b{width:3.2em;height:3.2em;left:-1.6em;top:-1.6em;border-radius:50%;background:radial-gradient(circle,rgba(255,236,120,.95) 0,rgba(255,220,80,.45) 35%,transparent 70%);animation:ahao-glow 1.4s ease-in-out infinite}
-@keyframes ahao-glow{0%,100%{transform:scale(.6);opacity:.25}50%{transform:scale(1.1);opacity:1}}
-/* 問號往上飄 */
-.ahao-fx.q b{color:#fff;font-size:1.3em;text-shadow:0 0 .2em #333,0 0 .1em #333;animation:ahao-float 2.8s ease-out infinite;animation-delay:inherit}
-@keyframes ahao-float{0%{transform:translateY(.6em) scale(.6);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(-1.6em) scale(1.1);opacity:0}}
-/* 放大鏡反光 */
-.ahao-fx.glint b{width:2.4em;height:2.4em;left:-1.2em;top:-1.2em;border-radius:50%;overflow:hidden;animation:none}
-.ahao-fx.glint b::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,1) 50%,transparent 62%);animation:ahao-glint 2.6s ease-in-out infinite}
-@keyframes ahao-glint{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
-/* 錐形瓶冒泡 */
-.ahao-fx.bub b{width:.55em;height:.55em;left:-.27em;top:-.27em;border-radius:50%;border:.12em solid #9fe3ff;background:rgba(200,240,255,.5);animation:ahao-bubble 2.2s ease-in infinite;animation-delay:inherit}
-@keyframes ahao-bubble{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}60%{transform:translate(.35em,-1.6em) scale(1)}100%{transform:translate(-.2em,-3.2em) scale(1.2);opacity:0}}
-/* 打勾跳出來 */
-.ahao-fx.check b{width:1.4em;height:1.4em;left:-.7em;top:-.7em;line-height:1.4em;border-radius:50%;background:#3fbf6f;color:#fff;font-size:.9em;box-shadow:0 0 0 .12em #fff;animation:ahao-check 2.2s ease-out infinite}
-@keyframes ahao-check{0%,8%{transform:scale(0) translateY(0);opacity:0}20%{transform:scale(1.2) translateY(-.6em);opacity:1}35%,70%{transform:scale(1) translateY(-.9em);opacity:1}90%,100%{transform:scale(.8) translateY(-1.4em);opacity:0}}
-/* 電子繞著分子轉 */
-.ahao-fx.orbit b{width:3.4em;height:1.6em;left:-1.7em;top:-.8em;border-radius:50%;border:.08em dashed rgba(255,255,255,.55);animation:ahao-spin 2.4s linear infinite}
-.ahao-fx.orbit b::after{content:"";position:absolute;width:.45em;height:.45em;border-radius:50%;background:#ffd84a;box-shadow:0 0 .4em #ffd84a;left:-.22em;top:50%;margin-top:-.22em}
-.ahao-fx.orbit.r b{transform:rotate(60deg);animation:ahao-spin2 3s linear infinite}
-@keyframes ahao-spin{from{transform:rotate(-30deg)}to{transform:rotate(330deg)}}
-@keyframes ahao-spin2{from{transform:rotate(60deg)}to{transform:rotate(-300deg)}}
-/* 平板打字中… */
-.ahao-fx.dots b{width:2.6em;height:1.2em;left:-1.3em;top:-.6em;border-radius:.6em;background:#fff;border:.1em solid #333;display:flex;align-items:center;justify-content:center;gap:.22em;animation:none}
-.ahao-fx.dots i{width:.32em;height:.32em;border-radius:50%;background:#555;animation:ahao-dot 1.2s ease-in-out infinite}
-.ahao-fx.dots i:nth-child(2){animation-delay:.2s}.ahao-fx.dots i:nth-child(3){animation-delay:.4s}
-@keyframes ahao-dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-.25em);opacity:1}}
-/* 卡尺讀數 */
-.ahao-fx.meas b{width:auto;left:auto;right:-1.6em;white-space:nowrap;padding:.1em .35em;border-radius:.3em;background:#1e2a4a;color:#7fffd4;font:700 .8em/1.3 ui-monospace,Menlo,monospace;box-shadow:0 0 0 .1em #fff;animation:ahao-read 3s ease-in-out infinite}
-@keyframes ahao-read{0%,25%{opacity:0;transform:translateY(.4em)}35%,80%{opacity:1;transform:translateY(0)}95%,100%{opacity:0;transform:translateY(-.3em)}}
-/* 相機閃光 */
-.ahao-fx.flash b{width:4em;height:4em;left:-2em;top:-2em;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 18%,rgba(255,255,230,.3) 40%,transparent 68%);animation:ahao-flash 2.6s ease-out infinite}
-@keyframes ahao-flash{0%,57%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}75%,100%{transform:scale(1.4);opacity:0}}
-/* 歡呼彩帶 */
-.ahao-fx.conf b{width:.4em;height:.7em;left:-.2em;top:-.35em;border-radius:.1em;animation:ahao-confetti 1.8s ease-in infinite;animation-delay:inherit}
-@keyframes ahao-confetti{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx,0),3.6em) rotate(540deg);opacity:0}}
-
-#ahao-bubble{pointer-events:none;position:absolute;z-index:1;right:175px;transform-origin:100% 100%;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-#ahao-close{position:absolute;z-index:2;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
-@media(max-width:560px){#ahao-img{width:110px}#ahao-fig{font-size:11px}#ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}}
-@media(prefers-reduced-motion:reduce){#ahao-mascot *,#ahao-mascot *::after{animation:none!important}#ahao-fx{display:none}}
+#ahao-mascot{display:none;position:fixed;right:18px;bottom:18px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+#ahao-orb{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;cursor:pointer;background:#fff;
+  box-shadow:0 0 0 4px #fff,0 0 0 7px #ffd84a,0 10px 24px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;
+  animation:ahao-float 3.2s ease-in-out infinite;transition:transform .15s}
+#ahao-orb:hover{transform:scale(1.04)}
+#ahao-orb:focus-visible{outline:3px solid #38d3c4;outline-offset:8px}
+#ahao-orb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+#ahao-tablet{opacity:0}
+#ahao-mascot.ahao-busy #ahao-tablet{opacity:1}
+@keyframes ahao-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+/* 點一下：圓框彈一下 */
+#ahao-orb.ahao-tap{animation:ahao-tap .45s ease,ahao-float 3.2s ease-in-out infinite}
+@keyframes ahao-tap{0%{scale:1}35%{scale:.9}70%{scale:1.06}100%{scale:1}}
+#ahao-bubble{pointer-events:none;position:absolute;z-index:1;right:170px;bottom:96px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.25);transform-origin:100% 100%;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s}
+#ahao-mascot.ahao-talk #ahao-bubble{opacity:1;transform:none}
+#ahao-close{position:absolute;z-index:2;right:-4px;top:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
+@media(max-width:560px){#ahao-orb{width:104px;height:104px}#ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}}
+@media(prefers-reduced-motion:reduce){#ahao-orb,#ahao-orb.ahao-tap{animation:none}}
 /* 網站整合：只在首頁出現；按 × 後這次瀏覽都不再出現；手機/電腦切換鈕也套用尺寸 */
 body.ahao-home #ahao-mascot{display:block}
 #ahao-mascot.ahao-closed{display:none!important}
-body.ahao-home .app{padding-bottom:170px}
-:root[data-layout="m"] #ahao-img{width:110px}
-:root[data-layout="m"] #ahao-fig{font-size:11px}
-:root[data-layout="m"] #ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}
+body.ahao-home .app{padding-bottom:150px}
+:root[data-layout="m"] #ahao-orb{width:104px;height:104px}
+:root[data-layout="m"] #ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}
 </style>
 <script>
 (function(){
-  // 要改台詞就改這裡的 line；src 是 poses/ 裡的檔名
-  const poses = [{"src": "poses/01-labcoat-pointer.png", "line": "今天我們來做實驗！"}, {"src": "poses/02-blazer.png", "line": "嗨，我是阿豪！自然學好不難。"}, {"src": "poses/03-thinking.png", "line": "想一想：為什麼會這樣？"}, {"src": "poses/04-reading.png", "line": "課本認真讀三次，真的有用。"}, {"src": "poses/05-magnifier.png", "line": "仔細看，線索就在這裡。"}, {"src": "poses/06-flask.png", "line": "做實驗之前，先想好變因。"}, {"src": "poses/07-ppe.png", "line": "安全第一，護目鏡戴好！"}, {"src": "poses/08-molecule.png", "line": "分子在動，溫度就在變。"}, {"src": "poses/09-tablet.png", "line": "今天想學哪一章？"}, {"src": "poses/10-caliper.png", "line": "量一量，數據會說話。"}, {"src": "poses/11-camera.png", "line": "把觀察記錄下來！"}, {"src": "poses/12-cheering.png", "line": "你做得到，加油！"}];
-  // 每個姿勢的小特效：[種類, 左右位置%, 上下位置%, 延遲秒數]
-  const C = ["#ff6b6b","#ffd84a","#4dd4ff","#7cff8a","#ff8ad8"];
-  const FX = {
-    "01": [["spark",91,14],["spark",84,24,.9]],
-    "02": [["spark",10,68],["spark",88,54,.9]],
-    "03": [["glow",75,10],["q",20,8],["q",30,4,1.4]],
-    "04": [["spark",70,32],["spark",92,46,.9]],
-    "05": [["glint",77,44],["spark",90,34,1.2]],
-    "06": [["bub",80,24,0],["bub",78,24,.55],["bub",82,24,1.1],["bub",79,24,1.65]],
-    "07": [["check",70,50],["spark",13,48,.6]],
-    "08": [["orbit",72,56],["orbit r",72,56]],
-    "09": [["dots",26,62]],
-    "10": [["meas",44,52]],
-    "11": [["flash",42,42]],
-    "12": [10,22,34,46,58,70,82,90,16,64].map((x,k) => ["conf",x,4,k*.17,C[k%5],(k%2?1:-1)*(0.4+k%3*.4)+"em"])
-  };
-  const SYM = {spark:"✦", q:"?", check:"✓"};
-  let i = 1; // 開場用 02 黑西裝阿豪
+  // 點一下會輪流播下面的短片，並說那段的下一句台詞。
+  // 要加新影片：把 xxx.mp4 和 xxx.webp（第一格畫面）放進 assets/ahao/，再在這裡加一行 {clip:"xxx", lines:[...]}。
+  const acts = [
+    {clip: "tablet", lines: ["今天想學哪一章？","課本認真讀三次，真的有用。","想一想：為什麼會這樣？","把觀察記錄下來！","量一量，數據會說話。","你做得到，加油！"]}
+  ];
+  const hello = "嗨，我是阿豪！自然學好不難。";   // 開場打招呼（揮手時說）
   const box = document.getElementById('ahao-mascot');
-  const fig = document.getElementById('ahao-fig');
-  const img = document.getElementById('ahao-img');
-  const fx = document.getElementById('ahao-fx');
+  const orb = document.getElementById('ahao-orb');
+  const wave = document.getElementById('ahao-wave');
+  const tablet = document.getElementById('ahao-tablet');
   const bubble = document.getElementById('ahao-bubble');
-  function show(n){
-    const id = poses[n].src.match(/poses\/(\d+)/)[1];
-    img.src = poses[n].src; bubble.textContent = poses[n].line;
-    box.dataset.pose = id;
-    fx.replaceChildren(...(FX[id] || []).map(([t,x,y,d,color,dx]) => {
-      const e = document.createElement('i'), b = document.createElement('b');
-      e.className = 'ahao-fx ' + t; e.style.left = x + '%'; e.style.top = y + '%';
-      if(d) e.style.animationDelay = d + 's';
-      if(color){ b.style.background = color; b.style.setProperty('--dx', dx); }
-      if(t === 'dots') b.append(...[0,1,2].map(() => document.createElement('i')));
-      else if(t === 'meas') b.textContent = '12.50 mm';
-      else b.textContent = SYM[t] || '';
-      e.append(b); return e;
-    }));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let k = 0, back;
+  const said = acts.map(() => 0);
+  const play = v => { if(!still.matches){ const p = v.play(); if(p) p.catch(() => {}); } };
+  function rest(){ box.classList.remove('ahao-busy','ahao-talk'); tablet.pause(); play(wave); }
+  function talk(){
+    const n = k++ % acts.length, a = acts[n];
+    bubble.textContent = a.lines[said[n]++ % a.lines.length];
+    box.classList.add('ahao-talk','ahao-busy');
+    const src = 'assets/ahao/' + a.clip + '.mp4';
+    if(!tablet.src.endsWith(src)){ tablet.poster = 'assets/ahao/' + a.clip + '.webp'; tablet.src = src; }
+    tablet.currentTime = 0; play(tablet);
+    orb.classList.remove('ahao-tap'); void orb.offsetWidth; orb.classList.add('ahao-tap');
+    clearTimeout(back); back = setTimeout(rest, 6000);   // 6 秒後回到揮手
   }
-  function next(){
-    i = (i + 1) % poses.length; show(i);
-    // 重新觸發跳起＋對話框彈出動畫
-    fig.classList.remove('ahao-jump'); bubble.classList.remove('ahao-pop');
-    void fig.offsetWidth;
-    fig.classList.add('ahao-jump'); bubble.classList.add('ahao-pop');
-  }
-  fig.addEventListener('animationend', e => { if(e.animationName === 'ahao-jump') fig.classList.remove('ahao-jump'); });
-  show(i);
-  // 預先載入下一張，點了馬上換
-  img.addEventListener('load', () => { new Image().src = poses[(i + 1) % poses.length].src; });
-  // 只在首頁（有封面圖那頁）顯示
+  // 先載好第一段，點了馬上播
+  tablet.poster = 'assets/ahao/' + acts[0].clip + '.webp'; tablet.src = 'assets/ahao/' + acts[0].clip + '.mp4';
+  tablet.addEventListener('ended', rest);
+  orb.addEventListener('click', talk);
+  orb.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); talk(); } });
+  document.getElementById('ahao-close').addEventListener('click', () => { box.classList.add('ahao-closed'); wave.pause(); tablet.pause(); });
+  if(still.matches) wave.pause();
+  // 只在首頁（有封面圖那頁）顯示；不在首頁時暫停影片省電
   const view = document.getElementById('view');
-  const sync = () => document.body.classList.toggle('ahao-home', !!view.querySelector('.cover'));
+  const sync = () => {
+    const home = !!view.querySelector('.cover');
+    document.body.classList.toggle('ahao-home', home);
+    if(home && !box.classList.contains('ahao-closed')) play(wave); else { wave.pause(); tablet.pause(); }
+  };
   new MutationObserver(sync).observe(view, {childList: true}); sync();
-  img.addEventListener('click', next);
-  img.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); next(); } });
-  document.getElementById('ahao-close').addEventListener('click', () => box.classList.add('ahao-closed'));
+  // 開場先打招呼
+  setTimeout(() => { if(document.body.classList.contains('ahao-home')){ bubble.textContent = hello; box.classList.add('ahao-talk'); back = setTimeout(rest, 4000); } }, 1200);
 })();
 </script>
 
