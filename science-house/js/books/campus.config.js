@@ -145,12 +145,12 @@
       rugColor: "#dce9f2",
       rugBorder: "#5d96ba",
       chapters: [
-        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 測量與密度", label: "Ch1 基本測量與物質世界", color: "#4a8fb8", desc: "天平操作、排水法測體積與物質密度探究" },
-        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 溶液與分離", label: "Ch2 物質的組成與性質", color: "#46968c", desc: "過濾與結晶、重量百分濃度與溶解度實驗" },
-        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 波動與聲音", label: "Ch3 波動與聲音", color: "#687cb8", desc: "彈簧波、音叉共鳴與聲音三要素測定" },
-        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 光與顏色", label: "Ch4 光與顏色", color: "#c98b3e", desc: "針孔成像、平面鏡反射、透鏡成像與色散" },
-        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 溫度與熱", label: "Ch5 溫度與熱", color: "#c75d4f", desc: "比熱測定、熱傳播方式與溫度計校正" },
-        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 物質基本結構", label: "Ch6 物質的基本結構", color: "#7968a6", desc: "金屬與非金屬性質、元素週期表與原子模型" },
+        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 基本測量", label: "Ch1 基本測量", color: "#4a8fb8", desc: "1-1 天平與時間、1-2 測量與估計、1-3 體積、密度與吐司實驗" },
+        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 物質的世界", label: "Ch2 物質的世界", color: "#46968c", desc: "2-1 物質變化與氧氣製備、2-2 濃度與溶解度、2-3 色層分析與粗鹽純化" },
+        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 波動與聲音", label: "Ch3 波動與聲音", color: "#687cb8", desc: "3-1 水波與彈簧波、3-2 聲音的產生與傳播、3-3 三要素、3-4 回聲與超聲波" },
+        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 光", label: "Ch4 光", color: "#c98b3e", desc: "4-1 針孔成像、4-2 凹凸面鏡、4-3 折射、4-4 凸透鏡、4-5 色散與顏色" },
+        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 溫度與熱", label: "Ch5 溫度與熱", color: "#c75d4f", desc: "5-1 自製溫度計、5-2 熱量與熱平衡、5-4 熱脹冷縮、5-5 傳導對流輻射" },
+        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 元素與化合物", label: "Ch6 元素與化合物", color: "#7968a6", desc: "6-1 元素與化合物、6-2 金屬與非金屬、6-4 元素卡牌與同族反應" },
       ],
     },
     {
