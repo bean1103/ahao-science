@@ -815,7 +815,9 @@ body.ahao-home .app{padding-bottom:150px}
   // 點一下會輪流播下面的短片，並說那段的下一句台詞。
   // 要加新影片：把 xxx.mp4 和 xxx.webp（第一格畫面）放進 assets/ahao/，再在這裡加一行 {clip:"xxx", lines:[...]}。
   const acts = [
-    {clip: "tablet", lines: ["今天想學哪一章？","課本認真讀三次，真的有用。","想一想：為什麼會這樣？","把觀察記錄下來！","量一量，數據會說話。","你做得到，加油！"]}
+    {clip: "flask",  lines: ["做實驗之前，先想好變因。","安全第一，護目鏡戴好！","觀察到冒泡，記下來！"]},
+    {clip: "think",  lines: ["想一想：為什麼會這樣？","先抓骨架，再補細節。","想通了，燈泡就亮了！"]},
+    {clip: "tablet", lines: ["今天想學哪一章？","課本認真讀三次，真的有用。","你做得到，加油！"]}
   ];
   const hello = "嗨，我是阿豪！自然學好不難。";   // 開場打招呼（揮手時說）
   const box = document.getElementById('ahao-mascot');
@@ -836,7 +838,7 @@ body.ahao-home .app{padding-bottom:150px}
     if(!tablet.src.endsWith(src)){ tablet.poster = 'assets/ahao/' + a.clip + '.webp'; tablet.src = src; }
     tablet.currentTime = 0; play(tablet);
     orb.classList.remove('ahao-tap'); void orb.offsetWidth; orb.classList.add('ahao-tap');
-    clearTimeout(back); back = setTimeout(rest, 6000);   // 6 秒後回到揮手
+    clearTimeout(back); back = setTimeout(rest, 10000);   // 影片播完（最多 10 秒）回到揮手
   }
   // 先載好第一段，點了馬上播
   tablet.poster = 'assets/ahao/' + acts[0].clip + '.webp'; tablet.src = 'assets/ahao/' + acts[0].clip + '.mp4';
