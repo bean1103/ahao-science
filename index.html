@@ -775,13 +775,13 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 </script>
 
 <script src="play/float.js"></script>
-<!-- 阿豪虛擬角色（圓框影片版）：平常循環「揮手」，點一下播「用平板」並說一句話，播完回到揮手 -->
+<!-- 阿豪虛擬角色（圓框影片版）：四段影片自動輪流播放；點一下馬上換下一段，並說那段的一句話 -->
 <div id="ahao-mascot">
   <div id="ahao-bubble" role="status"></div>
   <button id="ahao-close" type="button" aria-label="關閉阿豪">×</button>
   <div id="ahao-orb" role="button" tabindex="0" aria-label="阿豪老師，點我聽他說話">
-    <video id="ahao-wave" src="assets/ahao/wave.mp4" poster="assets/ahao/wave.webp" muted loop playsinline autoplay preload="auto"></video>
-    <video id="ahao-tablet" muted playsinline preload="auto"></video>
+    <video class="ahao-v ahao-on" src="assets/ahao/wave.mp4" poster="assets/ahao/wave.webp" muted playsinline autoplay preload="auto"></video>
+    <video class="ahao-v" muted playsinline preload="auto"></video>
   </div>
 </div>
 <style>
@@ -792,8 +792,8 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 #ahao-orb:hover{transform:scale(1.04)}
 #ahao-orb:focus-visible{outline:3px solid #38d3c4;outline-offset:8px}
 #ahao-orb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
-#ahao-tablet{opacity:0}
-#ahao-mascot.ahao-busy #ahao-tablet{opacity:1}
+#ahao-orb video{opacity:0}
+#ahao-orb video.ahao-on{opacity:1}
 @keyframes ahao-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
 /* 點一下：圓框彈一下 */
 #ahao-orb.ahao-tap{animation:ahao-tap .45s ease,ahao-float 3.2s ease-in-out infinite}
@@ -812,51 +812,58 @@ body.ahao-home .app{padding-bottom:150px}
 </style>
 <script>
 (function(){
-  // 點一下會輪流播下面的短片，並說那段的下一句台詞。
+  // 四段影片依序自動輪流播放；點一下馬上換下一段，並說那段的下一句台詞。
   // 要加新影片：把 xxx.mp4 和 xxx.webp（第一格畫面）放進 assets/ahao/，再在這裡加一行 {clip:"xxx", lines:[...]}。
   const acts = [
+    {clip: "wave",   lines: ["嗨，我是阿豪！自然學好不難。","今天想學哪一章？","歡迎來到阿豪自然！"]},
     {clip: "flask",  lines: ["做實驗之前，先想好變因。","安全第一，護目鏡戴好！","觀察到冒泡，記下來！"]},
     {clip: "think",  lines: ["想一想：為什麼會這樣？","先抓骨架，再補細節。","想通了，燈泡就亮了！"]},
-    {clip: "tablet", lines: ["今天想學哪一章？","課本認真讀三次，真的有用。","你做得到，加油！"]}
+    {clip: "tablet", lines: ["課本認真讀三次，真的有用。","影片看完，記得做練習！","你做得到，加油！"]}
   ];
-  const hello = "嗨，我是阿豪！自然學好不難。";   // 開場打招呼（揮手時說）
   const box = document.getElementById('ahao-mascot');
   const orb = document.getElementById('ahao-orb');
-  const wave = document.getElementById('ahao-wave');
-  const tablet = document.getElementById('ahao-tablet');
+  const vids = [...orb.querySelectorAll('video')];
   const bubble = document.getElementById('ahao-bubble');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let k = 0, back;
   const said = acts.map(() => 0);
-  const play = v => { if(!still.matches){ const p = v.play(); if(p) p.catch(() => {}); } };
-  function rest(){ box.classList.remove('ahao-busy','ahao-talk'); tablet.pause(); play(wave); }
-  function talk(){
-    const n = k++ % acts.length, a = acts[n];
-    bubble.textContent = a.lines[said[n]++ % a.lines.length];
-    box.classList.add('ahao-talk','ahao-busy');
-    const src = 'assets/ahao/' + a.clip + '.mp4';
-    if(!tablet.src.endsWith(src)){ tablet.poster = 'assets/ahao/' + a.clip + '.webp'; tablet.src = src; }
-    tablet.currentTime = 0; play(tablet);
-    orb.classList.remove('ahao-tap'); void orb.offsetWidth; orb.classList.add('ahao-tap');
-    clearTimeout(back); back = setTimeout(rest, 10000);   // 影片播完（最多 10 秒）回到揮手
+  let cur = 0, front = 0, hush, on = false, seq = 0;
+  const url = (n, ext) => 'assets/ahao/' + acts[n].clip + '.' + ext;
+  const play = v => { if(on && !still.matches){ const p = v.play(); if(p) p.catch(() => {}); } };
+  function say(n){
+    bubble.textContent = acts[n].lines[said[n]++ % acts[n].lines.length];
+    box.classList.add('ahao-talk');
+    clearTimeout(hush); hush = setTimeout(() => box.classList.remove('ahao-talk'), 4500);
   }
-  // 先載好第一段，點了馬上播
-  tablet.poster = 'assets/ahao/' + acts[0].clip + '.webp'; tablet.src = 'assets/ahao/' + acts[0].clip + '.mp4';
-  tablet.addEventListener('ended', rest);
-  orb.addEventListener('click', talk);
-  orb.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); talk(); } });
-  document.getElementById('ahao-close').addEventListener('click', () => { box.classList.add('ahao-closed'); wave.pause(); tablet.pause(); });
-  if(still.matches) wave.pause();
+  // 換到第 n 段：在後面那個 video 載好再淡入，畫面不會閃白
+  function go(n){
+    cur = n; const my = ++seq;
+    const back = vids[1 - front], old = vids[front];
+    back.poster = url(n, 'webp'); back.src = url(n, 'mp4'); back.currentTime = 0;
+    const swap = () => { if(my !== seq) return; back.classList.add('ahao-on'); old.classList.remove('ahao-on'); old.pause(); front = 1 - front; play(back); };
+    if(back.readyState >= 2) swap(); else back.addEventListener('loadeddata', swap, {once: true});
+    // 預先載入再下一段
+    new Image().src = url((n + 1) % acts.length, 'webp');
+  }
+  vids.forEach(v => v.addEventListener('ended', () => { if(v === vids[front]) go((cur + 1) % acts.length); }));
+  function tap(){
+    const n = (cur + 1) % acts.length;
+    go(n); say(n);
+    orb.classList.remove('ahao-tap'); void orb.offsetWidth; orb.classList.add('ahao-tap');
+  }
+  orb.addEventListener('click', tap);
+  orb.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } });
+  document.getElementById('ahao-close').addEventListener('click', () => { box.classList.add('ahao-closed'); on = false; vids.forEach(v => v.pause()); });
   // 只在首頁（有封面圖那頁）顯示；不在首頁時暫停影片省電
   const view = document.getElementById('view');
   const sync = () => {
     const home = !!view.querySelector('.cover');
     document.body.classList.toggle('ahao-home', home);
-    if(home && !box.classList.contains('ahao-closed')) play(wave); else { wave.pause(); tablet.pause(); }
+    on = home && !box.classList.contains('ahao-closed');
+    if(on) play(vids[front]); else vids.forEach(v => v.pause());
   };
   new MutationObserver(sync).observe(view, {childList: true}); sync();
   // 開場先打招呼
-  setTimeout(() => { if(document.body.classList.contains('ahao-home')){ bubble.textContent = hello; box.classList.add('ahao-talk'); back = setTimeout(rest, 4000); } }, 1200);
+  setTimeout(() => { if(on) say(0); }, 1200);
 })();
 </script>
 
