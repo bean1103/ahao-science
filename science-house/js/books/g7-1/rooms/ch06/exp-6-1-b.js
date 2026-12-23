@@ -237,7 +237,7 @@
               </div>
               <button type="button" class="tool-btn teal-action" id="btnCheck61b" style="width:100%;">核對結論答案</button>
               ${state.qChecked ? (ok
-                ? `<div class="insight-pill success">★ 恭喜通關 6-1 動物的呼吸系統與運作！七上全冊六章科學屋探索圓滿完成！</div>`
+                ? `<div class="insight-pill success">★ 恭喜通關 6-1 動物的呼吸系統與運作！七上全冊六章探究實作圓滿完成！</div>`
                 : `<div class="insight-pill warn">再看一下左邊吸氣／呼氣對照表：橫膈下降時胸腔變大、肺變大而吸氣喔！</div>`
               ) : ""}
             </div>
