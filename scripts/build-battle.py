@@ -31,7 +31,8 @@ def js(v):
 def build(slug):
     bank = json.loads((ROOT / "data" / "battle" / f"{slug}.json").read_text(encoding="utf-8"))
     html = ENGINE.read_text(encoding="utf-8")
-    qs = [dict(q, id=i) for i, q in enumerate(bank["questions"])]
+    # 題號就是陣列順序；拿掉題目時，後面的題目用 k 保留原題號，學生的練習紀錄和錯題本才不會錯位
+    qs = [dict(q, id=q.get("k", i)) for i, q in enumerate(bank["questions"])]
     bid, short = bank["id"], bank["short"]
 
     def sub(pattern, repl, count_min=1, flags=0, literal=True):
