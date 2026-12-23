@@ -775,60 +775,95 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).cat
 </script>
 
 <script src="play/float.js"></script>
-<!-- 阿豪虛擬角色：把這整段貼到網站 </body> 前，poses/ 資料夾放在同一層 -->
+<!-- 阿豪虛擬角色（圓框影片版）：四段影片自動輪流播放；點一下馬上換下一段，並說那段的一句話 -->
 <div id="ahao-mascot">
   <div id="ahao-bubble" role="status"></div>
   <button id="ahao-close" type="button" aria-label="關閉阿豪">×</button>
-  <img id="ahao-img" alt="阿豪虛擬角色，點我換姿勢" tabindex="0" role="button">
+  <div id="ahao-orb" role="button" tabindex="0" aria-label="阿豪老師，點我聽他說話">
+    <video class="ahao-v ahao-on" src="assets/ahao/wave.mp4" poster="assets/ahao/wave.webp" muted playsinline autoplay preload="auto"></video>
+    <video class="ahao-v" muted playsinline preload="auto"></video>
+  </div>
 </div>
 <style>
-#ahao-mascot{display:none;position:fixed;right:18px;bottom:14px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
-#ahao-img{width:170px;max-width:42vw;display:block;cursor:pointer;animation:ahao-idle 2.6s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-/* idle：上下浮動＋左右輕搖；點一下：跳起來（落地壓扁再彈一下） */
-@keyframes ahao-idle{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
-#ahao-img.ahao-jump{animation:ahao-jump .7s ease}
-@keyframes ahao-jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-60px) scale(.95,1.05)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-18px)}100%{transform:translateY(0)}}
-#ahao-bubble.ahao-pop{animation:ahao-pop .3s ease}
-@keyframes ahao-pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
-#ahao-bubble{position:absolute;z-index:1;right:175px;transform-origin:100% 100%;bottom:150px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-#ahao-close{position:absolute;z-index:2;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
-@media(max-width:560px){#ahao-img{width:110px}#ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}}
-@media(prefers-reduced-motion:reduce){#ahao-img,#ahao-img.ahao-jump,#ahao-bubble.ahao-pop{animation:none}}
+#ahao-mascot{display:none;position:fixed;right:18px;bottom:18px;z-index:9999;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+#ahao-orb{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;cursor:pointer;background:#fff;
+  box-shadow:0 0 0 4px #fff,0 0 0 7px #ffd84a,0 10px 24px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;
+  animation:ahao-float 3.2s ease-in-out infinite;transition:transform .15s}
+#ahao-orb:hover{transform:scale(1.04)}
+#ahao-orb:focus-visible{outline:3px solid #38d3c4;outline-offset:8px}
+#ahao-orb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+#ahao-orb video{opacity:0}
+#ahao-orb video.ahao-on{opacity:1}
+@keyframes ahao-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+/* 點一下：圓框彈一下 */
+#ahao-orb.ahao-tap{animation:ahao-tap .45s ease,ahao-float 3.2s ease-in-out infinite}
+@keyframes ahao-tap{0%{scale:1}35%{scale:.9}70%{scale:1.06}100%{scale:1}}
+#ahao-bubble{pointer-events:none;position:absolute;z-index:1;right:170px;bottom:96px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.25);transform-origin:100% 100%;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s}
+#ahao-mascot.ahao-talk #ahao-bubble{opacity:1;transform:none}
+#ahao-close{position:absolute;z-index:2;right:-4px;top:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
+@media(max-width:560px){#ahao-orb{width:104px;height:104px}#ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}}
+@media(prefers-reduced-motion:reduce){#ahao-orb,#ahao-orb.ahao-tap{animation:none}}
 /* 網站整合：只在首頁出現；按 × 後這次瀏覽都不再出現；手機/電腦切換鈕也套用尺寸 */
 body.ahao-home #ahao-mascot{display:block}
 #ahao-mascot.ahao-closed{display:none!important}
-body.ahao-home .app{padding-bottom:170px}
-:root[data-layout="m"] #ahao-img{width:110px}
-:root[data-layout="m"] #ahao-bubble{right:8px;bottom:135px;max-width:calc(100vw - 48px);font-size:16px}
+body.ahao-home .app{padding-bottom:150px}
+:root[data-layout="m"] #ahao-orb{width:104px;height:104px}
+:root[data-layout="m"] #ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}
 </style>
 <script>
 (function(){
-  // 要改台詞就改這裡的 line；src 是 poses/ 裡的檔名
-  const poses = [{"src": "poses/01-labcoat-pointer.png", "line": "今天我們來做實驗！"}, {"src": "poses/02-blazer.png", "line": "嗨，我是阿豪！自然學好不難。"}, {"src": "poses/03-thinking.png", "line": "想一想：為什麼會這樣？"}, {"src": "poses/04-reading.png", "line": "課本認真讀三次，真的有用。"}, {"src": "poses/05-magnifier.png", "line": "仔細看，線索就在這裡。"}, {"src": "poses/06-flask.png", "line": "做實驗之前，先想好變因。"}, {"src": "poses/07-ppe.png", "line": "安全第一，護目鏡戴好！"}, {"src": "poses/08-molecule.png", "line": "分子在動，溫度就在變。"}, {"src": "poses/09-tablet.png", "line": "今天想學哪一章？"}, {"src": "poses/10-caliper.png", "line": "量一量，數據會說話。"}, {"src": "poses/11-camera.png", "line": "把觀察記錄下來！"}, {"src": "poses/12-cheering.png", "line": "你做得到，加油！"}];
-  let i = 1; // 開場用 02 黑西裝阿豪
-  const img = document.getElementById('ahao-img');
+  // 四段影片依序自動輪流播放；點一下馬上換下一段，並說那段的下一句台詞。
+  // 要加新影片：把 xxx.mp4 和 xxx.webp（第一格畫面）放進 assets/ahao/，再在這裡加一行 {clip:"xxx", lines:[...]}。
+  const acts = [
+    {clip: "wave",   lines: ["嗨，我是阿豪！自然學好不難。","今天想學哪一章？","歡迎來到阿豪自然！"]},
+    {clip: "flask",  lines: ["做實驗之前，先想好變因。","安全第一，護目鏡戴好！","觀察到冒泡，記下來！"]},
+    {clip: "think",  lines: ["想一想：為什麼會這樣？","先抓骨架，再補細節。","想通了，燈泡就亮了！"]},
+    {clip: "tablet", lines: ["課本認真讀三次，真的有用。","影片看完，記得做練習！","你做得到，加油！"]}
+  ];
+  const box = document.getElementById('ahao-mascot');
+  const orb = document.getElementById('ahao-orb');
+  const vids = [...orb.querySelectorAll('video')];
   const bubble = document.getElementById('ahao-bubble');
-  function show(n){ img.src = poses[n].src; bubble.textContent = poses[n].line; }
-  function next(){
-    i = (i + 1) % poses.length; show(i);
-    // 重新觸發跳起＋對話框彈出動畫
-    img.classList.remove('ahao-jump'); bubble.classList.remove('ahao-pop');
-    void img.offsetWidth;
-    img.classList.add('ahao-jump'); bubble.classList.add('ahao-pop');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const said = acts.map(() => 0);
+  let cur = 0, front = 0, hush, on = false, seq = 0;
+  const url = (n, ext) => 'assets/ahao/' + acts[n].clip + '.' + ext;
+  const play = v => { if(on && !still.matches){ const p = v.play(); if(p) p.catch(() => {}); } };
+  function say(n){
+    bubble.textContent = acts[n].lines[said[n]++ % acts[n].lines.length];
+    box.classList.add('ahao-talk');
+    clearTimeout(hush); hush = setTimeout(() => box.classList.remove('ahao-talk'), 4500);
   }
-  img.addEventListener('animationend', e => { if(e.animationName === 'ahao-jump') img.classList.remove('ahao-jump'); });
-  show(i);
-  // 預先載入下一張，點了馬上換
-  img.addEventListener('load', () => { new Image().src = poses[(i + 1) % poses.length].src; });
-  // 只在首頁（有封面圖那頁）顯示
+  // 換到第 n 段：在後面那個 video 載好再淡入，畫面不會閃白
+  function go(n){
+    cur = n; const my = ++seq;
+    const back = vids[1 - front], old = vids[front];
+    back.poster = url(n, 'webp'); back.src = url(n, 'mp4'); back.currentTime = 0;
+    const swap = () => { if(my !== seq) return; back.classList.add('ahao-on'); old.classList.remove('ahao-on'); old.pause(); front = 1 - front; play(back); };
+    if(back.readyState >= 2) swap(); else back.addEventListener('loadeddata', swap, {once: true});
+    // 預先載入再下一段
+    new Image().src = url((n + 1) % acts.length, 'webp');
+  }
+  vids.forEach(v => v.addEventListener('ended', () => { if(v === vids[front]) go((cur + 1) % acts.length); }));
+  function tap(){
+    const n = (cur + 1) % acts.length;
+    go(n); say(n);
+    orb.classList.remove('ahao-tap'); void orb.offsetWidth; orb.classList.add('ahao-tap');
+  }
+  orb.addEventListener('click', tap);
+  orb.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); } });
+  document.getElementById('ahao-close').addEventListener('click', () => { box.classList.add('ahao-closed'); on = false; vids.forEach(v => v.pause()); });
+  // 只在首頁（有封面圖那頁）顯示；不在首頁時暫停影片省電
   const view = document.getElementById('view');
-  const sync = () => document.body.classList.toggle('ahao-home', !!view.querySelector('.cover'));
+  const sync = () => {
+    const home = !!view.querySelector('.cover');
+    document.body.classList.toggle('ahao-home', home);
+    on = home && !box.classList.contains('ahao-closed');
+    if(on) play(vids[front]); else vids.forEach(v => v.pause());
+  };
   new MutationObserver(sync).observe(view, {childList: true}); sync();
-  img.addEventListener('click', next);
-  img.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); next(); } });
-  document.getElementById('ahao-close').addEventListener('click', () => {
-    document.getElementById('ahao-mascot').classList.add('ahao-closed');
-  });
+  // 開場先打招呼
+  setTimeout(() => { if(on) say(0); }, 1200);
 })();
 </script>
 
