@@ -1,5 +1,5 @@
 /**
- * campus.config.js｜阿豪自然科學園區（6 棟科學屋：G7上～G9下，每棟依章節數自動配置 4～7 間房）
+ * campus.config.js｜探究實作屋園區（6 棟探究實作屋：G7上～G9下，每棟依章節數自動配置 4～7 間房）
  * ★ 未來擴充 G7下～G9下 任一章節時，只要在 js/books/<bookId>/rooms/ch0X/ 放入 room.js 與 exp-*.js，
  *   系統會自動優先採用正式實驗室並取代預設籌備房間！
  */
@@ -8,7 +8,7 @@
   SH.Books = SH.Books || {};
 
   /**
-   * 依章節數（4～7 間）自動在大廳配置對稱美觀的章節門，並在下排正中央保留「走出科學園區」大門
+   * 依章節數（4～7 間）自動在大廳配置對稱美觀的章節門，並在下排正中央保留「走出園區」大門
    */
   SH.layoutLobbyDoors = function (chapters, exitDoor) {
     const count = chapters.length;
@@ -55,13 +55,13 @@
       );
     });
 
-    // 正中央「走出科學園區」大門
+    // 正中央「走出園區」大門
     doors.push(
       Object.assign(
         {
           id: "door-exit-campus",
-          label: "🌳 走出科學園區",
-          shortLabel: "🌳 走出科學園區",
+          label: "🌳 走出園區",
+          shortLabel: "🌳 走出園區",
           badge: "回 6 棟房子",
           color: "#3f7d5f",
           targetRoom: "campus",
@@ -78,14 +78,14 @@
   };
 
   /**
-   * 國中三學年 6 冊科學屋總目錄（對應台灣國中自然科 6 冊，每棟 4～7 間章節房）
+   * 國中三學年 6 冊探究實作屋總目錄（對應台灣國中自然科 6 冊，每棟 4～7 間章節房）
    */
   SH.BookCatalog = [
     {
       id: "g7-1",
       shortTitle: "G7 上",
       title: "G7 上｜生物（一）",
-      name: "G7 上自然科學屋",
+      name: "G7 上探究實作屋",
       subtitle: "七年級上學期 · 生物",
       roofColor: "#4c9a7b",
       doorColor: "#a76c3d",
@@ -109,7 +109,7 @@
       id: "g7-2",
       shortTitle: "G7 下",
       title: "G7 下｜生物（二）",
-      name: "G7 下自然科學屋",
+      name: "G7 下探究實作屋",
       subtitle: "七年級下學期 · 生物",
       roofColor: "#5fa35b",
       doorColor: "#9a6c3b",
@@ -133,7 +133,7 @@
       id: "g8-1",
       shortTitle: "G8 上",
       title: "G8 上｜理化（一）",
-      name: "G8 上自然科學屋",
+      name: "G8 上探究實作屋",
       subtitle: "八年級上學期 · 理化",
       roofColor: "#4a8fb8",
       doorColor: "#8f6340",
@@ -157,7 +157,7 @@
       id: "g8-2",
       shortTitle: "G8 下",
       title: "G8 下｜理化（二）",
-      name: "G8 下自然科學屋",
+      name: "G8 下探究實作屋",
       subtitle: "八年級下學期 · 理化",
       roofColor: "#d28443",
       doorColor: "#855836",
@@ -181,7 +181,7 @@
       id: "g9-1",
       shortTitle: "G9 上",
       title: "G9 上｜理化・地科",
-      name: "G9 上自然科學屋",
+      name: "G9 上探究實作屋",
       subtitle: "九年級上學期 · 7 章",
       roofColor: "#8368b0",
       doorColor: "#6f4e37",
@@ -206,7 +206,7 @@
       id: "g9-2",
       shortTitle: "G9 下",
       title: "G9 下｜理化・地科",
-      name: "G9 下自然科學屋",
+      name: "G9 下探究實作屋",
       subtitle: "九年級下學期 · 4 章",
       roofColor: "#c45d5d",
       doorColor: "#7c5032",
@@ -363,7 +363,7 @@
 
         book.rooms.lobby = {
           id: "lobby",
-          pill: `${meta.shortTitle} 科學屋`,
+          pill: `${meta.shortTitle} 探究實作屋`,
           title: `${meta.title}｜大廳（${meta.chapters.length} 間房）`,
           desc: `本冊共規劃 ${meta.chapters.length} 個章節實驗室，點擊任一扇門皆可進入參觀！`,
           floorColor: "#e8d8bd",
@@ -511,15 +511,15 @@
       at(520, 182, 76, 50, { type: "busstop" }),
     ];
 
-    // 最外層戶外園區：6 棟科學屋（G7上～G9下）
+    // 最外層戶外園區：6 棟探究實作屋（G7上～G9下）
     const plaza = P(360, 210);
     SH.CampusRoom = {
       id: "campus",
       theme: "campus",
       iso: ISO,
-      pill: "阿豪自然科學園區",
-      title: "國中六冊探索村（G7上～G9下）",
-      desc: "一冊一棟房子！自由走動並推開 G7上～G9下 任一棟科學屋的大門開始探究。",
+      pill: "六棟園區",
+      title: "探究實作屋（G7上～G9下）",
+      desc: "一冊一棟房子！自由走動並推開 G7上～G9下 任一棟探究實作屋的大門開始探究。",
       spawn: { x: plaza.x, y: plaza.y },
       plaza: { u: 360, v: 210 },
       walkPoly: [P(WALK.u0, WALK.v0), P(WALK.u1, WALK.v0), P(WALK.u1, WALK.v1), P(WALK.u0, WALK.v1)],
@@ -529,7 +529,7 @@
         y: 14,
         w: 392,
         h: 66,
-        title: "阿豪自然科學園區｜國中三學年六棟探索屋",
+        title: "探究實作屋｜國中三學年六棟房子",
         subtitle: "走到房子門口或點一下房子，推門進去做實驗！",
       },
 

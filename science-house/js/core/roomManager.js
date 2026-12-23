@@ -36,7 +36,7 @@
       return !this.currentBook && this.baseRoom === this.campus;
     }
 
-    /** 進入最外層的 6 棟科學屋戶外園區 */
+    /** 進入最外層的 6 棟探究實作屋戶外園區 */
     enterCampus(spawnOverride, fromBookId) {
       const prevBookId = fromBookId || (this.currentBook ? this.currentBook.id : null);
       this.currentBook = null;
