@@ -581,7 +581,7 @@ const SECVIEW={
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">九上</mark>實驗室</h2></div>
     <div class="links">${flat.filter(c=>c.g==="9"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g9-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>`,
  bank:()=>`${secHead("bank")}
-  <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八下")}</div>
+  <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八上、八下、九上")}</div>
   <section class="block"><div class="block-head"><h2><mark class="hl yellow">基會</mark>試煉</h2><span class="sub">會考程度的 Boss</span></div>
     <div class="links">${flat.filter(c=>c.quiz).map(c=>lk(P(c.quiz),`👑 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"基會試煉")).join("")}</div></section>`,
  tools:()=>`${secHead("tools")}
@@ -598,7 +598,7 @@ const SECVIEW={
   <section class="block" id="exam"><div class="block-head"><h2>會考<mark class="hl yellow">大魔王</mark></h2><span class="sub">九年級最終關卡</span></div>
     <div class="links">${lk("play/exam-110-115/","🏆 110～115 會考自然解析","歷屆試題逐題解析")}${lk("play/mock-answers/","📝 模擬考詳解","每次模擬考的題目解說")}</div></section>
   <section class="block" id="battle"><div class="block-head"><h2>全班<mark class="hl pink">對戰</mark></h2><span class="sub">老師開房投影，平板一起搶答</span></div>
-    <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}</div></section>
+    <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-1-battle/","🏆 八上會考對戰群島","八上 1～6 章歷屆會考‧基測題")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}${lk("play/g9-1-battle/","🏆 九上會考對戰群島","九上 1～7 章歷屆會考‧基測題")}</div></section>
   <section class="block" id="games"><div class="block-head"><h2>互動<mark class="hl green">小遊戲</mark></h2><span class="sub">邊玩邊複習觀念</span></div>
     <div class="links">${flat.filter(c=>c.game).map(c=>lk(P(c.game),`🎮 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"互動小遊戲")).join("")}</div></section>
   <section class="block" id="ranges"><div class="block-head"><h2>段考<mark class="hl orange">範圍</mark></h2><span class="sub">照清單複習影片</span></div>
@@ -735,6 +735,10 @@ function level(id){
         ${(c.g==="7"||c.g==="9")&&c.s==="1"?`<a class="boss isl" href="play/seasons-road/?ch=g${c.g}-ch${c.c}"><span class="ico">🌸🍁</span><span>四季紙藝公路（七上春 × 九上秋）<small>七上 1～6 章、九上 1～7 章學習目標＋統整圖解</small></span></a>`:""}
         ${c.s==="1"?`<a class="boss isl" href="./science-house/index.html?book=g${c.g}-1&room=ch0${c.c}"><span class="ico">🏠</span><span>探究實作屋（互動實驗）<small>直達${{7:"七",8:"八",9:"九"}[c.g]}上 Ch.${c.c} 實驗室，動手操作儀器</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g7a&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss game" href="play/g8-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八上歷屆會考題</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g8a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考‧基測題，看全國答對率</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss game" href="play/g9-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，九上歷屆會考題</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g9a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考‧基測題，看全國答對率</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>
       ${st==="clear"?`<div class="win"><img src="${CHAR.cheer}" alt="阿豪老師歡呼"><div><b>恭喜通關！</b><span class="sub">這座島已經點亮了</span></div></div>`:""}
