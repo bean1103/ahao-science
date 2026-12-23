@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>分組 · 阿豪自然</title>
+<link rel="icon" href="../../assets/chars/present.webp">
+<style>
+:root{--bg:#191919;--panel:#252525;--panel2:#2f2f2f;--line:#2f2f2f;--ink:rgba(255,255,255,.9);--muted:#9b9b9b;--accent:#4dab9a;--gold:#ffd84a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100dvh;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{color:var(--gold);text-decoration:none;font-weight:700;font-size:15px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+h1{font-size:22px;margin:0;display:flex;align-items:center;gap:10px}
+h1 img{width:48px;height:auto}
+.classes{display:flex;gap:8px;flex-wrap:wrap}
+.classes button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px}
+.classes button[aria-pressed="true"]{background:#fff;color:#191919;border-color:#fff}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.lbl{font-weight:700}
+.num{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid #3a3a3a;border-radius:12px;padding:6px 8px}
+.num button{background:var(--panel2);border-radius:8px;width:40px;height:40px;font-size:22px}
+.num b{min-width:3.2em;text-align:center;font-size:22px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;min-width:44px}
+.quick button[aria-pressed="true"]{background:#fff;color:#191919;border-color:#fff}
+.go{background:#fff;color:#191919;border-radius:14px;padding:14px 34px;font-size:22px;font-weight:700}
+.go:disabled{opacity:.5}
+.hint{color:var(--muted);font-size:14px;text-align:center}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.g{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 12px 14px;min-height:120px}
+.g h3{margin:0 0 8px;font-size:clamp(18px,2.6vw,24px);display:flex;justify-content:space-between;align-items:baseline;color:var(--c)}
+.g h3 small{font-size:13px;color:var(--muted);font-weight:400}
+.m{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #333;font-size:clamp(17px,2.2vw,22px)}
+.m:last-child{border-bottom:0}
+.m b{min-width:1.7em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85em}
+.g.spin .m span,.g.spin .m b{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.g.hit{animation:pop .35s ease-out both}@keyframes pop{0%{transform:scale(.9);opacity:.4}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 10px;background:var(--panel);border:1px dashed #3a3a3a;border-radius:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn2{background:var(--panel2);border-radius:8px;padding:8px 12px;font-size:14px}
+h2{font-size:17px;margin:6px 0 0}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.seat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-size:15px;line-height:1.2}
+.seat small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.off{background:transparent;border-style:dashed;color:var(--muted);text-decoration:line-through}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.note a{color:var(--gold)}
+</style></head>
+<body><div class="wrap">
+<div class="top"><a href="../../index.html#tools">‹ 阿豪自然</a><button class="pill" id="snd">🔔 音效</button></div>
+<h1><img src="../../assets/chars/present.webp" alt="">隨機分組</h1>
+<div class="classes" id="cls" role="group" aria-label="班級"></div>
+<div class="ctrl">
+  <span class="lbl">分成</span>
+  <div class="num" aria-label="分成幾組"><button id="minus" aria-label="少一組">−</button><b id="n">4 組</b><button id="plus" aria-label="多一組">＋</button></div>
+  <div class="quick" id="quick" role="group" aria-label="常用組數"></div>
+  <button class="go" id="go">分組！</button>
+</div>
+<div class="hint" id="hint"></div>
+<div class="groups" id="out" aria-live="polite"></div>
+<div class="row"><button class="btn2" id="copy">📋 複製分組結果</button><span class="hint" id="msg"></span></div>
+<h2>座號 <span class="hint">（點一下＝請假不分組，再點一下恢復）</span></h2>
+<div class="seats" id="seats"></div>
+<p class="note">🔒 學生名字和抽籤頁共用，只存在這台裝置的瀏覽器裡，不會上傳到網站。要改人數或貼名字，請到 <a href="../draw/#setbox">🎲 抽籤 → ⚙️ 班級設定</a>。沒有名字時會只顯示座號。</p>
+</div>
+<script>
+// Shares the class list (names, seat count, absent seats) with play/draw through the same localStorage key.
+const KEY="ahao-draw";const $=id=>document.getElementById(id);
+const DEF={cur:0,sound:true,norep:true,n:1,classes:[{name:"902",count:30,names:[]},{name:"907",count:30,names:[]},{name:"908",count:30,names:[]},{name:"豪幸運七",count:30,names:[]}].map(c=>({...c,off:[],used:[]}))};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||DEF}catch(e){S=DEF}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C=()=>S.classes[S.cur]||S.classes[0];
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const nm=(c,i)=>((c.names||[])[i-1]||"").trim();
+const present=c=>[...Array(+c.count||0)].map((_,i)=>i+1).filter(x=>!(c.off||[]).includes(x));
+// group count is remembered per class; 908 used four groups and 豪幸運七 six on the old site
+const gN=c=>{if(!c.grpN)c.grpN=c.name==="豪幸運七"?6:4;return c.grpN};
+const COLORS=["#4dab9a","#ffd84a","#e9799b","#6ea8fe","#f3a35c","#b18cf0","#8bd17c","#5fd0e0","#ff8a7a","#c9c27a","#9fb3c8","#e6a0e0"];
+const rnd=n=>{try{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n}catch(e){return Math.floor(Math.random()*n)}};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// deal shuffled seats round-robin so sizes differ by at most one, then list each group by seat number
+const deal=(seats,n)=>{const g=Array.from({length:n},()=>[]);shuffle(seats).forEach((s,i)=>g[i%n].push(s));return g.map(x=>x.sort((a,b)=>a-b))};
+let ac=null,busy=false;
+function clack(d,v,f){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+  const len=Math.floor(ac.sampleRate*.045),buf=ac.createBuffer(1,len,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const src=ac.createBufferSource();src.buffer=buf;const q=ac.createBiquadFilter();q.type="bandpass";q.frequency.value=f;q.Q.value=1.4;
+  const g=ac.createGain();g.gain.value=v;src.connect(q);q.connect(g);g.connect(ac.destination);src.start(ac.currentTime+d)}catch(e){}}
+const tick=()=>{if(Math.random()<.3)return;clack(0,.3+Math.random()*.4,1400+Math.random()*2600)};
+const land=()=>{clack(0,.95,900);clack(.11,.7,1700);clack(.21,.4,2600)};
+function show(groups,final){const c=C();
+  if(!groups){$("out").innerHTML=`<div class="empty">選好組數，按「分組！」</div>`;return}
+  $("out").innerHTML=groups.map((g,i)=>`<div class="g ${final?"hit":"spin"}" style="--c:${COLORS[i%COLORS.length]};animation-delay:${final?i*60:0}ms"><h3>第 ${i+1} 組<small>${g.length} 人</small></h3>${g.map(s=>`<div class="m"><b>${s}</b><span>${esc(nm(c,s))}</span></div>`).join("")}</div>`).join("")}
+function render(){const c=C(),N=gN(c),p=present(c);
+  $("cls").innerHTML=S.classes.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===S.cur}">${esc(x.name)}</button>`).join("");
+  $("n").textContent=N+" 組";$("snd").textContent=S.sound?"🔔 音效":"🔕 靜音";
+  $("quick").innerHTML=[2,3,4,5,6,8].map(k=>`<button data-k="${k}" aria-pressed="${k===N}">${k}</button>`).join("");
+  const per=p.length?`，每組約 ${Math.floor(p.length/N)}${p.length%N?"～"+Math.ceil(p.length/N):""} 人`:"";
+  $("hint").textContent=`${c.name}：出席 ${p.length} 人${N>p.length?"，組數比人數多":per}`;
+  $("seats").innerHTML=[...Array(+c.count||0)].map((_,k)=>{const i=k+1,off=(c.off||[]).includes(i),n=nm(c,i);return `<button class="seat ${off?"off":""}" data-s="${i}" aria-pressed="${off}">${i}${n?`<small>${esc(n)}</small>`:""}</button>`}).join("");
+  if(!busy){const last=c.grpLast&&c.grpLast.length===N?c.grpLast:null;show(last,true)}
+}
+function setN(k){if(busy)return;const c=C();c.grpN=Math.max(2,Math.min(12,k));c.grpLast=null;save();render()}
+function go(){if(busy)return;const c=C(),N=gN(c),p=present(c);
+  if(!p.length){$("hint").textContent="這班沒有出席的座號";return}
+  if(N>p.length){$("hint").textContent="組數比出席人數多，請減少組數";return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+  const final=deal(p,N);c.grpLast=final;save();
+  busy=true;$("go").disabled=true;let t=0,steps=matchMedia("(prefers-reduced-motion: reduce)").matches?1:14;
+  (function step(){t++;if(t<steps){show(deal(p,N),false);tick();setTimeout(step,35+t*t*.8)}
+    else{busy=false;$("go").disabled=false;show(final,true);land()}})();
+}
+$("go").onclick=go;
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();go()}});
+$("minus").onclick=()=>setN(gN(C())-1);$("plus").onclick=()=>setN(gN(C())+1);
+$("quick").onclick=e=>{const b=e.target.closest("button");if(b)setN(+b.dataset.k)};
+$("cls").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;S.cur=+b.dataset.i;save();render()};
+$("seats").onclick=e=>{const b=e.target.closest(".seat");if(!b||busy)return;const c=C(),i=+b.dataset.s;c.off=c.off||[];c.off=c.off.includes(i)?c.off.filter(x=>x!==i):[...c.off,i];c.grpLast=null;save();render()};
+$("snd").onclick=()=>{S.sound=!S.sound;save();render();land()};
+const msg=t=>{$("msg").textContent=t;setTimeout(()=>$("msg").textContent="",2500)};
+$("copy").onclick=()=>{const c=C(),g=c.grpLast;if(!g){msg("還沒分組");return}
+  const t=c.name+" 分組\n"+g.map((x,i)=>`第 ${i+1} 組：`+x.map(s=>nm(c,s)?`${s} ${nm(c,s)}`:s).join("、")).join("\n");
+  try{navigator.clipboard.writeText(t).then(()=>msg("已複製 ✓"),()=>msg("無法複製"))}catch(e){msg("無法複製")}};
+render();
+</script>
+</body></html>

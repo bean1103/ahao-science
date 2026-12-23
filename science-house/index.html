@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>探究實作屋｜阿豪自然（國中六冊 G7上～G9下）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/house.css" />
+  <link rel="stylesheet" href="css/lab-modal.css" />
+  <link rel="preload" as="image" href="../assets/chars/point.webp" />
+  <link rel="preload" as="image" href="../assets/chars/cheer.webp" />
+</head>
+<body>
+  <!-- 頂部導覽列：呼應《阿豪自然》主站風格 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-home" href="https://bean1103.github.io/ahao-science/" title="返回阿豪自然首頁">
+        <span class="brand-badge">豪</span>
+        <span class="back-text">← 阿豪自然</span>
+      </a>
+      <div class="divider"></div>
+      <div class="room-indicator">
+        <span class="room-pill" id="roomPill">六棟園區</span>
+        <span class="room-title" id="roomTitle">探究實作屋（G7上～G9下）</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="progress-hud" id="progressHud" title="已完成的互動實驗數">
+        <span class="hud-star">★</span>
+        <span id="progressCount">0 / 43</span>
+      </div>
+      <button class="nav-btn hidden" id="btnCampus" type="button" aria-label="回園區">🏘️<span class="btn-text"> 回園區</span></button>
+      <button class="nav-btn" id="btnQuickNav" type="button" aria-label="空間導覽">🗺️<span class="btn-text"> 空間導覽</span></button>
+      <button class="nav-btn" id="btnHelp" type="button" aria-label="操作說明">❓<span class="btn-text"> 操作說明</span></button>
+    </div>
+  </header>
+
+  <!-- 主要探索舞台：2.5D 俯視溫暖教室風 HTML5 Canvas -->
+  <main class="stage-wrap">
+    <canvas id="houseCanvas" width="1040" height="640" aria-label="探究實作屋互動探索空間"></canvas>
+
+    <!-- 角色靠近互動物件時的浮動按鈕（電腦/手機都好點） -->
+    <div class="interact-toast hidden" id="interactToast">
+      <span class="toast-icon" id="toastIcon">🔬</span>
+      <span class="toast-label" id="toastLabel">開始實驗</span>
+      <button class="toast-btn" id="toastActionBtn" type="button">按 E 或點擊互動</button>
+    </div>
+
+    <!-- NPC 對話氣泡（阿豪老師導覽） -->
+    <div class="npc-dialog hidden" id="npcDialog">
+      <div class="npc-avatar"><img src="../assets/chars/point.webp" alt="阿豪老師" /></div>
+      <div class="npc-body">
+        <div class="npc-name" id="npcName">阿豪老師</div>
+        <div class="npc-text" id="npcText"></div>
+      </div>
+      <button class="npc-close" id="npcCloseBtn" type="button" aria-label="關閉對話">知道了 ✓</button>
+    </div>
+
+    <!-- 底部提示條 -->
+    <div class="control-hint" id="controlHint">
+      <span>⌨️ 方向鍵 / WASD 走動 · E 鍵互動</span>
+      <span class="hint-sep">|</span>
+      <span>👆 直接點擊地板走過去，或點擊門／實驗台直接前往</span>
+    </div>
+
+    <!-- 手機／平板可選虛擬方向鍵 -->
+    <div class="dpad" id="mobileDpad" aria-label="方向鍵">
+      <button class="dpad-btn up" data-dir="up" type="button">▲</button>
+      <button class="dpad-btn left" data-dir="left" type="button">◀</button>
+      <button class="dpad-btn action" id="dpadAction" type="button">互動</button>
+      <button class="dpad-btn right" data-dir="right" type="button">▶</button>
+      <button class="dpad-btn down" data-dir="down" type="button">▼</button>
+    </div>
+  </main>
+
+  <!-- 房間導覽（快速傳送）彈窗 -->
+  <div class="overlay hidden" id="quickNavOverlay" role="dialog" aria-modal="true" aria-label="房間導覽">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-kicker">一冊一棟房子 · G7上～G9下</div>
+          <h2>🗺️ 園區與房間導覽（快速傳送）</h2>
+        </div>
+        <button class="icon-close" id="closeQuickNav" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="quick-nav-grid" id="quickNavGrid"></div>
+    </div>
+  </div>
+
+  <!-- 操作說明彈窗 -->
+  <div class="overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-label="操作說明">
+    <div class="sheet-card help-card">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-kicker">SCIENCE HOUSE GUIDE</div>
+          <h2>❓ 怎麼在探究實作屋裡做實驗？</h2>
+        </div>
+        <button class="icon-close" id="closeHelp" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="help-list">
+        <div class="help-item">
+          <div class="help-badge">1</div>
+          <div>
+            <strong>自由走動探索</strong>
+            <p>用鍵盤 <code>WASD</code>／方向鍵走動，或是用滑鼠／手指直接點地板，角色就會自動走過去。</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-badge">2</div>
+          <div>
+            <strong>選擇 6 棟房子與章節房間</strong>
+            <p>最外層園區共有 <code>G7上～G9下</code> 6 棟探究實作屋，每棟內含 4～7 間章節實驗室！走到房子門口或章節門前按 <code>E</code>（或直接點擊）即可進出。</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-badge">3</div>
+          <div>
+            <strong>動手操作代表性儀器</strong>
+            <p>靠近房間內發光的實驗台按下互動，即可打開互動工作台，跟著步驟操作儀器、記錄數據並點亮通關星星！</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-badge">4</div>
+          <div>
+            <strong>進度自動保存</strong>
+            <p>所有完成徽章都存在這台裝置的瀏覽器中，免登入也能紀錄學習進度。</p>
+          </div>
+        </div>
+      </div>
+      <div class="help-foot">
+        <button class="btn-danger-ghost" id="btnResetProgress" type="button">重設本機通關紀錄</button>
+        <button class="btn-primary" id="btnStartExplore" type="button">進入探究實作屋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 互動實驗台彈窗（「把世界放桌上」風格工作台容器） -->
+  <div class="overlay hidden" id="labOverlay" role="dialog" aria-modal="true" aria-label="互動實驗台">
+    <div class="lab-shell">
+      <div class="lab-header">
+        <div class="lab-header-left">
+          <span class="lab-ep-tag" id="labEpTag">CH1 · 1-1</span>
+          <div class="lab-title-group">
+            <h2 id="labTitle">實驗名稱</h2>
+            <p id="labSubtitle">對應講義頁碼與核心探究目標</p>
+          </div>
+        </div>
+        <div class="lab-header-right">
+          <span class="lab-badge-status" id="labBadgeStatus">未通關</span>
+          <button class="lab-zoom" id="labZoomBtn" type="button" aria-pressed="false">🔍 放大圖</button>
+          <button class="icon-close" id="closeLabModal" type="button" aria-label="關閉實驗台">✕</button>
+        </div>
+      </div>
+
+      <!-- 步驟進度指示列 -->
+      <div class="lab-stepper" id="labStepper"></div>
+
+      <!-- 各實驗模組動態渲染區 -->
+      <div class="lab-content" id="labContent"></div>
+    </div>
+  </div>
+
+  <!-- 模組化腳本：採 window.ScienceHouse 註冊機制，支援本機雙擊開啟與 GitHub Pages 直接部署 -->
+  <script src="js/core/progress.js"></script>
+  <script src="js/core/player.js"></script>
+  <script src="js/core/roomManager.js"></script>
+  <script src="js/core/portrait.js"></script>
+  <script src="js/core/engine.js"></script>
+  <script src="js/core/labModal.js"></script>
+
+  <!-- 最外層 6 棟探究實作屋園區（G7上～G9下）與自動大廳配置器 -->
+  <script src="js/books/campus.config.js"></script>
+
+  <!-- 第 1 冊（G7 上）：房子總藍圖與各章節模組（未來 G7下～G9下 照此模式往下加即可） -->
+  <script src="js/books/g7-1/rooms/ch01/exp-1-3-a.js"></script>
+  <script src="js/books/g7-1/rooms/ch01/exp-1-3-b.js"></script>
+  <script src="js/books/g7-1/rooms/ch01/exp-1-3-c.js"></script>
+  <script src="js/books/g7-1/rooms/ch01/room.js"></script>
+  <script src="js/books/g7-1/rooms/ch02/exp-2-1.js"></script>
+  <script src="js/books/g7-1/rooms/ch02/exp-2-3.js"></script>
+  <script src="js/books/g7-1/rooms/ch02/room.js"></script>
+  <script src="js/books/g7-1/rooms/ch03/exp-3-1.js"></script>
+  <script src="js/books/g7-1/rooms/ch03/exp-3-2.js"></script>
+  <script src="js/books/g7-1/rooms/ch03/exp-3-3.js"></script>
+  <script src="js/books/g7-1/rooms/ch03/room.js"></script>
+  <script src="js/books/g7-1/rooms/ch04/exp-4-1.js"></script>
+  <script src="js/books/g7-1/rooms/ch04/exp-4-2.js"></script>
+  <script src="js/books/g7-1/rooms/ch04/exp-4-3-a.js"></script>
+  <script src="js/books/g7-1/rooms/ch04/exp-4-3-b.js"></script>
+  <script src="js/books/g7-1/rooms/ch04/room.js"></script>
+  <script src="js/books/g7-1/rooms/ch05/exp-5-1.js"></script>
+  <script src="js/books/g7-1/rooms/ch05/exp-5-2.js"></script>
+  <script src="js/books/g7-1/rooms/ch05/exp-5-4.js"></script>
+  <script src="js/books/g7-1/rooms/ch05/room.js"></script>
+  <script src="js/books/g7-1/rooms/ch06/exp-6-1-a.js"></script>
+  <script src="js/books/g7-1/rooms/ch06/exp-6-1-b.js"></script>
+  <script src="js/books/g7-1/rooms/ch06/room.js"></script>
+  <script src="js/books/g7-1/house.config.js"></script>
+
+  <!-- 第 5 冊（G9 上：理化 Ch1–Ch4 ＋ 地科 Ch5–Ch7，共 7 章 26 座實驗台） -->
+  <script src="js/books/g9-1/rooms/ch01/exp-1-2.js"></script>
+  <script src="js/books/g9-1/rooms/ch01/exp-1-3.js"></script>
+  <script src="js/books/g9-1/rooms/ch01/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-1.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-2.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-3.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-4.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-5-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/exp-2-5-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch02/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/exp-3-1.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/exp-3-2-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/exp-3-2-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/exp-3-3.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/exp-3-4.js"></script>
+  <script src="js/books/g9-1/rooms/ch03/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/exp-4-1-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/exp-4-1-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/exp-4-2.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/exp-4-3.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/exp-4-4.js"></script>
+  <script src="js/books/g9-1/rooms/ch04/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch05/exp-5-3-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch05/exp-5-3-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch05/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch06/exp-6-1.js"></script>
+  <script src="js/books/g9-1/rooms/ch06/exp-6-2.js"></script>
+  <script src="js/books/g9-1/rooms/ch06/room.js"></script>
+  <script src="js/books/g9-1/rooms/ch07/exp-7-2-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch07/exp-7-2-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch07/exp-7-3-a.js"></script>
+  <script src="js/books/g9-1/rooms/ch07/exp-7-3-b.js"></script>
+  <script src="js/books/g9-1/rooms/ch07/room.js"></script>
+  <script src="js/books/g9-1/house.config.js"></script>
+
+  <!-- 主啟動器 -->
+  <script src="js/main.js"></script>
+</body>
+</html>
