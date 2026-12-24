@@ -408,6 +408,12 @@ html,body{
 .mq-opt.wrong{background:#4a2323;border-color:var(--red);color:#fff}
 .mq-fb{margin-top:8px;font-size:13px;line-height:1.55;color:#d6d6d6;display:none}
 .mq-fb.show{display:block}
+details.more{margin-top:10px;font-size:13px;line-height:1.6;color:#cfcfcf}
+details.more summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none;min-height:32px;display:flex;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:'▸ ';margin-right:2px}
+details.more[open] summary::before{content:'▾ '}
+details.more p{margin:6px 0}
 
 /* Keyword Cards (2nd priority) */
 .kw-grid{display:flex;flex-direction:column;gap:8px}
@@ -886,10 +892,12 @@ html,body{
       charEmoji: '🌿',
       teacherTitle: '阿豪老師小提醒：生物一定要「四項全能」喔！',
       teacherTip: '自動酒精噴霧器雖然會感應手溫，但它不會生長、代謝或生殖，所以不是生物喔！',
+      tt: '生物要四項全能！', tts: '噴霧器會感應但不是生物',
       goals: [
         {
           id: 'g7_g11-1',
           text: '藉由仔細觀察並描述生物與非生物的特徵，了解兩者的異同，同時增進觀察的敏銳度。',
+          s: '分辨生物與非生物', cs: '有生命現象才是生物', ps: '只會感應不算生物',
           concept: '自然界分為「生物」與「非生物」。判斷依據是「是否能表現出生命現象」：例如松鼠、豆苗、外表像石頭的多肉植物「生石花」都是生物；石頭、水、桌椅、機器人則是非生物。',
           pitfall: '常見陷阱：題目常拿「酒精噴霧器、掃地機器人、鐘乳石」來混淆。一定要記住——必須表現出「所有」生命現象才是生物，只具備其中一項（如感應或體積變大）不算生物！',
           quiz: {
@@ -899,31 +907,33 @@ html,body{
               '必須要能表現出所有生命現象，才是生物'
             ],
             ans: 1,
-            explain: '正確！生物必須同時具備代謝、生長與發育、感應與運動、生殖等生命現象，酒精噴霧器僅能感應，屬於非生物。'
+            explain: '正確！生物必須同時具備代謝、生長與發育、感應與運動、生殖等生命現象，酒精噴霧器僅能感應，屬於非生物。', es: '四項全能才是生物'
           }
         },
         {
           id: 'g7_g11-2',
           text: '透過閱讀與案例討論，理解生命現象的定義。',
+          s: '認識四大生命現象', cs: '代謝、生長、感應、生殖', ps: '長高是生長，變態是發育',
           concept: '四大生命現象包含：① 代謝（分解食物養分，合成身體所需物質）② 生長與發育（體積增大並逐漸成熟）③ 感應與運動（察覺環境變化並產生反應）④ 生殖（產生新個體、繁衍下一代）。',
           pitfall: '區分「生長」與「發育」：長高變重屬於生長；蝌蚪變青蛙、毛毛蟲變蝴蝶、生石花長大後開花，屬於生長與發育。',
           quiz: {
             q: '「生物分解獲得的養分，並合成身體所需的物質」屬於哪一種生命現象？',
             opts: ['代謝', '生長與發育', '感應與運動', '生殖'],
             ans: 0,
-            explain: '答對了！分解養分與合成物質的化學變化過程稱為「代謝」。'
+            explain: '答對了！分解養分與合成物質的化學變化過程稱為「代謝」。', es: '分解加合成＝代謝'
           }
         },
         {
           id: 'g7_g11-3',
           text: '閱讀文本與案例討論，認識生物圈的定義、生物的形態特性與環境適應之間的關係。',
+          s: '生物圈範圍與適應', cs: '海平面上下各一萬公尺', ps: '範圍會隨新發現改變',
           concept: '地球上「所有的生物及其生存的環境」合稱為生物圈，範圍約在海平面垂直上、下各一萬公尺之間，僅佔地球表面薄薄一層（像蘋果皮）。生物多集中在溫暖且水分充足的地表與淺水（如熱帶雨林、珊瑚礁），但極地、沙漠、深海與溫泉也有特化適應的生物。',
           pitfall: '生物圈範圍「會改變」！它會隨著新生物的發現（例如高空 11,000 公尺的黑白兀鷲）或生物滅絕而變動；而且不包含整個大氣層或全部地殼。',
           quiz: {
             q: '講義基礎題：若把地球比喻成一顆蘋果，生物圈的厚度最接近蘋果的哪個部分？',
             opts: ['整顆果肉', '蘋果皮般薄薄的一層', '蘋果核心'],
             ans: 1,
-            explain: '地球半徑約 6,371 公里，生物圈總厚僅約 20 公里（上下各 1 萬公尺），相較整個地球非常薄，就像蘋果皮一樣。'
+            explain: '地球半徑約 6,371 公里，生物圈總厚僅約 20 公里（上下各 1 萬公尺），相較整個地球非常薄，就像蘋果皮一樣。', es: '像蘋果皮一樣薄'
           }
         }
       ],
@@ -932,43 +942,50 @@ html,body{
           id: 'g7_k11-1', term: '生命現象', tag: '核心定義', hl: 'green', page: 'P.10',
           def: '科學上區分生物與非生物的最大依據，包括「代謝、生長與發育、感應與運動、生殖」等特徵。',
           example: '松鼠、豆苗、生石花（石頭玉）能表現生命現象，屬於生物；石頭和水無法表現，屬於非生物。',
-          tip: '口訣「代生感生」：代謝、生長與發育、感應與運動、生殖。'
+          tip: '口訣「代生感生」：代謝、生長與發育、感應與運動、生殖。',
+          ds: '區分生物的依據', es: '松鼠是生物，石頭不是', ts: '口訣「代生感生」'
         },
         {
           id: 'g7_k11-2', term: '代謝', tag: '生命現象', hl: 'blue', page: 'P.10',
           def: '生物體內進行一連串反應，分解從食物獲得的養分，並合成身體所需的物質與產生能量。',
           example: '人吃進食物後消化吸收並轉換成肌肉與能量；植物行光合作用合成養分。',
-          tip: '「分解」與「合成」都屬於代謝作用。'
+          tip: '「分解」與「合成」都屬於代謝作用。',
+          ds: '分解養分、合成物質', es: '吃進食物轉成能量', ts: '分解、合成都是代謝'
         },
         {
           id: 'g7_k11-3', term: '生長與發育', tag: '生命現象', hl: 'blue', page: 'P.10',
           def: '生物體積增大稱為「生長」；構造與機能逐漸成熟成為成體稱為「發育」。',
           example: '豆苗抽高長葉、生石花（石頭玉）慢慢長大並從裂隙開出花朵。',
-          tip: '鐘乳石雖會變長，但只是礦物質堆積，不是細胞增生，不屬於生物的生長。'
+          tip: '鐘乳石雖會變長，但只是礦物質堆積，不是細胞增生，不屬於生物的生長。',
+          ds: '變大是生長，成熟是發育', es: '豆苗抽高長葉', ts: '鐘乳石變長不算'
         },
         {
           id: 'g7_k11-4', term: '感應與運動', tag: '生命現象', hl: 'blue', page: 'P.10',
           def: '生物能察覺外界環境的變化，並產生適當的反應或移動。',
           example: '含羞草被碰觸時葉片閉合、植物向光彎曲、松鼠聽到聲音立刻爬上樹。',
-          tip: '植物雖然不會走路，但仍有向光性、觸發運動等「感應與運動」。'
+          tip: '植物雖然不會走路，但仍有向光性、觸發運動等「感應與運動」。',
+          ds: '察覺變化並反應', es: '含羞草碰了會閉合', ts: '植物也會感應'
         },
         {
           id: 'g7_k11-5', term: '生殖', tag: '生命現象', hl: 'blue', page: 'P.10',
           def: '生物產生新個體，將生命與特徵延續到下一代的過程。',
           example: '鳥類產卵孵出幼鳥、植物開花結果產生種子。',
-          tip: '單一個體若因不孕無法生殖，仍屬生物（以其物種整體具生殖能力來判斷）。'
+          tip: '單一個體若因不孕無法生殖，仍屬生物（以其物種整體具生殖能力來判斷）。',
+          ds: '產生新個體', es: '鳥產卵、植物結種子', ts: '不孕個體仍是生物'
         },
         {
           id: 'g7_k11-6', term: '生物圈', tag: '地球環境', hl: 'purple', page: 'P.11',
           def: '地球上所有生物及其生存環境的合稱，約在「海平面垂直上、下各一萬公尺」之間（總厚約 20 公里）。',
           example: '涵蓋低層大氣、陸地表面與水域（如熱帶雨林、珊瑚礁、深海海溝）。',
-          tip: '生物圈是人為訂定的範圍，會隨新生物的發現與滅絕而變動！'
+          tip: '生物圈是人為訂定的範圍，會隨新生物的發現與滅絕而變動！',
+          ds: '生物加上生存環境', es: '大氣、陸地與水域', ts: '範圍是人訂的會變'
         },
         {
           id: 'g7_k11-7', term: '環境適應與保護色', tag: '生存策略', hl: 'orange', page: 'P.12',
           def: '生物發展出特殊構造、體色（保護色）或外形（擬態）以適應極端環境或隱藏自己，減少被捕食或提高捕食機會。',
           example: '北極熊（濃密毛髮＋厚皮下脂肪抗寒）；仙人掌（針狀葉減少水分散失、肥厚莖儲水）；莫氏樹蛙（綠色保護色）；尺蠖（外形似樹枝）；枯葉蝶（翅膀似枯葉）；耐熱細菌（高溫溫泉）。',
-          tip: '會考常考對應原因：仙人掌針狀葉→水分；北極熊厚脂肪→溫度；深海無綠藻→陽光。'
+          tip: '會考常考對應原因：仙人掌針狀葉→水分；北極熊厚脂肪→溫度；深海無綠藻→陽光。',
+          ds: '構造體色適應環境', es: '仙人掌針葉減少失水', ts: '看懂對應：水、溫、光'
         }
       ]
     },
@@ -984,29 +1001,32 @@ html,body{
       charEmoji: '💡',
       teacherTitle: '阿豪老師小提醒：一次只能改一個變因！',
       teacherTip: '想比較「溫度」對吐司發霉的影響，除了溫度不同（操作變因），吐司大小和溼度（控制變因）都必須一模一樣！',
+      tt: '一次只改一個變因！', tts: '只改溫度，其他都相同',
       goals: [
         {
           id: 'g7_g12-1',
           text: '透過閱讀學習科學方法的流程，以及實驗設計的概念。',
+          s: '科學方法的流程', cs: '觀察→問題→假說→實驗', ps: '一次只能改一個變因',
           concept: '完整七步驟：觀察 → 提出問題 → 參考文獻資料 → 形成假說 → 設計與進行實驗 → 分析實驗結果 → 提出結論。實驗中分為「實驗組（主要觀察對象）」與「對照組（比較基準）」，嚴格控制只有一項「操作變因」不同。',
           pitfall: '最常考錯題型：兩組同時有兩個條件不同（例如同時改葉片有無＋根的有無），就無法判斷是哪一個因素造成的結果！',
           quiz: {
             q: '在「探討溫度對吐司發霉的影響」實驗中，甲組放 4℃ 冰箱、乙組放 25℃ 室溫，兩組吐司大小與溼度相同，最後記錄發霉比例。請問「吐司發霉比例」屬於什麼變因？',
             opts: ['操作變因', '控制變因', '應變變因'],
             ans: 2,
-            explain: '答對了！溫度是「操作變因」，吐司大小與溼度是「控制變因」，實驗後測量比較的「發霉比例」是「應變變因」。'
+            explain: '答對了！溫度是「操作變因」，吐司大小與溼度是「控制變因」，實驗後測量比較的「發霉比例」是「應變變因」。', es: '發霉比例是應變變因'
           }
         },
         {
           id: 'g7_g12-2',
           text: '以小組討論泡麵的情境問題，實際運作科學方法的流程。',
+          s: '用泡麵練科學方法', cs: '用數據取代主觀感覺', ps: '學說也可能被推翻',
           concept: '把生活疑問（如「泡麵泡幾分鐘最好吃？」）轉換為「可驗證的問題」，用客觀可測量的數據（如麵條軟硬度）取代主觀感覺。若實驗結果「不支持假說」，應重新檢視並修正假說後再次實驗。',
           pitfall: '「學說」是經過多次重複實驗證實的假說，但「不是恆久不變的真理」！未來若有新證據或更先進的技術，學說仍會被修正甚至推翻。',
           quiz: {
             q: '如果實驗結果和原本提出的假說不符合，科學家應該優先怎麼做？',
             opts: ['直接把數據改成符合假說', '重新檢視並修正假說，再設計實驗驗證', '宣布這個現象無法用科學解釋'],
             ans: 1,
-            explain: '正確！實驗結果不支持假說時，應誠實記錄並回頭檢視、修正假說，重新實驗驗證。'
+            explain: '正確！實驗結果不支持假說時，應誠實記錄並回頭檢視、修正假說，重新實驗驗證。', es: '回頭修正假說再實驗'
           }
         }
       ],
@@ -1015,37 +1035,43 @@ html,body{
           id: 'g7_k12-1', term: '科學方法七步驟', tag: '探究流程', hl: 'green', page: 'P.14–18',
           def: '①觀察 → ②提出問題 → ③參考文獻資料 → ④形成假說 → ⑤設計與進行實驗 → ⑥分析實驗結果 → ⑦提出結論。',
           example: '看到室溫吐司發霉而冰箱沒發霉（觀察）→ 問是否與溫度有關（提出問題）→ 查黴菌生長資料（文獻）→ 推測低溫不易發霉（假說）→ 4℃ vs 25℃ 實驗 10 天 → 畫折線圖分析 → 得出結論。',
-          tip: '「觀察」是所有科學探究的起點；「提出問題」必須是可透過實驗驗證的問題。'
+          tip: '「觀察」是所有科學探究的起點；「提出問題」必須是可透過實驗驗證的問題。',
+          ds: '觀察到結論共七步', es: '吐司發霉實驗', ts: '觀察是探究起點'
         },
         {
           id: 'g7_k12-2', term: '假說', tag: '探究流程', hl: 'yellow', page: 'P.15',
           def: '針對觀察到的現象與問題，提出「可能、合理」，且「能以科學實驗驗證」的推測性答案。',
           example: '「吐司放在低溫處較室溫處不易發霉」、「泡麵軟硬度可能跟泡熱水時間有關」。',
-          tip: '假說語氣通常是「可能與……有關」，尚未經實驗證明前不能說「一定」。'
+          tip: '假說語氣通常是「可能與……有關」，尚未經實驗證明前不能說「一定」。',
+          ds: '可驗證的合理推測', es: '低溫吐司不易發霉', ts: '用「可能」，不說一定'
         },
         {
           id: 'g7_k12-3', term: '實驗組與對照組', tag: '實驗設計', hl: 'blue', page: 'P.16',
           def: '「實驗組」是接受特定條件處理、作為主要觀察對象的組別；「對照組」則維持常態條件，用來與實驗組互相比較。',
           example: '吐司發霉實驗中，放入冰箱（4℃）的是實驗組，放在室溫（25℃）的是對照組。',
-          tip: '沒有對照組，就無法確定結果的變化是不是由操作變因引起的。'
+          tip: '沒有對照組，就無法確定結果的變化是不是由操作變因引起的。',
+          ds: '處理組 vs 比較組', es: '冰箱組 vs 室溫組', ts: '沒對照就無法比較'
         },
         {
           id: 'g7_k12-4', term: '操作變因', tag: '三大變因', hl: 'pink', page: 'P.16',
           def: '實驗組與對照組之間，刻意設定為「唯一不同」的單一因素（也就是你想測試的原因）。',
           example: '吐司實驗中的「溫度（4℃ vs 25℃）」；種子發芽實驗中的「是否照光」。',
-          tip: '一組對照實驗裡，操作變因「只能有 1 個」！'
+          tip: '一組對照實驗裡，操作變因「只能有 1 個」！',
+          ds: '刻意改變的唯一因素', es: '吐司實驗的溫度', ts: '只能有一個'
         },
         {
           id: 'g7_k12-5', term: '控制變因', tag: '三大變因', hl: 'purple', page: 'P.16',
           def: '除了操作變因之外，實驗組與對照組「其餘必須保持完全相同」的所有因素。',
           example: '吐司種類、大小、溼度、夾鏈袋、觀察天數等皆須相同。',
-          tip: '控制變因沒有控制好，實驗就會失去公信力。'
+          tip: '控制變因沒有控制好，實驗就會失去公信力。',
+          ds: '其餘條件都相同', es: '吐司大小、溼度相同', ts: '沒控制好就不準'
         },
         {
           id: 'g7_k12-6', term: '應變變因', tag: '三大變因', hl: 'orange', page: 'P.16',
           def: '隨操作變因改變而產生變化、實驗後要「測量或比較」的結果項目。',
           example: '10 天後「吐司發霉比例（%）」、7 天後「種子發芽率」。',
           tip: '三變因速記：操作＝「我故意改的」、控制＝「全部保持一樣」、應變＝「最後量出來的結果」。',
+          ds: '最後測量的結果', es: '吐司發霉比例', ts: '故意改、保持同、量結果',
           table: {
             headers: ['變因類型', '定義', '吐司發霉實驗範例'],
             rows: [
@@ -1059,7 +1085,8 @@ html,body{
           id: 'g7_k12-7', term: '學說', tag: '科學本質', hl: 'green', page: 'P.18',
           def: '具有獨特見解的假說，經過不同科學家「多次重複實驗驗證」並得到一致結果後，可成為學說。',
           example: '細胞學說等重要生物學說，都是經長期重複驗證而建立。',
-          tip: '學說並非永恆不變！若日後出現新技術或新證據，學說仍可能被修正或推翻。'
+          tip: '學說並非永恆不變！若日後出現新技術或新證據，學說仍可能被修正或推翻。',
+          ds: '多次驗證過的假說', es: '細胞學說', ts: '有新證據就會修正'
         }
       ]
     },
@@ -1075,41 +1102,45 @@ html,body{
       charEmoji: '🔬',
       teacherTitle: '阿豪老師小提醒：顯微鏡「物鏡高長、目鏡高短」！',
       teacherTip: '複式顯微鏡看透明玻片、上下左右顛倒；解剖顯微鏡看立體表面、方向跟原本一樣！',
+      tt: '物鏡高長、目鏡高短！', tts: '複式倒像，解剖正像',
       goals: [
         {
           id: 'g7_g13-1',
           text: '經由閱讀課文、觀賞影片與牌卡活動，認識實驗室的安全規則與各項器材的正確使用方式。',
+          s: '實驗室安全與器材', cs: '燈罩蓋熄；沖脫泡蓋送', ps: '量筒不可加熱',
           concept: '進實驗室禁飲食與追逐、長髮綁好、依規定穿實驗衣與戴護目鏡。酒精燈維持 1/3～2/3 酒精，用打火機點燃、以燈罩蓋熄（不可用嘴吹或互點），若翻倒著火立刻用「溼抹布覆蓋」；燒燙傷口訣「沖、脫、泡、蓋、送」。',
           pitfall: '器材三大地雷：① 量筒只能量體積，「不可加熱、不可配溶液」② 滴管「不可倒持」，以免液體倒流腐蝕橡皮頭 ③ 燒杯加熱要放「三腳架＋陶瓷纖維網」上受熱均勻。',
           quiz: {
             q: '實驗時如果不小心打翻酒精燈起火，最正確的緊急滅火方式是？',
             opts: ['趕快倒水澆熄', '用嘴巴用力吹熄', '迅速以溼抹布覆蓋火焰'],
             ans: 2,
-            explain: '正確！酒精比水輕且互溶，潑水會讓火勢擴散，應迅速用溼抹布蓋住隔絕空氣滅火。'
+            explain: '正確！酒精比水輕且互溶，潑水會讓火勢擴散，應迅速用溼抹布蓋住隔絕空氣滅火。', es: '用溼抹布蓋住滅火'
           }
         },
         {
           id: 'g7_g13-2',
           text: '透過閱讀與實際操作，熟悉顯微鏡各項構造的功能。',
+          s: '顯微鏡構造與功能', cs: '總倍率＝目鏡×物鏡', ps: '物鏡越高倍越長',
           concept: '拿顯微鏡要「一手握鏡臂、一手托鏡座」。總放大倍率＝目鏡倍率 × 物鏡倍率。先轉低倍物鏡＋粗調節輪找像，再用細調節輪清晰對焦；換高倍後「只能轉細調節輪」，若變暗可調大光圈或改用凹面反光鏡聚光。',
           pitfall: '倍率與鏡頭長度完全相反！物鏡「倍率愈高、鏡頭愈長」；目鏡「倍率愈高、鏡頭愈短」。且倍率愈高時，視野範圍愈小、細胞數愈少、亮度愈暗。',
           quiz: {
             q: '用複式顯微鏡從 4× 低倍物鏡切換到 40× 高倍物鏡後，視野會發生什麼變化？',
             opts: ['視野變大、細胞變多、較亮', '視野變小、細胞變少、較暗', '視野大小不變、只變清晰'],
             ans: 1,
-            explain: '答對了！倍率提高後，看到的範圍縮小、細胞變大但數量變少、進光量減少所以較暗（可調大光圈改善）。'
+            explain: '答對了！倍率提高後，看到的範圍縮小、細胞變大但數量變少、進光量減少所以較暗（可調大光圈改善）。', es: '高倍：範圍小、較暗'
           }
         },
         {
           id: 'g7_g13-3',
           text: '實際操作探究活動，了解複式顯微鏡與解剖顯微鏡的差異。',
+          s: '複式與解剖顯微鏡', cs: '複式倒像，解剖正像', ps: '複式：偏哪就往哪移',
           concept: '「複式顯微鏡」適合看扁平透明玻片（看內部細微構造），成像「上下左右相反」（旋轉 180°）；「解剖顯微鏡」適合看立體不透光標本（看表面構造），具雙目立體感，成像「上下左右正立相同」，並設有眼距調整器與眼焦調整器。',
           pitfall: '移動玻片大魔王：在複式顯微鏡看到目標在視野「左上方」，玻片也要往「左上方」移（同向移回中央）；解剖顯微鏡則是往「右下方」移！',
           quiz: {
             q: '以「複式顯微鏡」觀察載玻片上的「b」，在視野中會看到哪一個字母？',
             opts: ['b', 'd', 'p', 'q'],
             ans: 3,
-            explain: '正確！複式顯微鏡成像上下左右都相反（相當於旋轉 180°），把「b」轉 180° 就會變成「q」！'
+            explain: '正確！複式顯微鏡成像上下左右都相反（相當於旋轉 180°），把「b」轉 180° 就會變成「q」！', es: 'b 轉 180° 變成 q'
           }
         }
       ],
@@ -1118,25 +1149,29 @@ html,body{
           id: 'g7_k13-1', term: '實驗室安全守則', tag: '安全必考', hl: 'pink', page: 'P.19',
           def: '在教師指導下進行實驗，禁止飲食追逐、蓄長髮束紮、必要時穿實驗衣與戴護目鏡與手套、廢棄物集中管理。',
           example: '酒精燈翻倒起火→迅速蓋溼抹布；燒燙傷→「沖、脫、泡、蓋、送」；眼睛沾藥品或割傷→立即告知老師或校護。',
-          tip: '酒精燈熄火用「燈罩蓋熄」；起火意外才用「溼抹布覆蓋」，兩者別搞混！'
+          tip: '酒精燈熄火用「燈罩蓋熄」；起火意外才用「溼抹布覆蓋」，兩者別搞混！',
+          ds: '禁飲食、長髮綁好', es: '燙傷：沖脫泡蓋送', ts: '燈罩熄燈，溼抹布滅火'
         },
         {
           id: 'g7_k13-2', term: '常見實驗器材', tag: '器材操作', hl: 'orange', page: 'P.20–21',
           def: '掌握各器材功能與禁忌：酒精燈、量筒、燒杯、錐形瓶、試管、三腳架與陶瓷纖維網、滴管、溫度計、研缽與杵、載玻片與蓋玻片、鑷子。',
           example: '量筒讀數視線須與液面中央等高；蓋玻片以 45° 斜放蓋上避免產生氣泡；溫度計測液體放中央不碰底壁；酒精燈裝 1/3～2/3 酒精，不足時用漏斗添加。',
-          tip: '三大 NG：量筒不可加熱/配溶液、滴管不可倒持、不可用點燃的酒精燈互點。'
+          tip: '三大 NG：量筒不可加熱/配溶液、滴管不可倒持、不可用點燃的酒精燈互點。',
+          ds: '認識器材功能與禁忌', es: '蓋玻片 45° 斜放', ts: '量筒不加熱、滴管不倒持'
         },
         {
           id: 'g7_k13-3', term: '複式顯微鏡', tag: '顯微鏡', hl: 'green', page: 'P.22, 24–25',
           def: '以穿透光觀察「扁平、透明」玻片標本內部細微構造的光學顯微鏡（放大約 25～1000 倍）。',
           example: '主要構造：目鏡、鏡筒、旋轉盤、物鏡、載物臺（中央有圓孔透光）、玻片夾、光圈、光源／反光鏡、粗／細調節輪、鏡臂、鏡座。',
-          tip: '收顯微鏡四步驟：調回低倍物鏡 → 取下玻片 → 載物臺降至最低 → 清潔歸位；鏡頭髒了只能用「拭鏡紙」擦拭。'
+          tip: '收顯微鏡四步驟：調回低倍物鏡 → 取下玻片 → 載物臺降至最低 → 清潔歸位；鏡頭髒了只能用「拭鏡紙」擦拭。',
+          ds: '看扁平透明的玻片', es: '目鏡、物鏡、載物臺', ts: '鏡頭只用拭鏡紙擦'
         },
         {
           id: 'g7_k13-4', term: '解剖顯微鏡', tag: '顯微鏡', hl: 'blue', page: 'P.23, 26–27',
           def: '適合觀察「立體、不透光」物體表面構造的雙目顯微鏡（放大約 4～60 倍），具立體視覺。',
           example: '特有構造：眼距調整器（雙眼視野合一）、眼焦調整器（調整單眼焦距）、倍率調整輪、黑／白／玻璃載物板、反射式與透射式雙光源。',
           tip: '比較總表請看下方，段考必考！',
+          ds: '看立體物體表面', es: '有眼距調整器', ts: '比較表段考必考',
           table: {
             headers: ['比較項目', '複式顯微鏡', '解剖顯微鏡'],
             rows: [
@@ -1151,19 +1186,22 @@ html,body{
           id: 'g7_k13-5', term: '放大倍率與鏡頭長短', tag: '顯微鏡計算', hl: 'purple', page: 'P.22, 24',
           def: '總放大倍率 ＝ 目鏡放大倍率 × 物鏡放大倍率。例如 10× 目鏡搭配 40× 物鏡，總倍率為 400 倍。',
           example: '物鏡：4×（最短）＜ 10× ＜ 40×（最長）；目鏡：10×（較長）＞ 15×（較短）。',
-          tip: '口訣：「物鏡低短高長，目鏡高短低長」。低倍先找像，再換高倍細看！'
+          tip: '口訣：「物鏡低短高長，目鏡高短低長」。低倍先找像，再換高倍細看！',
+          ds: '總倍率＝目鏡×物鏡', es: '10×配40×＝400倍', ts: '物鏡低短高長'
         },
         {
           id: 'g7_k13-6', term: '粗調節輪與細調節輪', tag: '對焦操作', hl: 'yellow', page: 'P.22, 25',
           def: '粗調節輪使載物臺「大幅」上下移動，用來快速找到焦距；細調節輪使載物臺「微幅」移動，使影像最清晰。',
           example: '低倍觀察：先轉粗調節輪看到影像，再轉細調節輪變清晰；換高倍後，只能微轉細調節輪（避免壓破玻片）。',
-          tip: '光線太暗要調「光圈（調大）」或「凹面反光鏡」，不要去轉調節輪喔！'
+          tip: '光線太暗要調「光圈（調大）」或「凹面反光鏡」，不要去轉調節輪喔！',
+          ds: '粗調找像，細調清晰', es: '換高倍只轉細調節輪', ts: '太暗就調大光圈'
         },
         {
           id: 'g7_k13-7', term: '成像方向與玻片移動', tag: '實驗技能', hl: 'pink', page: 'P.25–27',
           def: '複式顯微鏡成像上下左右顛倒（移動玻片往上，影像往下跑）；解剖顯微鏡成像與實物同向（玻片往上，影像往上跑）。',
           example: '觀察「bdp」：複式顯微鏡會看到倒轉 180° 的影像；若想把視野「右下方」的細胞移到中央，複式顯微鏡要將玻片往「右下方」移。',
-          tip: '超好用速解：複式顯微鏡「偏哪裡，玻片就往哪裡移」；把紙張轉 180° 就是看到的樣子！'
+          tip: '超好用速解：複式顯微鏡「偏哪裡，玻片就往哪裡移」；把紙張轉 180° 就是看到的樣子！',
+          ds: '複式上下左右顛倒', es: 'b 看起來像 q', ts: '偏哪裡就往哪裡移'
         }
       ]
     },
@@ -1189,6 +1227,7 @@ html,body{
       charEmoji: '🗺️',
       teacherTitle: '阿豪老師總整理：原汁原味的課本《圖解 point》！',
       teacherTip: '可點選上方「1-1／1-2／1-3」快速對準該區放大，或點圖片全螢幕縮放；看完就順路開回主幹道！',
+      tt: '課本圖解總整理', tts: '點區塊放大，看完回主幹道',
       goals: [],
       keywords: []
     }
@@ -9970,7 +10009,7 @@ html,body{
     let html = '<div class="hero">'
       + '<img src="../../assets/chars/' + st.charPose + '.webp" alt="阿豪老師" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
       + '<div class="avatar-fallback" aria-hidden="true">' + st.charEmoji + '</div>'
-      + '<div class="bubble"><b>' + escapeHtml(st.teacherTitle) + '</b><span>' + escapeHtml(st.teacherTip) + '</span></div>'
+      + '<div class="bubble"><b>' + escapeHtml(st.tt || st.teacherTitle) + '</b><span>' + escapeHtml(st.tts || st.teacherTip) + '</span></div>'
       + '</div>';
     html += '<div class="lmap-progress"><div class="lmap-stats">'
       + '<span class="hl green">🎯 學習目標 ' + gDone + '/' + gTotal + '</span>'
@@ -10077,7 +10116,7 @@ html,body{
     let html = '<div class="hero">'
       + '<img src="../../assets/chars/' + st.charPose + '.webp" alt="阿豪老師" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
       + '<div class="avatar-fallback" aria-hidden="true">' + st.charEmoji + '</div>'
-      + '<div class="bubble"><b>' + escapeHtml(st.teacherTitle) + '</b><span>' + escapeHtml(st.teacherTip) + '</span></div>'
+      + '<div class="bubble"><b>' + escapeHtml(st.tt || st.teacherTitle) + '</b><span>' + escapeHtml(st.tts || st.teacherTip) + '</span></div>'
       + '</div>';
 
     html += '<div class="sec-head" id="sec-goals"><h2>🎯 學習目標 <span class="hl green">先檢視</span></h2>'
@@ -10091,11 +10130,12 @@ html,body{
         + '<button class="goal-chk" type="button" aria-label="勾選完成學習目標 ' + (gi+1) + '" aria-pressed="' + checked + '">'
         + '<span class="goal-chk-box">' + (checked ? '✓' : '') + '</span></button>'
         + '<div class="goal-main" role="button" tabindex="0" aria-expanded="false">'
-        + '<div class="goal-text">' + escapeHtml(g.text) + '</div>'
+        + '<div class="goal-text">' + escapeHtml(g.s || g.text) + '</div>'
         + '<div class="goal-toggle-hint">點擊展開重點說明與小檢核 ▾</div></div></div>'
         + '<div class="goal-detail">'
-        + '<div class="detail-block"><span class="detail-label">💡 核心說明</span><div>' + escapeHtml(g.concept) + '</div></div>'
-        + '<div class="detail-block"><span class="detail-label warn">⚠️ 常見易錯提醒</span><div>' + escapeHtml(g.pitfall) + '</div></div>';
+        + '<div class="detail-block"><span class="detail-label">💡 核心說明</span><div>' + escapeHtml(g.cs || g.concept) + '</div></div>'
+        + '<div class="detail-block"><span class="detail-label warn">⚠️ 常見易錯提醒</span><div>' + escapeHtml(g.ps || g.pitfall) + '</div></div>'
+        + (g.s ? '<details class="more"><summary>看完整說明</summary><p><b>🎯 學習目標：</b>' + escapeHtml(g.text) + '</p><p><b>💡 核心說明：</b>' + escapeHtml(g.concept) + '</p><p><b>⚠️ 易錯提醒：</b>' + escapeHtml(g.pitfall) + '</p></details>' : '');
       if(g.quiz){
         html += '<div class="mini-quiz" data-qid="' + g.id + '"><div class="mq-q">📝 隨堂小檢核：' + escapeHtml(g.quiz.q) + '</div><div class="mq-opts">';
         g.quiz.opts.forEach((opt, oi)=>{
@@ -10104,7 +10144,7 @@ html,body{
           html += '<button type="button" class="' + cls + '" data-oi="' + oi + '">' + String.fromCharCode(65+oi) + '. ' + escapeHtml(opt) + '</button>';
         });
         html += '</div><div class="mq-fb' + (qDone !== undefined ? ' show' : '') + '">'
-          + (qDone !== undefined ? ((qDone === g.quiz.ans ? '✅ ' : '💡 ') + escapeHtml(g.quiz.explain)) : '') + '</div></div>';
+          + (qDone !== undefined ? quizFbHtml(g.quiz, qDone) : '') + '</div></div>';
       }
       html += '</div></article>';
     });
@@ -10119,12 +10159,15 @@ html,body{
         + '<span class="hl ' + k.hl + '">' + escapeHtml(k.tag) + '</span>'
         + '<span class="kw-page">' + escapeHtml(k.page) + '</span></div>'
         + '<div class="kw-right">' + (seen ? '<span class="kw-seen">已閱</span>' : '') + '<span>▾</span></div></button>'
-        + '<div class="kw-body"><p class="kw-def"><b>📖 課本定義：</b>' + escapeHtml(k.def) + '</p>'
-        + '<div class="kw-ex"><b>🌿 舉例與對照：</b>' + escapeHtml(k.example) + '</div>'
-        + '<div class="kw-tip"><b>📌 重點提醒：</b>' + escapeHtml(k.tip) + '</div>';
+        + '<div class="kw-body"><p class="kw-def"><b>📖 定義：</b>' + escapeHtml(k.ds || k.def) + '</p>'
+        + '<div class="kw-ex"><b>🌿 舉例：</b>' + escapeHtml(k.es || k.example) + '</div>'
+        + '<div class="kw-tip"><b>📌 提醒：</b>' + escapeHtml(k.ts || k.tip) + '</div>';
       if(k.table){
         html += '<table class="cmp-table"><thead><tr>' + k.table.headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>'
           + k.table.rows.map(r => '<tr>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      }
+      if(k.ds){
+        html += '<details class="more"><summary>看完整說明</summary><p><b>📖 課本定義：</b>' + escapeHtml(k.def) + '</p><p><b>🌿 舉例與對照：</b>' + escapeHtml(k.example) + '</p><p><b>📌 重點提醒：</b>' + escapeHtml(k.tip) + '</p></details>';
       }
       html += '</div></article>';
     });
@@ -10187,7 +10230,7 @@ html,body{
             else if(i === oi) b.classList.add('wrong');
           });
           const fb = box.querySelector('.mq-fb');
-          fb.textContent = (oi === goalObj.quiz.ans ? '✅ ' : '💡 ') + goalObj.quiz.explain;
+          fb.innerHTML = quizFbHtml(goalObj.quiz, oi);
           fb.classList.add('show');
           if(oi === goalObj.quiz.ans && !state.goals[qid]) showToast('答對了！可以順手把這條學習目標打勾喔 ✓');
         });
@@ -10285,6 +10328,11 @@ html,body{
     const inp = document.getElementById('search-input'); inp.value = ''; renderSearchList(''); setTimeout(()=> inp.focus(), 60);
   }
   function closeSearchModal(){ document.getElementById('search-modal').classList.remove('open'); }
+  function quizFbHtml(qz, oi){
+    const mark = oi === qz.ans ? '✅ ' : '💡 ';
+    if(!qz.es) return mark + escapeHtml(qz.explain);
+    return mark + escapeHtml(qz.es) + '<details class="more"><summary>看完整解析</summary><p>' + escapeHtml(qz.explain) + '</p></details>';
+  }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch])); }
 
   /* =========================================================
