@@ -66,7 +66,7 @@ sub("<title>阿豪自然 · 夏季紙藝公路（八上）</title>", "<title>阿
 sub("由 scripts/build-summer-road.py 產生", "由 scripts/build-winter-road.py 產生")
 sub("阿豪自然夏季紙藝公路 3D 互動場景（八上理化）", "阿豪自然冬季紙藝公路 3D 互動場景（八下理化）")
 sub("☀️ 八上夏</div>", "❄️ 八下冬</div>")
-sub("基本測量 → 元素與化合物</div>", "化學反應 → 力與壓力</div>")
+sub("基本測量 → 物質的基本結構</div>", "化學反應 → 力與壓力</div>")
 sub("八上理化 Ch.1 · 站點 1-1</div>", "八下理化 Ch.1 · 站點 1-1</div>")
 sub(">長度、質量與時間</h1>", ">常見的化學反應</h1>")
 sub('id="hud-prog">0/70<', 'id="hud-prog">0/56<')

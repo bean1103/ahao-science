@@ -741,7 +741,7 @@ details.more p{margin:6px 0}
       <span class="brand-dot" id="brand-dot" aria-hidden="true"></span>
       <div>
         <div class="brand-title" id="brand-title">☀️ 八上夏</div>
-        <div class="brand-sub" id="brand-sub">基本測量 → 元素與化合物</div>
+        <div class="brand-sub" id="brand-sub">基本測量 → 物質的基本結構</div>
       </div>
     </div>
   </div>
@@ -837,9 +837,9 @@ details.more p{margin:6px 0}
       <button type="button" class="sf-btn" data-sf="g8-ch1">⚖️ 1 基本測量</button>
       <button type="button" class="sf-btn" data-sf="g8-ch2">🧊 2 物質的世界</button>
       <button type="button" class="sf-btn" data-sf="g8-ch3">🥁 3 波動與聲音</button>
-      <button type="button" class="sf-btn" data-sf="g8-ch4">🌈 4 光</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch4">🌈 4 光、影像與顏色</button>
       <button type="button" class="sf-btn" data-sf="g8-ch5">🍧 5 溫度與熱</button>
-      <button type="button" class="sf-btn" data-sf="g8-ch6">🧪 6 元素與化合物</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch6">🧪 6 物質的基本結構</button>
     </div>
     <div class="modal-list" id="search-list"></div>
   </div>
@@ -907,10 +907,10 @@ details.more p{margin:6px 0}
   const CHAPTERS = {
     'g8-ch1': { id:'g8-ch1', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.1', emoji:'⚖️', title:'第 1 章 基本測量', short:'基本測量', side:1, forkT:1/15, mergeT:2/15, archColor:0x3d9be0, archRoof:0xffd84a, nextHint:'下一章：Ch.2 物質的世界', stations:SUMMER_STATIONS['g8-ch1'] },
     'g8-ch2': { id:'g8-ch2', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.2', emoji:'🧊', title:'第 2 章 物質的世界', short:'物質世界', side:-1, forkT:3/15, mergeT:4/15, archColor:0xf59a3c, archRoof:0xe8553d, nextHint:'下一章：Ch.3 波動與聲音', stations:SUMMER_STATIONS['g8-ch2'] },
-    'g8-ch3': { id:'g8-ch3', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.3', emoji:'🥁', title:'第 3 章 波動與聲音', short:'波與聲音', side:1, forkT:5/15, mergeT:6/15, archColor:0xe8553d, archRoof:0xffd84a, nextHint:'下一章：Ch.4 光', stations:SUMMER_STATIONS['g8-ch3'] },
-    'g8-ch4': { id:'g8-ch4', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.4', emoji:'🌈', title:'第 4 章 光', short:'光', side:-1, forkT:8/15, mergeT:9/15, archColor:0x8f79d6, archRoof:0xffd84a, nextHint:'下一章：Ch.5 溫度與熱', stations:SUMMER_STATIONS['g8-ch4'] },
-    'g8-ch5': { id:'g8-ch5', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.5', emoji:'🍧', title:'第 5 章 溫度與熱', short:'溫度與熱', side:1, forkT:10/15, mergeT:11/15, archColor:0x2fb0b8, archRoof:0xf58fb0, nextHint:'下一章：Ch.6 元素與化合物', stations:SUMMER_STATIONS['g8-ch5'] },
-    'g8-ch6': { id:'g8-ch6', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.6', emoji:'🧪', title:'第 6 章 元素與化合物', short:'元素化合', side:-1, forkT:12/15, mergeT:13/15, archColor:0x4fae62, archRoof:0xffd84a, nextHint:'🎉 前面就是大海！', stations:SUMMER_STATIONS['g8-ch6'] }
+    'g8-ch3': { id:'g8-ch3', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.3', emoji:'🥁', title:'第 3 章 波動與聲音', short:'波與聲音', side:1, forkT:5/15, mergeT:6/15, archColor:0xe8553d, archRoof:0xffd84a, nextHint:'下一章：Ch.4 光、影像與顏色', stations:SUMMER_STATIONS['g8-ch3'] },
+    'g8-ch4': { id:'g8-ch4', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.4', emoji:'🌈', title:'第 4 章 光、影像與顏色', short:'光與顏色', side:-1, forkT:8/15, mergeT:9/15, archColor:0x8f79d6, archRoof:0xffd84a, nextHint:'下一章：Ch.5 溫度與熱', stations:SUMMER_STATIONS['g8-ch4'] },
+    'g8-ch5': { id:'g8-ch5', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.5', emoji:'🍧', title:'第 5 章 溫度與熱', short:'溫度與熱', side:1, forkT:10/15, mergeT:11/15, archColor:0x2fb0b8, archRoof:0xf58fb0, nextHint:'下一章：Ch.6 物質的基本結構', stations:SUMMER_STATIONS['g8-ch5'] },
+    'g8-ch6': { id:'g8-ch6', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.6', emoji:'🧪', title:'第 6 章 物質的基本結構', short:'物質結構', side:-1, forkT:12/15, mergeT:13/15, archColor:0x4fae62, archRoof:0xffd84a, nextHint:'🎉 前面就是大海！', stations:SUMMER_STATIONS['g8-ch6'] }
   };
   const UNLOCKED_CH_IDS = Object.keys(CHAPTERS);
 

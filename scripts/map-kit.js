@@ -39,6 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:17.5px}
 th{background:var(--c);color:#fff;padding:3px 7px;font-weight:800}
 td{border:1.5px solid #e2d2b2;padding:4px 7px;text-align:center}
 td:first-child{font-weight:900;background:#fbf2dd}
+.plain td:first-child{font-weight:600;background:none}
 .tight td,.tight th{padding:1.5px 6px}
 sub,sup{line-height:0;font-size:.72em}
 ul,ol{padding-left:22px}.two{columns:2;column-gap:26px}
@@ -56,7 +57,7 @@ module.exports.draw = async ({ pages, book, file }) => {
   const page = await browser.newPage({ viewport: { width: 1335, height: 832 }, deviceScaleFactor: 2 });
   for (const [n, p] of Object.entries(pages)) {
     if (only && only !== n) continue;
-    const half = (cards, right) => `<div class="page"><header>${right ? p.title + '（下）' : `${book} Ch.${n}　${p.title}`}<small>章節統整</small></header><div class="grid">${cards.join('')}</div></div>`;
+    const half = (cards, right) => `<div class="page"><header>${right ? p.title + '（下）' : `${book} Ch.${n}　${p.title}`}<small>對照課本 P.${p.book[right ? 1 : 0]}</small></header><div class="grid">${cards.join('')}</div></div>`;
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>:root{--c:${p.color}}${CSS}</style>${defs}${half(p.left)}${half(p.right, true)}`);
     await page.evaluate(() => document.fonts.ready);
     // 每一頁把圖放到最大，放不下就慢慢縮小，直到整頁剛好
