@@ -1,5 +1,5 @@
 /**
- * rooms/ch04/room.js｜G8 上第 4 章〈光〉實驗室配置
+ * rooms/ch04/room.js｜G8 上第 4 章〈光、影像與顏色〉實驗室配置
  * 依 113 學年八上講義第 4 章「探究實作」（P.23–59），共 6 座實驗台
  */
 (function (global) {
@@ -10,7 +10,7 @@
   book.rooms.ch04 = {
     id: "ch04",
     pill: "G8 上 · CH4",
-    title: "第 4 章｜光",
+    title: "第 4 章｜光、影像與顏色",
     desc: "點一座實驗台開始動手做，完成任務並核對結論，就能點亮星星！",
     floorColor: "#f1e6d2",
     floorLineColor: "#e0d1b5",
@@ -19,7 +19,7 @@
 
     board: {
       x: 255, y: 22, w: 530, h: 74,
-      title: "Ch4 光｜探究實作",
+      title: "Ch4 光、影像與顏色｜探究實作",
       subtitle: "對應講義 P.23–59｜共 6 座互動實驗台",
     },
     windows: [
