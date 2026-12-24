@@ -115,7 +115,7 @@ export function scoreText() {
     `【${C.site.short}】${state.hero.name || '（未命名冒險者）'}`,
     `等級：Lv${L.lv} ${L.title}（${state.exp} EXP）`,
     `島章：${b}/${C.islands.length}`,
-    ...C.islands.map(i => `${i.short}：測驗最佳 ${state.quiz[i.id] != null ? state.quiz[i.id] + '/10' : '未測'}${islandDone(i.id) ? ' 🏅' : ''}`),
+    ...C.islands.map(i => `${i.short}：測驗最佳 ${state.quiz[i.id] != null ? state.quiz[i.id] + '/' + Math.min(10, i.quiz.length) : '未測'}${islandDone(i.id) ? ' 🏅' : ''}`),
     `跨課總複習：${state.quiz.center != null ? state.quiz.center + '/12' : '未測'}`,
     `接關碼：${makeCode()}`
   ];

@@ -56,13 +56,16 @@ export function prefersReduced() {
 }
 
 /* ---------- 進度 ---------- */
-export const PASS = 8;   // 每島測驗 10 題答對 8 題算通過
+const quizN = {};   // 每島測驗題數（最多 10 題），答對八成算通過
+export const setQuizN = (id, n) => { quizN[id] = Math.min(10, n); };
+export const quizNOf = id => quizN[id] || 10;
+export const passOf = id => Math.ceil(quizNOf(id) * 0.8);
 export function islandSteps(id) {
   return {
     read: !!state.visited[id],
     ws: !!(state.ws[id] && state.ws[id].done),
     demo: !!state.demo[id],
-    quiz: (state.quiz[id] || 0) >= PASS
+    quiz: (state.quiz[id] || 0) >= passOf(id)
   };
 }
 export function islandDone(id) { const s = islandSteps(id); return s.read && s.ws && s.demo && s.quiz; }
