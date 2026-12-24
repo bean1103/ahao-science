@@ -288,7 +288,7 @@ cut("""      html += '<button class="st-btn season-g7' + (""", "      ids.forEac
 sub("UNLOCKED_CH_IDS.forEach(chId=>{      ids.forEach(chId=>{", "UNLOCKED_CH_IDS.forEach(chId=>{")
 cut("      const otherGrade = ch.grade", "    }\n\n    nav.innerHTML = html;", "")
 sub("    }\n\n    nav.innerHTML = html;", """    }
-    if(drive.road === 'main') html += '<span class="season-sep" aria-hidden="true"></span><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>';
+    if(drive.road === 'main') html += '<span class="season-sep" aria-hidden="true"></span><a class="st-btn season-g8" href="../winter-road/"><span>❄️ 八下</span></a><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>';
 
     nav.innerHTML = html;""")
 sub("        if(btn.dataset.season){ jumpToSeason(btn.dataset.season); return; }\n", "")

@@ -1,0 +1,3408 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>阿豪自然 · 冬季紙藝公路（八下）</title>
+<!-- 由 scripts/build-winter-road.py 產生，請改 data.js、landmarks.js 或產生程式，不要直接改這個檔 -->
+<link rel="icon" href="../../assets/chars/point.webp">
+<link rel="apple-touch-icon" href="../../assets/chars/point.webp">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Press+Start+2P&display=swap');
+
+:root{
+  color-scheme:dark;
+  --bg:#191919;
+  --panel:#252525;
+  --panel-hover:#2f2f2f;
+  --line:#2f2f2f;
+  --line-hover:#3a3a3a;
+  --ink:rgba(255,255,255,.88);
+  --muted:#9b9b9b;
+  --accent:#4dab9a;
+  --maple:#e06d47;
+  --gold:#ffd84a;
+  --gold-ink:#2b2100;
+  --red:#e16259;
+  --hl-pink:#4e2c3c;
+  --hl-green:#243d30;
+  --hl-blue:#143a4e;
+  --hl-yellow:#59563b;
+  --hl-purple:#3c2d49;
+  --hl-orange:#5c3b23;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-fun:"Huninn","Noto Sans TC",sans-serif;
+  --font-pixel:"Press Start 2P",ui-monospace,monospace;
+  --r-sm:8px;
+  --r:10px;
+  --r-lg:14px;
+  --r-xl:20px;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.6;
+  user-select:none;
+}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* 3D Autumn Papercraft Stage */
+#stage-wrap{
+  position:fixed;inset:0;z-index:1;
+  background:linear-gradient(180deg,#f5d9a6 0%,#f7e4bc 55%,#ecd19c 100%);
+}
+#stage{display:block;width:100%;height:100%;touch-action:none}
+
+/* Floating 3D-to-2D Station Labels */
+#world-labels{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.w-tag{
+  position:absolute;transform:translate(-50%,-100%);
+  pointer-events:auto;cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;min-height:44px;
+  background:rgba(25,25,25,.9);
+  border:1.5px solid rgba(255,216,74,.65);
+  border-radius:999px;
+  color:var(--ink);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+  backdrop-filter:blur(8px);
+  font-size:14px;font-weight:700;white-space:nowrap;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.w-tag:hover{background:#252525;border-color:var(--gold);transform:translate(-50%,-106%) scale(1.03)}
+.w-tag .w-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 8px;border-radius:999px;
+  background:var(--maple);color:#fff;
+  font-size:12px;font-weight:700;
+}
+.w-tag.done{border-color:var(--accent)}
+.w-tag.done .w-num{background:var(--gold);color:var(--gold-ink)}
+.w-tag.upcoming{
+  background:rgba(37,37,37,.84);
+  border-color:rgba(255,255,255,.22);
+  color:#d6d6d6;font-size:13px;min-height:36px;padding:5px 12px;
+}
+
+/* Top HUD Bar */
+.hud-top{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  pointer-events:none;
+}
+.hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:auto}
+.brand-chip{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(25,25,25,.9);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:7px 12px;box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.brand-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,#e06d47,#ffd84a);
+  box-shadow:0 0 0 3px rgba(224,109,71,.25);
+  flex-shrink:0;
+}
+.brand-title{font-family:var(--font-fun);font-size:16px;font-weight:700;line-height:1.2;color:#fff}
+.brand-sub{font-size:12px;color:var(--muted);line-height:1.2}
+
+.station-nav{
+  display:flex;align-items:center;gap:6px;
+  pointer-events:auto;
+  background:rgba(25,25,25,.88);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.st-btn{
+  appearance:none;border:1px solid transparent;background:transparent;
+  color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;
+  min-height:44px;padding:0 12px;border-radius:var(--r-sm);
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.st-btn:hover{background:var(--panel-hover)}
+.st-btn.active{background:#fff;color:#191919}
+.st-btn .st-badge{
+  font-size:11px;padding:1px 6px;border-radius:999px;
+  background:var(--hl-orange);color:#ffbe85;
+}
+.st-btn.active .st-badge{background:#191919;color:var(--gold)}
+
+.hud-btn{
+  appearance:none;cursor:pointer;
+  min-height:44px;padding:0 12px;
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(37,37,37,.92);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:var(--r);
+  color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  transition:background .15s,border-color .15s;
+}
+.hud-btn:hover{background:var(--panel-hover);border-color:var(--line-hover)}
+.hud-btn.accent-pill{border-color:rgba(224,109,71,.6)}
+.hud-btn .prog-num{color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* Road Progress Strip (Compact) */
+.road-bar-wrap{
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:15;
+  width:min(380px,calc(100vw - 28px));
+  pointer-events:none;
+}
+.road-bar{
+  background:rgba(25,25,25,.82);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+}
+.road-track{position:relative;flex:1;height:6px;background:#333;border-radius:999px}
+.road-fill{height:100%;width:0%;background:linear-gradient(90deg,#e06d47,#f5b942,var(--accent));border-radius:999px}
+.road-dot{
+  position:absolute;top:50%;width:10px;height:10px;border-radius:50%;
+  background:#555;border:2px solid #191919;transform:translate(-50%,-50%);
+}
+.road-dot.reached{background:var(--maple)}
+.road-dot.current{background:var(--gold);width:12px;height:12px}
+.road-label{font-size:12px;color:#d6d6d6;white-space:nowrap;font-weight:700}
+
+/* Proximity Action Callout */
+#station-prompt{
+  position:fixed;left:50%;bottom:max(72px,calc(env(safe-area-inset-bottom) + 64px));
+  transform:translateX(-50%) translateY(18px);
+  z-index:22;opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;
+}
+#station-prompt.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.prompt-btn{
+  appearance:none;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  min-height:48px;padding:10px 18px;
+  background:#fff;color:#191919;
+  border:2px solid var(--gold);border-radius:999px;
+  font-family:var(--font-fun);font-size:16px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.42);
+}
+.prompt-btn .p-tag{
+  font-family:var(--font);font-size:12px;padding:3px 10px;border-radius:999px;
+  background:var(--gold);color:var(--gold-ink);
+  white-space:nowrap;flex-shrink:0;
+}
+
+/* Driving Controls (Bottom-Right — clears bottom-left #ahao-back) */
+.drive-pad{
+  position:fixed;
+  right:max(14px,env(safe-area-inset-right));
+  bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:20;
+  display:flex;align-items:flex-end;gap:10px;
+}
+.key-hint{
+  background:rgba(25,25,25,.84);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:8px 12px;font-size:12px;color:var(--muted);
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.key-hint kbd{
+  display:inline-block;padding:1px 5px;margin:0 1px;
+  background:#2f2f2f;border:1px solid #444;border-radius:4px;
+  color:var(--ink);font-family:var(--font);font-size:11px;
+}
+.touch-cluster{display:flex;align-items:center;gap:6px}
+.d-btn{
+  appearance:none;cursor:pointer;
+  width:48px;height:48px;border-radius:12px;
+  background:rgba(37,37,37,.92);backdrop-filter:blur(8px);
+  border:1px solid #3a3a3a;color:#fff;
+  font-size:18px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  touch-action:none;
+}
+.d-btn.go{background:var(--maple);color:#fff;border-color:#f59c78;width:54px}
+.d-btn.enter-ready{
+  background:var(--gold);color:var(--gold-ink);border-color:#fff;
+  box-shadow:0 0 0 3px rgba(255,216,74,.38),0 6px 16px rgba(0,0,0,.4);
+}
+.d-btn:active,.d-btn.pressed{transform:scale(.94);filter:brightness(1.12)}
+
+/* Mandatory Back Button (Exact spec from 阿豪自然) */
+#ahao-back{
+  position:fixed;left:10px;bottom:10px;z-index:2147483647;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 14px;
+  background:#1b1f4a;color:#ffd84d;border:2px solid #ffd84d;border-radius:999px;
+  font:700 14px/1 system-ui,sans-serif;text-decoration:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+#ahao-back:hover{background:#252b63}
+
+/* Study Drawer (Notion Dark Style) */
+#drawer-backdrop{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(0,0,0,.52);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+#drawer-backdrop.open{opacity:1;pointer-events:auto}
+
+#study-drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:45;
+  width:min(540px,100vw);
+  background:var(--bg);
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .26s cubic-bezier(.22,1,.36,1);
+  box-shadow:none;
+}
+#study-drawer.open{transform:translateX(0);box-shadow:-12px 0 32px rgba(0,0,0,.55)}
+
+.drawer-head{
+  padding:max(16px,env(safe-area-inset-top)) 16px 12px;
+  border-bottom:1px solid var(--line);
+  background:var(--bg);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  flex-shrink:0;
+}
+.drawer-kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:#ff9e75;
+  margin-bottom:4px;
+}
+.drawer-title{
+  margin:0;font-family:var(--font-fun);font-size:24px;font-weight:700;line-height:1.25;color:#fff;
+}
+.drawer-meta{font-size:13px;color:var(--muted);margin-top:4px}
+.icon-close{
+  appearance:none;cursor:pointer;flex-shrink:0;
+  width:44px;height:44px;border-radius:var(--r);
+  background:var(--panel);border:1px solid var(--line);
+  color:var(--ink);font-size:20px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.icon-close:hover{background:var(--panel-hover);border-color:var(--line-hover)}
+
+/* Quick Section Tabs inside Drawer (Goals first, then Keywords) */
+.drawer-tabs{
+  display:flex;gap:8px;padding:10px 16px;
+  border-bottom:1px solid var(--line);background:var(--bg);
+  flex-shrink:0;
+}
+.d-tab{
+  appearance:none;cursor:pointer;flex:1;
+  min-height:44px;padding:0 12px;border-radius:var(--r-sm);
+  background:var(--panel);border:1px solid var(--line);
+  color:var(--ink);font-family:var(--font);font-size:14px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.d-tab:hover{background:var(--panel-hover)}
+.d-tab.active{background:#fff;color:#191919;border-color:#fff}
+.d-tab .cnt{
+  font-size:12px;padding:1px 7px;border-radius:999px;
+  background:rgba(255,255,255,.12);color:inherit;
+}
+.d-tab.active .cnt{background:#191919;color:var(--gold)}
+
+.drawer-body{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px 16px max(78px,calc(env(safe-area-inset-bottom) + 70px));
+  user-select:text;
+}
+
+/* Mascot Hero Bubble inside Drawer (Spec 4-3) */
+.hero{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.hero img{
+  width:68px;height:68px;object-fit:contain;flex-shrink:0;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));
+}
+.hero .avatar-fallback{
+  width:60px;height:60px;border-radius:16px;flex-shrink:0;
+  background:var(--hl-orange);border:1px solid rgba(224,109,71,.45);
+  display:none;align-items:center;justify-content:center;font-size:30px;
+}
+.bubble{
+  flex:1;background:var(--panel-hover);color:var(--ink);
+  border:1px solid var(--line-hover);border-radius:14px;padding:10px 14px;
+}
+.bubble b{display:block;font-size:15px;margin-bottom:2px;color:#fff}
+.bubble span{font-size:13px;color:#c4c4c4;display:block}
+
+/* Section Headers inside Drawer */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:18px 0 10px;
+}
+.sec-head:first-of-type{margin-top:4px}
+.sec-head h2{margin:0;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.sec-sub{font-size:12px;color:var(--muted)}
+
+/* Highlight Chips (Notion highlight tokens) */
+.hl{display:inline-block;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:700}
+.hl.green{background:var(--hl-green);color:#8be3cf}
+.hl.blue{background:var(--hl-blue);color:#8cd3f7}
+.hl.pink{background:var(--hl-pink);color:#f7a6c4}
+.hl.yellow{background:var(--hl-yellow);color:#ffe47a}
+.hl.purple{background:var(--hl-purple);color:#d7b4ff}
+.hl.orange{background:var(--hl-orange);color:#ffbe85}
+
+/* Learning Objective Card (1st priority) */
+.goal-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:10px;overflow:hidden;
+  transition:border-color .15s,background .15s;
+}
+.goal-card:hover{border-color:var(--line-hover)}
+.goal-card.checked{border-color:rgba(77,171,154,.55)}
+.goal-row{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
+}
+.goal-chk{
+  appearance:none;cursor:pointer;flex-shrink:0;
+  width:44px;height:44px;margin:-8px 0 -8px -8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:none;
+}
+.goal-chk-box{
+  width:24px;height:24px;border-radius:6px;
+  border:2px solid #5a5a5a;background:var(--bg);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#0f2622;font-size:15px;font-weight:700;
+  transition:background .15s,border-color .15s;
+}
+.goal-card.checked .goal-chk-box{background:var(--accent);border-color:var(--accent)}
+.goal-main{flex:1;cursor:pointer;min-width:0}
+.goal-text{font-size:15px;font-weight:500;color:var(--ink);line-height:1.55}
+.goal-card.checked .goal-text{color:#c9eee6}
+.goal-toggle-hint{
+  margin-top:6px;display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;color:var(--gold);font-weight:700;
+}
+.goal-detail{
+  display:none;padding:0 14px 14px 46px;
+  border-top:1px solid var(--line);background:#1f1f1f;
+}
+.goal-card.expanded .goal-detail{display:block}
+.detail-block{margin-top:10px;font-size:14px;line-height:1.65;color:var(--ink)}
+.detail-label{
+  display:inline-block;font-size:12px;font-weight:700;
+  margin-bottom:3px;color:var(--accent);
+}
+.detail-label.warn{color:var(--gold)}
+
+/* Mini Quiz inside Learning Objective */
+.mini-quiz{
+  margin-top:12px;padding:12px;border-radius:var(--r-sm);
+  background:var(--panel);border:1px solid var(--line-hover);
+}
+.mq-q{font-size:14px;font-weight:700;margin-bottom:8px;color:#fff}
+.mq-opts{display:flex;flex-direction:column;gap:6px}
+.mq-opt{
+  appearance:none;cursor:pointer;text-align:left;
+  min-height:44px;padding:8px 12px;border-radius:var(--r-sm);
+  background:var(--bg);border:1px solid var(--line-hover);
+  color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;
+}
+.mq-opt:hover{background:var(--panel-hover)}
+.mq-opt.correct{background:var(--hl-green);border-color:var(--accent);color:#fff}
+.mq-opt.wrong{background:#4a2323;border-color:var(--red);color:#fff}
+.mq-fb{margin-top:8px;font-size:13px;line-height:1.55;color:#d6d6d6;display:none}
+.mq-fb.show{display:block}
+details.more{margin-top:10px;font-size:13px;line-height:1.6;color:#cfcfcf}
+details.more summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none;min-height:32px;display:flex;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:'▸ ';margin-right:2px}
+details.more[open] summary::before{content:'▾ '}
+details.more p{margin:6px 0}
+
+/* Keyword Cards (2nd priority) */
+.kw-grid{display:flex;flex-direction:column;gap:8px}
+.kw-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;transition:border-color .15s;
+}
+.kw-card:hover{border-color:var(--line-hover)}
+.kw-card.opened{border-color:rgba(255,216,74,.55)}
+.kw-btn{
+  appearance:none;cursor:pointer;width:100%;text-align:left;
+  min-height:52px;padding:12px 14px;background:transparent;border:none;
+  color:var(--ink);font-family:var(--font);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.kw-btn:hover{background:var(--panel-hover)}
+.kw-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.kw-term{font-size:16px;font-weight:700;color:#fff}
+.kw-page{font-size:12px;color:var(--muted)}
+.kw-right{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:12px;color:var(--muted)}
+.kw-seen{color:var(--accent);font-weight:700}
+.kw-body{
+  display:none;padding:12px 14px 14px;
+  border-top:1px solid var(--line);background:#1f1f1f;
+  font-size:14px;line-height:1.68;
+}
+.kw-card.opened .kw-body{display:block}
+.kw-def{margin:0 0 8px;color:var(--ink)}
+.kw-ex{
+  padding:8px 10px;border-radius:var(--r-sm);
+  background:var(--panel);border-left:3px solid var(--maple);
+  margin:8px 0;font-size:13.5px;
+}
+.kw-tip{
+  padding:8px 10px;border-radius:var(--r-sm);
+  background:rgba(89,86,59,.45);border-left:3px solid var(--gold);
+  margin-top:8px;font-size:13.5px;color:#fff5cc;
+}
+
+/* Comparison Table inside Keyword Detail */
+.cmp-table{
+  width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;
+}
+.cmp-table th,.cmp-table td{
+  border:1px solid var(--line-hover);padding:6px 8px;text-align:left;vertical-align:top;
+}
+.cmp-table th{background:#2c2c2c;color:var(--gold);font-weight:700}
+.cmp-table td{background:var(--bg)}
+
+/* Chapter Summary Learning Map — Real Textbook 圖表關鍵字 Viewer */
+.lmap-progress{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;border-radius:var(--r);
+  background:var(--panel);border:1px solid rgba(255,216,74,.45);
+  margin-bottom:12px;
+}
+.lmap-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.lmap-stamp{
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:var(--gold);color:var(--gold-ink);
+}
+.lmap-toolbar{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;
+}
+.lmap-tool{
+  appearance:none;cursor:pointer;min-height:40px;padding:6px 10px;
+  border-radius:var(--r-sm);background:var(--panel);border:1px solid var(--line-hover);
+  color:var(--ink);font-family:var(--font);font-size:12.5px;font-weight:700;
+}
+.lmap-tool:hover{background:var(--panel-hover);border-color:var(--gold)}
+.lmap-tool.active{background:#fff;color:#191919;border-color:#fff}
+.lmap-tool.fs{background:var(--hl-blue);color:#9ee0ff;border-color:rgba(140,211,247,.45);margin-left:auto}
+.lmap-frame{
+  position:relative;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  border-radius:var(--r-lg);border:1px solid var(--line-hover);
+  background:#e9d7cd;margin-bottom:12px;
+}
+.lmap-img{
+  display:block;width:100%;height:auto;cursor:zoom-in;
+}
+.lmap-img.col-zoom{width:270%;max-width:none}
+.lmap-img.col-zoom-2{width:205%;max-width:none}
+.lmap-caption{
+  font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 12px;
+}
+.lmap-quick-row{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:6px;
+}
+.lmap-sec-btn{
+  appearance:none;cursor:pointer;min-height:44px;padding:8px 6px;
+  border-radius:var(--r-sm);background:var(--panel);border:1px solid var(--line);
+  color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;
+}
+.lmap-sec-btn:hover{background:var(--panel-hover);border-color:var(--maple)}
+
+/* Fullscreen Lightbox Viewer */
+#map-lightbox{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(12,14,18,.94);backdrop-filter:blur(8px);
+  display:none;flex-direction:column;
+}
+#map-lightbox.open{display:flex}
+.lb-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  border-bottom:1px solid var(--line);background:rgba(25,25,25,.95);
+}
+.lb-title{font-family:var(--font-fun);font-size:16px;font-weight:700;color:#fff}
+.lb-ctrls{display:flex;align-items:center;gap:6px}
+.lb-btn{
+  appearance:none;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;
+  border-radius:var(--r-sm);background:var(--panel);border:1px solid var(--line-hover);
+  color:#fff;font-family:var(--font);font-size:14px;font-weight:700;
+}
+.lb-btn:hover{background:var(--panel-hover);border-color:var(--gold)}
+.lb-stage{
+  flex:1;overflow:auto;-webkit-overflow-scrolling:touch;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px 14px max(68px,env(safe-area-inset-bottom));
+}
+.lb-stage.zoomed{align-items:flex-start;justify-content:flex-start}
+#lb-img{
+  display:block;max-width:100%;max-height:100%;height:auto;
+  border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.6);
+  transition:width .18s ease;
+}
+
+/* Drawer Footer Nav */
+.drawer-nav-row{
+  display:flex;gap:8px;margin-top:20px;padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.nav-pill-btn{
+  appearance:none;cursor:pointer;flex:1;min-height:46px;padding:0 14px;
+  border-radius:var(--r-sm);font-family:var(--font);font-size:14px;font-weight:700;
+  border:1px solid var(--line-hover);background:var(--panel-hover);color:var(--ink);
+}
+.nav-pill-btn.primary{background:#fff;color:#191919;border-color:#fff}
+.nav-pill-btn:hover{filter:brightness(1.08)}
+
+/* Search & Overview Modal */
+#search-modal{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(0,0,0,.62);
+  display:none;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(68px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+#search-modal.open{display:flex}
+.modal-box{
+  width:min(680px,100%);max-height:84dvh;
+  background:var(--bg);border:1px solid var(--line-hover);border-radius:var(--r-xl);
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+}
+.modal-head{
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+}
+.search-input{
+  flex:1;min-height:44px;padding:0 12px;
+  background:var(--panel);border:1px solid var(--line-hover);border-radius:var(--r-sm);
+  color:#fff;font-family:var(--font);font-size:15px;
+}
+.search-input::placeholder{color:var(--muted)}
+.search-filters{
+  display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap;
+}
+.sf-btn{
+  appearance:none;cursor:pointer;min-height:36px;padding:0 12px;
+  border-radius:999px;background:var(--panel);border:1px solid var(--line-hover);
+  color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;
+}
+.sf-btn:hover{background:var(--panel-hover)}
+.sf-btn.active{background:#fff;color:#191919;border-color:#fff}
+.modal-list{
+  flex:1;overflow-y:auto;padding:14px 16px;user-select:text;
+}
+.search-item{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;
+}
+.search-item:hover{background:var(--panel-hover);border-color:var(--line-hover)}
+.search-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.search-item-title{font-weight:700;color:#fff;font-size:15px}
+.search-item-desc{font-size:13px;color:#c4c4c4;line-height:1.5}
+
+/* Welcome Card */
+#welcome-card{
+  position:fixed;inset:0;z-index:55;
+  background:rgba(15,18,24,.46);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px 72px;
+}
+#welcome-card.hidden{display:none}
+.welcome-panel{
+  width:min(460px,100%);
+  background:rgba(25,25,25,.95);
+  border:1px solid #3a3a3a;border-radius:var(--r-xl);
+  padding:22px 20px;
+  box-shadow:0 16px 48px rgba(0,0,0,.55);
+}
+.w-kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:var(--hl-orange);color:#ffd1a9;margin-bottom:10px;
+}
+.welcome-panel h1{
+  margin:0 0 8px;font-family:var(--font-fun);font-size:26px;font-weight:700;line-height:1.25;color:#fff;
+}
+.welcome-panel p{margin:0 0 14px;font-size:14.5px;color:#cfcfcf;line-height:1.65}
+.w-steps{
+  display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px;
+}
+.w-step{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--r);
+  background:var(--panel);border:1px solid var(--line);font-size:13.5px;
+}
+.w-actions{display:flex;gap:8px}
+.btn-start{
+  appearance:none;cursor:pointer;flex:1;min-height:48px;
+  background:#fff;color:#191919;border:none;border-radius:var(--r);
+  font-family:var(--font-fun);font-size:17px;font-weight:700;
+}
+.btn-start:hover{filter:brightness(.94)}
+
+/* Toast Notification */
+#toast{
+  position:fixed;bottom:max(134px,calc(env(safe-area-inset-bottom) + 128px));left:50%;transform:translateX(-50%) translateY(8px);
+  z-index:70;padding:9px 16px;border-radius:999px;
+  background:rgba(25,25,25,.94);border:1px solid var(--maple);
+  color:#fff;font-size:13.5px;font-weight:700;
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:calc(100vw - 32px);text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive Mobile Adjustments (Breakpoint 760px) */
+@media (max-width:760px){
+  .key-hint{display:none}
+  .brand-sub{display:none}
+  .brand-title{font-size:14px}
+  .station-nav{width:100%;justify-content:flex-start;order:3;overflow-x:auto;scrollbar-width:none}
+  .station-nav::-webkit-scrollbar{display:none}
+  .st-btn{flex:1 0 auto;justify-content:center;padding:0 8px;font-size:12px;white-space:nowrap}
+  .road-bar-wrap{top:124px}
+  #study-drawer{
+    top:auto;left:0;right:0;bottom:0;width:100%;height:84dvh;
+    border-left:none;border-top:1px solid var(--line-hover);
+    border-radius:20px 20px 0 0;
+    transform:translateY(100%);
+  }
+  #study-drawer.open{transform:translateY(0)}
+  .drive-pad{right:10px;bottom:10px}
+  .d-btn{width:46px;height:46px}
+  .d-btn.go{width:52px}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  @keyframes floatPulse{
+    0%,100%{transform:translateX(-50%) translateY(0)}
+    50%{transform:translateX(-50%) translateY(-4px)}
+  }
+  #station-prompt.show{animation:floatPulse 2.2s ease-in-out infinite}
+}
+
+
+/* 選車 */
+@media(max-width:480px){.hud-top .brand-dot{display:none}.hud-top .brand-title{font-size:12px;white-space:nowrap}.hud-top .brand-chip{padding-left:9px;padding-right:9px}}
+#garage{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(14,30,36,.62)}
+#garage.open{display:flex}
+.garage-box{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line-hover);border-radius:20px;padding:16px}
+.garage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.garage-head h2{margin:0;font-size:20px;color:var(--ink)}
+.car-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.car-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.car-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 10px;border-radius:14px;border:3px solid transparent;background:linear-gradient(#bfe8f4 55%,#a5dc86 55%) border-box;color:#1d3a2a;font:inherit;cursor:pointer}
+.car-card img{width:100%;aspect-ratio:7/5;object-fit:contain}
+.car-card .car-ph{font-size:52px}
+.car-card b{font-size:16px}
+.car-card[aria-pressed="true"]{border-color:var(--gold)}
+.car-card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w-actions{flex-wrap:wrap;gap:8px}
+.btn-pick{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}
+
+/* Season Switcher Pills & Crisp Single-Row Desktop Nav */
+.season-sep{width:1px;height:20px;background:var(--line-hover);margin:0 1px;flex-shrink:0}
+.st-btn{white-space:nowrap;flex-shrink:0;padding:0 7px;font-size:12px;gap:4px}
+.st-btn .st-badge{font-size:10.5px;padding:1px 5px}
+.st-btn.season-g7{border-color:rgba(255,158,181,.45);color:#ffd1df}
+.st-btn.season-g8{border-color:rgba(255,216,74,.55);color:#ffe9a0;text-decoration:none}
+.st-btn.season-g7.active{background:linear-gradient(135deg,#ff9eb5,#ffd84a);color:#2b151e;border-color:transparent}
+.st-btn.season-g9{border-color:rgba(224,109,71,.55);color:#ffbe85}
+.st-btn.season-g9.active{background:linear-gradient(135deg,#e06d47,#ffd84a);color:#2b1508;border-color:transparent}
+.hud-btn.dof-pill{padding:0 9px;font-size:12px;background:rgba(28,28,32,.86);border:1.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.72)}
+.hud-btn.dof-pill.on{background:rgba(32,26,14,.92);color:#ffd84a;border-color:#ffd84a;box-shadow:0 0 10px rgba(255,216,74,.22)}
+@media (max-width:760px){.hud-btn.dof-pill span{display:none}}
+@media (min-width:960px){
+  .hud-top{flex-wrap:nowrap;align-items:center;gap:6px;padding:10px 10px 0}
+  .brand-chip{flex-shrink:0;padding:6px 10px}
+  .brand-title{font-size:13.5px;white-space:nowrap}
+  .brand-sub{font-size:10.5px;white-space:nowrap}
+  .station-nav{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:safe center;gap:3px;padding:4px 6px}
+  .station-nav::-webkit-scrollbar{display:none}
+  .hud-group{flex-shrink:0;gap:6px}
+}
+
+.d-btn,#stage,.hud-top,#world-labels{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.d-btn{touch-action:none}
+</style>
+</head>
+<body>
+
+<div id="stage-wrap">
+  <canvas id="stage" aria-label="阿豪自然冬季紙藝公路 3D 互動場景（八下理化）"></canvas>
+</div>
+<div id="world-labels" aria-hidden="false"></div>
+
+<!-- Top HUD -->
+<header class="hud-top">
+  <div class="hud-group">
+    <div class="brand-chip">
+      <span class="brand-dot" id="brand-dot" aria-hidden="true"></span>
+      <div>
+        <div class="brand-title" id="brand-title">❄️ 八下冬</div>
+        <div class="brand-sub" id="brand-sub">化學反應 → 力與壓力</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="station-nav" id="station-nav" aria-label="年級與章節支線導覽"></nav>
+
+  <div class="hud-group">
+    <button class="hud-btn dof-pill" id="btn-car" type="button" title="換一台車">🚗<span>換車</span></button>
+    <button class="hud-btn dof-pill on" id="btn-dof" aria-pressed="true" title="切換微縮模型移軸淺景深（低階手機可關閉以提升流暢度）">📷<span>微距</span></button>
+    <button class="hud-btn accent-pill" id="btn-overview" aria-label="開啟學習目標與關鍵字總覽">
+      <span>🔍 總覽</span>
+      <span class="prog-num" id="hud-prog">0/56</span>
+    </button>
+  </div>
+</header>
+
+<!-- Mini Road Progress Strip -->
+<div class="road-bar-wrap" aria-hidden="true">
+  <div class="road-bar">
+    <span class="road-label" id="road-zone">❄️ 冬日主幹道</span>
+    <div class="road-track" id="road-track">
+      <div class="road-fill" id="road-fill"></div>
+      <span class="road-dot" style="left:8%" data-rdot="0"></span>
+      <span class="road-dot" style="left:22%" data-rdot="1"></span>
+      <span class="road-dot" style="left:36%" data-rdot="2"></span>
+      <span class="road-dot" style="left:50%" data-rdot="3"></span>
+      <span class="road-dot" style="left:64%" data-rdot="4"></span>
+      <span class="road-dot" style="left:78%" data-rdot="5"></span>
+      <span class="road-dot" style="left:92%" data-rdot="6"></span>
+    </div>
+    <span class="road-label" id="road-dist">Ch.1～Ch.6</span>
+  </div>
+</div>
+
+<!-- Proximity Callout -->
+<div id="station-prompt">
+  <button class="prompt-btn" id="btn-open-near">
+    <span class="p-tag" id="near-code">Ch.1</span>
+    <span id="near-title">按 → 或點 ▶ 轉入支線</span>
+  </button>
+</div>
+
+<!-- Driving Controls (Bottom-Right) -->
+<div class="drive-pad" aria-label="小車操作控制">
+  <div class="key-hint" id="key-hint">
+    <kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> 開車 ・ 路口按 <kbd>←</kbd><kbd>→</kbd> 進支線 ・ 到站按 <kbd>←</kbd><kbd>→</kbd> 檢視
+  </div>
+  <div class="touch-cluster">
+    <button class="d-btn" id="btn-left" data-ctrl="left" aria-label="向左轉或進入站點">◀</button>
+    <button class="d-btn" id="btn-right" data-ctrl="right" aria-label="向右轉或進入支線／站點">▶</button>
+    <button class="d-btn" data-ctrl="back" aria-label="倒車">▼</button>
+    <button class="d-btn go" data-ctrl="fwd" aria-label="前進">▲</button>
+  </div>
+</div>
+
+<!-- Mandatory Site-wide Back Button -->
+<a id="ahao-back" href="../../index.html#home"
+   onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}">← 阿豪自然</a>
+
+<!-- Study Drawer -->
+<div id="drawer-backdrop"></div>
+<aside id="study-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-kicker" id="drawer-kicker">八下理化 Ch.1 · 站點 1-1</div>
+      <h1 class="drawer-title" id="drawer-title">常見的化學反應</h1>
+      <div class="drawer-meta" id="drawer-meta">課本與講義頁碼</div>
+    </div>
+    <button class="icon-close" id="btn-close-drawer" aria-label="關閉檢視面板">✕</button>
+  </div>
+
+  <div class="drawer-tabs" role="tablist">
+    <button class="d-tab active" id="tab-goals" role="tab" aria-selected="true" data-scroll-to="sec-goals">
+      <span>🎯 學習目標</span><span class="cnt" id="tab-goals-cnt">0/3</span>
+    </button>
+    <button class="d-tab" id="tab-kw" role="tab" aria-selected="false" data-scroll-to="sec-keywords">
+      <span>🔑 課本關鍵字</span><span class="cnt" id="tab-kw-cnt">5</span>
+    </button>
+  </div>
+
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<!-- Search & Overview Modal -->
+<div id="search-modal" role="dialog" aria-modal="true" aria-label="學習目標與關鍵字總覽">
+  <div class="modal-box">
+    <div class="modal-head">
+      <input type="search" class="search-input" id="search-input" placeholder="搜尋八下關鍵字，例如：莫耳、催化劑、浮力">
+      <button class="icon-close" id="btn-close-search" aria-label="關閉總覽">✕</button>
+    </div>
+    <div class="search-filters" id="search-filters">
+      <button type="button" class="sf-btn active" data-sf="all">全部 6 章</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch1">🧪 1 化學反應</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch2">🎇 2 氧化還原反應</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch3">🌈 3 電解質與酸鹼鹽</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch4">⏱️ 4 反應速率與平衡</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch5">🧶 5 有機化合物</button>
+      <button type="button" class="sf-btn" data-sf="g8-ch6">🛷 6 力與壓力</button>
+    </div>
+    <div class="modal-list" id="search-list"></div>
+  </div>
+</div>
+
+<!-- Welcome Intro Overlay -->
+<div id="welcome-card">
+  <div class="welcome-panel">
+    <div class="w-kicker">❄️ 八下冬季紙藝公路</div>
+    <h1>開車去雪山，學完八下！</h1>
+    <div class="w-steps">
+      <div class="w-step"><span>🛣️</span><span>點車前的路前進，後方倒車</span></div>
+      <div class="w-step"><span>🪧</span><span>到路口，點左右轉進章節</span></div>
+      <div class="w-step"><span>🎯</span><span>到站先看目標，再點關鍵字</span></div>
+      <div class="w-step"><span>🗺️</span><span>每章最後有一張統整圖</span></div>
+    </div>
+    <div class="w-actions">
+      <button class="btn-start" id="btn-start">🚗 出發去雪山</button>
+      <button class="btn-pick" id="btn-pick" type="button">🎨 先選一台車</button>
+    </div>
+  </div>
+</div>
+
+<!-- 選車 -->
+<div id="garage" role="dialog" aria-modal="true" aria-labelledby="garage-title">
+  <div class="garage-box">
+    <div class="garage-head"><h2 id="garage-title">🎨 選一台車</h2><button class="icon-close" id="btn-close-garage" type="button" aria-label="關閉選車">✕</button></div>
+    <div class="car-list" id="car-list"></div>
+  </div>
+</div>
+
+<!-- In-page Toast -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Fullscreen Lightbox Viewer -->
+<div id="map-lightbox" role="dialog" aria-modal="true" aria-label="章節統整圖全螢幕檢視">
+  <div class="lb-top">
+    <div class="lb-title" id="lb-title">🗺️ 章節統整圖</div>
+    <div class="lb-ctrls">
+      <button type="button" class="lb-btn" id="lb-out" aria-label="縮小">－</button>
+      <button type="button" class="lb-btn" id="lb-reset" aria-label="符合畫面">符合</button>
+      <button type="button" class="lb-btn" id="lb-in" aria-label="放大">＋</button>
+      <button type="button" class="lb-btn" id="lb-close" aria-label="關閉全螢幕">✕</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <img id="lb-img" src="./maps/g8-2-ch1.jpg" alt="章節統整圖">
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
+<script src="./data.js"></script>
+<script src="./landmarks.js"></script>
+<script src="../paper-cars.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     1. UNIFIED CURRICULUM DATA: G7 (Spring Ch.1~6) + G9 (Autumn Ch.1~7)
+     ========================================================= */
+  const STORAGE_KEY = 'ahao-winter-road';
+
+  const WINTER_STATIONS = window.WINTER_STATIONS; // data.js
+  const CHAPTERS = {
+    'g8-ch1': { id:'g8-ch1', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.1', emoji:'🧪', title:'第 1 章 化學反應', short:'化學反應', side:1, forkT:1/15, mergeT:2/15, archColor:0x3d8fd6, archRoof:0xfdfcf8, nextHint:'下一章：Ch.2 氧化還原反應', stations:WINTER_STATIONS['g8-ch1'] },
+    'g8-ch2': { id:'g8-ch2', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.2', emoji:'🎇', title:'第 2 章 氧化還原反應', short:'氧化還原', side:-1, forkT:3/15, mergeT:4/15, archColor:0xe8803c, archRoof:0xfdfcf8, nextHint:'下一章：Ch.3 電解質與酸鹼鹽', stations:WINTER_STATIONS['g8-ch2'] },
+    'g8-ch3': { id:'g8-ch3', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.3', emoji:'🌈', title:'第 3 章 電解質與酸鹼鹽', short:'酸鹼鹽', side:1, forkT:5/15, mergeT:6/15, archColor:0x8f79d6, archRoof:0xfdfcf8, nextHint:'下一章：Ch.4 反應速率與平衡', stations:WINTER_STATIONS['g8-ch3'] },
+    'g8-ch4': { id:'g8-ch4', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.4', emoji:'⏱️', title:'第 4 章 反應速率與平衡', short:'速率與平衡', side:-1, forkT:8/15, mergeT:9/15, archColor:0x2fa3a8, archRoof:0xfdfcf8, nextHint:'下一章：Ch.5 有機化合物', stations:WINTER_STATIONS['g8-ch4'] },
+    'g8-ch5': { id:'g8-ch5', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.5', emoji:'🧶', title:'第 5 章 有機化合物', short:'有機化合物', side:1, forkT:10/15, mergeT:11/15, archColor:0xdd4b3e, archRoof:0xfdfcf8, nextHint:'下一章：Ch.6 力與壓力', stations:WINTER_STATIONS['g8-ch5'] },
+    'g8-ch6': { id:'g8-ch6', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.6', emoji:'🛷', title:'第 6 章 力與壓力', short:'力與壓力', side:-1, forkT:12/15, mergeT:13/15, archColor:0x3f9a63, archRoof:0xfdfcf8, nextHint:'🎉 前面就是雪山小鎮！', stations:WINTER_STATIONS['g8-ch6'] }
+  };
+  const UNLOCKED_CH_IDS = Object.keys(CHAPTERS);
+
+  const CHAPTER_FORKS = UNLOCKED_CH_IDS.map(id => {
+    const ch = CHAPTERS[id];
+    const gr = '八下 ';
+    const arrow = ch.side > 0 ? ' →' : '';
+    const arrowL = ch.side < 0 ? '← ' : '';
+    return {
+      id: ch.id,
+      code: gr + ch.code,
+      title: gr + ch.title,
+      short: arrowL + gr + ch.code + ' ' + ch.short + arrow,
+      t: ch.forkT,
+      side: ch.side,
+      unlocked: true
+    };
+  });
+
+  const BRIDGE_T = 7/15, BRIDGE_Z = -102.5; // 第 3、4 章之間的小溪木橋
+  const END_Z = -247;                       // 公路終點，再過去是雪山小鎮和冰湖
+
+  /* =========================================================
+     2. PERSISTENT STATE 
+     ========================================================= */
+  function loadState(){
+    const base = { goals:{}, seenKw:{}, quizDone:{}, mapViewedByCh:{}, welcomed:false, car:'jeep' };
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        Object.assign(base.goals, parsed.goals || {});
+        Object.assign(base.seenKw, parsed.seenKw || {});
+        Object.assign(base.quizDone, parsed.quizDone || {});
+        Object.assign(base.mapViewedByCh, parsed.mapViewedByCh || {});
+        base.welcomed = !!parsed.welcomed;
+        if(parsed.car) base.car = parsed.car;
+      }
+    }catch(e){}
+    return base;
+  }
+  const state = loadState();
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  let toastTimer = null;
+  function showToast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> el.classList.remove('show'), 2400);
+  }
+
+  /* =========================================================
+     3. THREE.JS SEAMLESS SPRING -> AUTUMN CONTINUOUS 3D WORLD
+     ========================================================= */
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('stage');
+  let renderer, scene, camera, mainCurve, sunLight, hemiLight, fillLight;
+  const branchCurves = {};
+  let carGroup, carBodyMesh, wheelMeshes = [];
+  const stationAnchors = {};
+  UNLOCKED_CH_IDS.forEach(id => { stationAnchors[id] = []; });
+  let forkAnchors = [];
+  let popProps = [];
+  let driftMesh = null, particleData = [];
+  let animatedLandmarks = [];
+  let raycaster, pointerVec;
+
+  // Dynamic Season Atmosphere Colors (Daytime Storybook with World-Tinted Cool Shadows!)
+  const SKY_COLOR = new THREE.Color(0xa9cfe9).convertSRGBToLinear();
+  const FOG_COLOR = new THREE.Color(0xc4dff0).convertSRGBToLinear();
+  const HEMI_GROUND = new THREE.Color(0x7d9cc0);
+  const SUN_COLOR = new THREE.Color(0xffedd2);
+  const FILL_COLOR = new THREE.Color(0xa9c8f5);
+
+  // Pure-WebGL 2-Pass Tilt-Shift Macro DOF + Selective Glow + Vignette Pipeline
+  let tiltShiftEnabled = !prefersReducedMotion;
+  let currentBlurStrength = 1.0;
+  let rtScene = null, rtBlurH = null;
+  let postCam = null, postSceneH = null, postSceneV = null;
+  let postMatH = null, postMatV = null;
+  let _cardFiberTex = null, _warmGlowTex = null;
+  const _cutoutTreeCache = {};
+  const _cutoutBushCache = {};
+  const _cutEdgeMat = new THREE.LineBasicMaterial({ color: 0x3b2416, transparent: true, opacity: 0.42 });
+
+  const drive = {
+    road: 'main',
+    t: 0.012,
+    speed: 0,
+    lateral: 0,
+    steer: 0,
+    turnInYaw: 0,
+    autoQueue: [],
+    nearForkIdx: -1,
+    nearStationIdx: -1,
+    nearExitToMain: false
+  };
+  let activeSeason = 'g8';
+  const keys = { fwd:false, back:false, left:false, right:false };
+
+  function getActiveCurve(){
+    return drive.road === 'main' ? mainCurve : (branchCurves[drive.road] || mainCurve);
+  }
+
+  // Shared Dead-Matte Cotton Cardstock Fiber Texture (subtle tactile paper grain on every surface!)
+  function getCardFiberTex(){
+    if(_cardFiberTex) return _cardFiberTex;
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fdfbf6';
+    ctx.fillRect(0, 0, 256, 256);
+    for(let i=0;i<1400;i++){
+      const x = Math.random()*256, y = Math.random()*256;
+      const w = Math.random()*3.2 + 0.6, h = Math.random()*1.2 + 0.4;
+      ctx.fillStyle = (i % 3 === 0) ? 'rgba(92,70,48,0.036)' : 'rgba(255,255,255,0.075)';
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.strokeStyle = 'rgba(110,85,60,0.032)';
+    ctx.lineWidth = 0.8;
+    for(let i=0;i<90;i++){
+      const x = Math.random()*256, y = Math.random()*256;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random()-0.5)*16, y + (Math.random()-0.5)*16); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.encoding = THREE.sRGBEncoding;
+    _cardFiberTex = tex;
+    return tex;
+  }
+
+  // Printed Patchwork Storybook Cardstock Ground Texture (mosaic paper tiles + crease seams!)
+  function makePatchworkGroundTexture(){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f4f0e6';
+    ctx.fillRect(0, 0, 512, 512);
+    const cols = 8, rows = 8, cw = 512 / cols, rh = 512 / rows;
+    const shades = ['#f8f5ec', '#ede8da', '#f3efe4', '#e8e2d2', '#faf7f0'];
+    for(let r=0;r<rows;r++){
+      for(let cl=0;cl<cols;cl++){
+        const shade = shades[(r * 5 + cl * 3) % shades.length];
+        ctx.fillStyle = shade;
+        ctx.fillRect(cl * cw, r * rh, cw, rh);
+        // Subtle hand-cut paper seam shadow + pale lit top-left highlight
+        ctx.strokeStyle = 'rgba(72,52,32,0.085)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cl * cw + 0.6, r * rh + 0.6, cw - 1.2, rh - 1.2);
+        ctx.strokeStyle = 'rgba(255,252,242,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(cl * cw + 2, (r + 1) * rh - 2);
+        ctx.lineTo(cl * cw + 2, r * rh + 2);
+        ctx.lineTo((cl + 1) * cw - 2, r * rh + 2);
+        ctx.stroke();
+      }
+    }
+    // Fine cotton paper flecks & diagonal origami fold hints
+    for(let i=0;i<2400;i++){
+      ctx.fillStyle = (i % 4 === 0) ? 'rgba(65,45,24,0.055)' : 'rgba(255,255,255,0.08)';
+      ctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*2.6 + 0.7, Math.random()*1.4 + 0.5);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(512, 512); ctx.moveTo(512, 0); ctx.lineTo(0, 512); ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(18, 36);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Hand-Cut Cardstock Paver / Stitched Paper Road Texture
+  function makePapercraftRoadTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f2e5cd';
+    ctx.fillRect(0, 0, 256, 512);
+    // Subtle cut-paper paving blocks (staggered)
+    const rows = 16, rh = 512 / rows;
+    const tones = ['#f5e9d3', '#ebdcb9', '#f2e3c7', '#e8d6b2'];
+    for(let r=0;r<rows;r++){
+      const y = r * rh, off = (r % 2) * 32;
+      for(let cl=-1;cl<5;cl++){
+        const x = cl * 64 + off;
+        ctx.fillStyle = tones[(r * 3 + cl + 4) % tones.length];
+        ctx.fillRect(x + 1, y + 1, 62, rh - 2);
+        ctx.strokeStyle = 'rgba(110,74,40,0.11)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 1, y + 1, 62, rh - 2);
+      }
+    }
+    // Stitched cardstock edge borders along road margins
+    ctx.strokeStyle = 'rgba(130,86,44,0.22)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(14, 512); ctx.moveTo(242, 0); ctx.lineTo(242, 512); ctx.stroke();
+    ctx.setLineDash([]);
+    // Paper fibers
+    for(let i=0;i<1100;i++){
+      ctx.fillStyle = 'rgba(100,68,36,0.045)';
+      ctx.fillRect(Math.random()*256, Math.random()*512, Math.random()*2.5+0.6, Math.random()*1.4+0.5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 36);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Automatically attach fine dark hand-cut cardstock edge lines to 3D papercraft meshes!
+  function addPaperCutEdges(root, thresholdAngle){
+    if(!root) return root;
+    const meshes = [];
+    root.traverse(o => {
+      if(o.isMesh && !o.userData.noEdge && !o.userData._hasCutEdge && o.geometry){
+        const pos = o.geometry.attributes && o.geometry.attributes.position;
+        if(pos && pos.count <= 480 && !(o.geometry instanceof THREE.PlaneGeometry) && !(o.geometry instanceof THREE.RingGeometry)){
+          meshes.push(o);
+        }
+      }
+    });
+    for(const m of meshes){
+      try{
+        const eg = new THREE.EdgesGeometry(m.geometry, thresholdAngle || 24);
+        const line = new THREE.LineSegments(eg, _cutEdgeMat);
+        line.raycast = ()=>{};
+        line.userData.noEdge = true;
+        m.add(line);
+        m.userData._hasCutEdge = true;
+      }catch(e){}
+    }
+    return root;
+  }
+
+  function makeWaterStreamTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#b5def0';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#a3d2e9';
+    ctx.fillRect(48, 0, 36, 256);
+    ctx.fillRect(156, 0, 44, 256);
+    ctx.strokeStyle = 'rgba(246,240,224,0.82)';
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    [[34,26,22],[92,64,28],[172,40,24],[216,88,20],[60,124,26],[134,152,30],[204,174,24],[44,208,22],[112,232,26],[184,218,24]].forEach(rp=>{
+      ctx.beginPath(); ctx.moveTo(rp[0], rp[1]); ctx.lineTo(rp[0] + 4, rp[1] + rp[2]); ctx.stroke();
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 12);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeWoodBridgeTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#c47a3b';
+    ctx.fillRect(0, 0, 256, 256);
+    const planks = 12, ph = 256 / planks;
+    for(let i=0;i<planks;i++){
+      ctx.fillStyle = i % 2 === 0 ? '#ca803e' : '#b66c30';
+      ctx.fillRect(0, i * ph, 256, ph - 2);
+      // Pale lit paper edge on top of each plank
+      ctx.fillStyle = 'rgba(255,236,204,0.34)';
+      ctx.fillRect(0, i * ph, 256, 1.8);
+      // Fine printed woodgrain strokes
+      ctx.fillStyle = 'rgba(92,46,16,0.12)';
+      for(let g=0;g<4;g++) ctx.fillRect((i*37 + g*61)%210, i*ph + 5 + g*3.5, 42, 1.4);
+      // Dark scissor-cut plank gap
+      ctx.fillStyle = '#5c2e10';
+      ctx.fillRect(0, (i + 1) * ph - 2.6, 256, 2.6);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function paperMat(colorHex, opts){
+    opts = opts || {};
+    const useMap = opts.map !== undefined ? opts.map : (opts.noFiber ? null : getCardFiberTex());
+    return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(colorHex).convertSRGBToLinear(),
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.96,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.0,
+      flatShading: true,
+      map: useMap,
+      vertexColors: !!opts.vertexColors,
+      emissive: opts.emissive || 0x000000,
+      emissiveIntensity: opts.emissiveIntensity || 0
+    });
+  }
+
+  // Pure-WebGL 2-Pass Tilt-Shift Macro DOF + Selective Warm Glow + Vignette Pipeline
+  function initTiltShiftPost(){
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 760 ? 1.35 : 1.75);
+    const w = Math.max(2, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(2, Math.floor(window.innerHeight * dpr));
+    const rtOpts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: THREE.UnsignedByteType };
+    rtScene = new THREE.WebGLRenderTarget(w, h, rtOpts);
+    rtBlurH = new THREE.WebGLRenderTarget(w, h, rtOpts);
+
+    postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    const vShader = `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `;
+
+    // Pass 1: Horizontal Tilt-Shift Macro Bokeh + Subtle Highlight Lift
+    postMatH = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: rtScene.texture },
+        uTexel: { value: new THREE.Vector2(1.0 / w, 1.0 / h) },
+        uBlurStrength: { value: 1.0 },
+        uFocusY: { value: 0.45 }
+      },
+      vertexShader: vShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 uTexel;
+        uniform float uBlurStrength;
+        uniform float uFocusY;
+        varying vec2 vUv;
+
+        float tiltFactor(float y){
+          float dTop = max(0.0, (y - (uFocusY + 0.14)) / 0.36);
+          float dBot = max(0.0, ((uFocusY - 0.17) - y) / 0.28);
+          float f = clamp(max(dTop, dBot * 0.72), 0.0, 1.0);
+          return f * f * (3.0 - 2.0 * f);
+        }
+
+        void main(){
+          float radius = tiltFactor(vUv.y) * 5.2 * uBlurStrength;
+          vec2 stepX = vec2(uTexel.x * radius, 0.0);
+          vec4 acc = vec4(0.0);
+          acc += texture2D(tDiffuse, vUv - stepX * 3.0) * 0.07;
+          acc += texture2D(tDiffuse, vUv - stepX * 2.0) * 0.12;
+          acc += texture2D(tDiffuse, vUv - stepX * 1.0) * 0.19;
+          acc += texture2D(tDiffuse, vUv)               * 0.24;
+          acc += texture2D(tDiffuse, vUv + stepX * 1.0) * 0.19;
+          acc += texture2D(tDiffuse, vUv + stepX * 2.0) * 0.12;
+          acc += texture2D(tDiffuse, vUv + stepX * 3.0) * 0.07;
+          gl_FragColor = acc;
+        }
+      `,
+      depthTest: false, depthWrite: false
+    });
+
+    // Pass 2: Vertical Tilt-Shift Macro Bokeh + Selective Warm Glow + ACES Filmic + Micro Vignette & Paper Grain
+    postMatV = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: rtBlurH.texture },
+        tSharp: { value: rtScene.texture },
+        uTexel: { value: new THREE.Vector2(1.0 / w, 1.0 / h) },
+        uBlurStrength: { value: 1.0 },
+        uFocusY: { value: 0.45 }
+      },
+      vertexShader: vShader,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform sampler2D tSharp;
+        uniform vec2 uTexel;
+        uniform float uBlurStrength;
+        uniform float uFocusY;
+        varying vec2 vUv;
+
+        float tiltFactor(float y){
+          float dTop = max(0.0, (y - (uFocusY + 0.14)) / 0.36);
+          float dBot = max(0.0, ((uFocusY - 0.17) - y) / 0.28);
+          float f = clamp(max(dTop, dBot * 0.72), 0.0, 1.0);
+          return f * f * (3.0 - 2.0 * f);
+        }
+
+        vec3 acesTone(vec3 x){
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        void main(){
+          float tf = tiltFactor(vUv.y);
+          float radius = tf * 5.2 * uBlurStrength;
+          vec2 stepY = vec2(0.0, uTexel.y * radius);
+          vec3 col = vec3(0.0);
+          col += texture2D(tDiffuse, vUv - stepY * 3.0).rgb * 0.07;
+          col += texture2D(tDiffuse, vUv - stepY * 2.0).rgb * 0.12;
+          col += texture2D(tDiffuse, vUv - stepY * 1.0).rgb * 0.19;
+          col += texture2D(tDiffuse, vUv).rgb               * 0.24;
+          col += texture2D(tDiffuse, vUv + stepY * 1.0).rgb * 0.19;
+          col += texture2D(tDiffuse, vUv + stepY * 2.0).rgb * 0.12;
+          col += texture2D(tDiffuse, vUv + stepY * 3.0).rgb * 0.07;
+
+          // Keep center band extra crisp by blending with original sharp sample when tf is tiny
+          vec3 sharp = texture2D(tSharp, vUv).rgb;
+          col = mix(sharp, col, clamp(tf * 3.0 * uBlurStrength, 0.0, 1.0));
+
+          // Soft selective warm glow halo around bright lit windows & lanterns
+          vec3 bloomSample = (
+            texture2D(tDiffuse, vUv + vec2(uTexel.x * 6.0, 0.0)).rgb +
+            texture2D(tDiffuse, vUv - vec2(uTexel.x * 6.0, 0.0)).rgb +
+            texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y * 6.0)).rgb +
+            texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y * 6.0)).rgb
+          ) * 0.25;
+          float lum = dot(bloomSample, vec3(0.299, 0.587, 0.114));
+          col += max(0.0, lum - 0.78) * vec3(1.0, 0.88, 0.66) * 0.26 * uBlurStrength;
+
+          // ACES filmic tone map + slight miniature richness + sRGB output
+          col = acesTone(col * 0.96);
+          col = pow(col, vec3(1.0 / 2.2));
+
+          // Gentle warm-sepia macro lens vignette framing
+          vec2 dv = vUv - 0.5;
+          float vig = 1.0 - dot(dv, dv) * (0.28 * uBlurStrength);
+          col *= clamp(vig, 0.80, 1.0);
+
+          // Ultra-fine tactile cardstock film grain
+          float grain = (fract(sin(dot(vUv * vec2(1280.0, 800.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.016;
+          col = clamp(col + grain, 0.0, 1.0);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      depthTest: false, depthWrite: false
+    });
+
+    postSceneH = new THREE.Scene();
+    postSceneH.add(new THREE.Mesh(quadGeo, postMatH));
+    postSceneV = new THREE.Scene();
+    postSceneV.add(new THREE.Mesh(quadGeo, postMatV));
+  }
+
+  function resizeTiltShiftPost(){
+    if(!rtScene || !rtBlurH) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 760 ? 1.35 : 1.75);
+    const w = Math.max(2, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(2, Math.floor(window.innerHeight * dpr));
+    rtScene.setSize(w, h);
+    rtBlurH.setSize(w, h);
+    if(postMatH) postMatH.uniforms.uTexel.value.set(1.0 / w, 1.0 / h);
+    if(postMatV) postMatV.uniforms.uTexel.value.set(1.0 / w, 1.0 / h);
+  }
+
+  function init3D(){
+    if(typeof THREE === 'undefined'){
+      showToast('3D 引擎載入失敗，仍可使用上方站點檢視全部學習目標與關鍵字');
+      return;
+    }
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.94;
+
+    scene = new THREE.Scene();
+    scene.background = SKY_COLOR.clone();
+    scene.fog = new THREE.FogExp2(FOG_COLOR.getHex(), 0.0082);
+
+    camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 240);
+    raycaster = new THREE.Raycaster();
+    pointerVec = new THREE.Vector2();
+
+    hemiLight = new THREE.HemisphereLight(0xfffaf0, HEMI_GROUND.getHex(), 0.56);
+    scene.add(hemiLight);
+
+    const sun = new THREE.DirectionalLight(SUN_COLOR.getHex(), 1.24);
+    sun.position.set(28, 24, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 5;
+    sun.shadow.camera.far = 160;
+    const d = 58;
+    sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.03;
+    scene.add(sun);
+    scene.add(sun.target);
+    sunLight = sun;
+
+    fillLight = new THREE.DirectionalLight(FILL_COLOR.getHex(), 0.28);
+    fillLight.position.set(-24, 14, -22);
+    scene.add(fillLight);
+
+    // Printed Patchwork Storybook Ground + Hand-Cut Stitched Paper Road!
+    const neutralPaperTex = makePatchworkGroundTexture();
+    const roadTex = makePapercraftRoadTexture();
+    const waterTex = makeWaterStreamTexture();
+    const bridgeTex = makeWoodBridgeTexture();
+
+    // 冬日主幹道：起點 z=10，終點在雪山小鎮
+    mainCurve = new THREE.CatmullRomCurve3([
+      [0, 10],
+      [0.5, -3], [-0.3, -22],      // Ch.1 右
+      [-0.9, -32], [0.2, -51],     // Ch.2 左
+      [0.8, -62], [-0.2, -91],     // Ch.3 右
+      [0.1, BRIDGE_Z],             // 冰河木橋
+      [-0.9, -114], [0.3, -133],   // Ch.4 左
+      [0.8, -144], [-0.4, -173],   // Ch.5 右
+      [-0.9, -184], [0.3, -213],   // Ch.6 左
+      [0, -230], [0, END_Z]
+    ].map(p => new THREE.Vector3(p[0], 0, p[1])));
+
+    function makeBranchLoop(chId, mode){
+      const ch = CHAPTERS[chId];
+      const s = mainCurve.getPoint(ch.forkT);
+      const e = mainCurve.getPoint(ch.mergeT);
+      const dir = ch.side;
+      if(mode === 5){
+        return new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s.x, 0, s.z),
+          new THREE.Vector3(s.x + dir * 11.5, 0, s.z - 0.6),
+          new THREE.Vector3(s.x + dir * 25.5, 0, s.z - 2.6),
+          new THREE.Vector3(s.x + dir * 36.5, 0, s.z - 11.5),
+          new THREE.Vector3(s.x + dir * 36.0, 0, s.z - 22.8),
+          new THREE.Vector3(s.x + dir * 24.5, 0, s.z - 28.8),
+          new THREE.Vector3(s.x + dir * 12.6, 0, s.z - 27.6),
+          new THREE.Vector3(e.x, 0, e.z)
+        ]);
+      } else if(mode <= 3){ // 2 站的章節也用短的支線
+        return new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s.x, 0, s.z),
+          new THREE.Vector3(s.x + dir * 11.5, 0, s.z - 0.5),
+          new THREE.Vector3(s.x + dir * 23.0, 0, s.z - 3.2),
+          new THREE.Vector3(s.x + dir * 29.5, 0, s.z - 12.2),
+          new THREE.Vector3(s.x + dir * 22.0, 0, s.z - 20.5),
+          new THREE.Vector3(s.x + dir * 12.4, 0, s.z - 20.0),
+          new THREE.Vector3(e.x, 0, e.z)
+        ]);
+      }
+      return new THREE.CatmullRomCurve3([
+        new THREE.Vector3(s.x, 0, s.z),
+        new THREE.Vector3(s.x + dir * 11.5, 0, s.z - 0.6),
+        new THREE.Vector3(s.x + dir * 24.5, 0, s.z - 2.4),
+        new THREE.Vector3(s.x + dir * 34.5, 0, s.z - 10.8),
+        new THREE.Vector3(s.x + dir * 34.0, 0, s.z - 21.8),
+        new THREE.Vector3(s.x + dir * 23.5, 0, s.z - 26.8),
+        new THREE.Vector3(s.x + dir * 12.4, 0, s.z - 25.8),
+        new THREE.Vector3(e.x, 0, e.z)
+      ]);
+    }
+
+    UNLOCKED_CH_IDS.forEach(id => { branchCurves[id] = makeBranchLoop(id, CHAPTERS[id].stations.length - 1); });
+
+    // Flatten road corridors + Paint seamless Spring Green -> Autumn Gold vertex colors!
+    const flatPts = [];
+    for(let s=0;s<=140;s++) flatPts.push(mainCurve.getPoint(s/140));
+    UNLOCKED_CH_IDS.forEach(id=>{
+      for(let s=0;s<=28;s++) flatPts.push(branchCurves[id].getPoint(s/28));
+    });
+
+    const groundGeo = new THREE.PlaneGeometry(240, 420, 60, 105);
+    groundGeo.rotateX(-Math.PI / 2);
+    const gPos = groundGeo.attributes.position;
+    const gCols = new Float32Array(gPos.count * 3);
+    const snowCol = new THREE.Color(0xc6dbec).convertSRGBToLinear();
+    const lakeCol = new THREE.Color(0xb4d6e8).convertSRGBToLinear();
+    const tmpCol = new THREE.Color();
+
+    for(let i=0;i<gPos.count;i++){
+      const vx = gPos.getX(i), vz = gPos.getZ(i) - 150;
+      let minRoadDist = 999;
+      for(let s=0;s<flatPts.length;s++){
+        const dist = Math.hypot(vx - flatPts[s].x, vz - flatPts[s].z);
+        if(dist < minRoadDist) minRoadDist = dist;
+      }
+      if(minRoadDist > 9.5){
+        const ridge = Math.sin(vx*0.11)*Math.cos(vz*0.11)*1.9 + Math.sin((vx+vz)*0.07)*1.3;
+        const factor = Math.min(1, (minRoadDist - 9.5) / 13) * Math.max(0, Math.min(1, (vz - END_Z - 4) / 16)); // 靠近冰湖變平
+        gPos.setY(i, Math.max(-0.15, ridge * factor + factor * 1.0));
+      } else {
+        gPos.setY(i, -0.06);
+      }
+      const mix = Math.max(0, Math.min(1, (END_Z + 14 - vz) / 9)); // 雪地 → 冰湖
+      tmpCol.copy(snowCol).lerp(lakeCol, mix);
+      gCols[i*3] = tmpCol.r; gCols[i*3+1] = tmpCol.g; gCols[i*3+2] = tmpCol.b;
+    }
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
+    groundGeo.computeVertexNormals();
+    const ground = new THREE.Mesh(groundGeo, paperMat(0xffffff, { map: neutralPaperTex, roughness: 0.94, vertexColors: true }));
+    ground.position.set(0, 0, -150);
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    buildRoadFromCurve(mainCurve, 260, 3.1, 0.08, roadTex, true);
+    UNLOCKED_CH_IDS.forEach(id => buildRoadFromCurve(branchCurves[id], CHAPTERS[id].stations.length > 5 ? 104 : 90, 2.85, 0.09, roadTex, true));
+
+    buildCreekBridge(waterTex, bridgeTex);
+
+    // Chapter Fork Gates on Main Avenue (all 13 unlocked!)
+    buildChapterForks();
+    buildForkSigns();
+    buildPaperMascots();
+
+    buildFoliage();
+
+    // 20 個站點模型、小鎮、冰湖和雪山（landmarks.js）
+    UNLOCKED_CH_IDS.forEach(id => { stationAnchors[id] = stationAnchors[id] || []; });
+    const iceTex = makeWaterStreamTexture(); iceTex.repeat.set(14, 3);
+    const landmarkApi = { THREE, paperMat, addStationBase, stationAnchors, animated: animatedLandmarks, car: () => carGroup && carGroup.position,
+      mainCurve, bridgeZ: BRIDGE_Z, endZ: END_Z, scene, mountPopUp, addPaperCutEdges, iceTex };
+    window.WINTER_LANDMARKS.stations(landmarkApi);
+    UNLOCKED_CH_IDS.forEach(id => buildStationLandmarkMap(id, CHAPTERS[id].stations.length - 1));
+    window.WINTER_LANDMARKS.scenery(landmarkApi);
+
+    // Retro Travel Explorer Car + Dual-Season Drifting Petals / Autumn Leaves
+    buildPaperCar();
+    buildDriftingParticles();
+    buildWorldLabels();
+
+    // Apply hand-cut dark cardstock edge outlines to all 48 chapter landmarks & arches!
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      stationAnchors[chId].forEach((a, idx)=>{
+        const st = CHAPTERS[chId].stations[idx];
+        if(a && a.group && !(st && st.isSummaryMap)) addPaperCutEdges(a.group, 25);
+      });
+    });
+    forkAnchors.forEach(fa => { if(fa && fa.group) addPaperCutEdges(fa.group, 24); });
+
+    // Initialize Pure-WebGL Tilt-Shift Macro DOF Post-Processing!
+    initTiltShiftPost();
+
+    window.addEventListener('resize', onResize);
+    canvas.addEventListener('pointerdown', onCanvasClick);
+  }
+
+  function buildRoadFromCurve(curve, segments, roadHalfW, baseY, roadTex, withDashes){
+    const curbW = 0.38;
+    function buildRibbon(halfLeft, halfRight, yHeight, mat){
+      const positions = [], uvs = [], indices = [];
+      for(let i=0;i<=segments;i++){
+        const u = i / segments;
+        const p = curve.getPoint(u);
+        const tan = curve.getTangent(u).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pL = p.clone().addScaledVector(right, halfLeft);
+        const pR = p.clone().addScaledVector(right, halfRight);
+        positions.push(pL.x, yHeight, pL.z, pR.x, yHeight, pR.z);
+        uvs.push(0, u * 18, 1, u * 18);
+        if(i < segments){
+          const a = i*2, b = i*2+1, c = (i+1)*2, d = (i+1)*2+1;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    const curbColor = 0x7fb9de;
+    const dashColor = 0xdd4b3e;
+    scene.add(buildRibbon(-roadHalfW, roadHalfW, baseY, paperMat(0xe2cda8, { map: roadTex })));
+    scene.add(buildRibbon(-roadHalfW - curbW, -roadHalfW, baseY + 0.04, paperMat(curbColor)));
+    scene.add(buildRibbon(roadHalfW, roadHalfW + curbW, baseY + 0.04, paperMat(curbColor)));
+
+    if(withDashes){
+      const dashGeo = new THREE.BoxGeometry(0.16, 0.03, 0.95);
+      const dashMat = paperMat(dashColor);
+      for(let i=3;i<segments-2;i+=4){
+        const u = i / segments;
+        const p = curve.getPoint(u);
+        const tan = curve.getTangent(u);
+        const dash = new THREE.Mesh(dashGeo, dashMat);
+        dash.position.set(p.x, baseY + 0.03, p.z);
+        dash.rotation.y = Math.atan2(tan.x, tan.z);
+        dash.receiveShadow = true;
+        scene.add(dash);
+      }
+    }
+  }
+
+  // Hand-Cut 2.5D Layered Cardstock Bush Texture (white cardstock trim + dark ink cut outline!)
+  function makeCutoutBushTexture(variant){
+    if(_cutoutBushCache[variant]) return _cutoutBushCache[variant];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 160;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 160);
+
+    const palettes = {
+      'winter': { back: '#6f9fb8', mid: '#c3dfec', hi: '#ffffff', dot: '#dd4b3e' }
+    };
+    const pal = palettes[variant] || palettes['winter'];
+    const puffs = [[56,118,40],[102,94,50],[156,96,48],[202,118,38],[128,116,52]];
+
+    // 1. Dark scissor-cut edge shadow
+    ctx.fillStyle = '#3b2416';
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2]+6, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillRect(24, 118, 208, 36);
+    // 2. Cream cardstock cut-margin border (shows paper thickness!)
+    ctx.fillStyle = '#f8f0dc';
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2]+3.5, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillRect(26, 118, 204, 32);
+    // 3. Layered cardstock foliage body
+    ctx.fillStyle = pal.back;
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = pal.mid;
+    puffs.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]-2, p[1]-4, p[2]*0.82, 0, Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = pal.hi;
+    [[96,82,26],[152,84,24],[126,102,22]].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill(); });
+    // 4. Tiny painted blossoms / berries & paper grain
+    ctx.fillStyle = pal.dot;
+    [[68,108,5],[112,86,6],[146,102,5.5],[184,114,5],[128,74,5]].forEach(d=>{ ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill(); });
+    ctx.strokeStyle = 'rgba(60,36,20,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(128, 56); ctx.lineTo(128, 148); ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    _cutoutBushCache[variant] = tex;
+    return tex;
+  }
+
+  function buildCreekBridge(waterTex, bridgeTex){
+    const Z0 = BRIDGE_Z;
+    const stream = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-54, 0, Z0 + 1.0),
+      new THREE.Vector3(-24, 0, Z0 + 0.4),
+      new THREE.Vector3(0.2, 0, Z0),
+      new THREE.Vector3(20.0, 0, Z0 + 1.4),
+      new THREE.Vector3(56.0, 0, Z0 + 2.8)
+    ]);
+
+    function buildStreamRibbon(halfW, yH, mat){
+      const positions = [], uvs = [], indices = [], segs = 80;
+      for(let i=0;i<=segs;i++){
+        const u = i / segs, p = stream.getPoint(u), tan = stream.getTangent(u).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pL = p.clone().addScaledVector(right, -halfW), pR = p.clone().addScaledVector(right, halfW);
+        positions.push(pL.x, yH, pL.z, pR.x, yH, pR.z);
+        uvs.push(0, u * 16, 1, u * 16);
+        if(i < segs){ const a=i*2, b=i*2+1, c=(i+1)*2, d=(i+1)*2+1; indices.push(a,b,c,b,d,c); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat);
+      m.receiveShadow = true;
+      return m;
+    }
+
+    scene.add(buildStreamRibbon(3.65, 0.02, paperMat(0xead9b5, { roughness: 0.95 })));
+    scene.add(buildStreamRibbon(3.1, 0.045, new THREE.MeshStandardMaterial({ color: 0xffffff, map: waterTex, roughness: 0.42 })));
+    animatedLandmarks.push((dt)=>{ waterTex.offset.y -= dt * 0.22; });
+
+    // Caramel Wooden Arch Bridge spanning Main Avenue at z = -212!
+    const bp = mainCurve.getPoint(BRIDGE_T);
+    const btan = mainCurve.getTangent(BRIDGE_T).normalize();
+    const br = new THREE.Group();
+    br.position.set(bp.x, 0, bp.z);
+    br.rotation.y = Math.atan2(btan.x, btan.z);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 8.6), paperMat(0xffffff, { map: bridgeTex, roughness: 0.85 }));
+    deck.position.y = 0.095; deck.receiveShadow = true; deck.castShadow = true; br.add(deck);
+    const woodDark = paperMat(0x8c4e22), woodMid = paperMat(0xb86d35);
+    for(const sx of [-3.42, 3.42]){
+      for(let seg=-3;seg<=3;seg++){
+        const archH = Math.max(0.28, 0.88 - (seg * seg) * 0.062);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, archH, 0.24), woodDark);
+        post.position.set(sx, 0.16 + archH * 0.5, seg * 1.18); br.add(post);
+      }
+      const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 3.6), woodMid);
+      midRail.position.set(sx, 1.02, 0); br.add(midRail);
+      const fRail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 2.9), woodMid);
+      fRail.position.set(sx, 0.78, 2.85); fRail.rotation.x = 0.18; br.add(fRail);
+      const bRail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 2.9), woodMid);
+      bRail.position.set(sx, 0.78, -2.85); bRail.rotation.x = -0.18; br.add(bRail);
+    }
+    addPaperCutEdges(br, 24);
+    scene.add(br);
+
+  }
+
+  function buildChapterForks(){
+    forkAnchors = [];
+    CHAPTER_FORKS.forEach((fk, idx)=>{
+      const p = mainCurve.getPoint(fk.t);
+      const tan = mainCurve.getTangent(fk.t).normalize();
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const roadYaw = Math.atan2(tan.x, tan.z);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(2.15, 2.7, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffd84a, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.125, p.z); scene.add(ring);
+
+      const chevron = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.0, 3), paperMat(0xffd84a, { emissive:0xffd84a, emissiveIntensity:0.35 }));
+      chevron.rotation.x = Math.PI / 2; chevron.rotation.z = fk.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      const cp = p.clone().addScaledVector(right, fk.side * 3.15);
+      chevron.position.set(cp.x, 0.24, cp.z); scene.add(chevron);
+
+      const gatePos = p.clone().addScaledVector(right, fk.side * 6.0);
+      const g = new THREE.Group();
+      const chCfg = CHAPTERS[fk.id];
+      const pMat = paperMat(chCfg ? chCfg.archColor : 0xe57a95);
+      const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.6, 5), pMat);
+      p1.position.set(0, 1.8, -3.2); p1.castShadow = true; g.add(p1);
+      const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.6, 5), pMat);
+      p2.position.set(0, 1.8, 3.2); p2.castShadow = true; g.add(p2);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 7.2), paperMat(0xffd84a));
+      beam.position.set(0, 3.6, 0); beam.castShadow = true; g.add(beam);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.26, 7.8), paperMat(chCfg ? chCfg.archRoof : 0x4dab9a));
+      roof.position.set(0, 3.98, 0); roof.castShadow = true; g.add(roof);
+      g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
+      scene.add(mountPopUp(g, gatePos.x, gatePos.z, roadYaw, 21, -1));
+
+      forkAnchors.push({
+        forkIdx: idx,
+        fork: fk,
+        group: g,
+        labelPos: gatePos.clone().add(new THREE.Vector3(0, 4.8, 0))
+      });
+    });
+  }
+
+  // Hand-Cut Slotted-Cross Cardstock Tree Generator (inspired by xikhar/papercraft!)
+  function makeCutoutTreeTexture(kind){
+    if(_cutoutTreeCache[kind]) return _cutoutTreeCache[kind];
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 320;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 320);
+
+    function drawTreeSilhouette(pad, fillStyle){
+      ctx.fillStyle = fillStyle;
+      if(kind === 'pine'){
+        // 3 scalloped cardstock origami pine tiers
+        const tiers = [[128, 36, 46, 86], [128, 86, 66, 94], [128, 146, 84, 98]];
+        tiers.forEach(t=>{
+          ctx.beginPath();
+          ctx.moveTo(t[0], t[1] - pad);
+          ctx.quadraticCurveTo(t[0] + t[2]*0.62 + pad, t[1] + t[3]*0.55, t[0] + t[2] + pad, t[1] + t[3] + pad*0.6);
+          ctx.quadraticCurveTo(t[0], t[1] + t[3] + 12 + pad, t[0] - t[2] - pad, t[1] + t[3] + pad*0.6);
+          ctx.quadraticCurveTo(t[0] - t[2]*0.62 - pad, t[1] + t[3]*0.55, t[0], t[1] - pad);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.fillRect(112 - pad*0.5, 226, 32 + pad, 88 + pad*0.5);
+      } else {
+        // Sculpted hand-cut cloud/scallop canopy
+        const lobes = [[128,96,60],[78,128,46],[178,128,46],[96,174,44],[160,174,44],[128,150,58]];
+        lobes.forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2] + pad, 0, Math.PI*2); ctx.fill(); });
+        // Flared paper trunk with slotted base tab
+        ctx.beginPath();
+        ctx.moveTo(114 - pad*0.6, 178);
+        ctx.lineTo(142 + pad*0.6, 178);
+        ctx.lineTo(150 + pad*0.6, 314 + pad*0.4);
+        ctx.lineTo(106 - pad*0.6, 314 + pad*0.4);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    const palettes = {
+      'leafy':  { bark:'#6b4234', barkHi:'#8c5b48', c1:'#7ba6c0', c2:'#bcdcea', c3:'#ffffff', dots:'#ffffff' },
+      'pine':   { bark:'#5e3a24', barkHi:'#7c5136', c1:'#2f7d5e', c2:'#5ba585', c3:'#f4fbff', dots:'#ffffff' },
+    };
+    const pal = palettes[kind] || palettes['leafy'];
+
+    // 1. Thin dark cut-edge ink outline (laser/scissor cut shadow!)
+    drawTreeSilhouette(7.5, '#3b2416');
+    // 2. Pale cream cardstock cut border (reveals physical card thickness!)
+    drawTreeSilhouette(4.2, '#faf2df');
+    // 3. Base layer color
+    drawTreeSilhouette(0, pal.c1);
+
+    // 4. Paint trunk & fork branches explicitly
+    ctx.fillStyle = pal.bark;
+    ctx.beginPath();
+    ctx.moveTo(115, 184); ctx.lineTo(141, 184); ctx.lineTo(149, 314); ctx.lineTo(107, 314); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.barkHi;
+    ctx.beginPath();
+    ctx.moveTo(118, 188); ctx.lineTo(128, 188); ctx.lineTo(128, 312); ctx.lineTo(112, 312); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.bark; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(128, 206); ctx.lineTo(102, 168); ctx.moveTo(128, 198); ctx.lineTo(154, 164); ctx.stroke();
+
+    // 5. Layered paper-collage foliage clusters + subtle highlight scallops
+    if(kind === 'pine'){
+      const midTiers = [[128, 44, 38, 72], [128, 94, 56, 78], [128, 152, 70, 82]];
+      midTiers.forEach((t, idx)=>{
+        ctx.fillStyle = idx === 0 ? pal.c3 : pal.c2;
+        ctx.beginPath();
+        ctx.moveTo(t[0], t[1]); ctx.lineTo(t[0]+t[2], t[1]+t[3]); ctx.lineTo(t[0]-t[2], t[1]+t[3]); ctx.closePath(); ctx.fill();
+      });
+    } else {
+      ctx.fillStyle = pal.c2;
+      [[126,96,49],[82,126,38],[172,126,38],[102,164,34],[154,164,34]].forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2], 0, Math.PI*2); ctx.fill(); });
+      ctx.fillStyle = pal.c3;
+      [[118,82,32],[88,116,24],[162,114,24],[128,132,30]].forEach(l=>{ ctx.beginPath(); ctx.arc(l[0], l[1], l[2], 0, Math.PI*2); ctx.fill(); });
+    }
+
+    // 6. Hand-painted leaf/petal accents + paper fiber grain + center slot crease!
+    ctx.fillStyle = pal.dots;
+    [[96,92,5],[144,78,6],[168,124,5],[84,142,4.5],[124,116,5.5],[148,154,5],[110,162,4.5]].forEach(d=>{
+      ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill();
+    });
+    // Fine horizontal cardstock fiber ticks & center slotted fold crease
+    ctx.strokeStyle = 'rgba(58,34,18,0.22)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(128, 48); ctx.lineTo(128, 312); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,250,235,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(130, 48); ctx.lineTo(130, 312); ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    _cutoutTreeCache[kind] = tex;
+    return tex;
+  }
+
+  function createSlottedCardTree(kind, scale){
+    const g = new THREE.Group();
+    const tex = makeCutoutTreeTexture(kind);
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      alphaTest: 0.44,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.96,
+      metalness: 0.0
+    });
+    const depthMat = new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: tex,
+      alphaTest: 0.44
+    });
+    const w = (kind === 'pine') ? 3.25 : 3.55;
+    const h = (kind === 'pine') ? 4.25 : 4.45;
+    const geo = new THREE.PlaneGeometry(w, h);
+
+    // Two interlocking cardstock pieces forming a physical 90° slotted cross!
+    const cardA = new THREE.Mesh(geo, mat);
+    cardA.position.y = h * 0.5 - 0.06;
+    cardA.castShadow = true; cardA.receiveShadow = true;
+    cardA.customDepthMaterial = depthMat;
+    cardA.userData.noEdge = true;
+    g.add(cardA);
+
+    const cardB = new THREE.Mesh(geo, mat);
+    cardB.position.y = h * 0.5 - 0.06;
+    cardB.rotation.y = Math.PI / 2;
+    cardB.castShadow = true; cardB.receiveShadow = true;
+    cardB.customDepthMaterial = depthMat;
+    cardB.userData.noEdge = true;
+    g.add(cardB);
+
+    // Small slotted cardstock base tab on ground
+    const tab = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.06, 6), paperMat(0xf4f9fd));
+    tab.position.y = 0.03; tab.receiveShadow = true; tab.userData.noEdge = true;
+    g.add(tab);
+
+    g.scale.setScalar(scale || 1);
+    return g;
+  }
+
+  const FORK_SIGN_KEYWORDS = {"g8-ch1": ["反應的現象", "質量守恆", "反應式", "莫耳"], "g8-ch2": ["金屬活性", "氧化與還原", "煉鐵", "漂白與抗氧化"], "g8-ch3": ["電解質與離子", "酸和鹼", "pH 值", "酸鹼中和"], "g8-ch4": ["影響速率的因素", "催化劑", "可逆反應", "動態平衡"], "g8-ch5": ["有機物", "烷醇酸酯", "聚合物與纖維", "肥皂去汙"], "g8-ch6": ["力的平衡", "摩擦力", "壓力", "浮力"]};
+  let forkSigns = [];
+
+  function makeForkSignTexture(fk, ch, words){
+    const W = 560, H = 960, FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(120,80,40,0.05)';
+    for(let i=0;i<1600;i++) x.fillRect(Math.random()*W, Math.random()*H, Math.random()*3+1, Math.random()*1.6+0.5);
+    const band = '#' + (ch.archColor || 0xe57a95).toString(16).padStart(6, '0');
+    const fit = (txt, size, weight, maxW)=>{ let f = size; do { x.font = weight + ' ' + f + 'px ' + FONT; f -= 2; } while(x.measureText(txt).width > maxW && f > 24); };
+    x.fillStyle = band; x.fillRect(0, 0, W, 250);
+    x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    const arrow = fk.side > 0 ? '→' : '←';
+    const l1 = '❄️ ' + fk.code;
+    fit(l1, 66, '900', W - 50); x.fillText(l1, W/2, 78);
+    fit(ch.short, 84, '900', W - 50); x.fillText(ch.short, W/2, 178);
+    const n = words.length;
+    const area = H - 250 - 120, lh = Math.min(132, area / n);
+    const top = 250 + (area - lh * n) / 2 + lh / 2;
+    x.fillStyle = '#3b2a1e'; x.textAlign = 'left';
+    words.forEach((w, i)=>{ const t = '👉 ' + w; fit(t, 66, '800', W - 56); x.fillText(t, 30, top + i * lh); });
+    x.fillStyle = band; x.fillRect(0, H - 120, W, 120);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    const tip = (fk.side < 0 ? arrow + ' ' : '') + '點我轉入支線' + (fk.side > 0 ? ' ' + arrow : '');
+    fit(tip, 54, '900', W - 50); x.fillText(tip, W/2, H - 60);
+    x.strokeStyle = '#8c6249'; x.lineWidth = 16; x.strokeRect(8, 8, W - 16, H - 16);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+    return tex;
+  }
+
+  function buildForkSigns(){
+    forkSigns = [];
+    CHAPTER_FORKS.forEach((fk, idx)=>{
+      const ch = CHAPTERS[fk.id];
+      const words = FORK_SIGN_KEYWORDS[fk.id];
+      if(!ch || !words) return;
+      const tan = mainCurve.getTangent(fk.t).normalize();
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const roadYaw = Math.atan2(tan.x, tan.z);
+      const pos = mainCurve.getPoint(fk.t).addScaledVector(tan, 8).addScaledVector(right, -fk.side * 3.9);
+      const g = new THREE.Group();
+      const wood = paperMat(0x8c6249);
+      const BW = 2.7, BH = BW * 960 / 560, BY = 0.3 + BH / 2;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, BY, 0.3), wood);
+      post.position.set(0, BY / 2, 0.16); post.castShadow = true; g.add(post);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, BH + 0.16, 0.16), paperMat(0xd9b98c));
+      back.position.set(0, BY, 0); back.castShadow = true; g.add(back);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH),
+        new THREE.MeshBasicMaterial({ map: makeForkSignTexture(fk, ch, words) }));
+      face.rotation.y = Math.PI; face.position.set(0, BY, -0.09); g.add(face);
+      // turn toward the road so the car can still read it up close
+      g.rotation.y = fk.side * 0.5;
+      g.traverse(o => { if(o.isMesh) o.userData.forkIdx = idx; });
+      scene.add(mountPopUp(g, pos.x, pos.z, roadYaw, 24, -1));
+      forkSigns.push(g);
+    });
+  }
+
+
+  /* Cut-paper 阿豪老師 standees: one beside every station, hops and waves when the car arrives */
+  const paperMascots = [];
+  const MASCOT_POSES = ['point', 'idea', 'magnify', 'think', 'book', 'cheer'];
+  const mascotTexCache = {};
+  function mascotTexture(pose){
+    if(mascotTexCache[pose]) return mascotTexCache[pose];
+    const c = document.createElement('canvas'); c.width = 320; c.height = 400;
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const img = new Image();
+    img.onload = ()=>{
+      const x = c.getContext('2d');
+      const sc = Math.min(280 / img.width, 360 / img.height), w = img.width * sc, h = img.height * sc;
+      const ox = (320 - w) / 2, oy = 400 - h - 14;
+      const t = document.createElement('canvas'); t.width = 320; t.height = 400;
+      const tx = t.getContext('2d'); tx.drawImage(img, ox, oy, w, h);
+      tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fffaf0'; tx.fillRect(0, 0, 320, 400);
+      for(let a = 0; a < 16; a++){ const r = 9; x.drawImage(t, Math.cos(a / 16 * 6.283) * r, Math.sin(a / 16 * 6.283) * r); }
+      x.drawImage(img, ox, oy, w, h);
+      tex.needsUpdate = true;
+    };
+    img.src = '../../assets/chars/' + pose + '.webp';
+    mascotTexCache[pose] = tex;
+    return tex;
+  }
+  function buildPaperMascots(){
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      CHAPTERS[chId].stations.forEach((st, idx)=>{
+        if(idx !== 0) return; // one standee per chapter, greeting at the first station
+        const curve = branchCurves[chId];
+        const side = st.side || 1;
+        const p = curve.getPoint(st.t);
+        const tan = curve.getTangent(st.t).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pos = p.clone().addScaledVector(right, side * 4.2).addScaledVector(tan, 3.4);
+        const pose = MASCOT_POSES[UNLOCKED_CH_IDS.indexOf(chId) % MASCOT_POSES.length];
+        const tex = mascotTexture(pose);
+        const H = 2.7, W = H * 0.8;
+        const root = new THREE.Group(); root.position.set(pos.x, 0, pos.z);
+        const body = new THREE.Group(); root.add(body);
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.22, alphaTest: 0.3, depthWrite: false }));
+        shadow.position.set(0.18, H / 2 + 0.1, -0.12); body.add(shadow);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+        card.position.y = H / 2 + 0.25; body.add(card);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.5), paperMat(CHAPTERS[chId].archColor));
+        foot.position.y = 0.09; root.add(foot);
+        root.traverse(o => { if(o.isMesh) o.userData = { chId, stationIdx: idx }; });
+        scene.add(root);
+        paperMascots.push({ root, body, chId, idx, phase: Math.random() * 6, hop: 0 });
+      });
+    });
+  }
+  function updatePaperMascots(dt, now){
+    const camYaw = Math.atan2(camera.position.x - carGroup.position.x, camera.position.z - carGroup.position.z);
+    paperMascots.forEach(m=>{
+      const dx = m.root.position.x - carGroup.position.x, dz = m.root.position.z - carGroup.position.z;
+      const d2 = dx * dx + dz * dz;
+      m.root.visible = d2 < 70 * 70;
+      if(!m.root.visible) return;
+      m.root.rotation.y = camYaw;
+      const near = drive.road === m.chId && d2 < 10 * 10;
+      m.hop += ((near ? 1 : 0) - m.hop) * Math.min(1, dt * 5);
+      if(prefersReducedMotion){ m.body.position.y = 0; m.body.rotation.z = 0; return; }
+      const t = now * 0.001 + m.phase;
+      m.body.position.y = m.hop * Math.abs(Math.sin(t * 6)) * 0.55;
+      m.body.rotation.z = Math.sin(t * (near ? 7 : 1.6)) * (0.03 + m.hop * 0.09);
+    });
+  }
+
+  function createPaperFlower(colorHex){
+    const g = new THREE.Group();
+    const tex = makeCutoutBushTexture('winter');
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.42, transparent: false, side: THREE.DoubleSide, roughness: 0.96, metalness: 0.0 });
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.72), mat);
+    card.position.y = 0.34; card.castShadow = true; card.receiveShadow = true; card.userData.noEdge = true;
+    g.add(card);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.62, 4), paperMat(0x529460));
+    stem.position.set(0.18, 0.31, 0.14); g.add(stem);
+    const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), paperMat(colorHex));
+    head.position.set(0.18, 0.66, 0.14); head.scale.set(1, 0.65, 1); g.add(head);
+    return g;
+  }
+
+  function mountPopUp(childObj, x, z, faceYaw, openDist, foldDir){
+    const outer = new THREE.Group();
+    outer.position.set(x, 0, z);
+    outer.rotation.y = faceYaw || 0;
+    const hinge = new THREE.Group();
+    hinge.add(childObj);
+    outer.add(hinge);
+    const startPt = mainCurve ? mainCurve.getPoint(drive.t) : new THREE.Vector3(0,0,8);
+    const radius = openDist || 17;
+    const startOpen = prefersReducedMotion || Math.hypot(startPt.x - x, startPt.z - z) < radius;
+    const item = { hinge, wx: x, wz: z, openDist: radius, foldSign: foldDir || -1, val: startOpen ? 1 : 0, vel: 0 };
+    applyPopFold(item);
+    popProps.push(item);
+    return outer;
+  }
+
+  function applyPopFold(item){
+    const v = item.val;
+    if(item.isMapUnfold){
+      item.hinge.scale.set(Math.max(0.02, Math.min(1.06, v)), 1, Math.max(0.15, 0.25 + 0.75 * Math.min(1.04, v)));
+      item.hinge.visible = v > 0.02;
+      return;
+    }
+    item.hinge.rotation.x = item.foldSign * (Math.PI * 0.48) * (1 - v);
+    item.hinge.scale.set(1, Math.max(0.06, 0.08 + 0.92 * Math.min(1.12, Math.max(0, v))), 1);
+  }
+
+  function buildFoliage(){
+    const flowerColors = [0xdd4b3e, 0xffffff, 0xe86a5a, 0x9fdcf2, 0xffd84a];
+    const allCurves = [mainCurve].concat(UNLOCKED_CH_IDS.map(id => branchCurves[id]));
+
+    function decorateCurve(curve, count, blockCheck){
+      for(let i=1;i<=count;i++){
+        const u = 0.04 + (i / (count + 1)) * 0.92;
+        const p = curve.getPoint(u);
+        const tan = curve.getTangent(u).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const roadYaw = Math.atan2(tan.x, tan.z);
+
+        for(const side of [-1, 1]){
+          if(blockCheck && blockCheck(u, side, p)) continue;
+          const dist = 5.4 + ((i * 23 + (side > 0 ? 7 : 0)) % 5) * 1.1;
+          const pos = p.clone().addScaledVector(right, side * dist);
+          let hitsOther = false;
+          for(const oc of allCurves){
+            if(oc === curve || !oc) continue;
+            for(let s=0;s<=14;s++){
+              const op = oc.getPoint(s/14);
+              if(Math.hypot(pos.x - op.x, pos.z - op.z) < 5.8){ hitsOther = true; break; }
+            }
+            if(hitsOther) break;
+          }
+          if(hitsOther) continue;
+
+          const sc = 0.78 + ((i * 19) % 5) * 0.13;
+          const tree = createSlottedCardTree(((i + (side > 0 ? 1 : 0)) % 3 !== 0) ? 'pine' : 'leafy', sc);
+          tree.rotation.y = (i * 1.3) % (Math.PI * 2);
+          scene.add(mountPopUp(tree, pos.x, pos.z, roadYaw + (side > 0 ? -0.78 : 0.78), 17.5, -1));
+
+          const fPos = p.clone().addScaledVector(right, side * (4.1 + (i % 3) * 0.3));
+          const dec = createPaperFlower(flowerColors[i % flowerColors.length]);
+          scene.add(mountPopUp(dec, fPos.x, fPos.z, roadYaw, 15.0, -1));
+        }
+      }
+    }
+
+    decorateCurve(mainCurve, 48, (u, side, p)=>{
+      if(Math.abs(p.z - BRIDGE_Z) < 11 || p.z < END_Z + 14) return true; // Keep cross-season bridge & village crystal clear!
+      for(const fk of CHAPTER_FORKS){ if(Math.abs(u - fk.t) < 0.045 && side === fk.side) return true; }
+      for(const id of UNLOCKED_CH_IDS){ if(Math.abs(u - CHAPTERS[id].mergeT) < 0.04 && side === CHAPTERS[id].side) return true; }
+      return false;
+    });
+
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      const sts = CHAPTERS[chId].stations;
+      decorateCurve(branchCurves[chId], 18, (u, side)=>{
+        if(u < 0.14 || u > 0.77) return true;
+        for(const st of sts){
+          if(st.isSummaryMap && Math.abs(u - st.t) < 0.13) return true;
+          if(Math.abs(u - st.t) < 0.095 && side === st.side) return true;
+        }
+        return false;
+      });
+    });
+  }
+
+  function addStationBase(chId, stationIdx){
+    const st = CHAPTERS[chId].stations[stationIdx];
+    const curve = branchCurves[chId];
+    const side = st.side || 1;
+    const p = curve.getPoint(st.t);
+    const tan = curve.getTangent(st.t).normalize();
+    const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+    const roadYaw = Math.atan2(tan.x, tan.z);
+    const bayPos = p.clone().addScaledVector(right, side * 5.6);
+
+    const group = new THREE.Group();
+    group.userData = { chId, stationIdx };
+
+    const plinth1 = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.34, 6), paperMat(0xfdf7ee));
+    plinth1.position.y = 0.17; plinth1.receiveShadow = true; plinth1.castShadow = true; group.add(plinth1);
+
+    const plinth2 = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 3.05, 0.24, 6), paperMat(CHAPTERS[chId].archColor));
+    plinth2.position.y = 0.44; plinth2.receiveShadow = true; group.add(plinth2);
+
+    const popWrap = mountPopUp(group, bayPos.x, bayPos.z, roadYaw, 18.5, -1);
+    scene.add(popWrap);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.05, 2.55, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffd84a, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+    );
+    ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.135, p.z); scene.add(ring);
+
+    const chevron = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 3), paperMat(0xffd84a, { emissive: 0xffd84a, emissiveIntensity: 0.35 }));
+    chevron.rotation.x = Math.PI / 2; chevron.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const chevPos = p.clone().addScaledVector(right, side * 2.8);
+    chevron.position.set(chevPos.x, 0.24, chevPos.z); chevron.rotation.y = roadYaw; scene.add(chevron);
+
+    stationAnchors[chId][stationIdx] = {
+      chId, stationIdx, side,
+      roadPos: p.clone(),
+      labelPos: bayPos.clone().add(new THREE.Vector3(0, 5.1, 0)),
+      group, popWrap, ring
+    };
+    return group;
+  }
+
+  // Lazy-Loaded Road-Center Textbook Summary Spread (13 Chapters total!)
+  function buildStationLandmarkMap(chId, stIdx){
+    const st = CHAPTERS[chId].stations[stIdx];
+    const curve = branchCurves[chId];
+    const p = curve.getPoint(st.t);
+    const tan = curve.getTangent(st.t).normalize();
+    const roadYaw = Math.atan2(tan.x, tan.z);
+
+    const mapRoot = new THREE.Group();
+    mapRoot.position.set(p.x, 0, p.z);
+    mapRoot.rotation.y = roadYaw;
+
+    const unfoldGroup = new THREE.Group();
+    mapRoot.add(unfoldGroup);
+
+    const matMesh = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.08, 6.7), paperMat(0xfff9ee, { roughness: 0.9 }));
+    matMesh.position.set(0, 0.12, 2.5); matMesh.receiveShadow = true; matMesh.castShadow = true; unfoldGroup.add(matMesh);
+
+    const trimMesh = new THREE.Mesh(new THREE.BoxGeometry(10.65, 0.05, 6.95), paperMat(0xffd84a, { roughness: 0.7 }));
+    trimMesh.position.set(0, 0.105, 2.5); unfoldGroup.add(trimMesh);
+
+    const spreadGeo = new THREE.PlaneGeometry(10.0, 6.24);
+    spreadGeo.rotateX(-Math.PI / 2); spreadGeo.rotateY(Math.PI);
+    const spreadMat = new THREE.MeshBasicMaterial({ color: 0xf7eee0 });
+    const spreadMesh = new THREE.Mesh(spreadGeo, spreadMat);
+    spreadMesh.position.set(0, 0.175, 2.5); unfoldGroup.add(spreadMesh);
+
+    let texLoaded = false;
+    function ensureMapTexture(){
+      if(texLoaded) return;
+      texLoaded = true;
+      const mapTex = new THREE.TextureLoader().load(st.mapImage);
+      mapTex.encoding = THREE.sRGBEncoding;
+      mapTex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+      spreadMat.color.setHex(0xffffff);
+      spreadMat.map = mapTex;
+      spreadMat.needsUpdate = true;
+    }
+
+    const pinMat = paperMat(CHAPTERS[chId].archColor);
+    const pinTopMat = paperMat(0xffd84a, { emissive: 0xffd84a, emissiveIntensity: 0.28 });
+    for(const sx of [-4.95, 4.95]) for(const sz of [-0.6, 5.6]){
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.7, 5), pinMat);
+      post.position.set(sx, 0.45, sz); post.castShadow = true; unfoldGroup.add(post);
+      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), pinTopMat);
+      cap.position.set(sx, 0.9, sz); unfoldGroup.add(cap);
+    }
+
+    unfoldGroup.traverse(obj => { if(obj.isMesh){ obj.userData.chId = chId; obj.userData.stationIdx = stIdx; } });
+    scene.add(mapRoot);
+
+    const startPt = mainCurve ? mainCurve.getPoint(drive.t) : new THREE.Vector3(0,0,8);
+    const startOpen = prefersReducedMotion || Math.hypot(startPt.x - p.x, startPt.z - p.z) < 20;
+    if(startOpen || chId === 'g8-ch1') ensureMapTexture();
+    const mapPopItem = {
+      hinge: unfoldGroup, wx: p.x, wz: p.z, openDist: 21, isMapUnfold: true,
+      ensureMapTexture, val: startOpen ? 1 : 0, vel: 0
+    };
+    applyPopFold(mapPopItem);
+    popProps.push(mapPopItem);
+
+    const labelWorld = p.clone().addScaledVector(tan, 5.2).add(new THREE.Vector3(0, 2.2, 0));
+    stationAnchors[chId][stIdx] = { chId, stationIdx: stIdx, side: 0, roadPos: p.clone(), labelPos: labelWorld, group: mapRoot, popWrap: mapRoot, ring: null };
+  }
+
+  const carApi = { get THREE(){ return THREE; }, paperMat, addPaperCutEdges };
+  function buildPaperCar(){
+    carGroup = new THREE.Group();
+    scene.add(carGroup);
+    setCar(state.car);
+  }
+  function setCar(id){
+    const car = window.PAPER_CARS.get(id);
+    state.car = car.id;
+    document.getElementById('btn-car').setAttribute('aria-label', '換車，現在是' + car.name);
+    if(!carGroup) return;
+    carGroup.traverse(o => { if(o.geometry) o.geometry.dispose(); });
+    carGroup.clear();
+    carBodyMesh = new THREE.Group();
+    carGroup.add(carBodyMesh);
+    wheelMeshes = window.PAPER_CARS.build(car.id, carApi, carGroup, carBodyMesh);
+    addPaperCutEdges(carGroup, 24);
+  }
+  let carPhotos = null;
+  function openGarage(){
+    if(!carPhotos){
+      carPhotos = {};
+      try{ if(typeof THREE !== 'undefined') carPhotos = window.PAPER_CARS.photos(carApi); }catch(e){}
+    }
+    document.getElementById('car-list').innerHTML = window.PAPER_CARS.LIST.map(c =>
+      '<button type="button" class="car-card" data-car="' + c.id + '" aria-pressed="' + (c.id === state.car) + '">'
+      + (carPhotos[c.id] ? '<img src="' + carPhotos[c.id] + '" alt="">' : '<span class="car-ph">🚗</span>') + '<b>' + c.name + '</b></button>').join('');
+    document.getElementById('garage').classList.add('open');
+    document.querySelector('.car-card[aria-pressed="true"]').focus();
+  }
+  function closeGarage(){ document.getElementById('garage').classList.remove('open'); }
+
+  function buildDriftingParticles(){
+    if(prefersReducedMotion) return;
+    const count = 220;
+    const geoS = new THREE.CircleGeometry(0.06, 6);
+    const matS = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+    driftMesh = new THREE.InstancedMesh(geoS, matS, count);
+    scene.add(driftMesh);
+
+    for(let i=0;i<count;i++){
+      particleData.push({
+        x: (Math.random()-0.5)*36, y: 1 + Math.random()*12, z: 10 - Math.random()*40,
+        vy: 0.58 + Math.random()*0.85, vx: 0.42 + Math.random()*0.6,
+        rot: Math.random()*Math.PI*2, vrot: 1 + Math.random()*2
+      });
+    }
+  }
+
+  const labelElements = [];
+  const stationLabelMap = {};
+  function buildWorldLabels(){
+    const wrap = document.getElementById('world-labels');
+    wrap.innerHTML = '';
+    labelElements.length = 0;
+
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      stationLabelMap[chId] = [];
+      CHAPTERS[chId].stations.forEach((st, idx)=>{
+        const btn = document.createElement('button');
+        btn.className = 'w-tag';
+        btn.type = 'button';
+        btn.innerHTML = '<span class="w-num">' + st.code + '</span><span>' + st.short + '</span>';
+        btn.addEventListener('click', ()=> driveToAndOpen(chId, idx));
+        wrap.appendChild(btn);
+        labelElements.push({ el: btn, getPos: ()=> stationAnchors[chId][idx].labelPos, chId, stationIdx: idx, isSummaryMap: !!st.isSummaryMap, road: chId });
+        stationLabelMap[chId][idx] = btn;
+      });
+    });
+
+    forkAnchors.forEach(fa=>{
+      const fk = fa.fork;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-tag';
+      const arrow = fk.side > 0 ? ' →' : ' ←';
+      btn.innerHTML = '<span class="w-num">' + fk.code + '</span><span>' + CHAPTERS[fk.id].short + '支線' + arrow + '</span>';
+      btn.addEventListener('click', ()=> enterChapterBranch(fk.id, CHAPTERS[fk.id].stations[0].t, null));
+      wrap.appendChild(btn);
+      labelElements.push({ el: btn, getPos: ()=> fa.labelPos, chId: null, stationIdx: -1, road: 'main', forkIdx: fa.forkIdx });
+    });
+  }
+
+  function onCanvasClick(e){
+    if(!raycaster || !camera) return;
+    ignoreBackdropUntil = performance.now() + 600;
+    const rect = canvas.getBoundingClientRect();
+    pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    const side = tapSide(e);
+    if(side && (drive.nearForkIdx >= 0 || drive.nearStationIdx >= 0 || drive.nearExitToMain) &&
+       !document.getElementById('study-drawer').classList.contains('open')){
+      if(handleDirectionAction(side)) return;
+    }
+    raycaster.setFromCamera(pointerVec, camera);
+    const meshes = [];
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      stationAnchors[chId].forEach(a => a && a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    });
+    forkAnchors.forEach(a => a.group.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    forkSigns.forEach(g => g.traverse(o => { if(o.isMesh) meshes.push(o); }));
+    paperMascots.forEach(m => { if(m.root.visible) m.root.traverse(o => { if(o.isMesh) meshes.push(o); }); });
+    const hits = raycaster.intersectObjects(meshes, false);
+    if(hits.length > 0){
+      const ud = hits[0].object.userData;
+      if(ud.chId !== undefined && ud.stationIdx !== undefined){ driveToAndOpen(ud.chId, ud.stationIdx); return; }
+      if(ud.forkIdx !== undefined){
+        const fk = CHAPTER_FORKS[ud.forkIdx];
+        enterChapterBranch(fk.id, CHAPTERS[fk.id].stations[0].t, null);
+      }
+      return;
+    }
+    tapDriveStart(e);
+  }
+
+  /* Tap-to-drive (phones/tablets): tap the road ahead of the car to go forward,
+     behind it to reverse, beside it at a fork/station to turn in. Hold to keep going. */
+  /* Tap = one short step and stop; press-and-hold = keep driving until released. */
+  let tapKey = null, tapTimer = null, tapHolding = false, ignoreBackdropUntil = 0;
+  function stepDrive(dir){
+    const onMain = drive.road === 'main';
+    const step = onMain ? 0.042 : 0.08;
+    const lo = onMain ? 0.008 : 0.03, hi = onMain ? 0.994 : 0.95;
+    const base = drive.autoQueue.length && drive.autoQueue[0].road === drive.road ? drive.autoQueue[0].targetT : drive.t;
+    const target = Math.max(lo, Math.min(hi, base + dir * step));
+    drive.autoQueue = [{ road: drive.road, targetT: target }];
+  }
+  function pressStart(k, onHold){
+    pressEnd(true);
+    tapKey = k; tapHolding = false;
+    tapTimer = setTimeout(()=>{ tapHolding = true; drive.autoQueue = []; keys[k] = true; if(onHold) onHold(true); }, 280);
+  }
+  function pressEnd(silent){
+    if(!tapKey) return;
+    const k = tapKey; tapKey = null;
+    clearTimeout(tapTimer);
+    if(tapHolding){ keys[k] = false; drive.speed *= 0.3; }
+    else if(!silent && (k === 'fwd' || k === 'back')) stepDrive(k === 'fwd' ? 1 : -1);
+    tapHolding = false;
+    return k;
+  }
+  function tapDriveStop(){ pressEnd(false); }
+  window.addEventListener('pointerup', tapDriveStop);
+  window.addEventListener('pointercancel', ()=> pressEnd(true));
+  window.addEventListener('blur', ()=> pressEnd(true));
+  document.addEventListener('visibilitychange', ()=> pressEnd(true));
+  ['contextmenu','selectstart','gesturestart'].forEach(ev=> document.addEventListener(ev, e=>{
+    if(e.target && e.target.closest && e.target.closest('#stage, .d-btn, .hud-top, #world-labels')) e.preventDefault();
+  }));
+  function tapOffset(e){
+    const rect = canvas.getBoundingClientRect();
+    const v = carGroup.position.clone(); v.y += 0.6; v.project(camera);
+    return { dx: e.clientX - (rect.left + (v.x + 1) / 2 * rect.width), dy: e.clientY - (rect.top + (1 - v.y) / 2 * rect.height) };
+  }
+  function tapSide(e){
+    if(!carGroup) return 0;
+    const o = tapOffset(e);
+    return (Math.abs(o.dx) > 50 && Math.abs(o.dx) > Math.abs(o.dy) * 0.8) ? (o.dx > 0 ? 1 : -1) : 0;
+  }
+  function tapDriveStart(e){
+    if(document.getElementById('study-drawer').classList.contains('open')) return;
+    const dy = tapOffset(e).dy;
+    if(tapSide(e) && (drive.nearForkIdx >= 0 || drive.nearStationIdx >= 0)) return;
+    pressStart(dy > 30 ? 'back' : 'fwd');
+  }
+
+  function syncRoadBarOffset(){
+    const hud = document.querySelector('.hud-top');
+    const bar = document.querySelector('.road-bar-wrap');
+    if(hud && bar) bar.style.top = (hud.offsetHeight + 4) + 'px';
+  }
+
+  function onResize(){
+    if(!renderer || !camera) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    resizeTiltShiftPost();
+    syncRoadBarOffset();
+  }
+
+  /* =========================================================
+     4. ANIMATION, DRIVING & DYNAMIC SEASON BLENDING LOOP
+     ========================================================= */
+  const dummyObj = typeof THREE !== 'undefined' ? new THREE.Object3D() : null;
+  let lastTime = performance.now();
+  let bouncePhase = 0;
+  let lastNavKey = null;
+
+  function jumpToStart(){
+    closeDrawer();
+    drive.autoQueue = [];
+    drive.road = 'main';
+    drive.t = 0.012;
+    drive.lateral = 0;
+    drive.speed = 0;
+    showToast('❄️ 回到公路起點');
+    renderTopNav();
+  }
+
+  function updateLoop(now){
+    requestAnimationFrame(updateLoop);
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if(!renderer || !scene || !camera || !mainCurve) return;
+
+    const manualInput = keys.fwd || keys.back || keys.left || keys.right;
+    if(manualInput) drive.autoQueue.length = 0;
+
+    if(drive.autoQueue.length > 0){
+      const leg = drive.autoQueue[0];
+      if(drive.road !== leg.road){
+        drive.road = leg.road;
+        drive.t = leg.startT !== undefined ? leg.startT : 0.03;
+        drive.lateral = 0;
+        drive.turnInYaw = 0;
+      }
+      const diff = leg.targetT - drive.t;
+      if(Math.abs(diff) < 0.006){
+        drive.t = leg.targetT;
+        drive.speed = 0;
+        drive.autoQueue.shift();
+        if(leg.openCh && leg.openStation !== undefined && leg.openStation !== null){
+          openStationDrawer(leg.openCh, leg.openStation);
+        }
+      } else {
+        const dir = Math.sign(diff);
+        const maxSpd = drive.road === 'main' ? 0.26 : 0.24;
+        const targetSpd = Math.min(maxSpd, Math.max(0.035, Math.abs(diff) * 2.1)) * dir;
+        drive.speed += (targetSpd - drive.speed) * Math.min(1, dt * 8.5);
+        drive.lateral += (0 - drive.lateral) * Math.min(1, dt * 5);
+      }
+    } else {
+      const accel = (keys.fwd ? 1 : 0) - (keys.back ? 0.8 : 0);
+      const speedScale = drive.road === 'main' ? 1.05 : 1.3;
+      if(accel !== 0) drive.speed += accel * 0.25 * speedScale * dt;
+      else {
+        drive.speed *= Math.pow(0.02, dt);
+        if(Math.abs(drive.speed) < 0.0004) drive.speed = 0;
+      }
+      drive.speed = Math.max(-0.095 * speedScale, Math.min(0.135 * speedScale, drive.speed));
+
+      const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      drive.steer += (steerInput - drive.steer) * Math.min(1, dt * 9);
+      drive.lateral += drive.steer * 2.4 * dt * (Math.abs(drive.speed) > 0.003 ? 1 : 0.35);
+      drive.lateral = Math.max(-1.45, Math.min(1.45, drive.lateral));
+    }
+
+    drive.t += drive.speed * dt;
+    if(drive.road !== 'main' && CHAPTERS[drive.road] && drive.t >= 0.965 && drive.speed > 0){
+      const ch = CHAPTERS[drive.road];
+      drive.road = 'main';
+      drive.t = ch.mergeT;
+      drive.lateral = 0;
+      drive.speed = Math.min(0.08, drive.speed * 0.8);
+      if(drive.autoQueue.length > 0 && drive.autoQueue[0].road === ch.id && drive.autoQueue[0].targetT >= 0.95){
+        drive.autoQueue.shift();
+      }
+      showToast('🛣️ ' + ch.nextHint);
+    }
+    if(drive.road !== 'main' && CHAPTERS[drive.road] && drive.t < 0.025 && keys.back){
+      const ch = CHAPTERS[drive.road];
+      drive.road = 'main';
+      drive.t = ch.forkT;
+      drive.speed = 0;
+      drive.lateral = 0;
+      showToast('🛣️ 已回到冬日主幹道');
+    }
+    drive.t = Math.max(0.008, Math.min(0.994, drive.t));
+
+    const activeCurve = getActiveCurve();
+    const p = activeCurve.getPoint(drive.t);
+    const tan = activeCurve.getTangent(drive.t).normalize();
+    const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+
+    carGroup.position.copy(p).addScaledVector(right, drive.lateral);
+    carGroup.position.y = 0.1;
+
+    if(sunLight){
+      sunLight.target.position.set(carGroup.position.x, 0, carGroup.position.z);
+      sunLight.position.set(carGroup.position.x + 24, 30, carGroup.position.z + 22);
+    }
+    updatePaperMascots(dt, now);
+
+    const navKey = drive.road + ':' + activeSeason;
+    if(navKey !== lastNavKey){
+      lastNavKey = navKey;
+      renderTopNav();
+    }
+
+    const baseYaw = Math.atan2(tan.x, tan.z);
+    if(!document.getElementById('study-drawer').classList.contains('open')){
+      drive.turnInYaw += (0 - drive.turnInYaw) * Math.min(1, dt * 6);
+    }
+    carGroup.rotation.y = baseYaw - drive.steer * 0.16 + drive.turnInYaw;
+
+    const moveAmt = drive.speed * dt * (drive.road === 'main' ? 95 : 65);
+    wheelMeshes.forEach(w => { w.rotation.x += moveAmt * 1.5; });
+    if(!prefersReducedMotion){
+      bouncePhase += dt * (4 + Math.abs(drive.speed) * (drive.road === 'main' ? 100 : 110));
+      carBodyMesh.position.y = Math.sin(bouncePhase) * (0.02 + Math.abs(drive.speed) * 0.35);
+      carBodyMesh.rotation.z = -drive.steer * 0.05;
+    }
+
+    // Proximity Detection
+    let newFork = -1, newStation = -1, newExit = false, closestStationIdx = 0;
+    const activeCh = drive.road !== 'main' ? CHAPTERS[drive.road] : null;
+    if(drive.road === 'main'){
+      let bestD = 999, bestI = -1;
+      CHAPTER_FORKS.forEach((fk, idx)=>{
+        const d = Math.abs(drive.t - fk.t);
+        if(d < bestD){ bestD = d; bestI = idx; }
+      });
+      if(bestD < 0.032) newFork = bestI;
+    } else if(activeCh){
+      let bestD = 999, bestI = 0;
+      activeCh.stations.forEach((st, idx)=>{
+        const d = Math.abs(drive.t - st.t);
+        if(d < bestD){ bestD = d; bestI = idx; }
+      });
+      closestStationIdx = bestI;
+      if(bestD < 0.088) newStation = bestI;
+      else if(drive.t < 0.115) newExit = true;
+    }
+
+    if(newFork !== drive.nearForkIdx || newStation !== drive.nearStationIdx || newExit !== drive.nearExitToMain){
+      drive.nearForkIdx = newFork;
+      drive.nearStationIdx = newStation;
+      drive.nearExitToMain = newExit;
+      updateProximityUI();
+    }
+
+    // Smooth Chase Camera
+    let desiredCam, lookTarget;
+    const isOnSummaryMap = activeCh && newStation >= 0 && activeCh.stations[newStation].isSummaryMap;
+    if(isOnSummaryMap){
+      const mapCenter = carGroup.position.clone().addScaledVector(tan, 3.0);
+      desiredCam = mapCenter.clone().addScaledVector(tan, -5.8).add(new THREE.Vector3(0, 11.8, 0));
+      lookTarget = mapCenter.clone().add(new THREE.Vector3(0, 0.2, 0));
+    } else {
+      let biasSide = 0.8;
+      if(drive.road === 'main' && newFork >= 0) biasSide = CHAPTER_FORKS[newFork].side * 1.25;
+      else if(activeCh) biasSide = (activeCh.stations[closestStationIdx].side || 0) * (camera.aspect < 0.8 ? 3.4 : 1.15);
+      const camOffset = tan.clone().multiplyScalar(-13.6).addScaledVector(right, biasSide).add(new THREE.Vector3(0, 9.2, 0));
+      desiredCam = carGroup.position.clone().add(camOffset);
+      lookTarget = carGroup.position.clone().addScaledVector(tan, 4.0).addScaledVector(right, biasSide * 0.7).add(new THREE.Vector3(0, 1.1, 0));
+    }
+    camera.position.lerp(desiredCam, Math.min(1, dt * 4.8));
+    camera.lookAt(lookTarget);
+
+    // Pop-up Book Spring + Lazy Map Texture Loader
+    const cxCar = carGroup.position.x, czCar = carGroup.position.z;
+    for(let i=0;i<popProps.length;i++){
+      const pr = popProps[i];
+      const dist = Math.hypot(cxCar - pr.wx, czCar - pr.wz);
+      if(pr.ensureMapTexture && dist < 52) pr.ensureMapTexture();
+      if(!prefersReducedMotion){
+        const target = dist < pr.openDist ? 1 : 0;
+        const stiffness = target === 1 ? 82 : 42;
+        const damping = target === 1 ? 10.5 : 9.2;
+        const force = (target - pr.val) * stiffness;
+        pr.vel = (pr.vel + force * dt) * Math.max(0, 1 - damping * dt);
+        pr.val += pr.vel * dt;
+        if(pr.val < 0){ pr.val = 0; if(pr.vel < 0) pr.vel = 0; }
+        if(pr.val > 1.16) pr.val = 1.16;
+        applyPopFold(pr);
+      }
+    }
+    if(!prefersReducedMotion){
+      for(const fn of animatedLandmarks) fn(dt);
+    }
+
+    // Drifting Petals / Autumn Leaves
+    if(driftMesh && dummyObj){
+      for(let i=0;i<particleData.length;i++){
+        const pd = particleData[i];
+        pd.y -= pd.vy * dt;
+        pd.x += Math.sin(now*0.0011 + i)*0.5*dt + pd.vx*0.36*dt;
+        pd.rot += pd.vrot * dt;
+        if(pd.y < 0.2 || Math.hypot(pd.x - cxCar, pd.z - czCar) > 32){
+          pd.y = 9 + Math.random()*5;
+          pd.x = cxCar + (Math.random()-0.5)*34;
+          pd.z = czCar + (Math.random()-0.5)*34;
+        }
+        dummyObj.position.set(pd.x, pd.y, pd.z);
+        dummyObj.rotation.set(pd.rot, pd.rot*0.7, pd.rot*0.4);
+        dummyObj.updateMatrix();
+        driftMesh.setMatrixAt(i, dummyObj.matrix);
+      }
+      driftMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Road Progress Bar (scoped cleanly to active season on Main Avenue, or active chapter on branch!)
+    const rdots = document.querySelectorAll('[data-rdot]');
+    if(drive.road === 'main'){
+      const pct = drive.t * 100;
+      document.getElementById('road-fill').style.width = pct.toFixed(1) + '%';
+      document.getElementById('road-zone').textContent = newFork >= 0 ? CHAPTER_FORKS[newFork].code : '❄️ 冬日主幹道';
+      document.getElementById('road-dist').textContent = 'Ch.1～6 → 🏔️';
+      rdots.forEach((dot, i)=>{
+        const fk = CHAPTER_FORKS[i];
+        if(!fk){ dot.style.display = 'none'; return; }
+        dot.style.display = '';
+        dot.style.left = (fk.t * 100).toFixed(1) + '%';
+        dot.classList.toggle('reached', drive.t >= fk.t - 0.03);
+        dot.classList.toggle('current', i === newFork);
+      });
+    } else if(activeCh){
+      const pct = Math.max(0, Math.min(100, ((drive.t - 0.025) / 0.945) * 100));
+      document.getElementById('road-fill').style.width = pct.toFixed(1) + '%';
+      const sts = activeCh.stations;
+      document.getElementById('road-zone').textContent = '❄️ 八下 ' + activeCh.code + ' · ' + sts[closestStationIdx].code;
+      document.getElementById('road-dist').textContent = sts[0].code + ' → 🗺️ 統整';
+      rdots.forEach((dot, i)=>{
+        const st = sts[i];
+        if(!st){ dot.style.display = 'none'; return; }
+        dot.style.display = '';
+        dot.style.left = (st.t * 100).toFixed(0) + '%';
+        dot.classList.toggle('reached', drive.t >= st.t - 0.05);
+        dot.classList.toggle('current', i === closestStationIdx);
+      });
+      document.querySelectorAll('.st-btn').forEach(b=>{
+        b.classList.toggle('active', b.dataset.goto === (activeCh.id + ':' + closestStationIdx));
+      });
+    }
+
+    // Projected 2D Labels (clear top HUD + road progress bar)
+    const w = window.innerWidth, h = window.innerHeight;
+    const roadBarEl = document.querySelector('.road-bar-wrap');
+    const minSafeY = roadBarEl ? (roadBarEl.getBoundingClientRect().bottom + 46) : 148;
+    labelElements.forEach(item=>{
+      if(item.isSummaryMap && item.chId === drive.road && drive.nearStationIdx === item.stationIdx){
+        item.el.style.display = 'none';
+        return;
+      }
+      const worldPos = item.getPos();
+      if(Math.hypot(cxCar - worldPos.x, czCar - worldPos.z) > 23){ item.el.style.display = 'none'; return; }
+      const pos = worldPos.clone().project(camera);
+      if(pos.z > 1 || pos.z < -1){ item.el.style.display = 'none'; return; }
+      const x = (pos.x * 0.5 + 0.5) * w, y = (-pos.y * 0.5 + 0.5) * h;
+      if(x < -80 || x > w + 80 || y < minSafeY || y > h - 54){
+        item.el.style.display = 'none';
+      } else {
+        item.el.style.display = 'flex';
+        item.el.style.left = x.toFixed(1) + 'px';
+        item.el.style.top = y.toFixed(1) + 'px';
+      }
+    });
+
+    // Render with Pure-WebGL Tilt-Shift Macro DOF (auto-clears blur when reading road-center textbook maps!)
+    const targetBlur = (!tiltShiftEnabled || isOnSummaryMap) ? 0.0 : 1.0;
+    currentBlurStrength += (targetBlur - currentBlurStrength) * Math.min(1, dt * 6.5);
+    if(tiltShiftEnabled && rtScene && rtBlurH && postSceneH && postSceneV){
+      postMatH.uniforms.uBlurStrength.value = currentBlurStrength;
+      postMatV.uniforms.uBlurStrength.value = currentBlurStrength;
+      const prevTM = renderer.toneMapping;
+      const prevEnc = renderer.outputEncoding;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.outputEncoding = THREE.LinearEncoding;
+      renderer.setRenderTarget(rtScene);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(rtBlurH);
+      renderer.render(postSceneH, postCam);
+      renderer.setRenderTarget(null);
+      renderer.render(postSceneV, postCam);
+      renderer.toneMapping = prevTM;
+      renderer.outputEncoding = prevEnc;
+    } else {
+      renderer.render(scene, camera);
+    }
+  }
+
+  function enterChapterBranch(chId, targetBranchT, openStationIdx){
+    const ch = CHAPTERS[chId];
+    if(!ch) return;
+    closeDrawer();
+    drive.autoQueue = [];
+    const turnDir = ch.side > 0 ? '右轉' : '左轉';
+    if(drive.road === 'main'){
+      // If far away along the 13-chapter highway, smoothly teleport near the chapter fork so student never waits!
+      if(Math.abs(drive.t - ch.forkT) > 0.1){
+        drive.t = Math.max(0.01, ch.forkT - 0.03);
+        drive.speed = 0;
+        drive.lateral = 0;
+      }
+      drive.autoQueue.push({ road: 'main', targetT: ch.forkT });
+      drive.autoQueue.push({ road: chId, startT: 0.04, targetT: targetBranchT || 0.22, openCh: chId, openStation: openStationIdx });
+      showToast(ch.emoji + ' ' + turnDir + '：' + ch.code + ' ' + ch.short);
+    } else if(drive.road === chId){
+      drive.autoQueue.push({ road: chId, targetT: targetBranchT || 0.22, openCh: chId, openStation: openStationIdx });
+    } else {
+      drive.road = 'main';
+      drive.t = ch.forkT;
+      drive.lateral = 0;
+      drive.speed = 0;
+      drive.autoQueue.push({ road: chId, startT: 0.04, targetT: targetBranchT || 0.22, openCh: chId, openStation: openStationIdx });
+      showToast(ch.emoji + ' 前往 ' + ch.code + ' ' + ch.short);
+    }
+  }
+
+  function returnToMainRoad(viaForwardLoop){
+    closeDrawer();
+    drive.autoQueue = [];
+    if(drive.road !== 'main' && CHAPTERS[drive.road]){
+      const ch = CHAPTERS[drive.road];
+      if(viaForwardLoop || drive.t >= 0.62){
+        drive.autoQueue.push({ road: ch.id, targetT: 0.97 });
+        drive.autoQueue.push({ road: 'main', startT: ch.mergeT, targetT: Math.min(0.99, ch.mergeT + 0.03) });
+      } else {
+        drive.autoQueue.push({ road: ch.id, targetT: 0.04 });
+        drive.autoQueue.push({ road: 'main', startT: ch.forkT, targetT: ch.forkT });
+      }
+      showToast('🛣️ 正在順路開回冬日主幹道…');
+    } else {
+      jumpToStart();
+    }
+  }
+
+  function handleDirectionAction(dirSign){
+    if(drive.road === 'main' && drive.nearForkIdx >= 0){
+      const fk = CHAPTER_FORKS[drive.nearForkIdx];
+      if(dirSign === 0 || dirSign === fk.side){
+        enterChapterBranch(fk.id, CHAPTERS[fk.id].stations[0].t, null);
+        return true;
+      }
+      return false;
+    }
+    if(drive.road !== 'main' && CHAPTERS[drive.road] && drive.nearStationIdx >= 0){
+      const chId = drive.road;
+      const st = CHAPTERS[chId].stations[drive.nearStationIdx];
+      drive.speed = 0;
+      drive.turnInYaw = -(st.side || dirSign || 1) * 0.52;
+      openStationDrawer(chId, drive.nearStationIdx);
+      return true;
+    }
+    if(drive.road !== 'main' && drive.nearExitToMain){
+      returnToMainRoad(false);
+      return true;
+    }
+    return false;
+  }
+
+  function updateProximityUI(){
+    const prompt = document.getElementById('station-prompt');
+    const btnL = document.getElementById('btn-left');
+    const btnR = document.getElementById('btn-right');
+    btnL.classList.remove('enter-ready');
+    btnR.classList.remove('enter-ready');
+
+    if(drive.road === 'main' && drive.nearForkIdx >= 0){
+      const fk = CHAPTER_FORKS[drive.nearForkIdx];
+      const ch = CHAPTERS[fk.id];
+      document.getElementById('near-code').textContent = fk.code;
+      if(fk.side > 0){
+        document.getElementById('near-title').textContent = '點 ▶ 轉入「' + ch.short + '」';
+        btnR.classList.add('enter-ready');
+      } else {
+        document.getElementById('near-title').textContent = '點 ◀ 轉入「' + ch.short + '」';
+        btnL.classList.add('enter-ready');
+      }
+      prompt.classList.add('show');
+    } else if(drive.road !== 'main' && CHAPTERS[drive.road] && drive.nearStationIdx >= 0){
+      const st = CHAPTERS[drive.road].stations[drive.nearStationIdx];
+      document.getElementById('near-code').textContent = st.code;
+      if(st.isSummaryMap){
+        document.getElementById('near-title').textContent = '點一下放大章節統整圖';
+      } else {
+        document.getElementById('near-title').textContent = '點 ◀ ▶ 看「' + st.short + '」';
+      }
+      btnL.classList.add('enter-ready'); btnR.classList.add('enter-ready');
+      prompt.classList.add('show');
+    } else if(drive.road !== 'main' && drive.nearExitToMain){
+      document.getElementById('near-code').textContent = '出口';
+      document.getElementById('near-title').textContent = '點 ◀ ▶ 回主幹道';
+      btnL.classList.add('enter-ready');
+      prompt.classList.add('show');
+    } else {
+      prompt.classList.remove('show');
+    }
+  }
+
+  function driveToAndOpen(chId, idx){
+    const ch = CHAPTERS[chId];
+    const st = ch && ch.stations[idx];
+    if(!st) return;
+    if(st.isSummaryMap){
+      if(typeof THREE === 'undefined' || (drive.road === chId && Math.abs(drive.t - st.t) < 0.05)){
+        openStationDrawer(chId, idx);
+      } else {
+        enterChapterBranch(chId, st.t, null);
+        showToast('🗺️ 開往 ' + ch.code + ' 統整圖');
+      }
+      return;
+    }
+    if(typeof THREE === 'undefined' || (drive.road === chId && Math.abs(drive.t - st.t) < 0.05)){
+      openStationDrawer(chId, idx);
+    } else {
+      enterChapterBranch(chId, st.t, idx);
+    }
+  }
+
+  /* =========================================================
+     5. TOP NAV & STUDY DRAWER (Goals FIRST, Keywords SECOND)
+     ========================================================= */
+  let activeChId = 'g8-ch1';
+  let activeStationIdx = 0;
+
+  function countStationGoals(st){
+    let done = 0;
+    st.goals.forEach(g => { if(state.goals[g.id]) done++; });
+    return { done, total: st.goals.length };
+  }
+
+  function countChapterGoals(chId){
+    let done = 0, total = 0;
+    CHAPTERS[chId].stations.forEach(st=>{
+      if(st.isSummaryMap) return;
+      const c = countStationGoals(st);
+      done += c.done; total += c.total;
+    });
+    return { done, total };
+  }
+
+  function renderTopNav(){
+    const nav = document.getElementById('station-nav');
+    if(!nav) return;
+    let html = '';
+
+    if(drive.road === 'main'){
+      UNLOCKED_CH_IDS.forEach(chId=>{
+        const ch = CHAPTERS[chId];
+        const cg = countChapterGoals(chId);
+        html += '<button class="st-btn" data-enter-ch="' + chId + '" title="' + ch.subjectLabel + ch.title + '"><span>' + ch.emoji + ' ' + ch.code + '</span><span class="st-badge" id="nav-ch-' + chId + '">' + cg.done + '/' + cg.total + '</span></button>';
+      });
+    } else if(CHAPTERS[drive.road]){
+      const ch = CHAPTERS[drive.road];
+      html += '<button class="st-btn" data-goto="main"><span>🛣️ 主幹道</span></button>';
+      ch.stations.forEach((st, idx)=>{
+        if(st.isSummaryMap){
+          html += '<button class="st-btn" data-goto="' + ch.id + ':' + idx + '"><span>🗺️ 統整</span></button>';
+        } else {
+          const c = countStationGoals(st);
+          html += '<button class="st-btn" data-goto="' + ch.id + ':' + idx + '"><span>' + st.code + '</span><span class="st-badge" id="nav-b-' + ch.id + '-' + idx + '">' + c.done + '/' + c.total + '</span></button>';
+        }
+      });
+      html += '<span class="season-sep" aria-hidden="true"></span>';
+    }
+    if(drive.road === 'main') html += '<span class="season-sep" aria-hidden="true"></span><a class="st-btn season-g8" href="../summer-road/"><span>☀️ 八上</span></a><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>';
+
+    nav.innerHTML = html;
+    nav.querySelectorAll('button.st-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(btn.dataset.goto === 'main'){ returnToMainRoad(false); return; }
+        if(btn.dataset.enterCh){
+          const targetId = btn.dataset.enterCh;
+          enterChapterBranch(targetId, CHAPTERS[targetId].stations[0].t, null);
+          return;
+        }
+        if(btn.dataset.goto && btn.dataset.goto.includes(':')){
+          const parts = btn.dataset.goto.split(':');
+          driveToAndOpen(parts[0], Number(parts[1]));
+        }
+      });
+    });
+    requestAnimationFrame(syncRoadBarOffset);
+  }
+
+  function updateProgressBadges(){
+    let totalDone = 0, totalAll = 0;
+    UNLOCKED_CH_IDS.forEach(chId=>{
+      let chDone = 0, chAll = 0;
+      CHAPTERS[chId].stations.forEach((st, idx)=>{
+        const lbl = stationLabelMap[chId] && stationLabelMap[chId][idx];
+        if(st.isSummaryMap){
+          if(lbl) lbl.classList.toggle('done', !!(state.mapViewedByCh && state.mapViewedByCh[chId]));
+          return;
+        }
+        const c = countStationGoals(st);
+        chDone += c.done; chAll += c.total;
+        totalDone += c.done; totalAll += c.total;
+        const nb = document.getElementById('nav-b-' + chId + '-' + idx);
+        if(nb) nb.textContent = c.done + '/' + c.total;
+        if(lbl) lbl.classList.toggle('done', c.done === c.total);
+      });
+      const chBadge = document.getElementById('nav-ch-' + chId);
+      if(chBadge) chBadge.textContent = chDone + '/' + chAll;
+    });
+    document.getElementById('hud-prog').textContent = totalDone + '/' + totalAll;
+    const curCh = CHAPTERS[activeChId];
+    const curSt = curCh && curCh.stations[activeStationIdx];
+    if(curSt && !curSt.isSummaryMap){
+      const cur = countStationGoals(curSt);
+      document.getElementById('tab-goals-cnt').textContent = cur.done + '/' + cur.total;
+      document.getElementById('tab-kw-cnt').textContent = String(curSt.keywords.length);
+    }
+  }
+
+  function renderSummaryMapDrawer(chId, st, body){
+    const ch = CHAPTERS[chId];
+    state.mapViewedByCh[chId] = true;
+    saveState();
+    let gDone = 0, gTotal = 0, kSeen = 0, kTotal = 0;
+    ch.stations.forEach(s=>{
+      if(s.isSummaryMap) return;
+      s.goals.forEach(g=>{ gTotal++; if(state.goals[g.id]) gDone++; });
+      s.keywords.forEach(k=>{ kTotal++; if(state.seenKw[k.id]) kSeen++; });
+    });
+    const imgSrc = st.mapImage;
+    const zoomClass = st.mapZoomClass || 'col-zoom-2';
+    let html = '<div class="hero">'
+      + '<img src="../../assets/chars/' + st.charPose + '.webp" alt="阿豪老師" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+      + '<div class="avatar-fallback" aria-hidden="true">' + st.charEmoji + '</div>'
+      + '<div class="bubble"><b>' + escapeHtml(st.tt || st.teacherTitle) + '</b><span>' + escapeHtml(st.tts || st.teacherTip) + '</span></div>'
+      + '</div>';
+    html += '<div class="lmap-progress"><div class="lmap-stats">'
+      + '<span class="hl green">🎯 學習目標 ' + gDone + '/' + gTotal + '</span>'
+      + '<span class="hl yellow">🔑 課本關鍵字 ' + kSeen + '/' + kTotal + '</span>'
+      + '</div><span class="lmap-stamp">' + (gDone === gTotal ? ('🏆 ' + ch.code + ' 全目標達成') : '🗺️ 章節統整') + '</span></div>';
+    html += '<div class="lmap-toolbar"><button type="button" class="lmap-tool active" data-col="all">📄 雙頁全覽</button>';
+    (st.mapZones || []).forEach(z=>{
+      html += '<button type="button" class="lmap-tool" data-col="' + z.col + '" data-ratio="' + z.ratio + '">' + escapeHtml(z.label) + '</button>';
+    });
+    html += '<button type="button" class="lmap-tool fs" id="btn-map-fs">🔍 全螢幕放大</button></div>';
+    html += '<div class="lmap-frame" id="lmap-frame"><img class="lmap-img" id="lmap-img" src="' + imgSrc + '" alt="' + escapeHtml(st.mapAlt || st.title) + '"></div>'
+      + '<div class="lmap-caption">👆 點圖放大，可左右滑</div>';
+    html += '<div class="lmap-quick-row">';
+    ch.stations.forEach((s, si)=>{
+      if(s.isSummaryMap) return;
+      html += '<button type="button" class="lmap-sec-btn" data-rev-st="' + si + '">' + s.charEmoji + ' 回 ' + s.code + ' 複習</button>';
+    });
+    html += '</div>';
+    const lastSecIdx = ch.stations.length - 2;
+    const lastSec = ch.stations[lastSecIdx];
+    html += '<div class="drawer-nav-row">'
+      + '<button type="button" class="nav-pill-btn" id="btn-prev-st">← 回 ' + lastSec.code + ' ' + lastSec.short + '</button>'
+      + '<button type="button" class="nav-pill-btn primary" id="btn-next-st">🛣️ 看完統整地圖，開回主幹道 →</button></div>';
+
+    body.innerHTML = html;
+    const frame = body.querySelector('#lmap-frame');
+    const img = body.querySelector('#lmap-img');
+    body.querySelectorAll('.lmap-tool[data-col]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        body.querySelectorAll('.lmap-tool[data-col]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(btn.dataset.col === 'all'){
+          img.classList.remove('col-zoom', 'col-zoom-2');
+          frame.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          img.classList.remove('col-zoom', 'col-zoom-2');
+          img.classList.add(zoomClass);
+          void img.offsetWidth;
+          frame.scrollTo({ left: Math.max(0, frame.scrollWidth - frame.clientWidth) * Number(btn.dataset.ratio || 0), behavior: 'smooth' });
+        }
+      });
+    });
+    const openFs = ()=> openMapLightbox(imgSrc, st.mapLightboxTitle || st.title, st.mapAlt || st.title);
+    img.addEventListener('click', openFs);
+    body.querySelector('#btn-map-fs').addEventListener('click', openFs);
+    body.querySelectorAll('[data-rev-st]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const stIdx = Number(btn.dataset.revSt);
+        drive.road = chId; drive.t = ch.stations[stIdx].t; drive.speed = 0;
+        openStationDrawer(chId, stIdx);
+      });
+    });
+    body.querySelector('#btn-prev-st').addEventListener('click', ()=> driveToAndOpen(chId, lastSecIdx));
+    body.querySelector('#btn-next-st').addEventListener('click', ()=> returnToMainRoad(true));
+  }
+
+  let lbScale = 1;
+  function applyLightboxZoom(){
+    const lbImg = document.getElementById('lb-img');
+    const lbStage = document.getElementById('lb-stage');
+    if(lbScale <= 1.01){
+      lbScale = 1; lbImg.style.width = ''; lbImg.style.maxWidth = '100%'; lbImg.style.maxHeight = '100%';
+      lbStage.classList.remove('zoomed');
+    } else {
+      lbImg.style.maxWidth = 'none'; lbImg.style.maxHeight = 'none'; lbImg.style.width = Math.round(lbScale * 100) + '%';
+      lbStage.classList.add('zoomed');
+    }
+  }
+  function openMapLightbox(src, title, alt){
+    const lb = document.getElementById('map-lightbox');
+    if(src) document.getElementById('lb-img').src = src;
+    if(alt) document.getElementById('lb-img').alt = alt;
+    if(title) document.getElementById('lb-title').textContent = title;
+    lbScale = 1; applyLightboxZoom(); lb.classList.add('open');
+  }
+  function closeMapLightbox(){ document.getElementById('map-lightbox').classList.remove('open'); }
+
+  function openStationDrawer(chId, idx, focusKwId){
+    const ch = CHAPTERS[chId];
+    if(!ch || !ch.stations[idx]) return;
+    activeChId = chId; activeStationIdx = idx;
+    const st = ch.stations[idx];
+    document.getElementById('drawer-kicker').textContent = st.isSummaryMap
+      ? (ch.subjectLabel + ch.code + ' · 支線終點學習地圖')
+      : (ch.subjectLabel + ch.code + ' · 站點 ' + st.code);
+    document.getElementById('drawer-title').textContent = st.isSummaryMap ? st.title : (st.code + ' ' + st.title);
+    document.getElementById('drawer-meta').textContent = st.pages;
+
+    const tabsEl = document.querySelector('.drawer-tabs');
+    const body = document.getElementById('drawer-body');
+    if(st.isSummaryMap){
+      tabsEl.style.display = 'none';
+      renderSummaryMapDrawer(chId, st, body);
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('study-drawer').classList.add('open');
+      body.scrollTop = 0; updateProgressBadges(); return;
+    }
+
+    tabsEl.style.display = 'flex';
+    const gCount = countStationGoals(st);
+    const hoLabel = 'G8 自然講義';
+    const tbLabel = '2 下課本 ';
+
+    let html = '<div class="hero">'
+      + '<img src="../../assets/chars/' + st.charPose + '.webp" alt="阿豪老師" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+      + '<div class="avatar-fallback" aria-hidden="true">' + st.charEmoji + '</div>'
+      + '<div class="bubble"><b>' + escapeHtml(st.tt || st.teacherTitle) + '</b><span>' + escapeHtml(st.tts || st.teacherTip) + '</span></div>'
+      + '</div>';
+
+    html += '<div class="sec-head" id="sec-goals"><h2>🎯 學習目標 <span class="hl green">先檢視</span></h2>'
+      + '<span class="sec-sub">' + hoLabel + ' · 已勾選 ' + gCount.done + '/' + gCount.total + '</span></div>';
+
+    st.goals.forEach((g, gi)=>{
+      const checked = !!state.goals[g.id];
+      const qDone = state.quizDone[g.id];
+      html += '<article class="goal-card' + (checked ? ' checked' : '') + '" data-goal-id="' + g.id + '">'
+        + '<div class="goal-row">'
+        + '<button class="goal-chk" type="button" aria-label="勾選完成學習目標 ' + (gi+1) + '" aria-pressed="' + checked + '">'
+        + '<span class="goal-chk-box">' + (checked ? '✓' : '') + '</span></button>'
+        + '<div class="goal-main" role="button" tabindex="0" aria-expanded="false">'
+        + '<div class="goal-text">' + escapeHtml(g.s || g.text) + '</div>'
+        + '<div class="goal-toggle-hint">點擊展開重點說明與小檢核 ▾</div></div></div>'
+        + '<div class="goal-detail">'
+        + '<div class="detail-block"><span class="detail-label">💡 核心說明</span><div>' + escapeHtml(g.cs || g.concept) + '</div></div>'
+        + '<div class="detail-block"><span class="detail-label warn">⚠️ 常見易錯提醒</span><div>' + escapeHtml(g.ps || g.pitfall) + '</div></div>'
+        + (g.s ? '<details class="more"><summary>看完整說明</summary><p><b>🎯 學習目標：</b>' + escapeHtml(g.text) + '</p><p><b>💡 核心說明：</b>' + escapeHtml(g.concept) + '</p><p><b>⚠️ 易錯提醒：</b>' + escapeHtml(g.pitfall) + '</p></details>' : '');
+      if(g.quiz){
+        html += '<div class="mini-quiz" data-qid="' + g.id + '"><div class="mq-q">📝 隨堂小檢核：' + escapeHtml(g.quiz.q) + '</div><div class="mq-opts">';
+        g.quiz.opts.forEach((opt, oi)=>{
+          let cls = 'mq-opt';
+          if(qDone !== undefined){ if(oi === g.quiz.ans) cls += ' correct'; else if(oi === qDone) cls += ' wrong'; }
+          html += '<button type="button" class="' + cls + '" data-oi="' + oi + '">' + String.fromCharCode(65+oi) + '. ' + escapeHtml(opt) + '</button>';
+        });
+        html += '</div><div class="mq-fb' + (qDone !== undefined ? ' show' : '') + '">'
+          + (qDone !== undefined ? quizFbHtml(g.quiz, qDone) : '') + '</div></div>';
+      }
+      html += '</div></article>';
+    });
+
+    html += '<div class="sec-head" id="sec-keywords"><h2>🔑 課本關鍵字 <span class="hl yellow">點字看說明</span></h2>'
+      + '<span class="sec-sub">' + tbLabel + ch.code.toUpperCase() + ' · 共 ' + st.keywords.length + ' 個</span></div><div class="kw-grid">';
+    st.keywords.forEach(k=>{
+      const seen = !!state.seenKw[k.id], opened = focusKwId === k.id;
+      html += '<article class="kw-card' + (opened ? ' opened' : '') + '" id="kw-' + k.id + '" data-kw-id="' + k.id + '">'
+        + '<button type="button" class="kw-btn" aria-expanded="' + opened + '">'
+        + '<div class="kw-left"><span class="kw-term">' + escapeHtml(k.term) + '</span>'
+        + '<span class="hl ' + k.hl + '">' + escapeHtml(k.tag) + '</span>'
+        + '<span class="kw-page">' + escapeHtml(k.page) + '</span></div>'
+        + '<div class="kw-right">' + (seen ? '<span class="kw-seen">已閱</span>' : '') + '<span>▾</span></div></button>'
+        + '<div class="kw-body"><p class="kw-def"><b>📖 定義：</b>' + escapeHtml(k.ds || k.def) + '</p>'
+        + '<div class="kw-ex"><b>🌿 舉例：</b>' + escapeHtml(k.es || k.example) + '</div>'
+        + '<div class="kw-tip"><b>📌 提醒：</b>' + escapeHtml(k.ts || k.tip) + '</div>';
+      if(k.table){
+        html += '<table class="cmp-table"><thead><tr>' + k.table.headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>'
+          + k.table.rows.map(r => '<tr>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      }
+      if(k.ds){
+        html += '<details class="more"><summary>看完整說明</summary><p>' + escapeHtml(k.def) + '</p></details>';
+      }
+      html += '</div></article>';
+    });
+    html += '</div><div class="drawer-nav-row">';
+    if(idx > 0) html += '<button type="button" class="nav-pill-btn" id="btn-prev-st">← 回上一站 ' + ch.stations[idx-1].code + '</button>';
+    if(idx < ch.stations.length - 1){
+      const nxt = ch.stations[idx+1];
+      html += '<button type="button" class="nav-pill-btn primary" id="btn-next-st">' + (nxt.isSummaryMap ? ('🗺️ 前往 ' + ch.code + ' 章節統整地圖 →') : ('開車前往下一站 ' + nxt.code + ' →')) + '</button>';
+    } else {
+      html += '<button type="button" class="nav-pill-btn primary" id="btn-next-st">🛣️ 回到冬日主幹道 →</button>';
+    }
+    html += '</div>';
+
+    body.innerHTML = html;
+    bindDrawerInteractions(body, chId, st, hoLabel);
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.getElementById('study-drawer').classList.add('open');
+    updateProgressBadges();
+    if(focusKwId){
+      state.seenKw[focusKwId] = true; saveState();
+      setTimeout(()=>{ const t = document.getElementById('kw-' + focusKwId); if(t) t.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120);
+      setActiveTab('tab-kw');
+    } else {
+      body.scrollTop = 0; setActiveTab('tab-goals');
+    }
+  }
+
+  function bindDrawerInteractions(body, chId, st, hoLabel){
+    const ch = CHAPTERS[chId];
+    body.querySelectorAll('.goal-card').forEach(card=>{
+      const gid = card.dataset.goalId, chk = card.querySelector('.goal-chk'), main = card.querySelector('.goal-main');
+      chk.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        state.goals[gid] = !state.goals[gid]; saveState();
+        card.classList.toggle('checked', !!state.goals[gid]);
+        chk.setAttribute('aria-pressed', String(!!state.goals[gid]));
+        card.querySelector('.goal-chk-box').textContent = state.goals[gid] ? '✓' : '';
+        updateProgressBadges();
+        const c = countStationGoals(st), sub = body.querySelector('#sec-goals .sec-sub');
+        if(sub) sub.textContent = hoLabel + ' · 已勾選 ' + c.done + '/' + c.total;
+        if(state.goals[gid]) showToast('🎯 完成一個學習目標！');
+      });
+      function toggleGoal(){
+        const exp = card.classList.toggle('expanded');
+        main.setAttribute('aria-expanded', String(exp));
+        main.querySelector('.goal-toggle-hint').textContent = exp ? '收合重點說明 ▴' : '點擊展開重點說明與小檢核 ▾';
+      }
+      main.addEventListener('click', toggleGoal);
+      main.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleGoal(); } });
+    });
+    body.querySelectorAll('.mini-quiz').forEach(box=>{
+      const qid = box.dataset.qid, goalObj = st.goals.find(g => g.id === qid);
+      if(!goalObj || !goalObj.quiz) return;
+      box.querySelectorAll('.mq-opt').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const oi = Number(btn.dataset.oi); state.quizDone[qid] = oi; saveState();
+          box.querySelectorAll('.mq-opt').forEach((b, i)=>{
+            b.classList.remove('correct', 'wrong');
+            if(i === goalObj.quiz.ans) b.classList.add('correct');
+            else if(i === oi) b.classList.add('wrong');
+          });
+          const fb = box.querySelector('.mq-fb');
+          fb.innerHTML = quizFbHtml(goalObj.quiz, oi);
+          fb.classList.add('show');
+          if(oi === goalObj.quiz.ans && !state.goals[qid]) showToast('答對了！把目標打勾吧 ✓');
+        });
+      });
+    });
+    body.querySelectorAll('.kw-card').forEach(card=>{
+      const kid = card.dataset.kwId, btn = card.querySelector('.kw-btn');
+      btn.addEventListener('click', ()=>{
+        const opened = card.classList.toggle('opened');
+        btn.setAttribute('aria-expanded', String(opened));
+        if(opened && !state.seenKw[kid]){
+          state.seenKw[kid] = true; saveState();
+          const right = btn.querySelector('.kw-right');
+          if(!right.querySelector('.kw-seen')) right.insertAdjacentHTML('afterbegin', '<span class="kw-seen">已閱</span>');
+        }
+      });
+    });
+    const prevBtn = body.querySelector('#btn-prev-st');
+    if(prevBtn) prevBtn.addEventListener('click', ()=> driveToAndOpen(chId, activeStationIdx - 1));
+    const nextBtn = body.querySelector('#btn-next-st');
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      if(activeStationIdx < ch.stations.length - 1) driveToAndOpen(chId, activeStationIdx + 1);
+      else returnToMainRoad(true);
+    });
+  }
+
+  function closeDrawer(){
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.getElementById('study-drawer').classList.remove('open');
+  }
+  function setActiveTab(id){
+    document.querySelectorAll('.d-tab').forEach(t=>{
+      const on = t.id === id; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  /* =========================================================
+     6. GLOBAL SEARCH & OVERVIEW MODAL (All 13 Chapters!)
+     ========================================================= */
+  let activeSearchFilter = 'all';
+  function renderSearchList(query){
+    const q = (query || '').trim().toLowerCase();
+    const list = document.getElementById('search-list');
+    let html = '', count = 0;
+    let chList = UNLOCKED_CH_IDS;
+    if(activeSearchFilter !== 'all') chList = [activeSearchFilter];
+
+    chList.forEach(chId=>{
+      const ch = CHAPTERS[chId];
+      ch.stations.forEach((st, idx)=>{
+        st.goals.forEach(g=>{
+          const hay = (ch.subjectLabel + ch.code + g.text + g.concept + g.pitfall + st.title + st.code).toLowerCase();
+          if(q && !hay.includes(q)) return;
+          count++;
+          const done = !!state.goals[g.id];
+          html += '<div class="search-item" data-jump-ch="' + chId + '" data-jump-st="' + idx + '">'
+            + '<div class="search-item-top"><span class="search-item-title">' + (done ? '✅ ' : '⬜ ') + '🎯 [' + ch.subjectLabel.trim() + ' ' + st.code + '] 學習目標</span>'
+            + '<span class="hl ' + (done ? 'green' : 'yellow') + '">' + (done ? '已達成' : '未勾選') + '</span></div>'
+            + '<div class="search-item-desc">' + escapeHtml(g.s || g.text) + '</div></div>';
+        });
+      });
+    });
+
+    chList.forEach(chId=>{
+      const ch = CHAPTERS[chId];
+      ch.stations.forEach((st, idx)=>{
+        st.keywords.forEach(k=>{
+          const hay = (ch.subjectLabel + ch.code + k.term + k.def + k.example + k.tip + k.tag + st.title + st.code).toLowerCase();
+          if(q && !hay.includes(q)) return;
+          count++;
+          html += '<div class="search-item" data-jump-ch="' + chId + '" data-jump-st="' + idx + '" data-jump-kw="' + k.id + '">'
+            + '<div class="search-item-top"><span class="search-item-title">🔑 ' + escapeHtml(k.term) + '</span>'
+            + '<span class="hl ' + k.hl + '">' + ch.subjectLabel.trim() + ' ' + st.code + ' · ' + escapeHtml(k.tag) + '</span></div>'
+            + '<div class="search-item-desc">' + escapeHtml(k.ds || k.def) + '</div></div>';
+        });
+      });
+    });
+
+    if(count === 0) html = '<div style="padding:24px;text-align:center;color:var(--muted)">找不到符合「' + escapeHtml(query) + '」的目標或關鍵字。</div>';
+    list.innerHTML = html;
+    list.querySelectorAll('.search-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        const chId = item.dataset.jumpCh, stIdx = Number(item.dataset.jumpSt), kwId = item.dataset.jumpKw || null;
+        closeSearchModal();
+        drive.road = chId; drive.t = CHAPTERS[chId].stations[stIdx].t; drive.speed = 0;
+        lastNavKey = null;
+        renderTopNav(); openStationDrawer(chId, stIdx, kwId);
+      });
+    });
+  }
+  function openSearchModal(){
+    document.getElementById('search-modal').classList.add('open');
+    const inp = document.getElementById('search-input'); inp.value = ''; renderSearchList(''); setTimeout(()=> inp.focus(), 60);
+  }
+  function closeSearchModal(){ document.getElementById('search-modal').classList.remove('open'); }
+  function quizFbHtml(qz, oi){
+    const mark = oi === qz.ans ? '✅ ' : '💡 ';
+    if(!qz.es) return mark + escapeHtml(qz.explain);
+    return mark + escapeHtml(qz.es) + '<details class="more"><summary>看完整解析</summary><p>' + escapeHtml(qz.explain) + '</p></details>';
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch])); }
+
+  /* =========================================================
+     7. UI EVENT BINDINGS
+     ========================================================= */
+  document.getElementById('btn-open-near').addEventListener('click', ()=> handleDirectionAction(0));
+  document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+  document.getElementById('drawer-backdrop').addEventListener('click', ()=>{ if(performance.now() < ignoreBackdropUntil) return; closeDrawer(); });
+  document.getElementById('lb-close').addEventListener('click', closeMapLightbox);
+  document.getElementById('lb-in').addEventListener('click', ()=>{ lbScale = Math.min(2.6, lbScale + 0.4); applyLightboxZoom(); });
+  document.getElementById('lb-out').addEventListener('click', ()=>{ lbScale = Math.max(1, lbScale - 0.4); applyLightboxZoom(); });
+  document.getElementById('lb-reset').addEventListener('click', ()=>{ lbScale = 1; applyLightboxZoom(); });
+  document.getElementById('map-lightbox').addEventListener('click', (e)=>{ if(e.target.id === 'lb-stage') closeMapLightbox(); });
+  document.querySelectorAll('.d-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      setActiveTab(tab.id);
+      const t = document.getElementById(tab.dataset.scrollTo); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+  document.getElementById('btn-overview').addEventListener('click', openSearchModal);
+  document.getElementById('btn-close-search').addEventListener('click', closeSearchModal);
+  document.getElementById('search-modal').addEventListener('click', (e)=>{ if(e.target.id === 'search-modal') closeSearchModal(); });
+  document.getElementById('search-input').addEventListener('input', (e)=> renderSearchList(e.target.value));
+  document.querySelectorAll('.sf-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeSearchFilter = btn.dataset.sf;
+      document.querySelectorAll('.sf-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderSearchList(document.getElementById('search-input').value);
+    });
+  });
+
+  const welcomeCard = document.getElementById('welcome-card');
+  if(state.welcomed) welcomeCard.classList.add('hidden');
+  document.getElementById('btn-start').addEventListener('click', ()=>{
+    welcomeCard.classList.add('hidden'); state.welcomed = true; saveState();
+    showToast('❄️ 點車前的路就會前進！');
+  });
+
+  document.getElementById('btn-car').addEventListener('click', openGarage);
+  document.getElementById('btn-pick').addEventListener('click', openGarage);
+  document.getElementById('btn-close-garage').addEventListener('click', closeGarage);
+  document.getElementById('garage').addEventListener('click', (e)=>{
+    if(e.target.id === 'garage'){ closeGarage(); return; }
+    const card = e.target.closest('[data-car]');
+    if(!card) return;
+    setCar(card.dataset.car);
+    state.welcomed = true; saveState();
+    welcomeCard.classList.add('hidden');
+    closeGarage();
+    showToast('🚗 換成' + window.PAPER_CARS.get(state.car).name + '！');
+  });
+
+  window.addEventListener('keydown', (e)=>{
+    if(document.getElementById('garage').classList.contains('open')){ if(e.key === 'Escape') closeGarage(); return; }
+    if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const drawerOpen = document.getElementById('study-drawer').classList.contains('open');
+    const searchOpen = document.getElementById('search-modal').classList.contains('open');
+    const k = e.key.toLowerCase();
+    if(e.key === 'Escape'){
+      if(document.getElementById('map-lightbox').classList.contains('open')){ closeMapLightbox(); return; }
+      closeDrawer(); closeSearchModal(); return;
+    }
+    if(drawerOpen || searchOpen || !welcomeCard.classList.contains('hidden')) return;
+    if((k === 'a' || e.key === 'ArrowLeft') && !e.repeat){ if(handleDirectionAction(-1)){ e.preventDefault(); return; } }
+    if((k === 'd' || e.key === 'ArrowRight') && !e.repeat){ if(handleDirectionAction(1)){ e.preventDefault(); return; } }
+    if(k === 'w' || e.key === 'ArrowUp') keys.fwd = true;
+    if(k === 's' || e.key === 'ArrowDown') keys.back = true;
+    if(k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+    if(k === 'd' || e.key === 'ArrowRight') keys.right = true;
+    if(e.key === 'Enter' || e.key === ' '){ if(handleDirectionAction(0)) e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e)=>{
+    const k = e.key.toLowerCase();
+    if(k === 'w' || e.key === 'ArrowUp') keys.fwd = false;
+    if(k === 's' || e.key === 'ArrowDown') keys.back = false;
+    if(k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+    if(k === 'd' || e.key === 'ArrowRight') keys.right = false;
+  });
+
+  document.querySelectorAll('.d-btn').forEach(btn=>{
+    const ctrl = btn.dataset.ctrl;
+    const setOn = (v)=>{ keys[ctrl] = v; btn.classList.toggle('pressed', v); };
+    btn.addEventListener('pointerdown', (e)=>{
+      e.preventDefault();
+      if((ctrl === 'left' || ctrl === 'right') && !document.getElementById('study-drawer').classList.contains('open')){
+        if(handleDirectionAction(ctrl === 'left' ? -1 : 1)) return;
+      }
+      if(ctrl === 'fwd' || ctrl === 'back'){
+        btn.classList.add('pressed');
+        pressStart(ctrl);
+        return;
+      }
+      setOn(true);
+    });
+    const release = (silent)=>{
+      btn.classList.remove('pressed');
+      if(ctrl === 'fwd' || ctrl === 'back'){ if(tapKey === ctrl) pressEnd(silent); return; }
+      keys[ctrl] = false;
+    };
+    btn.addEventListener('pointerup', (e)=>{ e.stopPropagation(); release(false); });
+    btn.addEventListener('pointerleave', ()=> release(true));
+    btn.addEventListener('pointercancel', ()=> release(true));
+    btn.addEventListener('contextmenu', e=> e.preventDefault());
+  });
+
+  // Tilt-Shift Macro DOF Toggle Button
+  const btnDof = document.getElementById('btn-dof');
+  if(btnDof){
+    btnDof.classList.toggle('on', tiltShiftEnabled);
+    btnDof.setAttribute('aria-pressed', String(tiltShiftEnabled));
+    btnDof.addEventListener('click', ()=>{
+      tiltShiftEnabled = !tiltShiftEnabled;
+      btnDof.classList.toggle('on', tiltShiftEnabled);
+      btnDof.setAttribute('aria-pressed', String(tiltShiftEnabled));
+      showToast(tiltShiftEnabled ? '📷 已開啟微縮模型移軸淺景深' : '📷 已切換為全域清晰模式');
+    });
+  }
+
+  // Boot!
+  init3D();
+
+  // 網址可以直接指定章節：?ch=g8-ch1 ～ g8-ch6
+  try{
+    const paramCh = new URLSearchParams(window.location.search).get('ch');
+    if(paramCh && CHAPTERS[paramCh]){
+      welcomeCard.classList.add('hidden');
+      enterChapterBranch(paramCh, CHAPTERS[paramCh].stations[0].t, null);
+    }
+  }catch(e){}
+
+  renderTopNav();
+  lastNavKey = drive.road + ':' + activeSeason;
+  updateProgressBadges();
+  requestAnimationFrame(updateLoop);
+})();
+</script>
+</body>
+</html>
