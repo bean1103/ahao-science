@@ -633,6 +633,8 @@
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
+/* 通關煙火的位置：和提示卡同一個中心，疊在卡片後面 */
+.lab-clear-fx { position: absolute; left: 50%; top: 50%; width: 1px; transform: translateY(-50%); z-index: 19; pointer-events: none; }
 .lab-clear-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .lab-clear-toast .big { font-size: 28px; display: block; margin-bottom: 4px; white-space: nowrap; }
 .lab-clear-toast .small { white-space: nowrap; }
