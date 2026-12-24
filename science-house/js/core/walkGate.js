@@ -28,12 +28,13 @@
     /** 回傳寫實版網址；這間房沒有寫實版或裝置不適合時回傳 null */
     url(bookId, roomId, expId) {
       const book = SH.WalkBooks[bookId];
-      if (params.get("flat") === "1" || !book || !book.live || !book.rooms[roomId] || !canDraw()) return null;
+      const ready = book && book.live && (roomId === "lobby" ? book.lobby && (book.lobby.live || global.SHOW_ALL_WALKS) : book.rooms[roomId]);
+      if (params.get("flat") === "1" || !ready || !canDraw()) return null;
       return `walk.html?book=${bookId}&room=${roomId}` + (expId ? `&exp=${encodeURIComponent(expId)}` : "");
     },
   };
 
   // 從首頁或章節頁直達房間的連結：不用等整個園區載入，直接換頁
-  const direct = SH.WalkGate.url(params.get("book"), params.get("room"), params.get("exp"));
+  const direct = SH.WalkGate.url(params.get("book"), params.get("room") || "lobby", params.get("exp"));
   if (direct) global.location.replace(direct);
 })(window);

@@ -1,6 +1,7 @@
 /**
  * walkBooks.js｜哪幾冊有寫實走動版，以及每間房要載入哪些檔案
  * live: true 才會從正式入口（index.html）自動換到寫實版；false 只能在預覽看到
+ * lobby 是這一冊的合院大廳，也有自己的 live；沒有 lobby 就用原本的平面大廳
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -18,7 +19,7 @@
       },
     },
     "g8-1": {
-      name: "八上", house: "G8 上", live: true, lib: ["lab-kit.js"],
+      name: "八上", house: "G8 上", live: true, lobby: { live: false }, lib: ["lab-kit.js"],
       titles: { ch01: "1 基本測量", ch02: "2 物質的世界", ch03: "3 波動與聲音", ch04: "4 光、影像與顏色", ch05: "5 溫度與熱", ch06: "6 物質的基本結構" },
       rooms: {
         ch01: ["exp-1-1-a", "exp-1-1-b", "exp-1-2", "exp-1-3-a", "exp-1-3-b", "exp-1-3-c"],
