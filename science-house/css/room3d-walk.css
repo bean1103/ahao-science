@@ -24,3 +24,7 @@ body.r3.walk { background: #2a1a12; }
 .walk [hidden] { display: none !important; }
 @media (max-width: 700px) { .cap { padding: 60px 60px 14px; } .cap h2 { font-size: 23px; } .turn { width: 44px; } }
 @media (prefers-reduced-motion: reduce) { .cap.in h2, .cap.in p { animation: none; } }
+.room-pick { display: flex; align-items: center; gap: 10px; }
+.room-pick span { flex: none; }
+.room-pick select { min-height: 44px; max-width: 62vw; padding: 0 12px; border: 2px solid #d8a042; border-radius: 10px; background: #4a3123; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.r3-top { padding-block: 6px; }

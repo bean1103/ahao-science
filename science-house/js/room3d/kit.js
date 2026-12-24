@@ -65,6 +65,8 @@
       else if (kind === "ball") unit[kind] = new T.SphereGeometry(0.5, 16, 12).toNonIndexed();
       else if (kind === "rock") unit[kind] = new T.IcosahedronGeometry(0.5, 0);
       else if (kind === "star") unit[kind] = starShape();
+      else if (kind === "prism") unit[kind] = new T.CylinderGeometry(0.5, 0.5, 1, 3).toNonIndexed();
+      else if (kind === "ring") unit[kind] = new T.TorusGeometry(0.46, 0.04, 8, 28).toNonIndexed(); // 立著的圓環，中心朝 z
     }
     return unit[kind].clone().scale(s[0], s[1], s[2]);
   }

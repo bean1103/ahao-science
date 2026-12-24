@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<title>走進測量工坊</title>
-<meta name="claude:search" content="國中自然科基本測量教室的寫實立體示範房。開場鏡頭穿過城門和紅色大門走進古城工坊，再用平視的第一人稱視角一站一站走到六座實驗台，打開實驗。通關後木箱碎開、星星飛出。磚牆、夯土、木樑和日光陰影，類似歷史場景漫遊。">
+<title>八上探究實作屋</title>
+<meta name="claude:search" content="國中八年級上學期自然科的寫實立體實驗房，共六間、三十三座實驗台：基本測量、物質的世界、波動與聲音、光、溫度與熱、元素與化合物。鏡頭穿過城門走進每一章的古城工坊，用第一人稱視角走到實驗台、打開實驗。通關後木箱碎開、星星飛出。類似歷史場景漫遊。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="css/house.css">
@@ -13,7 +13,7 @@
 </head>
 <body class="r3 walk">
 <header class="r3-top">
-  <h1>第 1 章 基本測量</h1>
+  <h1><label class="room-pick"><span>八上</span><select id="room" aria-label="選擇房間"></select></label></h1>
   <span class="r3-stars" id="stars" role="status">星星 0 / 6</span>
 </header>
 <main class="r3-stage" id="stage">
@@ -74,6 +74,7 @@
         isDone: (id) => done.has(id),
         markDone(id) { done.add(id); },
         getDoneCount: (ids) => ids.filter((id) => done.has(id)).length,
+        undo(ids) { ids.forEach((id) => done.delete(id)); },
         reset() { done.clear(); },
       } };
     })();
@@ -87,11 +88,44 @@
   <script src="js/books/g8-1/rooms/ch01/exp-1-3-b.js"></script>
   <script src="js/books/g8-1/rooms/ch01/exp-1-3-c.js"></script>
   <script src="js/books/g8-1/rooms/ch01/room.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-1-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-1-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-2-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-2-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-3-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/exp-2-3-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/exp-3-1.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/exp-3-2-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/exp-3-2-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/exp-3-3.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/exp-3-4.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-1.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-2.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-3.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-4.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-5-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/exp-4-5-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-1.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-2-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-2-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-4.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-5-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/exp-5-5-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch06/exp-6-1.js"></script>
+  <script src="js/books/g8-1/rooms/ch06/exp-6-2.js"></script>
+  <script src="js/books/g8-1/rooms/ch06/exp-6-4-a.js"></script>
+  <script src="js/books/g8-1/rooms/ch06/exp-6-4-b.js"></script>
+  <script src="js/books/g8-1/rooms/ch02/room.js"></script>
+  <script src="js/books/g8-1/rooms/ch03/room.js"></script>
+  <script src="js/books/g8-1/rooms/ch04/room.js"></script>
+  <script src="js/books/g8-1/rooms/ch05/room.js"></script>
+  <script src="js/books/g8-1/rooms/ch06/room.js"></script>
   <script src="js/room3d/kit.js"></script>
   <script src="js/room3d/fx.js"></script>
-  <script src="js/books/g8-1/rooms/ch01/room3d.js"></script>
   <script src="js/room3d/textures.js"></script>
   <script src="js/room3d/real-kit.js"></script>
+  <script src="js/books/g8-1/walk-gear.js"></script>
+  <script src="js/books/g8-1/walk-rooms.js"></script>
   <script src="js/room3d/walk.js"></script>
   <script src="js/room3d/walk-page.js"></script>
 </body>

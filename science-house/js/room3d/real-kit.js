@@ -10,7 +10,7 @@
   const defs = {};
   const MAT = {};
   // 每種貼圖重複一次等於幾公尺
-  const METERS = { brick: 1.3, earth: 3.2, wood: 1.5, lacquer: 1.5, stone: 2.7, dirt: 4.5, plain: 1, metal: 1, glass: 1, glow: 1 };
+  const METERS = { brick: 1.3, earth: 3.2, wood: 1.5, lacquer: 1.5, stone: 2.7, dirt: 4.5, plain: 1, metal: 1, glass: 1, glow: 1, liquid: 1, beam: 1 };
 
   const RK = (SH.RealKit = {
     MAT,
@@ -25,7 +25,9 @@
       MAT.plain = std(Object.assign({ roughness: 0.7 }, tex.plain));
       MAT.metal = std({ roughness: 0.3, metalness: 1, normalMap: tex.plain.normalMap, normalScale: new T.Vector2(0.4, 0.4) });
       MAT.glass = std({ roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 1.6 });
-      MAT.glow = new T.MeshBasicMaterial({ vertexColors: true });
+      MAT.liquid = std({ roughness: 0.08, transparent: true, opacity: 0.8, depthWrite: false, envMapIntensity: 0.35 });
+      MAT.beam = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, blending: T.AdditiveBlending, fog: false, toneMapped: false });
+      MAT.glow = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
     },
     define(name, fn) { defs[name] = fn; },
     def: (name, o) => defs[name](o || {}),
@@ -60,9 +62,10 @@
         const geo = new T.BufferGeometry();
         Object.keys(A).forEach((a) => geo.setAttribute(a, new T.BufferAttribute(A[a], a === "uv" ? 2 : 3)));
         const mesh = new T.Mesh(geo, MAT[k]);
-        mesh.castShadow = k !== "glass" && k !== "glow" && k !== "dirt";
-        mesh.receiveShadow = k !== "glass" && k !== "glow";
-        if (k === "glass") mesh.renderOrder = 2;
+        const clear = { liquid: 1, glass: 2, beam: 3 }[k] || 0;
+        mesh.castShadow = !clear && k !== "glow" && k !== "dirt";
+        mesh.receiveShadow = !clear && k !== "glow";
+        mesh.renderOrder = clear;
         group.add(mesh);
       });
       // 給碎裂特效用：材質換成平均顏色
@@ -170,7 +173,7 @@
     // 門軸在 x=0，門板往 x 方向展開
     const w = o.w;
     const h = o.h;
-    const parts = range(4, (i) => ["box", [w / 4 - 0.008, h, 0.1], [(w / 4) * (i + 0.5), h / 2 + 0.03, 0], W.red]);
+    const parts = range(4, (i) => ["box", [w / 4 - 0.008, h, 0.1], [(w / 4) * (i + 0.5), h / 2 + 0.03, 0], o.c || W.red]);
     range(4, (c) => range(6, (r) => [-1, 1].forEach((s) => parts.push(["ball", [0.09, 0.09, 0.07], [(w / 4) * (c + 0.5), 0.35 + (r * (h - 0.65)) / 5, s * 0.055], "metal:#d8a042"]))));
     [-1, 1].forEach((s) => range(12, (i) => { const a = (i * Math.PI) / 6; parts.push(["box", [0.05, 0.028, 0.028], [w - 0.17 + Math.cos(a) * 0.085, 1.28 + Math.sin(a) * 0.085, s * 0.12], "metal:#d8a042", { r: [0, 0, a + Math.PI / 2] }]); }));
     return parts;
@@ -190,5 +193,54 @@
     [-1, 1].forEach((s) => parts.push(["box", [0.2, 0.42, 0.26], [s * (o.len / 2 + 0.08), o.rise + 0.24, 0], "plain:#5a5a55", { r: [0, 0, s * -0.3] }]));
     return parts;
   });
+
+  /* ---------- 各章主題擺設 ---------- */
+  RK.define("shelf", (o) => {
+    const parts = [["box", [1.5, 0.08, 0.5], [0, 1.5, 0], W.mid], ["box", [1.5, 0.08, 0.5], [0, 2.25, 0], W.mid]];
+    [-0.65, 0.65].forEach((k) => parts.push(["box", [0.08, 2.4, 0.46], [k, 1.2, 0], W.dark]));
+    [0, 1].forEach((r) => [-0.4, 0, 0.4].forEach((k, i) => parts.push(["pot", [0.26, 0.24 + i * 0.07, 0.26], [k, 1.54 + r * 0.75 + (0.24 + i * 0.07) / 2, 0], `plain:${["#8a5a3c", o.c || "#5d6b62", "#b59a6e"][(i + r) % 3]}`])));
+    return parts;
+  });
+  // 青銅鼎，底下燒著炭火
+  RK.define("cauldron", () => {
+    const b = "metal:#7d6a3e";
+    const parts = [["pot", [1.15, 0.75, 1.15], [0, 0.98, 0], b], ["cyl", [1.25, 0.1, 1.25], [0, 1.38, 0], b], ["cyl", [1.2, 0.06, 1.2], [0, 1.1, 0], "metal:#a98a4a"], ["cyl", [1.08, 0.04, 1.08], [0, 1.42, 0], "liquid:#3f7f78"], ["cyl", [1.1, 0.1, 1.1], [0, 0.05, 0], "stone:#8a8275"]];
+    range(3, (i) => { const a = i * 2.094; parts.push(["cyl", [0.16, 0.75, 0.16], [Math.cos(a) * 0.36, 0.38, Math.sin(a) * 0.36], b]); });
+    [-1, 1].forEach((s) => parts.push(["ring", [0.4, 0.44, 0.9], [s * 0.52, 1.58, 0], b, { r: [0, Math.PI / 2, 0] }]));
+    range(6, (i) => parts.push(["rock", [0.22, 0.16, 0.2], [Math.cos(i * 1.05) * 0.2, 0.16, Math.sin(i * 1.05) * 0.2], i % 2 ? "glow:#ff7a2a" : "plain:#2b2320"], ["cone", [0.2, 0.32, 0.2], [Math.cos(i * 1.05 + 0.5) * 0.14, 0.3, Math.sin(i * 1.05 + 0.5) * 0.14], i % 2 ? "glow:#ffb23d" : "glow:#ff6a24"]));
+    return parts;
+  });
+  // 編鐘：兩排青銅鐘，由大到小
+  RK.define("bells", () => {
+    const parts = [["box", [2.6, 0.16, 0.2], [0, 2.3, 0], "lacquer:#7d241c"], ["box", [2.6, 0.14, 0.18], [0, 1.25, 0], "lacquer:#7d241c"], ["box", [2.7, 0.12, 0.7], [0, 0.06, 0], W.dark]];
+    [-1, 1].forEach((s) => parts.push(["box", [0.18, 2.3, 0.2], [s * 1.22, 1.15, 0], W.dark], ["ball", [0.26, 0.26, 0.26], [s * 1.36, 2.3, 0], "metal:#c08a36"]));
+    range(6, (i) => { const k = 1 - i * 0.09; const x = -0.92 + i * 0.37; parts.push(["cone", [0.34 * k, 0.5 * k, 0.26 * k], [x, 2.16 - 0.25 * k, 0], "metal:#8f7a42"], ["cyl", [0.05, 0.1, 0.05], [x, 2.2, 0], "metal:#8f7a42"]); });
+    range(5, (i) => { const k = 1.35 - i * 0.12; const x = -0.86 + i * 0.44; parts.push(["cone", [0.36 * k, 0.55 * k, 0.28 * k], [x, 1.14 - 0.275 * k, 0], "metal:#7f7040"], ["cyl", [0.05, 0.1, 0.05], [x, 1.16, 0], "metal:#7f7040"]); });
+    return parts;
+  });
+  RK.define("drum", () => {
+    const r = { r: [Math.PI / 2, 0, 0] };
+    return [["cyl", [1.5, 0.8, 1.5], [0, 1.35, 0], "lacquer:#a3271f", r], ["cyl", [1.44, 0.84, 1.44], [0, 1.35, 0], "plain:#e8d5ac", r], ["cyl", [0.5, 0.86, 0.5], [0, 1.35, 0], "plain:#c9a86c", r]].concat(
+      range(18, (i) => ["ball", [0.07, 0.07, 0.07], [Math.cos(i * 0.349) * 0.75, 1.35 + Math.sin(i * 0.349) * 0.75, 0.33], "metal:#d8a042"]),
+      [-1, 1].flatMap((s) => [["box", [0.16, 1.5, 0.16], [s * 0.82, 0.75, 0], W.dark], ["box", [0.2, 0.14, 1.0], [s * 0.82, 0.07, 0], W.dark]]), [["box", [1.6, 0.14, 0.16], [0, 0.42, 0], W.dark]]);
+  });
+  // 銅鏡：立在木座上的大圓鏡
+  RK.define("mirror", () => [["cyl", [1.35, 0.08, 1.35], [0, 1.5, 0], "metal:#e8e6df", { r: [Math.PI / 2, 0, 0] }], ["ring", [1.6, 1.6, 1.8], [0, 1.5, 0], "metal:#a37a35"], ["box", [1.3, 0.2, 0.6], [0, 0.1, 0], W.dark], ["box", [0.18, 0.7, 0.18], [0, 0.45, 0], W.dark], ["box", [0.9, 0.16, 0.2], [0, 0.72, 0], W.dark, { r: [0, 0, 0] }]]);
+  RK.define("kiln", () => {
+    const parts = [["ball", [1.9, 2.5, 1.7], [0, 0.55, 0], "brick:#c98d6b"], ["cyl", [0.5, 1.1, 0.5], [0, 2.0, -0.1], "brick:#b57c5c"], ["cyl", [2.1, 0.3, 1.9], [0, 0.15, 0], "stone:#9a9184"], ["cyl", [0.72, 0.5, 0.72], [0, 0.72, 0.68], "plain:#2a1b14", { r: [Math.PI / 2, 0, 0] }], ["cyl", [0.56, 0.52, 0.56], [0, 0.7, 0.68], "glow:#ff7422", { r: [Math.PI / 2, 0, 0] }], ["ring", [0.82, 0.82, 1.6], [0, 0.72, 0.93], "brick:#8a5a42"]];
+    range(3, (i) => parts.push(["cone", [0.16, 0.34, 0.06], [-0.13 + i * 0.13, 0.64 + (i % 2) * 0.06, 0.96], i % 2 ? "glow:#ffe08a" : "glow:#ffb03a"]));
+    range(5, (i) => parts.push(["cyl", [0.16, 0.8, 0.16], [1.15 + (i % 3) * 0.17, 0.1 + Math.floor(i / 3) * 0.15, 0.3], W.light, { r: [Math.PI / 2, 0, 0] }]));
+    return parts;
+  });
+  RK.define("ice", () => [["box", [1.8, 0.14, 1.2], [0, 0.07, 0], W.dark]].concat(
+    [[-0.5, 0.42, 0, 0], [0.32, 0.42, 0.05, 0.12], [-0.12, 0.98, 0, -0.16], [0.05, 1.5, 0.02, 0.3]].map(([x, y, z, r], i) => ["box", [i === 3 ? 0.5 : 0.76, i === 3 ? 0.48 : 0.54, i === 3 ? 0.5 : 0.8], [x, y, z], i % 2 ? "liquid:#c4e6f2" : "liquid:#a9d6ea", { r: [0, r, 0] }])));
+  // 藥櫃：一格一格的抽屜，標著元素符號（字由 walk.js 貼上）
+  RK.define("drawers", () => {
+    const parts = [["box", [2.5, 2.5, 0.7], [0, 1.25, 0], W.dark], ["box", [2.66, 0.14, 0.84], [0, 2.55, 0], W.mid], ["box", [2.6, 0.16, 0.8], [0, 0.08, 0], W.mid]];
+    range(6, (r) => range(6, (k) => parts.push(["box", [0.37, 0.34, 0.06], [-0.98 + k * 0.392, 0.38 + r * 0.38, 0.35], W.light], ["ball", [0.05, 0.05, 0.05], [-0.98 + k * 0.392, 0.27 + r * 0.38, 0.4], "metal:#c08a36"])));
+    return parts;
+  });
+  RK.define("sundial", () => [["cyl", [1.0, 0.14, 1.0], [0, 0.07, 0], "stone:#a9a294"], ["cyl", [0.5, 0.7, 0.5], [0, 0.45, 0], "stone:#b5ad9c"], ["cyl", [1.2, 0.1, 1.2], [0, 1.0, 0], "plain:#d5cbb5", { r: [0.6, 0, 0] }], ["cyl", [0.05, 0.75, 0.05], [0, 1.2, 0.12], "metal:#8f7a42", { r: [0.6, 0, 0] }]].concat(
+    range(12, (i) => ["box", [0.03, 0.03, 0.14], [Math.sin(i * 0.5236) * 0.48, 1.05 - Math.cos(i * 0.5236) * 0.48 * Math.sin(-0.6) * -1, Math.cos(i * 0.5236) * 0.4 + 0.03], W.dark, { r: [0.6, i * 0.5236, 0] }])));
   RK.W = W;
 })(window);

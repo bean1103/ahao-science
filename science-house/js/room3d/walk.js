@@ -16,8 +16,8 @@
 
   class Walk {
     /** hooks：onCaption(標題, 說明, 站|null)、onEnter(實驗台)、onSay(文字)、onStar(數量)、onTour(是否導覽中) */
-    constructor(stage, room, hooks) {
-      Object.assign(this, { stage, room, hooks, time: 0, paused: false, freeBreak: false, cleared: new Set(), keys: {}, yaw: 0, pitch: 0, at: -1, shake: 0 });
+    constructor(stage, hooks) {
+      Object.assign(this, { stage, hooks, stations: [], stars: [], time: 0, paused: false, freeBreak: false, cleared: new Set(), keys: {}, yaw: 0, pitch: 0, at: -1, shake: 0 });
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }));
       r.shadowMap.enabled = true;
       r.shadowMap.type = T.PCFSoftShadowMap;
@@ -40,14 +40,29 @@
       this.fx.puff.material.opacity = 0.32;
       this.fx.limit = { w: 10, d: 14 };
       this._light();
-      this._buildHouse();
-      this._buildStations();
-      this._grass();
+      this.world = new T.Group();
+      this.scene.add(this.world);
       this._bind();
       new ResizeObserver(() => this.resize()).observe(stage);
       this.resize();
       this._loop = this._loop.bind(this);
       global.requestAnimationFrame(this._loop);
+    }
+
+    /** 換到另一間房：theme 是這一章的主題（見 walk-rooms.js） */
+    load(room, theme) {
+      this.fx.clear();
+      this.fx._after = null;
+      this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.userData.sign) { o.material.map.dispose(); o.material.dispose(); } });
+      this.world.clear();
+      Object.assign(this, { room, theme, chapter: room.title.split("｜")[1], count: room.stations.length, stars: [], glide: null, tour: null, at: -1 });
+      this.cleared = new Set(room.stations.map((s) => s.expId).filter((id) => SH.Progress.isDone(id)));
+      this.renderer.toneMappingExposure = theme.light || 1.15;
+      this._buildHouse();
+      this._buildStations();
+      this._grass();
+      this.hooks.onStar(this.cleared.size, this.count);
+      this.startTour();
     }
 
     _light() {
@@ -93,16 +108,19 @@
       m.position.set(x, y, z);
       m.rotation.y = ry || 0;
       m.receiveShadow = !glow;
-      this.scene.add(m);
+      m.userData.sign = true;
+      this.world.add(m);
       return m;
     }
 
     _buildHouse() {
-      const W = RK.W;
+      const theme = this.theme;
+      const W = Object.assign({}, RK.W, { red: `lacquer:${theme.lacquer}` });
+      const wall = theme.wall;
       const P = [];
       const box = (s, p, m, r) => P.push(["box", s, p, m, r ? { r } : undefined]);
       const put = (name, o, x, y, z, ry) => {
-        const m = new T.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z);
+        const m = new T.Matrix4().makeRotationY(ry || 0).scale(new T.Vector3().setScalar((o && o.k) || 1)).setPosition(x, y, z);
         RK.def(name, o).forEach((p) => { const q = p.slice(); q[4] = p[4]; q[5] = m; P.push(q); });
       };
 
@@ -120,15 +138,16 @@
         let z0 = -7.2;
         zs.concat([99]).forEach((z) => {
           const z1 = z === 99 ? 7.2 : z - 0.95;
-          box([0.4, H - 0.55, z1 - z0], [x, 0.55 + (H - 0.55) / 2, (z0 + z1) / 2], "earth");
+          box([0.4, H - 0.55, z1 - z0], [x, 0.55 + (H - 0.55) / 2, (z0 + z1) / 2], wall);
           z0 = z + 0.95;
         });
         zs.forEach((z) => {
-          box([0.4, 1.2, 1.9], [x, 1.15, z], "earth");
-          box([0.4, 0.75, 1.9], [x, H - 0.375, z], "earth");
+          box([0.4, 1.2, 1.9], [x, 1.15, z], wall);
+          box([0.4, 0.75, 1.9], [x, H - 0.375, z], wall);
           box([0.5, 0.12, 2.06], [x, 1.78, z], W.dark); box([0.5, 0.12, 2.06], [x, 3.33, z], W.dark);
           [-1, 1].forEach((k) => box([0.5, 1.6, 0.12], [x, 2.55, z + k * 0.95], W.dark));
           for (let i = -3; i <= 3; i += 1) box([0.06, 1.5, 0.06], [x, 2.55, z + i * 0.24], W.red);
+          if (theme.panes) for (let i = 0; i < 3; i += 1) { const c = theme.panes[i]; box([0.03, 1.5, 0.6], [x + s * 0.12, 2.55, z - 0.6 + i * 0.6], `glow:${c}`); box([1.5, 0.01, 0.5], [s * 2.6, 0.02, z - 0.55 + i * 0.6], `beam:${c}`, [0, s * 0.35, 0]); }
           [2.15, 2.95].forEach((y) => box([0.07, 0.06, 1.8], [x, y, z], W.red));
         });
         [-6.9, -2.3, 1.5, 5.3].forEach((z) => {
@@ -142,11 +161,12 @@
       // 屋架：陽光從樑木之間灑下來
       [-6.9, -2.3, 1.5, 5.3].forEach((z) => box([10.2, 0.32, 0.26], [0, H + 0.36, z], W.dark));
       [-3, 0, 3].forEach((x) => box([0.18, 0.2, 14.2], [x, H + 0.6, 0], W.mid));
+      if (theme.boards) for (let z = -6.75; z < 7; z += 0.92) box([10.3, 0.05, 0.74], [0, H + 0.82, z + 0.3], W.mid);
       for (let z = -6.4; z < 6.6; z += 0.92) box([10.3, 0.09, 0.13], [0, H + 0.74, z], W.mid);
 
       // 後牆：大黑板
       box([10.8, 0.6, 0.55], [0, 0.3, -7.3], "brick:#cfcfca");
-      box([10.8, H + 0.5, 0.45], [0, (H + 0.5) / 2 + 0.3, -7.32], "earth");
+      box([10.8, H + 0.5, 0.45], [0, (H + 0.5) / 2 + 0.3, -7.32], wall);
       box([5.4, 2.0, 0.12], [0, 2.05, -7.02], W.dark);
       box([5.1, 1.72, 0.06], [0, 2.05, -6.95], "plain:#24362d");
       box([5.2, 0.07, 0.22], [0, 1.03, -6.88], W.mid);
@@ -182,24 +202,20 @@
       });
       box([60, 4, 1], [0, 2, -16], "brick:#c9c4b4"); put("roof", { len: 7, run: 2, rise: 1.3 }, -9, 6, -17); box([6, 3, 3], [-9, 4.6, -17], W.red);
 
-      // 牆邊固定擺設
-      [[-3.6, "#6b4630"], [3.6, "#5d6b62"]].forEach(([x, c]) => {
-        box([1.5, 0.08, 0.5], [x, 1.5, -6.85], W.mid); box([1.5, 0.08, 0.5], [x, 2.25, -6.85], W.mid);
-        [-0.65, 0.65].forEach((k) => box([0.08, 2.4, 0.46], [x + k, 1.2, -6.85], W.dark));
-        [0, 1].forEach((r) => [-0.4, 0, 0.4].forEach((k, i) => P.push(["pot", [0.26, 0.24 + i * 0.07, 0.26], [x + k, 1.54 + r * 0.75 + (0.24 + i * 0.07) / 2, -6.85], `plain:${["#8a5a3c", c, "#b59a6e"][(i + r) % 3]}`])));
-      });
+      // 這一章的主題擺設：[組件, x, z, 轉向, 選項]
+      theme.props.forEach(([name, x, z, ry, o]) => put(name, o, x, 0, z, ry));
 
       this.static = RK.mesh(P);
       this.static.userData = {};
-      this.scene.add(this.static);
-      [[-1.9, 3.35, 5.3], [1.9, 3.35, 5.3], [-1.9, 3.35, -2.3], [1.9, 3.35, -2.3], [-2.0, 3.1, 8.9], [2.0, 3.1, 8.9]].forEach(([x, y, z]) => { const l = RK.mesh(RK.def("lantern")); l.position.set(x, y, z); this.scene.add(l); });
+      this.world.add(this.static);
+      [[-1.9, 3.35, 5.3], [1.9, 3.35, 5.3], [-1.9, 3.35, -2.3], [1.9, 3.35, -2.3], [-2.0, 3.1, 8.9], [2.0, 3.1, 8.9]].forEach(([x, y, z]) => { const l = RK.mesh(RK.def("lantern")); l.position.set(x, y, z); this.world.add(l); });
 
       // 兩扇紅門
       this.doors = [-1, 1].map((s) => {
-        const g = RK.mesh(RK.def("gateLeaf", { w: 1.22, h: 2.95 }));
+        const g = RK.mesh(RK.def("gateLeaf", { w: 1.22, h: 2.95, c: W.red }));
         g.position.set(s * 1.24, 0, fz + 0.52);
         g.rotation.y = s > 0 ? PI : 0;
-        this.scene.add(g);
+        this.world.add(g);
         return { g, base: g.rotation.y, dir: s };
       });
 
@@ -211,30 +227,39 @@
       rg.addColorStop(0, "rgba(20,12,4,.75)"); rg.addColorStop(1, "rgba(20,12,4,0)");
       g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
       this.blob = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-      [[-4.9, 0, 1.6, 17], [4.9, 0, 1.6, 17], [0, -6.9, 14, 1.8]].forEach((a) => this._shade(this.scene, a[0], a[1], a[2], a[3]));
+      [[-4.9, 0, 1.6, 17], [4.9, 0, 1.6, 17], [0, -6.9, 14, 1.8]].forEach((a) => this._shade(this.world, a[0], a[1], a[2], a[3]));
 
       // 匾額、黑板、布條
-      const chapter = this.room.title.split("｜")[1];
+      const chapter = this.chapter;
       const plaque = (text, bg) => (c, w, h) => {
         c.fillStyle = bg; c.fillRect(0, 0, w, h);
         c.strokeStyle = "#c99a45"; c.lineWidth = h * 0.035; c.strokeRect(h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14);
         c.fillStyle = "#e9cf94"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${h * 0.62}px ${SERIF}`; c.fillText(text, w / 2, h * 0.52, w * 0.86);
       };
       this._sign(2.8, 0.74, 896, plaque(chapter, "#2a1a12"), 0, 4.0, fz + 0.8).rotation.x = 0.08;
-      this._sign(2.34, 0.58, 768, plaque("測量工坊", "#1f4436"), 0, 3.62, -6.93);
+      this._sign(2.34, 0.58, 768, plaque(theme.name, theme.sign || "#1f4436"), 0, 3.62, -6.93);
       this._sign(5.0, 1.64, 1280, (c, w, h) => {
         c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#eee9d8";
-        c.font = `900 ${h * 0.25}px ${SERIF}`; c.fillText(`第 1 章 ${chapter}`, w / 2, h * 0.24);
-        c.font = `700 ${h * 0.14}px ${SERIF}`; c.fillStyle = "#f0d58c"; c.fillText("測量值 ＝ 準確值 ＋ 一位估計值 ＋ 單位", w / 2, h * 0.53, w * 0.92);
-        c.fillStyle = "#cfe3d3"; c.fillText("密度 D ＝ M ÷ V", w / 2, h * 0.78);
+        c.font = `900 ${h * 0.25}px ${SERIF}`; c.fillText(this.room.title.replace("｜", " "), w / 2, h * 0.24);
+        c.font = `700 ${h * 0.14}px ${SERIF}`; c.fillStyle = "#f0d58c"; c.fillText(theme.board[0], w / 2, h * 0.53, w * 0.92);
+        c.fillStyle = "#cfe3d3"; c.fillText(theme.board[1], w / 2, h * 0.78);
       }, 0, 2.05, -6.91);
-      [["度", "量長短", -4.7, 1.5], ["量", "量體積", 4.7, 1.5], ["衡", "量輕重", -4.7, -2.3], ["準", "先歸零", 4.7, -2.3]].forEach(([a, b, x, z]) => {
+      theme.banners.forEach(([a, b], n) => {
+        const x = n % 2 ? 4.7 : -4.7;
+        const z = n < 2 ? 1.5 : -2.3;
         const f = this._sign(0.62, 1.9, 200, (c, w, h) => {
-          c.fillStyle = "#8f2a20"; c.fillRect(0, 0, w, h); c.fillStyle = "#d9b566"; c.fillRect(0, 0, w, 14); c.fillRect(0, h - 26, w, 14);
+          c.fillStyle = theme.cloth || "#8f2a20"; c.fillRect(0, 0, w, h); c.fillStyle = "#d9b566"; c.fillRect(0, 0, w, 14); c.fillRect(0, h - 26, w, 14);
           c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#f4e3b5"; c.font = `900 ${w * 0.72}px ${SERIF}`; c.fillText(a, w / 2, h * 0.24);
           c.font = `700 ${w * 0.3}px ${SERIF}`; b.split("").forEach((ch, i) => c.fillText(ch, w / 2, h * (0.52 + i * 0.13)));
         }, x, 2.45, z, x < 0 ? PI / 2 : -PI / 2);
         f.material.side = T.DoubleSide;
+      });
+      if (theme.symbols) [-1, 1].forEach((k) => {
+        const list = k < 0 ? "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr" : "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn";
+        this._sign(2.352, 2.28, 960, (c, w, h) => {
+          c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#3a2010"; c.font = `900 66px ${SERIF}`;
+          list.split(" ").forEach((t, i) => c.fillText(t, ((i % 6) + 0.5) * (w / 6), (Math.floor(i / 6) + 0.42) * (h / 6)));
+        }, k * 4.065, 1.33, -0.4, k < 0 ? PI / 2 : -PI / 2);
       });
     }
     _shade(parent, x, z, w, d) {
@@ -248,37 +273,40 @@
 
     _buildStations() {
       this.stations = this.room.stations.map((st, i) => {
-        const side = i % 2 ? 1 : -1;
-        const z = [3.4, -0.4, -4.2][Math.floor(i / 2)];
+        const slot = (this.theme.slots || [0, 1, 2, 3, 4, 5])[i];
+        const side = slot % 2 ? 1 : -1;
+        const z = [3.4, -0.4, -4.2][Math.floor(slot / 2)];
         const g = new T.Group();
         g.position.set(side * 3.75, 0, z);
         g.rotation.y = side < 0 ? PI / 2 : -PI / 2;
         g.add(RK.mesh(RK.def("bench")));
-        const def = RK.convert(this.room.model3d.gear[i]);
+        const def = SH.WalkGear[st.expId]();
         const gear = new T.Group();
         gear.position.y = 1.005;
         gear.add(RK.mesh(def.parts));
-        const ticks = def.subs.map((s) => { const m = RK.mesh(s.parts); m.position.fromArray(s.pivot); gear.add(m); return (t) => s.tick(m, t); });
+        const ticks = (def.subs || []).map((s) => { const m = RK.mesh(s.parts); m.position.fromArray(s.pivot); gear.add(m); return (t) => s.tick(m, t); });
+        (def.signs || []).forEach((q) => { const m = this._sign(q.w, q.h, q.px || 256, q.draw, 0, 0, 0); m.position.fromArray(q.p); if (q.r) m.rotation.fromArray(q.r); gear.add(m); });
         g.add(gear);
-        this.scene.add(g);
-        this._shade(this.scene, side * 3.75, z, 1.9, 3.3);
+        this.world.add(g);
+        this._shade(this.world, side * 3.75, z, 1.9, 3.3);
         const s = { i, st, side, z, g, ticks };
         g.userData.station = s;
-        this._addCrate(s);
+        if (this.cleared.has(st.expId)) this._hang(s, null);
+        else this._addCrate(s);
         return s;
       });
-      this.stars = [];
+      const busy = (x, z) => this.theme.props.some((p) => Math.abs(p[1] - x) < 1.25 && Math.abs(p[2] - z) < 1.15);
       this.breaks = [
         ["jar", -4.3, -6.2, { c: "#6b4630" }], ["jar", -3.65, -6.15, { c: "#9a7a52" }], ["barrel", 4.3, -6.1], ["jar", 3.6, -6.1, { c: "#5d6b62" }],
         ["barrel", -4.3, 6.2], ["jar", -3.6, 6.3, { c: "#8a5a3c" }], ["jar", 4.3, 6.2, { c: "#6b4630" }], ["stool", 2.75, 1.75], ["stool", -2.75, -2.05], ["stool", 2.75, -5.85], ["stool", -2.75, 1.75],
-      ].map(([name, x, z, o]) => {
+      ].filter(([, x, z]) => !busy(x, z)).map(([name, x, z, o]) => {
         const g = RK.mesh(RK.def(name, o));
         g.position.set(x, 0, z);
         g.rotation.y = x * 3 + z;
         const b = { g };
         g.userData.breakable = b;
         g.add(this._shade(g, 0, 0, 1.1, 1.1));
-        this.scene.add(g);
+        this.world.add(g);
         return b;
       });
     }
@@ -288,7 +316,7 @@
       c.rotation.y = s.side * -0.25;
       c.userData.crateOf = s;
       this._shade(c, 0, 0, 1.4, 1.4);
-      this.scene.add(c);
+      this.world.add(c);
       s.crate = c;
     }
 
@@ -317,7 +345,7 @@
         mesh.setMatrixAt(i, m.matrix);
       }
       mesh.receiveShadow = true;
-      this.scene.add(mesh);
+      this.world.add(mesh);
     }
 
     /* ---------- 導覽與走動 ---------- */
@@ -333,11 +361,10 @@
     }
     _tour(dt) {
       const t = (this.tour.t += dt);
-      const chapter = this.room.title.split("｜")[1];
       const cues = [
-        [0, `探究實作屋・${this.room.pill.split(" · ")[0]}`, "穿過城門，走進第 1 章的工坊"],
-        [4.2, chapter, "推開紅門，裡面是量長度、體積和質量的地方"],
-        [8.6, "測量工坊", "六座實驗台，左右各三座"],
+        [0, `探究實作屋・${this.room.pill.split(" · ")[0]}`, `穿過城門，走進${this.room.title.split("｜")[0]}的工坊`],
+        [4.2, this.chapter, this.theme.intro],
+        [8.6, this.theme.name, `裡面有${this._num()}座實驗台`],
       ];
       cues.forEach((c, i) => { if (t >= c[0] && this.tour.cue < i) { this.tour.cue = i; this.hooks.onCaption(c[1], c[2], null); } });
       const open = ease(clamp((t - 2.6) / 2.6, 0, 1));
@@ -358,12 +385,12 @@
       this.pos.set(0, EYE, 5.6);
       this.yaw = this.pitch = 0;
       this.hooks.onTour(false);
-      this.hooks.onCaption("測量工坊", "點一座實驗台走過去，拖曳可以轉頭看", null);
+      this.hooks.onCaption(this.theme.name, "點實驗台走過去，拖曳轉頭", null);
     }
     /** 走到第 i 座實驗台前面；enter=true 走到就打開實驗 */
     go(i, enter) {
       if (this.tour) this.skipTour();
-      const s = this.stations[(i + 6) % 6];
+      const s = this.stations[(i + this.count) % this.count];
       if (this.at === s.i && !this.glide) { if (enter) this.hooks.onEnter(s.st); return; }
       const back = this.w / this.h < 1 ? 3.2 : 2.45;
       this.at = s.i;
@@ -395,7 +422,7 @@
       g.y1 = this.yaw + near(Math.atan2(-(s.side * 3.55 - g.b.x), -(s.z + 1.05 - g.b.z)) - this.yaw);
       g.p1 = -0.24;
       s.wait = g.d + 0.15;
-      this.hooks.onStar(this.cleared.size);
+      this.hooks.onStar(this.cleared.size, this.count);
     }
     _open(s) {
       const c = s.crate;
@@ -405,18 +432,23 @@
       this.fx.sparkle(at, 40);
       this.shake = 0.14;
       this._shadow();
-      const star = RK.mesh(RK.def("star"));
-      this.scene.add(star);
-      this.stars.push({ g: star, from: at, home: new T.Vector3(s.side * 3.5, 1.75, s.z + 1.6), t: 0, s });
+      this._hang(s, at);
       s.crate = null;
-      if (this.cleared.size === 6) this.hooks.onSay("六座實驗台都通關了！");
+      if (this.cleared.size === this.count) this.hooks.onSay(`${this._num()}座實驗台都通關了！`);
     }
+    _hang(s, from) {
+      const g = RK.mesh(RK.def("star"));
+      const home = new T.Vector3(s.side * 3.5, 1.75, s.z + 1.6);
+      this.world.add(g);
+      this.stars.push({ g, from: from || home, home, t: from ? 0 : 1, s });
+    }
+    _num() { return "零一二三四五六七八"[this.count]; }
     reset() {
       this.cleared.clear();
-      this.stars.forEach((s) => this.scene.remove(s.g));
+      this.stars.forEach((s) => this.world.remove(s.g));
       this.stars = [];
       this.stations.forEach((s) => { s.wait = 0; if (!s.crate) this._addCrate(s); });
-      this.hooks.onStar(0);
+      this.hooks.onStar(0, this.count);
       this.startTour();
     }
 
@@ -432,6 +464,7 @@
       // 直拿手機時把視角拉高，左右才看得到東西
       this.cam.fov = w / h < 1 ? clamp((2 * Math.atan(0.48 / (w / h)) * 180) / PI, 62, 84) : 58;
       this.cam.updateProjectionMatrix();
+      if (this.room) this.renderer.render(this.scene, this.cam); // 改尺寸會清空畫面，馬上補畫一張
     }
     _bind() {
       const el = this.canvas;
@@ -485,7 +518,7 @@
       global.requestAnimationFrame(this._loop);
       const dt = Math.min(0.05, (ts - (this.last || ts)) / 1000);
       this.last = ts;
-      if (this.paused || document.hidden) return;
+      if (this.paused || document.hidden || !this.room) return;
       this.step(dt);
     }
     step(dt) {
