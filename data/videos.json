@@ -456,7 +456,8 @@
   "chapter": "8-1-3",
   "section": 3,
   "kind": "講解",
-  "order": 18
+  "order": 18,
+  "bookSection": 4
  },
  {
   "id": "juv6wg9JScA",
@@ -465,7 +466,8 @@
   "chapter": "8-1-3",
   "section": 2,
   "kind": "講解",
-  "order": 19
+  "order": 19,
+  "bookSection": 3
  },
  {
   "id": "xN5TjaVAjwY",
@@ -717,7 +719,8 @@
   "chapter": "8-2-5",
   "section": 4,
   "kind": "講解",
-  "order": 47
+  "order": 47,
+  "bookSection": 3
  },
  {
   "id": "HOcOBMPuUgU",
@@ -726,7 +729,8 @@
   "chapter": "8-2-5",
   "section": 3,
   "kind": "講解",
-  "order": 48
+  "order": 48,
+  "bookSection": 4
  },
  {
   "id": "ynNLVDWQx50",
