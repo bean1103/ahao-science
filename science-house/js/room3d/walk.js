@@ -17,7 +17,7 @@
   class Walk {
     /** hooks：onCaption(標題, 說明, 站|null)、onEnter(實驗台)、onSay(文字)、onStar(數量)、onTour(是否導覽中) */
     constructor(stage, hooks) {
-      Object.assign(this, { stage, hooks, stations: [], stars: [], time: 0, paused: false, freeBreak: false, cleared: new Set(), keys: {}, yaw: 0, pitch: 0, at: -1, shake: 0 });
+      Object.assign(this, { stage, hooks, stations: [], stars: [], time: 0, paused: false, cleared: new Set(), keys: {}, yaw: 0, pitch: 0, at: -1, shake: 0 });
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }));
       r.shadowMap.enabled = true;
       r.shadowMap.type = T.PCFSoftShadowMap;
@@ -50,7 +50,7 @@
     }
 
     /** 換到另一間房：theme 是這一章的主題（見 walk-rooms.js） */
-    load(room, theme) {
+    load(room, theme, quick) {
       this.fx.clear();
       this.fx._after = null;
       this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.userData.sign) { o.material.map.dispose(); o.material.dispose(); } });
@@ -63,7 +63,10 @@
       this._grass();
       this.hooks.onStar(this.cleared.size, this.count);
       this.startTour();
+      if (quick) this.skipTour();
     }
+    /** 整間都通關後，陶甕、木桶和凳子就可以隨手打碎（會自己拼回來） */
+    get freeBreak() { return this.cleared.size === this.count; }
 
     _light() {
       const cv = document.createElement("canvas");
@@ -434,7 +437,7 @@
       this._shadow();
       this._hang(s, at);
       s.crate = null;
-      if (this.cleared.size === this.count) this.hooks.onSay(`${this._num()}座實驗台都通關了！`);
+      if (this.cleared.size === this.count) this.hooks.onSay(`${this._num()}座實驗台都通關了！陶甕、木桶和凳子現在可以打碎`);
     }
     _hang(s, from) {
       const g = RK.mesh(RK.def("star"));
@@ -443,14 +446,6 @@
       this.stars.push({ g, from: from || home, home, t: from ? 0 : 1, s });
     }
     _num() { return "零一二三四五六七八"[this.count]; }
-    reset() {
-      this.cleared.clear();
-      this.stars.forEach((s) => this.world.remove(s.g));
-      this.stars = [];
-      this.stations.forEach((s) => { s.wait = 0; if (!s.crate) this._addCrate(s); });
-      this.hooks.onStar(0, this.count);
-      this.startTour();
-    }
 
     /* ---------- 操作 ---------- */
     resize() {
@@ -502,7 +497,9 @@
       if (g) {
         if (g.userData.station) { this.go(g.userData.station.i, true); return; }
         if (g.userData.crateOf) { this.hooks.onSay(`完成「${g.userData.crateOf.st.label}」，箱子就會打開`); return; }
-        if (this.freeBreak) { this.smash(g.userData.breakable); return; }
+        if (this.freeBreak) this.smash(g.userData.breakable);
+        else this.hooks.onSay("整間都通關後，就可以打碎它");
+        return;
       }
       // 點地板就走過去
       if (hit.point.y < 0.3) {

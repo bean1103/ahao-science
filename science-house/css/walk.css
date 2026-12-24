@@ -1,13 +1,10 @@
-/* 寫實版（room3d-walk.html）：沿用 room3d.css 的按鈕，換成木與漆的顏色，加上影片式字幕 */
+/* 寫實走動版（walk.html）：木與漆的顏色、影片式字幕 */
 body.r3.walk { background: #2a1a12; }
 .walk .r3-top { background: #2a1a12; }
 .walk .r3-stage { background: linear-gradient(#86b1d0, #dcdccb 60%, #8a7a5c); }
 .walk .r3-stage canvas { cursor: grab; }
 .walk .r3-bar { background: #2a1a12; color: #f6ead2; }
-.walk .r3-bar > button { background: #f6ead2; border-color: #f6ead2; color: #3a2216; }
-.walk .r3-bar > button.main { background: #b32d22; border-color: #b32d22; color: #fff; }
-.walk .r3-seg span { background: #4a3123; color: #f6ead2; }
-.walk .r3-seg input:checked + span { background: #d8a042; color: #2a1a12; }
+.walk .r3-bar > button, .walk .r3-bar > a { background: #f6ead2; border-color: #f6ead2; color: #3a2216; }
 
 .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 72px 18px; text-align: center; color: #fff; background: linear-gradient(transparent, rgba(20, 12, 6, 0.62)); pointer-events: none; }
 .cap h2 { margin: 0; font: 900 26px/1.3 "Noto Serif TC", "Songti TC", serif; }
@@ -28,3 +25,9 @@ body.r3.walk { background: #2a1a12; }
 .room-pick span { flex: none; }
 .room-pick select { min-height: 44px; max-width: 62vw; padding: 0 12px; border: 2px solid #d8a042; border-radius: 10px; background: #4a3123; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
 .r3-top { padding-block: 6px; }
+.r3-bar > a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (max-width: 700px) { .walk .r3-bar > a { flex: 2; padding: 0 8px; white-space: nowrap; } }
+.walk .r3-bar > a { background: transparent; color: #f6ead2; border-color: #8a6a4e; }
+.walk .back { flex: none; display: inline-flex; align-items: center; min-height: 44px; color: #f6ead2; font-weight: 800; text-decoration: none; }
+.walk .r3-top h1 { flex: 1; min-width: 0; display: flex; justify-content: center; }
+@media (max-width: 700px) { .walk .r3-top { padding-inline: 12px; } .room-pick { min-width: 0; } .room-pick span { display: none; } .room-pick select { max-width: 100%; font-size: 16px; } }

@@ -2,19 +2,19 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<title>八上探究實作屋</title>
-<meta name="claude:search" content="國中八年級上學期自然科的寫實立體實驗房，共六間、三十三座實驗台：基本測量、物質的世界、波動與聲音、光、溫度與熱、元素與化合物。鏡頭穿過城門走進每一章的古城工坊，用第一人稱視角走到實驗台、打開實驗。通關後木箱碎開、星星飛出。類似歷史場景漫遊。">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八上探究實作屋｜阿豪自然</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <link rel="stylesheet" href="css/house.css">
 <link rel="stylesheet" href="css/lab-modal.css">
-<link rel="stylesheet" href="css/room3d.css">
-<link rel="stylesheet" href="css/room3d-walk.css">
+<link rel="stylesheet" href="css/walk-layout.css">
+<link rel="stylesheet" href="css/walk.css">
 </head>
 <body class="r3 walk">
 <header class="r3-top">
-  <h1><label class="room-pick"><span>八上</span><select id="room" aria-label="選擇房間"></select></label></h1>
-  <span class="r3-stars" id="stars" role="status">星星 0 / 6</span>
+  <a class="back" id="lobby" href="index.html?book=g8-1">← 大廳</a>
+  <h1><label class="room-pick"><span id="book">八上</span><select id="room" aria-label="選擇房間"></select></label></h1>
+  <span class="r3-stars" id="stars" role="status">★ 0 / 6</span>
 </header>
 <main class="r3-stage" id="stage">
   <p class="r3-wait" id="wait">正在砌牆、架樑…</p>
@@ -30,13 +30,8 @@
   <p class="r3-say" id="say" role="status"></p>
 </main>
 <footer class="r3-bar">
-  <fieldset class="r3-seg">
-    <legend>破壞規則</legend>
-    <label><input type="radio" name="rule" id="ruleClear" value="clear" checked><span>通關才碎</span></label>
-    <label><input type="radio" name="rule" id="ruleFree" value="free"><span>隨手可打</span></label>
-  </fieldset>
-  <button type="button" id="demo" class="main">試看通關</button>
   <button type="button" id="again">重看導覽</button>
+  <a id="flat" href="index.html?book=g8-1&flat=1">畫面不順？改用平面版</a>
 </footer>
 
   <!-- 互動實驗台彈窗（「把世界放桌上」風格工作台容器） -->
@@ -66,19 +61,7 @@
   </div>
 
   <script src="js/vendor/three-r160.min.js"></script>
-  <script>
-    // 示範頁的進度只放在記憶體，不會動到學生在正式版的通關紀錄
-    (function () {
-      const done = new Set();
-      window.ScienceHouse = { Progress: {
-        isDone: (id) => done.has(id),
-        markDone(id) { done.add(id); },
-        getDoneCount: (ids) => ids.filter((id) => done.has(id)).length,
-        undo(ids) { ids.forEach((id) => done.delete(id)); },
-        reset() { done.clear(); },
-      } };
-    })();
-  </script>
+  <script src="js/core/progress.js"></script>
   <script src="js/core/labModal.js"></script>
   <script src="js/books/g8-1/lab-kit.js"></script>
   <script src="js/books/g8-1/rooms/ch01/exp-1-1-a.js"></script>

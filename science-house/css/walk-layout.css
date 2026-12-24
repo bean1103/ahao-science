@@ -1,0 +1,29 @@
+/* 寫實走動版（walk.html）的版面：上方列、立體畫面、下方按鈕 */
+body.r3 { display: flex; flex-direction: column; height: 100%; background: #a5d3f2; color: #22313a; }
+.r3-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #24406b; color: #fff; }
+.r3-top h1 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.2; }
+.r3-stars { flex: none; font-weight: 700; color: #ffd84a; font-variant-numeric: tabular-nums; }
+.r3-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(#a5d3f2, #d9eefa 65%, #f3fafe); }
+.r3-stage canvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: pointer; }
+.r3-wait { position: absolute; inset: 40% 16px auto; margin: 0; text-align: center; font-weight: 700; }
+
+.r3-say { position: absolute; z-index: 3; left: 50%; top: 12px; margin: 0; width: max-content; max-width: calc(100% - 32px); padding: 9px 16px; border-radius: 10px; background: #fff; color: #22313a; font-weight: 700; transform: translate(-50%, -70px); transition: transform 0.25s; pointer-events: none; }
+.r3-say.show { transform: translate(-50%, 0); }
+
+.r3-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 10px 12px; background: #fff; }
+.r3-bar > button, .r3-bar > a { min-height: 44px; padding: 0 16px; border: 2px solid #24406b; border-radius: 10px; background: #fff; color: #24406b; font: inherit; font-weight: 800; cursor: pointer; }
+.r3-bar > button.main { background: #c9432f; border-color: #c9432f; color: #fff; }
+.r3 button:focus-visible, .r3 a:focus-visible { outline: 3px solid #ffc933; outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .r3-bar > button, .r3-bar > a { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .r3-say { transition: none; } }
+
+/* 手機橫拿：按鈕移到右邊 */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.r3 { display: grid; grid-template: auto 1fr / minmax(0, 1fr) 150px; }
+  .r3-top { grid-column: 1 / -1; padding: 5px 16px; }
+  .r3-bar { flex-direction: column; flex-wrap: nowrap; }
+  .r3-bar > button, .r3-bar > a { width: 100%; }
+}
