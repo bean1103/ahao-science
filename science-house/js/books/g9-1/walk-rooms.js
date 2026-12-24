@@ -3,6 +3,11 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   const IN = Math.PI / 2;
   (SH.WalkRooms = SH.WalkRooms || {})["g9-1"] = {
+    // 合院大廳（room3d/court.js）
+    lobby: {
+      court: true, name: "天文院", motto: "看懂力 看懂天地", intro: "水車推著水轉，渾天儀指著星星，四周是七間工坊",
+      hello: "歡迎來到天文院！", pose: "idea", left: "courtWheel", right: "skySphere", lacquer: "#24386a", sign: "#152046", glaze: "#37608f", starMap: true, light: 1.2,
+    },
     ch01: {
       name: "運動工坊", intro: "滴漏計時、木車在跑，看看位置怎麼變",
       board: ["X–t 圖的斜率 ＝ 速度", "V–t 圖的斜率 ＝ 加速度，面積 ＝ 位移"],

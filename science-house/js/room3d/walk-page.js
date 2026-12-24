@@ -25,10 +25,10 @@
     const b = SH.WalkBooks[id];
     const stations = Object.keys(b.rooms).map((r, i) => {
       const ids = SH.Books[id].rooms[r].stations.map((s) => s.expId);
-      const title = b.titles[r].replace(/^\d+\s*/, "");
       const theme = SH.WalkRooms[id][r];
+      const title = b.titles[r].replace(/^\d+\s*/, "");
       const done = SH.Progress.getDoneCount(ids);
-      return { expId: r, room: r, key: `${id}-${r}`, ids, done, title, color: theme.lacquer, couplet: theme.banners.slice(0, 2).map((t) => t[0] + t[1]), label: `第 ${i + 1} 章 ${title}`, sublabel: `${theme.name}　★ ${done} / ${ids.length}` };
+      return { expId: r, room: r, key: `${id}-${r}`, ids, done, title: theme.plaque || title, color: theme.lacquer, couplet: theme.banners.slice(0, 2).map((t) => t[0] + t[1]), label: `第 ${i + 1} 章 ${title}`, sublabel: `${theme.name}　★ ${done} / ${ids.length}` };
     });
     return { title: `${b.name}｜大廳`, stations };
   }

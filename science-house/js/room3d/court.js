@@ -2,7 +2,7 @@
  * room3d/court.js｜寫實合院大廳：每一冊共用的天井，四周是各章的門
  * 由 walk.js 載入主題時呼叫（theme.court = true）。每一冊的主題寫在 walk-rooms.js 的 lobby：
  *   name 院名；motto 正廳大匾；intro 進門字幕；hello 阿豪老師的話；pose 老師的姿勢
- *   left、right 天井裡左右兩座大擺設（furnace、bronzeBell…，之後的冊別可自己加）
+ *   left、right 天井裡左右兩座大擺設，見下面的 ORNAMENTS；glaze 竹節窗的顏色；starMap 地上刻星盤
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -50,14 +50,14 @@
     return ridge;
   });
   // 竹節窗：紅磚框，綠釉竹節
-  const bambooWindow = (x) => [
+  const bambooWindow = (x, glaze) => [
     ["box", [1.5, 0.14, 0.2], [x, 2.5, 0.06], "brick:#d7825f"], ["box", [1.5, 0.14, 0.24], [x, 1.35, 0.08], "stone:#c9c2b2"],
     ["box", [0.14, 1.1, 0.2], [x - 0.68, 1.92, 0.06], "brick:#d7825f"], ["box", [0.14, 1.1, 0.2], [x + 0.68, 1.92, 0.06], "brick:#d7825f"],
     ["box", [1.24, 1.02, 0.04], [x, 1.92, 0.012], "plain:#1d1712"],
-  ].concat(range(7, (i) => ["cyl", [0.1, 1.02, 0.1], [x - 0.51 + i * 0.17, 1.92, 0.07], "plain:#3f7d68"]), range(7, (i) => ["cyl", [0.125, 0.05, 0.125], [x - 0.51 + i * 0.17, 1.72 + (i % 2) * 0.36, 0.07], "plain:#5d9c84"]));
+  ].concat(range(7, (i) => ["cyl", [0.1, 1.02, 0.1], [x - 0.51 + i * 0.17, 1.92, 0.07], `plain:${glaze}`]), range(7, (i) => ["cyl", [0.125, 0.05, 0.125], [x - 0.51 + i * 0.17, 1.72 + (i % 2) * 0.36, 0.07], "plain:#5d9c84"]));
 
   // 一整面牆：石基、紅磚、白灰牆，門的位置留洞
-  function facade(len, h, doors, windows) {
+  function facade(len, h, doors, windows, glaze) {
     const P = [];
     const half = 0.78; // 門洞半寬
     const top = 2.5;
@@ -77,7 +77,7 @@
       [-1, 1].forEach((s) => P.push(["box", [0.05, 2.5, 1.2], [d + s * 0.82, 1.25, -0.95], "glow:#b9793c"]));
       P.push(["box", [1.6, 0.05, 1.2], [d, 2.5, -0.95], "glow:#8e5a2c"]);
     });
-    windows.forEach((x) => P.push.apply(P, bambooWindow(x)));
+    windows.forEach((x) => P.push.apply(P, bambooWindow(x, glaze)));
     // 屋簷下的木樑與吊筒
     P.push(["box", [len, 0.24, 0.2], [0, h - 0.12, 0.12], W.dark]);
     range(Math.floor(len / 0.62), (i) => P.push(["box", [0.1, 0.12, 0.95], [-len / 2 + 0.4 + i * 0.62, h + 0.02, 0.42], W.mid]));
@@ -119,6 +119,49 @@
     range(12, (i) => { const a = (i * PI) / 6; P.push(["ball", [0.06, 0.06, 0.06], [Math.cos(a) * 0.385, -0.52, Math.sin(a) * 0.385], g], ["box", [0.025, 0.34, 0.02], [Math.cos(a + 0.26) * 0.38, -0.61, Math.sin(a + 0.26) * 0.38], g]); });
     return P;
   });
+  // 老榕樹：石砌樹圍、扭轉的樹幹和氣根（葉子在 plants 裡）
+  RK.define("oldTree", () => {
+    const bark = "wood:#8a7358";
+    const P = [["cyl", [1.7, 0.42, 1.7], [0, 0.21, 0], "stone:#b3ab9b"], ["cyl", [1.5, 0.06, 1.5], [0, 0.43, 0], "dirt"]];
+    let x = 0;
+    range(7, (i) => { const d = 0.52 - i * 0.045; P.push(["cyl", [d, 0.62, d], [x, 0.68 + i * 0.52, 0], bark, { r: [0.05 * (i % 2), 0, 0.1 + i * 0.03] }]); x -= 0.06 + i * 0.022; });
+    range(5, (i) => { const a = i * 1.256; P.push(["cyl", [0.17, 0.75, 0.17], [Math.cos(a) * 0.34, 0.6, Math.sin(a) * 0.34], bark, { r: [Math.sin(a) * 0.7, 0, -Math.cos(a) * -0.7] }]); });
+    [[-0.9, 3.75, 0.35, 0.9], [0.25, 3.7, -0.2, -0.75], [-0.35, 3.9, 0.5, 0.3]].forEach(([bx, y, z, t]) => P.push(["cyl", [0.16, 1.3, 0.16], [bx, y, z], bark, { r: [z * 0.6, 0, t] }]));
+    range(9, (i) => P.push(["cyl", [0.022, 1.1 + (i % 3) * 0.35, 0.022], [-1.35 + i * 0.2, 3.25 - (i % 3) * 0.17, 0.3 + (i % 2) * 0.22], "wood:#7a664e"]));
+    return P;
+  });
+  // 水池：石砌八角池、假山、荷葉荷花
+  RK.define("pond", () => {
+    const P = [["cyl", [2.1, 0.06, 2.1], [0, 0.03, 0], "stone:#8f8878"], ["cyl", [1.95, 0.34, 1.95], [0, 0.2, 0], "plain:#1f4a48"], ["cyl", [1.93, 0.02, 1.93], [0, 0.4, 0], "liquid:#4f9a96"]];
+    range(8, (i) => { const a = (i * PI) / 4; P.push(["box", [0.86, 0.5, 0.17], [Math.sin(a) * 1.0, 0.25, Math.cos(a) * 1.0], "stone:#c4bcab", { r: [0, a, 0] }], ["box", [0.92, 0.08, 0.26], [Math.sin(a) * 1.0, 0.53, Math.cos(a) * 1.0], "stone:#d6cebd", { r: [0, a, 0] }]); });
+    [[0.1, 0.75, -0.5, 0.85, 1.2], [0.55, 0.65, -0.45, 0.7, 0.95], [-0.4, 0.62, -0.5, 0.7, 0.9], [0.1, 1.45, -0.55, 0.62, 1.0], [0.4, 1.15, -0.55, 0.5, 0.7], [-0.2, 1.05, -0.6, 0.5, 0.75], [0.2, 2.0, -0.58, 0.36, 0.55]].forEach(([x, y, z, d, h], i) => P.push(["rock", [d, h, d * 0.8], [x, y, z], i % 2 ? "stone:#8f9088" : "stone:#a5a498", { r: [0.2 * i, i, 0.15] }]));
+    P.push(["box", [0.17, 0.75, 0.03], [0.1, 1.28, -0.2], "liquid:#d4eef2", { r: [-0.1, 0, 0] }], ["box", [0.24, 0.55, 0.03], [0.1, 0.68, -0.08], "liquid:#e2f5f7", { r: [-0.2, 0, 0] }]);
+    [[-0.5, 0.35, 0.36], [-0.25, 0.62, 0.28], [0.55, 0.4, 0.34], [0.3, 0.66, 0.24], [-0.68, 0, 0.26]].forEach(([x, z, d], i) => P.push(["cyl", [d, 0.02, d], [x, 0.425, z], i % 2 ? "plain:#4f8a45" : "plain:#3d7a3c"]));
+    [[-0.45, 0.4], [0.5, 0.36]].forEach(([x, z]) => { range(7, (i) => { const a = i * 0.898; P.push(["ball", [0.07, 0.18, 0.11], [x + Math.cos(a) * 0.07, 0.55, z + Math.sin(a) * 0.07], i % 2 ? "plain:#ee9ab4" : "plain:#f6bccd", { r: [Math.sin(a) * 0.5, -a, -Math.cos(a) * 0.5] }]); }); P.push(["ball", [0.08, 0.07, 0.08], [x, 0.54, z], "plain:#e8c14a"]); });
+    return P;
+  });
+  RK.define("koi", (o) => [["ball", [0.11, 0.05, 0.32], [0, 0, 0], `plain:${o.c}`], ["ball", [0.09, 0.05, 0.1], [0, 0.008, 0.08], "plain:#f6efe2"], ["prism", [0.14, 0.02, 0.14], [0, 0, -0.2], `plain:${o.c}`]]);
+  // 水車：木架、水槽和落下來的水（輪子另外做，才能轉）
+  RK.define("courtWheel", () => {
+    const P = [["box", [2.0, 0.3, 1.0], [0, 0.15, 0], "stone:#a59d8c"], ["box", [1.84, 0.03, 0.84], [0, 0.31, 0], "liquid:#5fa9c0"], ["box", [1.25, 0.05, 0.42], [-0.62, 2.62, 0], W.mid, { r: [0, 0, -0.06] }], ["box", [1.25, 0.03, 0.3], [-0.62, 2.68, 0], "liquid:#a9dbe8", { r: [0, 0, -0.06] }], ["box", [0.07, 0.62, 0.3], [0.1, 2.42, 0], "liquid:#cfeef4", { r: [0, 0, 0.28] }], ["box", [0.05, 1.3, 0.26], [0.92, 0.95, 0], "liquid:#cfeef4", { r: [0, 0, -0.08] }]];
+    [-0.24, 0.24].forEach((z) => P.push(["box", [1.25, 0.14, 0.05], [-0.62, 2.7, z], W.dark, { r: [0, 0, -0.06] }], ["box", [0.1, 2.6, 0.1], [-1.12, 1.35, z], W.dark]));
+    [-1, 1].forEach((k) => P.push(["box", [0.13, 1.5, 0.1], [-0.24, 0.72, k * 0.42], W.dark, { r: [0, 0, -0.33] }], ["box", [0.13, 1.5, 0.1], [0.24, 0.72, k * 0.42], W.dark, { r: [0, 0, 0.33] }]));
+    return P;
+  });
+  RK.define("wheelSpin", () => {
+    const P = [["cyl", [0.16, 1.0, 0.16], [0, 0, 0], W.dark, { r: [PI / 2, 0, 0] }]];
+    [-1, 1].forEach((k) => { P.push(["ring", [1.9, 1.9, 1.6], [0, 0, k * 0.24], W.mid]); range(4, (i) => P.push(["box", [0.07, 1.76, 0.06], [0, 0, k * 0.24], W.light, { r: [0, 0, (i * PI) / 4] }])); });
+    range(12, (i) => { const a = (i * PI) / 6; P.push(["box", [0.05, 0.3, 0.5], [Math.sin(a) * 0.86, Math.cos(a) * 0.86, 0], W.light, { r: [0, 0, -a] }]); });
+    return P;
+  });
+  // 渾天儀：底座和環分開做，環會慢慢轉
+  RK.define("skyBase", () => {
+    const b = "metal:#8a6f3c";
+    const P = [["cyl", [1.5, 0.16, 1.5], [0, 0.08, 0], "stone:#a59d8c"], ["cyl", [1.25, 0.14, 1.25], [0, 0.22, 0], "stone:#bab2a0"], ["ring", [2.0, 2.0, 1.3], [0, 1.72, 0], b, { r: [PI / 2, 0, 0] }], ["ring", [1.98, 1.98, 1.2], [0, 1.72, 0], "metal:#c08a36"]];
+    range(4, (i) => { const a = (i * PI) / 2 + PI / 4; P.push(["cyl", [0.12, 1.5, 0.12], [Math.cos(a) * 0.76, 0.98, Math.sin(a) * 0.76], b, { r: [Math.sin(a) * 0.28, 0, -Math.cos(a) * 0.28] }], ["ball", [0.24, 0.24, 0.24], [Math.cos(a) * 0.56, 0.36, Math.sin(a) * 0.56], b], ["ball", [0.16, 0.16, 0.16], [Math.cos(a) * 0.95, 1.72, Math.sin(a) * 0.95], "metal:#d8a042"]); });
+    return P;
+  });
+  RK.define("skySpin", () => [["ball", [0.4, 0.4, 0.4], [0, 0, 0], "plain:#3f7fa8"], ["cyl", [0.035, 1.9, 0.035], [0, 0, 0], "metal:#c08a36"], ["ring", [1.78, 1.78, 1.2], [0, 0, 0], "metal:#c08a36"], ["ring", [1.76, 1.76, 1.2], [0, 0, 0], "metal:#c08a36", { r: [0, PI / 2, 0] }], ["ring", [1.7, 1.7, 1.4], [0, 0, 0], "metal:#d8a042", { r: [PI / 2, 0, 0] }], ["ring", [1.6, 1.6, 1.4], [0, 0, 0], "metal:#d6d2c2", { r: [PI / 2 - 0.41, 0, 0] }], ["ball", [0.15, 0.15, 0.15], [0.74, 0, 0], "glow:#ffd36a"], ["ball", [0.08, 0.08, 0.08], [-0.2, 0.17, 0.68], "plain:#eceae0"]]);
   // 阿豪老師的講桌：四面都有板子
   RK.define("counter", () => {
     const P = [["box", [1.95, 0.08, 0.95], [0, 0.96, 0], W.light], ["box", [1.8, 0.84, 0.05], [0, 0.5, 0.38], W.mid], ["box", [1.8, 0.84, 0.05], [0, 0.5, -0.38], W.mid], ["box", [0.05, 0.84, 0.76], [-0.88, 0.5, 0], W.mid], ["box", [0.05, 0.84, 0.76], [0.88, 0.5, 0], W.mid], ["box", [1.95, 0.1, 0.92], [0, 0.05, 0], W.dark]];
@@ -133,6 +176,7 @@
   function build(w) {
     const theme = w.theme;
     const n = w.count;
+    const glaze = theme.glaze || "#3f7d68";
     const spots = SPOTS[n] || SPOTS[6];
     const P = [];
     const box = (s, p, m, r) => P.push(["box", s, p, m, r ? { r } : undefined]);
@@ -149,7 +193,8 @@
 
     // 三面房子
     const us = (k) => spots.filter((s) => s[0] === k).map((s) => FACES[k].u(s[1]));
-    ["L", "R"].forEach((k) => add(facade(12.8, 3.25, us(k), [FACES[k].u(-0.65), FACES[k].u(4.45)]), matrix(FACES[k])));
+    ["L", "R"].forEach((k) => add(facade(12.8, 3.25, us(k), [FACES[k].u(-0.65), FACES[k].u(4.45)], glaze), matrix(FACES[k])));
+    const side7 = n > 6; // 七扇門時，正廳轉角要留給門聯
     add(facade(10.6, 3.95, us("B"), []), matrix(FACES.B));
     [-1, 1].forEach((s) => put("redRoof", { len: 13.4, run: 2.75, rise: 1.25 }, s * 6.75, 3.2, 0.7, PI / 2));
     put("redRoof", { len: 11.2, run: 2.6, rise: 1.55, tail: true }, 0, 3.95, -8.2, 0);
@@ -173,16 +218,16 @@
       box([4.0, 0.16, 0.8], [s * 3.3, 3.05, FRONT], "plain:#9c4a35");
       box([0.22, 3.1, 0.75], [s * 1.38, 1.55, FRONT], W.dark);
       box([8, 2.7, 0.5], [s * 9.2, 1.35, FRONT], "brick:#c97d5d");
-      box([1.5, 1.5, 0.06], [s * 3.3, 1.75, FRONT + 0.3], "plain:#e4d8bf"); range(7, (i) => P.push(["cyl", [0.09, 1.2, 0.09], [s * 3.3 - 0.45 + i * 0.15, 1.75, FRONT + 0.34], "plain:#3f7d68"]));
+      box([1.5, 1.5, 0.06], [s * 3.3, 1.75, FRONT + 0.3], "plain:#e4d8bf"); range(7, (i) => P.push(["cyl", [0.09, 1.2, 0.09], [s * 3.3 - 0.45 + i * 0.15, 1.75, FRONT + 0.34], `plain:${glaze}`]));
     });
     box([3.0, 0.9, 0.6], [0, 3.45, FRONT], W.dark);
     put("redRoof", { len: 4.6, run: 1.1, rise: 0.65, tail: true }, 0, 3.9, FRONT, 0);
 
     // 天井中央與左右擺設
     put("counter", {}, 0, 0, -1.25, 0);
-    put(theme.left, { k: BIG }, -1.55, 0, -4.35, 0.12);
-    put(theme.right, { k: BIG }, 1.55, 0, -4.35, -0.12);
-    const pots = [[-4.6, -5.6, 0.5], [4.6, -5.6, 0.5], [-4.4, 4.5, 0.75], [4.4, 4.5, 0.75], [-4.4, -0.65, 0.55], [4.4, -0.65, 0.55], [-2.3, 6.9, 0.7], [2.3, 6.9, 0.7]];
+    put(ORNAMENTS[theme.left].base || theme.left, { k: BIG }, -spotX(theme.left), 0, -4.35, 0.12);
+    put(ORNAMENTS[theme.right].base || theme.right, { k: BIG }, spotX(theme.right), 0, -4.35, -0.12);
+    const pots = [[-4.4, 4.5, 0.75], [4.4, 4.5, 0.75], [-4.4, -0.65, 0.55], [4.4, -0.65, 0.55], [-2.3, 6.9, 0.7], [2.3, 6.9, 0.7]].concat(side7 ? [] : [[-4.6, -5.6, 0.5], [4.6, -5.6, 0.5]]);
     pots.forEach(([x, z], i) => put("planterPot", { c: ["#3e6f78", "#8a5a3c", "#5d6b62"][i % 3] }, x, 0, z));
 
     w.static = RK.mesh(P);
@@ -197,7 +242,7 @@
       w.world.add(g);
       return { g, base: g.rotation.y, dir: s };
     });
-    [[-SIDE + 0.25, 0.6, 1.4, 14], [SIDE - 0.25, 0.6, 1.4, 14], [0, BACK + 0.3, 12, 1.5], [0, -1.25, 2.9, 1.9], [-1.55, -4.35, 2.1, 2.1], [1.55, -4.35, 2.3, 1.7]].forEach((a) => w._shade(w.world, a[0], a[1], a[2], a[3]));
+    [[-SIDE + 0.25, 0.6, 1.4, 14], [SIDE - 0.25, 0.6, 1.4, 14], [0, BACK + 0.3, 12, 1.5], [0, -1.25, 2.9, 1.9], [-spotX(theme.left), -4.35, 2.1, 2.1], [spotX(theme.right), -4.35, 2.3, 1.7]].forEach((a) => w._shade(w.world, a[0], a[1], a[2], a[3]));
 
     const board = (text, bg, sub) => (c, cw, h) => {
       c.fillStyle = bg; c.fillRect(0, 0, cw, h);
@@ -216,7 +261,7 @@
     teacher(w);
     chapters(w, spots);
     ornaments(w);
-    haze(w);
+    if (theme.starMap) starMap(w);
   }
 
   // 盆栽、牆外大樹：全部葉子共用一個 InstancedMesh
@@ -235,6 +280,7 @@
     const map = new T.CanvasTexture(cv);
     map.colorSpace = T.SRGBColorSpace;
     const balls = pots.map(([x, z, r]) => [x, 0.55 + r * 0.55, z, r * 0.62, 34]);
+    if (w.theme.left === "oldTree") balls.push([-2.6, 4.35, -4.5, 1.2, 230], [-3.35, 4.25, -4.0, 0.8, 90], [-1.8, 4.55, -4.9, 0.85, 90]);
     [[-9.5, 6.6, -11.5, 2.9], [-7.2, 7.4, -12.5, 2.4], [8.8, 6.9, -12, 3.0], [11, 5.8, -9.5, 2.3], [-11.2, 5.6, 3, 2.4], [11.4, 5.6, 4, 2.4]].forEach((b) => balls.push(b.concat(130)));
     const total = balls.reduce((a, b) => a + b[4], 0);
     const mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({ map, alphaTest: 0.4, side: T.DoubleSide, roughness: 1 }), total);
@@ -248,7 +294,7 @@
       const s = Math.sqrt(1 - u * u);
       m.position.set(x + Math.cos(a) * s * q, y + u * q * 0.8, z + Math.sin(a) * s * q);
       m.rotation.set(Math.random() * 3, Math.random() * 6, Math.random() * 3);
-      m.scale.setScalar(r > 1.5 ? 1.25 : r * 0.72);
+      m.scale.setScalar(r > 1.5 ? 1.25 : Math.min(0.6, r * 0.72));
       m.updateMatrix();
       mesh.setMatrixAt(at, m.matrix);
       mesh.setColorAt(at, c.setScalar(0.6 + (u + 1) * 0.28));
@@ -343,7 +389,7 @@
       w._shade(w.world, s.x + s.dir.x * 0.4, s.z + s.dir.z * 0.4, 2, 1.4);
       return s;
     });
-    w.breaks = [["jar", -3.95, -4.75, { c: "#6b4630" }], ["barrel", 3.95, -4.75], ["jar", -4.2, 5.5, { c: "#9a7a52" }], ["barrel", 4.2, 5.5], ["stool", -1.5, -0.35], ["stool", 1.5, -0.35]].map(([name, x, z, o]) => {
+    w.breaks = (spots.length > 6 ? [] : [["jar", -3.95, -4.75, { c: "#6b4630" }], ["barrel", 3.95, -4.75]]).concat([["jar", -4.2, 5.5, { c: "#9a7a52" }], ["barrel", 4.2, 5.5], ["stool", -1.5, -0.35], ["stool", 1.5, -0.35]]).map(([name, x, z, o]) => {
       const g = RK.mesh(RK.def(name, o));
       g.position.set(x, 0, z);
       g.rotation.y = x * 3 + z;
@@ -398,41 +444,138 @@
     } catch (_) { return []; }
   }
 
-  function ornaments(w) {
-    w.bell = null;
-    if (w.theme.right === "bronzeBell") {
-      const g = RK.mesh(RK.def("bellBody"));
-      const hold = new T.Group();
-      hold.position.set(1.55, 2.44 * BIG, -4.35);
-      hold.scale.setScalar(BIG);
-      hold.rotation.y = -0.12;
-      hold.add(g);
-      hold.userData.bell = true;
-      w.world.add(hold);
-      w.bell = { g, t: 99 };
-    }
-  }
-  // 爐頂的煙和爐口的火光
-  function haze(w) {
-    w.smoke = [];
-    if (w.theme.left !== "furnace") return;
+  /* ---------- 左右兩座大擺設：會動，點了有反應 ----------
+     build(w, hold) 把會動的零件放進 hold，回傳 tick(秒, 上次點擊後幾秒)；say 是點擊時的一句話；h 是可點的高度；x 是離中線的距離 */
+  const ORNAMENTS = {
+    furnace: {
+      h: 2.8, say: "爐火把熱傳給爐子，溫度就上升了",
+      build(w, hold) {
+        const map = new T.CanvasTexture(softDot("240,236,228", 0.5));
+        const smoke = range(5, (i) => {
+          const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+          s.userData.k = i / 5;
+          hold.add(s);
+          return s;
+        });
+        const fire = new T.Sprite(halo());
+        fire.position.set(0, 1.08, 0.76);
+        hold.add(fire);
+        return (dt, since) => {
+          const hot = Math.max(0, 1 - since / 2.5);
+          smoke.forEach((s) => {
+            const k = (s.userData.k + w.time * 0.13) % 1;
+            s.position.set(Math.sin(k * 5 + s.userData.k * 9) * 0.16 * k, 2.8 + k * 2.4, k * 0.2);
+            s.scale.setScalar(0.4 + k * 1.3);
+            s.material.opacity = Math.sin(Math.min(1, k * 1.05) * PI) * 0.6;
+          });
+          fire.scale.setScalar(1.2 + hot * 1.4 + Math.sin(w.time * 11) * 0.09 + Math.sin(w.time * 7.3) * 0.08);
+        };
+      },
+    },
+    bronzeBell: {
+      h: 2.8, say: "噹～鐘在振動，所以有聲音", tap: chime,
+      build(w, hold) {
+        const g = RK.mesh(RK.def("bellBody"));
+        g.position.y = 2.44;
+        hold.add(g);
+        return (dt, since) => { if (since < 5) { g.rotation.x = Math.sin(since * 4.2) * 0.13 * Math.exp(-since * 0.75); w._shadow(); } };
+      },
+    },
+    oldTree: {
+      h: 3, x: 1.8, say: "葉子照到陽光，就能行光合作用，製造養分",
+      build(w, hold) {
+        const map = new T.CanvasTexture(softDot("150,190,80", 1));
+        const mat = new T.MeshBasicMaterial({ map, transparent: true, side: T.DoubleSide, depthWrite: false });
+        const leaves = range(9, (i) => { const m = new T.Mesh(new T.PlaneGeometry(0.17, 0.09), mat); m.userData.k = i / 9; hold.add(m); return m; });
+        return (dt, since) => leaves.forEach((m, i) => {
+          const on = i < 3 || since < 5; // 平常飄三片，點了飄更多
+          m.visible = on;
+          const k = (m.userData.k + w.time * 0.11) % 1;
+          m.position.set(-0.8 + Math.sin(i * 2.4) * 1.3 + Math.sin(k * 9 + i) * 0.25, 4.2 - k * 4.15, Math.cos(i * 1.7) * 0.8 + 0.4);
+          m.rotation.set(k * 14 + i, k * 9, i);
+        });
+      },
+    },
+    pond: {
+      h: 2.2, x: 2.0, say: "魚游過來了！魚用鰓呼吸，吸收水裡的氧氣",
+      build(w, hold) {
+        const fish = ["#e2622a", "#f0a23c", "#d8432e", "#f3e4d0"].map((c, i) => { const g = RK.mesh(RK.def("koi", { c })); g.children.forEach((m) => { m.castShadow = false; }); hold.add(g); return { g, a: i * 1.6, r: 0.42 + (i % 2) * 0.3 }; });
+        return (dt, since) => fish.forEach((f, i) => {
+          f.a += dt * (since < 4 ? 1.7 : 0.4 + i * 0.05);
+          f.g.position.set(Math.cos(f.a) * f.r, 0.415, Math.sin(f.a) * f.r * 0.55 + 0.42);
+          f.g.rotation.y = -f.a + Math.sin(w.time * 7 + i) * 0.16;
+        });
+      },
+    },
+    courtWheel: {
+      h: 2.7, say: "水往下流，位能變成動能，推著水車轉",
+      build(w, hold) {
+        const g = RK.mesh(RK.def("wheelSpin"));
+        g.position.y = 1.32;
+        hold.add(g);
+        return (dt, since) => { g.rotation.z -= dt * (0.5 + (since < 5 ? 2.2 * (1 - since / 5) : 0)); };
+      },
+    },
+    skySphere: {
+      h: 2.8, base: "skyBase", say: "渾天儀：古人用一圈圈的環，量星星的位置",
+      build(w, hold) {
+        const tilt = new T.Group();
+        const g = RK.mesh(RK.def("skySpin"));
+        tilt.position.y = 1.72;
+        tilt.rotation.z = 0.41;
+        tilt.add(g);
+        hold.add(tilt);
+        return (dt, since) => { g.rotation.y += dt * (0.22 + (since < 5 ? 2.4 * (1 - since / 5) : 0)); };
+      },
+    },
+  };
+  const spotX = (name) => ORNAMENTS[name].x || 1.55; // 離中線多遠
+  function softDot(rgb, a) {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 64;
     const g = cv.getContext("2d");
     const r = g.createRadialGradient(32, 32, 2, 32, 32, 32);
-    r.addColorStop(0, "rgba(240,236,228,.5)"); r.addColorStop(1, "rgba(240,236,228,0)");
+    r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(a === 1 ? 0.8 : 1, `rgba(${rgb},${a === 1 ? 1 : 0})`); r.addColorStop(1, `rgba(${rgb},0)`);
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    const map = new T.CanvasTexture(cv);
-    w.smoke = range(5, (i) => {
-      const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false }));
-      s.userData.k = i / 5;
-      w.world.add(s);
-      return s;
+    return cv;
+  }
+  const hidden = new T.MeshBasicMaterial({ visible: false });
+  function ornaments(w) {
+    w.ornaments = [["left", -1], ["right", 1]].map(([key, d]) => {
+      const def = ORNAMENTS[w.theme[key]];
+      const hold = new T.Group();
+      hold.position.set(d * spotX(w.theme[key]), 0, -4.35);
+      hold.rotation.y = d * -0.12;
+      hold.scale.setScalar(BIG);
+      const o = { def, since: 99, tick: def.build(w, hold) };
+      const pad = new T.Mesh(new T.BoxGeometry(1.7, def.h, 1.3), hidden); // 看不見的點擊範圍
+      pad.position.y = def.h / 2;
+      hold.add(pad);
+      hold.userData.ornament = o;
+      w.world.add(hold);
+      return o;
     });
-    const fire = new T.Sprite(halo());
-    fire.position.set(-1.49, 0.93, -3.7);
-    w.world.add(fire);
-    w.fire = fire;
+  }
+  // 地上的石刻星盤：北斗七星指著北極星
+  function starMap(w) {
+    const m = w._sign(2.1, 2.1, 512, (c, cw) => {
+      const R = cw / 2;
+      c.translate(R, R);
+      c.fillStyle = "#26365a"; c.beginPath(); c.arc(0, 0, R - 4, 0, 7); c.fill();
+      c.strokeStyle = "#d8b66a"; c.lineWidth = 5;
+      [R - 10, R - 48, R * 0.45].forEach((q) => { c.beginPath(); c.arc(0, 0, q, 0, 7); c.stroke(); });
+      range(28, (i) => { const a = (i * PI) / 14; c.beginPath(); c.moveTo(Math.cos(a) * (R - 48), Math.sin(a) * (R - 48)); c.lineTo(Math.cos(a) * (R - 10), Math.sin(a) * (R - 10)); c.stroke(); });
+      // 斗口兩顆星的連線往外延長 5 倍，就是北極星（畫在正中央）
+      const [a, b] = [[-6, 150], [-5, 125]];
+      const line = [b, a, [52, 156], [58, 130]]; // 面向北方看，斗柄在斗口的右邊（逆時針方向）
+      c.lineWidth = 3; c.beginPath();
+      line.concat([line[0]]).forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y));
+      c.moveTo(58, 130); [[82, 120], [106, 116], [132, 126]].forEach(([x, y]) => c.lineTo(x, y));
+      c.stroke();
+      c.fillStyle = "#ffe9a8";
+      line.concat([[82, 120], [106, 116], [132, 126], [0, 0]]).forEach(([x, y], i) => { c.beginPath(); c.arc(x, y, i === 7 ? 11 : 7, 0, 7); c.fill(); });
+    }, 0, 0.02, 2.7);
+    m.rotation.x = -PI / 2;
   }
 
   /* ---------- 走動 ---------- */
@@ -445,7 +588,7 @@
       return (Math.abs(x) < 1.35 && Math.abs(z + 1.25) < 0.95) || (Math.abs(x) < 2.62 && Math.abs(z + 4.35) < 0.87);
     });
     if (!hit(a, b)) return null;
-    const mids = [[0, 0.5], [0, -2.75], [-1.9, 0.2], [1.9, 0.2], [-2.6, -2.6], [2.6, -2.6]].map(([x, z]) => new T.Vector3(x, EYE, z));
+    const mids = [[0, 0.5], [0, -2.75], [-1.9, 0.2], [1.9, 0.2], [-2.6, -2.6], [2.6, -2.6], [-2.3, -2.3], [2.3, -2.3]].map(([x, z]) => new T.Vector3(x, EYE, z));
     const ok = mids.filter((m) => !hit(a, m) && !hit(m, b)).sort((p, q) => p.distanceTo(a) + p.distanceTo(b) - q.distanceTo(a) - q.distanceTo(b));
     return ok[0] || null;
   }
@@ -456,7 +599,7 @@
     if (w.at === s.i && !w.glide) { if (enter) open(w, s); return; }
     w.at = s.i;
     const tall = w.w / w.h < 1;
-    const back = s.face === "B" ? 3 : 3.7;
+    const back = s.face === "B" ? (s.x ? 3 : 3.9) : 3.7;
     const to = new T.Vector3(s.x + s.dir.x * back, EYE, s.z + s.dir.z * back);
     const via = route(w.pos, to);
     const d = via ? via.distanceTo(w.pos) + via.distanceTo(to) : to.distanceTo(w.pos);
@@ -472,11 +615,11 @@
   function tap(w, o, point) {
     let g = o;
     const u = () => g.userData;
-    while (g && !u().station && !u().breakable && !u().teacher && !u().bell && !u().exit) g = g.parent;
+    while (g && !u().station && !u().breakable && !u().teacher && !u().ornament && !u().exit) g = g.parent;
     if (!g) return false;
     if (u().station) go(w, u().station.i, true);
     else if (u().exit) w.hooks.onExit();
-    else if (u().bell) ring(w);
+    else if (u().ornament) { const q = u().ornament; q.since = 0; w.hooks.onSay(q.def.say); if (q.def.tap) q.def.tap(w); }
     else if (u().teacher) greet(w);
     else if (w.freeBreak) w.smash(u().breakable);
     else w.hooks.onSay("六章都通關後，就可以打碎它".replace("六", "零一二三四五六七"[w.count]));
@@ -489,10 +632,7 @@
     if (!next) { w.hooks.onCaption("阿豪老師", "全部通關了，燈籠都亮了！院子裡的陶甕和木桶可以打碎看看。", null); return; }
     w.hooks.onCaption("阿豪老師", `${w.theme.hello}先去「${next.st.label}」好嗎？`, { guide: next.i });
   }
-  function ring(w) {
-    if (!w.bell) return;
-    w.bell.t = 0;
-    w.hooks.onSay("噹～鐘在振動，所以有聲音");
+  function chime(w) {
     try {
       const AC = global.AudioContext || global.webkitAudioContext;
       const ac = (w.ac = w.ac || new AC());
@@ -561,14 +701,7 @@
     w.stations.forEach((s) => s.halos.forEach((h, i) => h.scale.setScalar(1.85 + Math.sin(w.time * 2.6 + s.i * 1.7 + i) * 0.13)));
     w.teacher.g.children[0].rotation.y = Math.atan2(w.pos.x - 0, w.pos.z + 1.35);
     w.teacher.m.scale.y = 1.22 * (1 + Math.sin(w.time * 1.8) * 0.006);
-    if (w.bell && w.bell.t < 5) { w.bell.t += dt; w.bell.g.rotation.x = Math.sin(w.bell.t * 4.2) * 0.13 * Math.exp(-w.bell.t * 0.75); w._shadow(); }
-    w.smoke.forEach((s) => {
-      const k = (s.userData.k + w.time * 0.13) % 1;
-      s.position.set(-1.55 + Math.sin(k * 5 + s.userData.k * 9) * 0.14 * k, 2.4 + k * 2.1, -4.35 + k * 0.2);
-      s.scale.setScalar(0.35 + k * 1.15);
-      s.material.opacity = Math.sin(Math.min(1, k * 1.05) * PI) * 0.6;
-    });
-    if (w.fire) w.fire.scale.setScalar(1.05 + Math.sin(w.time * 11) * 0.08 + Math.sin(w.time * 7.3) * 0.07);
+    w.ornaments.forEach((o) => { o.since += dt; o.tick(dt, o.since); });
   }
   function fence(p) { p.x = clamp(p.x, -3.7, 3.7); p.z = clamp(p.z, -5, 6.4); return p; }
   /** 自由走動時不要穿過講桌和擺設 */
