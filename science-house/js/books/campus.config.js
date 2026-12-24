@@ -148,9 +148,9 @@
         { id: "ch01", chapter: "CH1", shortLabel: "Ch1 基本測量", label: "Ch1 基本測量", color: "#4a8fb8", desc: "1-1 天平與時間、1-2 測量與估計、1-3 體積、密度與吐司實驗" },
         { id: "ch02", chapter: "CH2", shortLabel: "Ch2 物質的世界", label: "Ch2 物質的世界", color: "#46968c", desc: "2-1 物質變化與氧氣製備、2-2 濃度與溶解度、2-3 色層分析與粗鹽純化" },
         { id: "ch03", chapter: "CH3", shortLabel: "Ch3 波動與聲音", label: "Ch3 波動與聲音", color: "#687cb8", desc: "3-1 水波與彈簧波、3-2 聲音的產生與傳播、3-3 三要素、3-4 回聲與超聲波" },
-        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 光", label: "Ch4 光", color: "#c98b3e", desc: "4-1 針孔成像、4-2 凹凸面鏡、4-3 折射、4-4 凸透鏡、4-5 色散與顏色" },
-        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 溫度與熱", label: "Ch5 溫度與熱", color: "#c75d4f", desc: "5-1 自製溫度計、5-2 熱量與熱平衡、5-4 熱脹冷縮、5-5 傳導對流輻射" },
-        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 元素與化合物", label: "Ch6 元素與化合物", color: "#7968a6", desc: "6-1 元素與化合物、6-2 金屬與非金屬、6-4 元素卡牌與同族反應" },
+        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 光、影像與顏色", label: "Ch4 光、影像與顏色", color: "#c98b3e", desc: "4-1 針孔成像、4-2 凹凸面鏡、4-3 折射、4-4 凸透鏡、4-5 色散與顏色" },
+        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 溫度與熱", label: "Ch5 溫度與熱", color: "#c75d4f", desc: "5-1 自製溫度計、5-2 熱量、5-4 熱脹冷縮、5-5 傳導對流輻射" },
+        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 物質的基本結構", label: "Ch6 物質的基本結構", color: "#7968a6", desc: "6-1 元素與化合物、6-2 金屬與非金屬、6-4 元素卡牌與同族反應" },
       ],
     },
     {
@@ -170,8 +170,8 @@
       rugBorder: "#c98549",
       chapters: [
         { id: "ch01", chapter: "CH1", shortLabel: "Ch1 化學反應", label: "Ch1 化學反應", color: "#d28443", desc: "質量守恆實驗、化學計量與反應前後觀察" },
-        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 氧化還原", label: "Ch2 氧化還原反應", color: "#c25b4d", desc: "鎂帶與碳粉燃燒、活性大小比較與冶煉" },
-        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 電解質酸鹼鹽", label: "Ch3 電解質與酸鹼鹽", color: "#4f9482", desc: "導電測試、pH 指示劑變色與酸鹼中和滴定" },
+        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 氧化還原反應", label: "Ch2 氧化還原反應", color: "#c25b4d", desc: "鎂帶與碳粉燃燒、活性大小比較與冶煉" },
+        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 電解質與酸鹼鹽", label: "Ch3 電解質與酸鹼鹽", color: "#4f9482", desc: "導電測試、pH 指示劑變色與酸鹼中和滴定" },
         { id: "ch04", chapter: "CH4", shortLabel: "Ch4 反應速率平衡", label: "Ch4 反應速率與化學平衡", color: "#5482b3", desc: "硫代硫酸鈉沉澱計時、溫度與催化劑影響" },
         { id: "ch05", chapter: "CH5", shortLabel: "Ch5 有機化合物", label: "Ch5 有機化合物", color: "#7c68a3", desc: "竹筷乾餾、酯化反應、皂化實驗與聚合物" },
         { id: "ch06", chapter: "CH6", shortLabel: "Ch6 力與壓力", label: "Ch6 力與壓力", color: "#5f8c56", desc: "虎克定律彈簧測力、摩擦力、液壓與浮力" },

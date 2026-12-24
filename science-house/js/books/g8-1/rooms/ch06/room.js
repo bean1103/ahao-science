@@ -1,5 +1,5 @@
 /**
- * rooms/ch06/room.js｜G8 上第 6 章〈元素與化合物〉實驗室配置
+ * rooms/ch06/room.js｜G8 上第 6 章〈物質的基本結構〉實驗室配置
  * 依 113 學年八上講義第 6 章「探究實作」（P.35–54），共 4 座實驗台
  */
 (function (global) {
@@ -10,7 +10,7 @@
   book.rooms.ch06 = {
     id: "ch06",
     pill: "G8 上 · CH6",
-    title: "第 6 章｜元素與化合物",
+    title: "第 6 章｜物質的基本結構",
     desc: "點一座實驗台開始動手做，完成任務並核對結論，就能點亮星星！",
     floorColor: "#e7e1f1",
     floorLineColor: "#d5cce4",
@@ -19,7 +19,7 @@
 
     board: {
       x: 255, y: 22, w: 530, h: 74,
-      title: "Ch6 元素與化合物｜探究實作",
+      title: "Ch6 物質的基本結構｜探究實作",
       subtitle: "對應講義 P.35–54｜共 4 座互動實驗台",
     },
     windows: [
