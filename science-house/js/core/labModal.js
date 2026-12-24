@@ -173,6 +173,16 @@
       }
       clearTimeout(this._toastTimer);
       requestAnimationFrame(() => toast.classList.add("show"));
+      // 像素煙火和星光從提示卡後面冒出來，不會蓋住字，也不接收點擊；減少動態時 BFX 自己不播
+      if (global.BFX) {
+        const fx = document.createElement("div");
+        fx.className = "lab-clear-fx";
+        fx.style.height = toast.offsetHeight + "px";
+        shell.insertBefore(fx, toast);
+        global.BFX.burst("firework", fx, { size: 4.2 });
+        global.BFX.burst("stars", fx, { size: 3 });
+        setTimeout(() => fx.remove(), 2000);
+      }
       this._toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
@@ -192,6 +202,7 @@
       clearTimeout(this._toastTimer);
       const toast = this.overlay.querySelector(".lab-clear-toast");
       if (toast) toast.classList.remove("show");
+      this.overlay.querySelectorAll(".lab-clear-fx").forEach((el) => el.remove());
       this.activeExp = null;
       this.contentEl.classList.remove("pin-bench");
       this.overlay.classList.add("hidden");

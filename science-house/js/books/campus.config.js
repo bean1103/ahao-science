@@ -493,9 +493,9 @@
     };
     const furniture = [
       // 馬路前緣的電線桿兼路燈
-      at(70, 118, 16, 96, { type: "pole" }),
-      at(320, 118, 16, 96, { type: "pole" }),
-      at(570, 118, 16, 96, { type: "pole" }),
+      at(70, 118, 16, 96, { type: "pole", order: 0 }),
+      at(320, 118, 16, 96, { type: "pole", order: 1 }),
+      at(570, 118, 16, 96, { type: "pole", order: 2 }),
       // 左側草地樹叢
       at(30, 190, 46, 62, { type: "tree" }),
       at(60, 226, 46, 62, { type: "tree" }),

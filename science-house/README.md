@@ -32,6 +32,7 @@ science-house/
     │   ├── player.js                    # 角色移動與碰撞偵測
     │   ├── roomManager.js               # 大廳與房間切換管理
     │   ├── engine.js                    # 2.5D 溫暖教室 Canvas 渲染
+    │   ├── pixelFx.js                  # 街區與大廳的像素燈光（招牌燈泡、路燈）
     │   ├── portrait.js                 # 手機、平板直拿時的直式版面（自動排版）
     │   └── labModal.js                  # 實驗台彈窗與註冊表
     └── books/

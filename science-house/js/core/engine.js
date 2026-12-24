@@ -112,6 +112,11 @@
       return room && room.portrait ? { w: room.worldW, h: room.worldH } : { w: WORLD_W, h: WORLD_H };
     }
 
+    /** 走進目前這個場景後過了幾秒 */
+    _sinceEnter() {
+      return this.time - (this.litAt || 0);
+    }
+
     _isNear(kind, item) {
       const same = (t) => t && t.kind === kind && t.item.id === item.id;
       // 直式版面點下去就先亮起，讓學生知道有點到
@@ -124,6 +129,7 @@
       const roomKey = room ? room.id + "@" + (this.roomManager.currentBook ? this.roomManager.currentBook.id : "") : "";
       if (roomKey !== this._camRoomKey) {
         this._camRoomKey = roomKey;
+        this.litAt = this.time; // 剛走進來，街燈和招牌從這時開始亮起
         this._snapCamera = true;
       }
       const world = this._worldSize();
@@ -770,6 +776,8 @@
       ctx.strokeStyle = isNear ? "#3cc6a3" : isReady ? "#ffd84a" : "rgba(255,255,255,0.35)";
       ctx.lineWidth = isNear ? 3 : 2;
       ctx.stroke();
+      // 開放中的房子，招牌燈泡一棟接一棟亮起；建造中的不亮
+      if (isReady) SH.PixelFx.marquee(ctx, sg, this._sinceEnter() - 0.4 - idx * 0.15 - (h.street || 0) * 0.3, allClear ? ["#ffd84a", "#ff6fb1", "#6fe3ff"] : ["#ffd84a"]);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
@@ -890,6 +898,7 @@
         ctx.fill();
         ctx.fillStyle = "#b58958";
         ctx.fillRect(b.x + 10, b.y + b.h + 1, b.w - 20, 6);
+        if (room.id === "lobby") SH.PixelFx.marquee(ctx, { x: b.x - 3, y: b.y - 3, w: b.w + 6, h: b.h + 6 }, this._sinceEnter() - 0.3, ["#ffd84a"]);
 
         ctx.fillStyle = "#f4f2e8";
         ctx.font = "900 17px 'Noto Sans TC', sans-serif";
@@ -1051,10 +1060,7 @@
         ctx.fillStyle = "#3f474f";
         this._roundRect(ctx, cx - 18, f.y + 19, 10, 5, 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(255, 236, 150, ${0.22 + 0.06 * Math.sin(this.time * 2)})`;
-        ctx.beginPath();
-        ctx.arc(cx - 13, f.y + 27, 8, 0, Math.PI * 2);
-        ctx.fill();
+        SH.PixelFx.lamp(ctx, cx - 13, f.y + 27, by, this._sinceEnter() - 0.3 - (f.order || 0) * 0.35);
         return;
       }
 

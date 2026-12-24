@@ -1,4 +1,4 @@
-/* 對戰群島的像素特效（只有對戰頁會載入，自習所不載入）。圖案都在這個檔案裡用程式畫，沒有外部素材。
+/* 像素特效：對戰群島（自習所不載入）和探究實作屋的通關畫面共用。圖案都在這個檔案裡用程式畫，沒有外部素材。
    BFX.burst('boom',元素,{size:倍率})  播一次就消失
    BFX.loop('shield',元素,{on:true})   一直播，on:false 就關掉
    BFX.neon(元素,'排行榜')              把標題畫成像素霓虹招牌
@@ -66,6 +66,15 @@ var FX={
       for(var i=0;i<22;i++){var a=i*.2856+k,v=b[5]*(i%2?1:.62)*(1-Math.pow(1-q,2.4));
         for(var j=0;j<3;j++){var vv=v-j*3;if(vv<2||rnd(i*3+j,k)<q*q*.95)continue;px(x,j?b[3]:(rnd(i,Math.floor(q*14))>.75?'#fff':b[2]),b[0]+Math.cos(a)*vv,b[1]+Math.sin(a)*vv+q*q*14,j?1:2);}}
     });
+  }},
+  /* 探究實作屋通關：金色星光往外飛 */
+  stars:{w:112,h:80,ox:56,oy:40,d:1.5,fps:20,draw:function(x,p){
+    for(var i=0;i<18;i++){
+      var a=i*.349+rnd(i,1)*.3,v=(.62+.38*rnd(i,2))*(1-Math.pow(1-p,2.6)),X=56+Math.cos(a)*52*v,Y=40+Math.sin(a)*36*v+p*p*5;
+      if(p>.55&&rnd(i,3)<(p-.55)/.45)continue;
+      var r=1+(Math.floor(p*12)+i)%3;
+      star(x,i%3?'#ffd23f':'#fff3b0',X,Y,r+1);disc(x,i%3?'#ffe27a':'#fff',X,Y,r>2?1:0);px(x,'#fff',X,Y,1);
+    }
   }}
 };
 
