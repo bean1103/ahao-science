@@ -322,8 +322,8 @@ h1,h2,h3{margin:0}
 /* 跑酷：道具（2026-12-11） */
 .rway .ob.box{font-size:.95em;filter:drop-shadow(0 0 .25em #ffd54a)}
 .rlane .lb .itm{flex:none;font-size:.85em}
-.rway .rn .pop{position:absolute;left:50%;top:-.2em;transform:translateX(-50%);font-size:.8em;animation:pop 1.4s forwards;pointer-events:none}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-.6em) scale(1.3)}100%{opacity:0;transform:translate(-50%,-1.6em) scale(1)}}
+.rway .rn .pop{position:absolute;left:50%;top:-.2em;transform:translateX(-50%);font-size:.8em;animation:itempop 1.4s forwards;pointer-events:none}
+@keyframes itempop{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1;transform:translate(-50%,-.6em) scale(1.3)}100%{opacity:0;transform:translate(-50%,-1.6em) scale(1)}}
 .mytrack .ob{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:22px;filter:drop-shadow(0 0 4px #ffd54a)}
 .mytrack .ob.past{opacity:.25}
 .ritem{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:8px 14px;border:3px solid var(--line);border-radius:16px;background:linear-gradient(90deg,#fff4c7,#ffe08a);box-shadow:var(--shadow);font:inherit;font-weight:900;font-size:clamp(16px,2.2vw,22px);color:var(--fg);cursor:pointer;text-align:left}
@@ -768,6 +768,9 @@ function makeFirebaseDB(cfg){
   };
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('無法載入 '+src));};document.head.appendChild(s);});}
+/* 像素特效（play/battle-fx/）：載入失敗就沒有特效，遊戲照常進行 */
+function fx(kind){var B=window.BFX;if(!B)return;try{B[kind].apply(B,[].slice.call(arguments,1));}catch(e){console.error(e);}}
+if(MODE==='battle')loadScript(IMG_BASE+'play/battle-fx/fx.js').catch(function(e){console.warn(e.message);});
 var DB=null;
 function initDB(){
   if(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey){
@@ -1039,7 +1042,7 @@ function showReveal(dist){
   ex.appendChild(el('div',null,[el('b',{text:'✔ 正解：'+SHAPES[q.a]+' '+q.o[q.a]+'　'}),el('span',{class:'pill',text:'全班答對率 '+pct+'%'}),xi&&xi.p!=null?el('span',{class:'pill',style:'margin-left:6px',text:'🏆 全國 '+Math.round(xi.p*100)+'%'}):null]));
   ex.appendChild(el('div',{text:'💡 '+q.e}));
   ex.appendChild(el('div',{class:'src',text:'出處：'+q.s}));
-  fitHQ();
+  fitHQ();fx('burst','boom',$('hqa'+q.a).querySelector('.shape'),{size:4});
 }
 $('hqToBoard').onclick=function(){DB.update('rooms/'+H.code+'/state',{phase:'board'});showBoard();};
 $('hqNext').onclick=function(){nextStep();};
@@ -1060,7 +1063,7 @@ function renderTeams(box,ps){
 function showBoard(){
   H.phase='board';show('hb');saveHost();
   var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
-  $('hbTitle').textContent='🏆 第 '+(H.idx+1)+' 題後排行榜';
+  $('hbTitle').textContent='🏆 第 '+(H.idx+1)+' 題後排行榜';fx('neon',$('hbTitle'),'第 '+(H.idx+1)+' 題後排行榜');
   var box=$('hbList');box.innerHTML='';
   var pp=H.prevPos||{},psc=H.prevSc||{},pts=H.lastPts||{},first=H.idx===0,rows=[];
   ps.slice(0,5).forEach(function(p,k){
@@ -1071,7 +1074,7 @@ function showBoard(){
     var row=el('div',{class:'brow'},[el('span',{class:'rk',text:['🥇','🥈','🥉','4','5'][k]}),el('span',{class:'av',text:p.av}),el('span',{class:'nm',text:p.n}),
       mvT?el('span',{class:'mv '+mvC,text:mvT}):null,(p.st||0)>=3?el('span',{class:'fire',text:'🔥 連對 '+p.st}):null,
       el('span',{class:'pts'+(gain?'':' zero'),text:'+'+gain}),scEl]);
-    box.appendChild(row);rows.push({row:row,from:was==null?5:Math.min(was,5),to:k,sc:scEl,old:old,now:p.sc||0});
+    box.appendChild(row);if((p.st||0)>=3)fx('loop','flame',row.querySelector('.av'),{size:1.7});rows.push({row:row,from:was==null?5:Math.min(was,5),to:k,sc:scEl,old:old,now:p.sc||0});
   });
   if(!ps.length)box.appendChild(el('div',{class:'card',text:'沒有玩家'}));
   var pitch=rows.length>1?rows[1].row.offsetTop-rows[0].row.offsetTop:(rows[0]?rows[0].row.offsetHeight+10:0);
@@ -1089,7 +1092,7 @@ function showEnd(){
   H.phase='end';stopTimer();show('he');saveHost();
   var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
   var run=isRun(),goal=H.setup.goal;if(run)ps=runRank(ps);
-  $('heTitle').textContent=run?'🏁 跑酷結束！冠軍出爐':'🎉 對戰結束！冠軍出爐';
+  $('heTitle').textContent=run?'🏁 跑酷結束！冠軍出爐':'🎉 對戰結束！冠軍出爐';fx('neon',$('heTitle'),run?'跑酷結束！冠軍出爐':'對戰結束！冠軍出爐');
   var pod=$('podium');pod.innerHTML='';
   [1,0,2].forEach(function(k){var p=ps[k];if(!p)return;pod.appendChild(el('div',{class:'pod p'+(k+1)},[el('div',{class:'av',text:p.av,style:'animation-delay:'+(k===0?1.2:k===1?.6:0)+'s'}),el('div',{class:'nm',text:p.n}),el('div',{style:'font-weight:800',text:run?runLabel(p,goal):(p.sc||0)+' 分'}),el('div',{class:'blk',text:String(k+1)})]));});
   renderTeams($('heTeams'),ps);
@@ -1099,7 +1102,7 @@ function showEnd(){
   var st=(H.stats||[]).map(function(s,i){return s&&Object.assign({i:i,pct:s.players?Math.round(100*s.right/s.players):0},s);}).filter(Boolean).sort(function(a,b){return a.pct-b.pct;});
   st.slice(0,6).forEach(function(s){wk.appendChild(el('div',{class:'stat-row'},[el('span',{class:'pct',style:'color:'+(s.pct<50?'var(--bad)':'var(--good)'),text:s.pct+'%'}),el('span',null,[el('b',{text:'['+s.u+'] '}),s.q,el('div',{class:'muted',text:'正解：'+s.a})])]));});
   if(!st.length)wk.appendChild(el('div',{class:'muted',text:'沒有作答紀錄'}));
-  if(ps[0])setTimeout(confetti,900);
+  if(ps[0])setTimeout(function(){confetti();fx('burst','firework',pod.querySelector('.p1 .av'),{size:4});},900);
 }
 $('heCsv').onclick=function(){
   var ps=playerList().sort(function(a,b){return (b.sc||0)-(a.sc||0);});
@@ -1227,10 +1230,11 @@ function renderRun(){
   ps.forEach(function(p){
     var L=H.lanes[p.id];if(!L)return;var d=Math.min(goal,p.d||0),wr=p.wr||0;
     if(L.d!==d){if(L.d!=null&&d>L.d)bump(L.rn,'hop');L.d=d;L.rn.style.left=runLeft(d/goal,'1.1em');L.obs.forEach(function(o,i){o.classList.toggle('past',i<d);});}
+    fx('loop','shield',L.rn,{size:1.7,on:!!p.sh});
     if(L.wr!==wr){if(L.wr!=null&&wr>L.wr){bump(L.rn,'trip');var bz=el('span',{class:'bz',text:'💫'});L.rn.appendChild(bz);setTimeout(function(){bz.remove();},900);}L.wr=wr;}
     var tag=itemTag(p);if(L.itm.textContent!==tag)L.itm.textContent=tag;
     var un=p.un||0;if(L.un!==un){if(L.un!=null&&un>L.un&&ITEMS[p.ul]){var pp=el('span',{class:'pop',text:ITEMS[p.ul].e});L.rn.appendChild(pp);setTimeout(function(){pp.remove();},1500);}L.un=un;}
-    var done=d>=goal;if(done)fin++;L.row.classList.toggle('done',done);
+    var done=d>=goal;if(done)fin++;if(done&&L.fin===false)fx('burst','boom',L.rn,{size:3});L.fin=done;L.row.classList.toggle('done',done);
     L.rk.textContent=rank[p.id]<=3&&(p.sc||0)>0?['🥇','🥈','🥉'][rank[p.id]-1]:rank[p.id];
     L.row.style.opacity=p.on===false?.45:'';
   });
@@ -1290,6 +1294,7 @@ function runHead(){
   $('rrRank').textContent=rk>0?(R.fin?'🏁 第 '+rk+' 名':'第 '+rk+' / '+ps.length+' 名'):'第 - 名';
   $('rrStep').textContent='👣 '+R.d+' / '+R.goal+' 步';
   $('mtRun').style.left=runLeft(Math.min(1,R.d/R.goal),'24px');
+  fx('loop','shield',$('mtRun'),{size:1.7,on:!!R.sh});fx('loop','flame',$('mtRun'),{size:1.7,on:R.st>=3&&!R.sh});
   (R.boxes||[]).forEach(function(o){o.classList.toggle('past',R.d>=o._i);});
   R.rank=rk;R.np=ps.length;
 }
@@ -1358,6 +1363,7 @@ function runAnswer(k){
   $('rrQ').classList.add('hidden');
   var fb=$('rrFb');fb.innerHTML='';fb.classList.remove('hidden');
   if(ok){
+    fx('burst',R.st%3===0?'zap':'boom',$('mtRun'),{size:R.st%3===0?3.4:2.6});
     fb.className='rfb ok';fb.appendChild(el('div',{class:'t',text:(R.st%3===0?'🔥 連對衝刺！':boost?'👟 加速鞋！':'✔ 跳過障礙！')+'+'+step+' 步'}));
     if(R.st>=2&&R.st%3!==0)fb.appendChild(el('div',{class:'x',text:'再答對 '+(3-R.st%3)+' 題就能衝刺'}));
     if(got)fb.appendChild(el('div',{class:'gift',text:'🎁 抽到道具：'+ITEMS[got].e+' '+ITEMS[got].n+'！'}));
@@ -1448,7 +1454,7 @@ function renderStudent(){
   if(!S||!S.st||!S.me)return;var st=S.st,me=S.me;
   if(st.phase!=='q'&&st.phase!=='run')stopSTimer();
   if(st.phase!=='run'&&S.R){S.R=null;S.runKey=null;stopCountdown();}
-  if(st.phase==='lobby'){sview('wait');return;}
+  if(st.phase==='lobby'){S.fxIdx=null;sview('wait');return;}
   if(st.phase==='run'){runStudent();return;}
   if(st.phase==='q'){
     var key=st.idx+'@'+st.startAt;
@@ -1470,6 +1476,8 @@ function renderStudent(){
     if(last&&last.ok){rb.className='result ok';$('resT').textContent='✔ 答對了！';$('resP').textContent='+'+last.pts+' 分';}
     else if(last&&last.c>=0){rb.className='result no';$('resT').textContent='✘ 差一點！';$('resP').textContent='+0';}
     else{rb.className='result late';$('resT').textContent='⌛ 沒有作答';$('resP').textContent='+0';}
+    fx('loop','flame',$('meAv'),{size:1.7,on:(me.st||0)>=3});
+    if(last&&last.ok&&S.fxIdx!==st.idx+'@'+last.pts){S.fxIdx=st.idx+'@'+last.pts;fx('burst',(me.st||0)>=3?'zap':'boom',rb,{size:1.5});}
     $('resX').textContent=st.ans!=null&&st.q?'正解：'+SHAPES[st.ans]+' '+toArr(st.q.o)[st.ans]:'';
     $('resRank').textContent=last?last.rk+'/'+last.n:'-';$('resScore').textContent=me.sc||0;$('resStreak').textContent=(me.st||0)>=3?'🔥'+me.st:(me.st||0);
     var g=$('resGap');g.innerHTML='';
