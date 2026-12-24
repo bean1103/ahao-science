@@ -139,7 +139,7 @@ function actButtons(i) {
   return `<div class="acts">
     <button class="btn ${s.ws ? 'done' : ''}" data-act="ws" data-island="${i.id}">📝 學習單<small>${s.ws ? '✔ 已完成' : '3 題'}</small></button>
     <button class="btn ${s.demo ? 'done' : ''}" data-act="demo" data-island="${i.id}">🧪 動手玩<small>${s.demo ? '✔ 玩過了' : esc(DEMOS[i.demo].title)}</small></button>
-    <button class="btn ${s.quiz ? 'done' : ''}" data-act="quiz" data-island="${i.id}">✅ 隨堂測驗<small>${best != null ? `最佳 ${best}/10` : '10 題'}</small></button></div>`;
+    <button class="btn ${s.quiz ? 'done' : ''}" data-act="quiz" data-island="${i.id}">✅ 隨堂測驗<small>${best != null ? `最佳 ${best}/${i.quiz.length}` : `${i.quiz.length} 題`}</small></button></div>`;
 }
 function videoHtml(i) {
   if (!i.video) return '';
@@ -173,7 +173,7 @@ function renderPanel() {
       <div class="sec"><h3>📊 四課學習進度</h3>
         <table class="prog"><thead><tr><th>課</th><th>內容</th><th>學習單</th><th>動手玩</th><th>測驗</th></tr></thead><tbody>
         ${C.islands.map(i => { const s = islandSteps(i.id); return `<tr><td><button class="btn" data-act="open" data-island="${i.id}">${esc(i.short)}</button></td>
-          <td>${s.read ? '✔' : '—'}</td><td>${s.ws ? '✔' : '—'}</td><td>${s.demo ? '✔' : '—'}</td><td>${state.quiz[i.id] != null ? (s.quiz ? '✔ ' : '') + state.quiz[i.id] + '/10' : '—'}</td></tr>`; }).join('')}
+          <td>${s.read ? '✔' : '—'}</td><td>${s.ws ? '✔' : '—'}</td><td>${s.demo ? '✔' : '—'}</td><td>${state.quiz[i.id] != null ? (s.quiz ? '✔ ' : '') + state.quiz[i.id] + '/' + i.quiz.length : '—'}</td></tr>`; }).join('')}
         </tbody></table><p class="small">測驗答對 ${PASS} 題以上算通過。四項都完成，鐘塔那一面就會亮起來。</p></div>
       <div class="sec"><h3>🔁 跨課總複習測驗</h3><p>從四課題庫輪流抽 12 題。答對 10 題以上可以領通關證書。${state.quiz.center != null ? `<br>目前最佳：${state.quiz.center}/12` : ''}</p>
         <button class="btn primary" data-act="quiz" data-island="center">開始跨課測驗</button>
