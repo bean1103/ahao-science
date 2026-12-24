@@ -357,7 +357,7 @@ h2{font-size:22px}
 
 <script>
 const OLD="https://sites.google.com/view/ahaos-teaching-channel/";
-const PLAY={"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱": "play/g8-1-c5-game/", "首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物": "play/g8-1-c6-game/", "首頁/基會試煉/八年級上學期/八上-ch-5-基會試煉": "play/g8-1-c5-quiz/", "首頁/基會試煉/八年級上學期/八上-ch-6-基會試煉": "play/g8-1-c6-quiz/", "首頁/基會試煉/八年級下學期/八下-ch-1-化學反應": "play/g8-2-c1-game/", "首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原": "play/g8-2-c2-game/", "首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽": "play/g8-2-c3-game/", "首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡": "play/g8-2-c4-game/", "首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙": "play/g9-1-c7-game/", "首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉": "play/g9-1-c7-quiz/", "首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉": "play/g9-1-c4-quiz/", "110115-會考自然解析": "play/exam-110-115/", "考試時程": "play/exam-schedule/", "模擬考時程": "play/mock-schedule/", "模擬考-詳解": "play/mock-answers/", "島嶼課程複習/g9_1_c3": "play/g9-1-c3-island/", "島嶼課程複習/g7_1_c3": "play/g7-1-c3-island/", "島嶼課程複習/g9_1_c2": "play/g9-1-c2-island/", "島嶼課程複習/g7_1_c4": "play/g7-1-c4-island/", "g9_1_c6": "play/g9-1-c6-island/"};
+const PLAY={"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱": "play/g8-1-c5-game/", "首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物": "play/g8-1-c6-game/", "首頁/基會試煉/八年級下學期/八下-ch-1-化學反應": "play/g8-2-c1-game/", "首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原": "play/g8-2-c2-game/", "首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽": "play/g8-2-c3-game/", "首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡": "play/g8-2-c4-game/", "首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙": "play/g9-1-c7-game/", "首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉": "play/g9-1-c7-quiz/", "首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉": "play/g9-1-c4-quiz/", "110115-會考自然解析": "play/exam-110-115/", "考試時程": "play/exam-schedule/", "模擬考時程": "play/mock-schedule/", "模擬考-詳解": "play/mock-answers/", "島嶼課程複習/g9_1_c3": "play/g9-1-c3-island/", "島嶼課程複習/g7_1_c3": "play/g7-1-c3-island/", "島嶼課程複習/g9_1_c2": "play/g9-1-c2-island/", "島嶼課程複習/g7_1_c4": "play/g7-1-c4-island/", "g9_1_c6": "play/g9-1-c6-island/"};
 const P=p=>PLAY[p]||(p.startsWith("play/")?p:OLD+p);
 const YT=q=>"https://www.youtube.com/channel/UCJtQ4k093PWRBCbzpuM9fVQ/search?query="+encodeURIComponent(q);
 // 島嶼課程: give a chapter  isl:"play/<folder>/"  and it lights up on the island overview map,
@@ -378,9 +378,9 @@ const DATA=[
    {c:"3",n:"波動與聲音",sec:["3-1 波的傳播與特徵","3-2 聲音的形成","3-3 多變的聲音","3-4 聲波的傳播與應用"],isl:"play/g8-1-c3-island/"},
    {c:"4",n:"光、影像與顏色",sec:["4-1 光的傳播","4-2 光的反射與面鏡成像","4-3 光的折射","4-4 透鏡成像","4-5 色散與顏色"]},
    {c:"5",n:"溫度與熱",sec:["5-1 溫度與溫度計","5-2 熱量","5-3 比熱","5-4 熱對物質的影響","5-5 熱的傳播方式"],
-    game:"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱",quiz:"首頁/基會試煉/八年級上學期/八上-ch-5-基會試煉"},
+    game:"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱"},
    {c:"6",n:"物質的基本結構",sec:["6-1 元素與化合物","6-2 生活中常見的元素","6-3 物質結構與原子","6-4 週期表","6-5 分子與化學式"],
-    game:"首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物",quiz:"首頁/基會試煉/八年級上學期/八上-ch-6-基會試煉"}]},
+    game:"首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物"}]},
   {s:"2",label:"八下",ch:[
    {c:"1",n:"化學反應",sec:["1-1 常見的化學反應","1-2 質量守恆定律","1-3 反應式與化學計量"],game:"首頁/基會試煉/八年級下學期/八下-ch-1-化學反應"},
    {c:"2",n:"氧化還原反應",sec:["2-1 氧化反應與活性","2-2 氧化與還原","2-3 氧化還原的應用"],game:"首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原"},
