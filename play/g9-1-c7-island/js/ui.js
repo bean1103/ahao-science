@@ -187,7 +187,7 @@ function renderPanel() {
         ${C.islands.map(i => { const s = islandSteps(i.id); return `<tr><td><button class="btn" data-act="open" data-island="${i.id}">${esc(i.short)}</button></td>
           <td>${s.read ? '✔' : '—'}</td><td>${s.ws ? '✔' : '—'}</td><td>${s.demo ? '✔' : '—'}</td><td>${state.quiz[i.id] != null ? (s.quiz ? '✔ ' : '') + state.quiz[i.id] + '/10' : '—'}</td></tr>`; }).join('')}
         </tbody></table><p class="small">測驗 10 題答對 ${PASS} 題以上算通過。四項都完成，就拿到那座島的島章 🏅，鐘塔那一面也會亮起來。</p></div>
-      <div class="sec"><h3>🔁 跨課總複習測驗</h3><p>從三課題庫輪流抽 12 題（含歷屆基測、會考題）。集滿 ${C.islands.length} 枚島章、跨課測驗答對 10 題以上，就能領通關證書。${state.quiz.center != null ? `<br>目前最佳：${state.quiz.center}/12` : ''}</p>
+      <div class="sec"><h3>🔁 跨課總複習測驗</h3><p>從三課題庫輪流抽 12 題（含歷屆會考題）。集滿 ${C.islands.length} 枚島章、跨課測驗答對 10 題以上，就能領通關證書。${state.quiz.center != null ? `<br>目前最佳：${state.quiz.center}/12` : ''}</p>
         <button class="btn primary" data-act="quiz" data-island="center">開始跨課測驗</button>
         ${certReady() ? '<button class="btn accent" data-act="cert">🏅 領通關證書</button>' : ''}
         <button class="btn" data-act="hero">🧭 冒險者與接關碼</button></div>
@@ -210,7 +210,7 @@ function renderPanel() {
     ${videoHtml(i)}
     <div class="sec"><h3>🧑 島上居民 <span class="mark">示意角色</span></h3><p class="small">在 3D 島上點居民可以聊天；把撿到的東西交給他們，換知識卡。</p>${residentsHtml(i.residents, i.id)}</div>
     <div class="row-btns"><button class="btn" data-act="open" data-island="center">🏛 去總複習島</button></div>
-    <p class="small">測驗題取自阿豪自然網站九上題庫（歷屆基測與會考題，★ 表示會考通過率的難度）。內容重點、學習目標、學習單為示意，請老師確認。</p>`;
+    <p class="small">測驗題取自阿豪自然網站九上題庫（歷屆會考題，★ 表示會考通過率的難度）。內容重點、學習目標、學習單為示意，請老師確認。</p>`;
 }
 
 /* ---------- 文字清單 ---------- */

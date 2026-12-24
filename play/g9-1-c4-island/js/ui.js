@@ -241,7 +241,7 @@ function renderPanel() {
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button class="tab ${panelTab === k ? 'on' : ''}" role="tab" aria-selected="${panelTab === k}" data-act="tab" data-tab="${k}">${t}</button>`).join('')}</div>
     <div class="tabbody">${panelTab === 'ws' ? worksheetHtml(i) : panelTab === 'quiz' ? quizTabHtml(i) : panelTab === 'demo' ? demoTabHtml(i) : learnHtml(i)}</div>
     <div class="row-btns"><button class="btn" data-act="open" data-island="center">🏛 去總複習島</button></div>
-    <p class="small">測驗題取自阿豪自然網站九上題庫（歷屆基測與會考題，★ 越多表示全國通過率越低）；標「自編練習題」的是依內容重點補寫的。內容重點、學習目標、學習單、角色台詞為示意，請老師確認。</p>`;
+    <p class="small">測驗題取自阿豪自然網站九上題庫（歷屆會考題，★ 越多表示全國通過率越低）；標「自編練習題」的是依內容重點補寫的。內容重點、學習目標、學習單、角色台詞為示意，請老師確認。</p>`;
   if (panelTab === 'ws') bindWorksheet(i, body);
 }
 function learnHtml(i) {
@@ -255,8 +255,8 @@ function quizTabHtml(i) {
   return `<div class="sec"><h3>⚔️ 課程導師的挑戰</h3><p>隨堂三題，題目只出自這一課的內容重點；${R.challengeN} 題答對 ${R.challengePass} 題就過關，拿到島章 🏅。可以重玩，島章不會重複蓋。</p>
       <p>${s ? '🏅 已經拿到這座島的島章' : '還沒過關'}</p>
       <button class="btn primary" data-act="quiz" data-mode="challenge" data-island="${i.id}">⚔️ 接受挑戰（${R.challengeN} 題）</button></div>
-    <div class="sec"><h3>✏️ 題庫練習</h3><p>從這一課題庫（${i.quiz.length} 題）抽 10 題，答對沒答對過的題目 +${R.firstCorrect} EXP，再答對 +${R.repeatCorrect} EXP。${state.best[i.id] != null ? `<br>最佳：${state.best[i.id]}/10` : ''}</p>
-      <button class="btn" data-act="quiz" data-mode="practice" data-island="${i.id}">開始練習 10 題</button></div>`;
+    <div class="sec"><h3>✏️ 題庫練習</h3><p>從這一課題庫（${i.quiz.length} 題）抽 ${Math.min(10, i.quiz.length)} 題，答對沒答對過的題目 +${R.firstCorrect} EXP，再答對 +${R.repeatCorrect} EXP。${state.best[i.id] != null ? `<br>最佳：${Math.min(state.best[i.id], i.quiz.length)}/${Math.min(10, i.quiz.length)}` : ''}</p>
+      <button class="btn" data-act="quiz" data-mode="practice" data-island="${i.id}">開始練習 ${Math.min(10, i.quiz.length)} 題</button></div>`;
 }
 function demoTabHtml(i) {
   const d = DEMOS[i.demo];
@@ -286,7 +286,7 @@ function centerHtml() {
       <p>集滿 ${R.centerUnlockStamps} 枚島章開放。從已經過關的島抽 ${R.finalN} 題，答對 ${R.finalPass} 題就通過，可以領冒險證書。${state.best.final != null ? `<br>最佳：${state.best.final}/${R.finalN}` : ''}</p>
       ${finalUnlocked() ? `<button class="btn primary" data-act="quiz" data-mode="final" data-island="center">⚔️ 挑戰最終關卡</button>` : `<button class="btn" disabled>🔒 還差 ${R.centerUnlockStamps - n} 枚島章</button>`}
       ${certReady() ? '<button class="btn accent" data-act="cert">📜 領冒險證書</button>' : ''}</div>
-    <div class="sec"><h3>🔁 跨課總複習</h3><p>從四課題庫輪流抽 12 題（含歷屆基測、會考題），不限次數。${state.best.center != null ? `<br>最佳：${state.best.center}/12` : ''}</p>
+    <div class="sec"><h3>🔁 跨課總複習</h3><p>從四課題庫輪流抽 12 題（含歷屆會考題），不限次數。${state.best.center != null ? `<br>最佳：${state.best.center}/12` : ''}</p>
       <button class="btn" data-act="quiz" data-mode="review" data-island="center">開始跨課總複習</button>
       <button class="btn" data-act="hero">🧭 冒險者與接關碼</button><button class="btn" data-act="guide">💬 問小嚮導</button></div>
     ${videoHtml(c)}
@@ -404,7 +404,7 @@ function openQuiz(mode, id) {
   else {
     const i = byId[id], n = mode === 'challenge' ? R.challengeN : 10;
     qs = shuffle(i.quiz).slice(0, n).map(q => ({ ...q, u: i.short }));
-    title = (mode === 'challenge' ? `⚔️ ${i.mentor.name}的挑戰` : '✏️ 題庫練習') + `・${i.short}`; pass = mode === 'challenge' ? R.challengePass : 8;
+    title = (mode === 'challenge' ? `⚔️ ${i.mentor.name}的挑戰` : '✏️ 題庫練習') + `・${i.short}`; pass = mode === 'challenge' ? R.challengePass : Math.ceil(qs.length * 0.8);
   }
   // 有附圖或解析提到 (A)(B) 的題目，選項保持原順序；其他打亂，判分一律看選項編號
   qs = qs.map(q => ({ ...q, order: q.img || /[(（][A-D][)）]/.test(q.e) ? q.o.map((_, k) => k) : shuffle(q.o.map((_, k) => k)) }));
