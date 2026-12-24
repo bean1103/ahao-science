@@ -86,7 +86,7 @@
     if (station) $("enter").textContent = guide >= 0 ? "帶我去" : room === "lobby" ? "推門進去" : "開始實驗";
   }
 
-  function show(bookId, roomId, quick, from) {
+  function show(bookId, roomId, quick, inside) {
     const lobby = roomId === "lobby";
     const def = lobby ? lobbyRoom(bookId) : SH.Books[bookId].rooms[roomId];
     book = bookId;
@@ -99,7 +99,7 @@
     $("next").setAttribute("aria-label", lobby ? "下一扇門" : "下一座實驗台");
     $("say").classList.remove("show");
     document.title = `${def.title.replace("｜", " ")}｜探究實作屋`;
-    view.load(def, Object.assign({ house: SH.WalkBooks[book].house }, SH.WalkRooms[book][room]), seen(`${book}-${room}`) || quick, from);
+    view.load(def, Object.assign({ house: SH.WalkBooks[book].house }, SH.WalkRooms[book][room]), inside || seen(`${book}-${room}`) || quick);
     if (lobby) { const [n, all] = starSum(def.stations); $("stars").textContent = `★ ${n} / ${all}`; }
   }
 
@@ -109,7 +109,7 @@
     $("veil").classList.add("on");
     return Promise.all([loadBook(b), new Promise((ok) => setTimeout(ok, 420))]).then(() => {
       if (!o.back) try { global.history.pushState(null, "", pageUrl(b, r)); } catch (_) { /* 有些瀏覽器不允許本機檔案改網址 */ }
-      show(b, r, false, o.from);
+      show(b, r, false, r !== "lobby" && hasLobby(b)); // 已經從大廳推門進來，房間就不再播城門開場
     }).catch(() => {
       $("room").value = `${book}/${room}`;
       say("載入失敗，請檢查網路再試一次");
@@ -130,7 +130,7 @@
         onSay: say,
         onStar(n, all) { $("stars").textContent = `★ ${n} / ${all}`; },
         onEnter(st) {
-          if (st.room) travel(book, st.room, { from: 3.4 }); // 從大廳進來，導覽從城門前開始
+          if (st.room) travel(book, st.room);
           else modal.open(st.expId);
         },
         onVeil() { $("veil").classList.add("on"); },

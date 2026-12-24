@@ -51,7 +51,7 @@
     }
 
     /** 換到另一間房：theme 是這一章的主題（見 walk-rooms.js） */
-    load(room, theme, quick, from) {
+    load(room, theme, quick) {
       this.fx.clear();
       this.fx._after = null;
       this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.userData.sign) { o.material.map.dispose(); o.material.dispose(); } });
@@ -67,7 +67,7 @@
         this._grass();
       }
       this.hooks.onStar(this.cleared.size, this.count);
-      this.startTour(from);
+      this.startTour();
       if (quick) this.skipTour();
     }
     /** 整間都通關後，陶甕、木桶和凳子就可以隨手打碎（會自己拼回來） */
@@ -360,11 +360,11 @@
     }
 
     /* ---------- 導覽與走動 ---------- */
-    startTour(from) {
+    startTour() {
       this.hooks.onTour(true);
       this.at = -1;
       this.glide = null;
-      this.tour = { t: from || 0, cue: -1 };
+      this.tour = { t: 0, cue: -1 };
       this.doors.forEach((d) => { d.g.rotation.y = d.base; });
       this._shadow();
       this._tour(0);
