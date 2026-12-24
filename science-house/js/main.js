@@ -82,6 +82,23 @@
       refreshHud();
     });
 
+    // 有寫實走動版的房間換頁過去；先把網址改成這棟大廳，按上一頁才會回到大廳
+    roomManager.walkTo = (bookId, roomId) => {
+      const url = SH.WalkGate.url(bookId, roomId);
+      if (!url) return false;
+      try {
+        global.history.replaceState(null, "", `?book=${bookId}`);
+      } catch (_) {
+        // 有些瀏覽器不允許本機檔案改網址
+      }
+      global.location.assign(url);
+      return true;
+    };
+    // 從寫實房間按上一頁回來時，更新星星數
+    global.addEventListener("pageshow", (e) => {
+      if (e.persisted) refreshHud();
+    });
+
     const engine = new SH.HouseEngine(canvas, player, roomManager);
 
     const labModal = new SH.LabModal((paused) => {

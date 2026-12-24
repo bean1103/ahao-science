@@ -14,6 +14,7 @@
       this.currentRoom = null;
       this.transitionAlpha = 0;
       this.baseRoom = null; // 原始（橫式）房間設定；currentRoom 是目前載具實際使用的版面
+      this.walkTo = null; // 由 main 設定：有寫實走動版的房間改開 walk.html，回傳 true 表示已換頁
       this.layoutFn = null; // 由 engine 設定：把原始房間轉成目前載具的版面
     }
 
@@ -64,6 +65,7 @@
       const book = this.books[bookId];
       if (!book) return false;
       const targetId = roomId || "lobby";
+      if (this.walkTo && this.walkTo(bookId, targetId)) return true;
       const room = book.rooms && book.rooms[targetId];
       if (!room) return false;
 
@@ -84,6 +86,7 @@
         return this.enterCampus(spawnOverride);
       }
       if (!this.currentBook) return false;
+      if (this.walkTo && this.walkTo(this.currentBook.id, roomId)) return true;
       const prevRoomId = this.currentRoom ? this.currentRoom.id : null;
       const room = this.currentBook.rooms[roomId];
       if (!room) return false;
