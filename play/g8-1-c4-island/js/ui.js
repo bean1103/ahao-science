@@ -242,7 +242,7 @@ function renderPanel() {
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button class="tab ${panelTab === k ? 'on' : ''}" role="tab" aria-selected="${panelTab === k}" data-act="tab" data-tab="${k}">${t}</button>`).join('')}</div>
     <div class="tabbody">${panelTab === 'ws' ? worksheetHtml(i) : panelTab === 'quiz' ? quizTabHtml(i) : panelTab === 'demo' ? demoTabHtml(i) : learnHtml(i)}</div>
     <div class="row-btns"><button class="btn" data-act="open" data-island="center">🏛 去總複習島</button></div>
-    <p class="small">測驗題取自阿豪自然網站八上題庫的歷屆會考題和八上講義改寫題（★ 越多表示全國通過率越低）；標「自編練習題」的是依內容重點補寫的。內容重點、學習目標、學習單、角色台詞為示意，請老師確認。</p>`;
+    <p class="small">測驗題取自阿豪自然網站八上題庫的 108～115 會考題和八上講義改寫題（★ 越多表示全國通過率越低）；標「自編練習題」的是依內容重點補寫的。內容重點、學習目標、學習單、角色台詞為示意，請老師確認。</p>`;
   if (panelTab === 'ws') bindWorksheet(i, body);
 }
 function learnHtml(i) {
@@ -288,7 +288,7 @@ function centerHtml() {
       <p>集滿 ${R.centerUnlockStamps} 枚島章開放。從已經過關的島抽 ${R.finalN} 題，答對 ${R.finalPass} 題就通過，可以領冒險證書。${state.best.final != null ? `<br>最佳：${state.best.final}/${R.finalN}` : ''}</p>
       ${finalUnlocked() ? `<button class="btn primary" data-act="quiz" data-mode="final" data-island="center">⚔️ 挑戰最終關卡</button>` : `<button class="btn" disabled>🔒 還差 ${R.centerUnlockStamps - n} 枚島章</button>`}
       ${certReady() ? '<button class="btn accent" data-act="cert">📜 領冒險證書</button>' : ''}</div>
-    <div class="sec"><h3>🔁 跨課總複習</h3><p>從五座島的題庫輪流抽 12 題（含歷屆會考題），不限次數。${state.best.center != null ? `<br>最佳：${state.best.center}/12` : ''}</p>
+    <div class="sec"><h3>🔁 跨課總複習</h3><p>從五座島的題庫輪流抽 12 題（含 108～115 會考題），不限次數。${state.best.center != null ? `<br>最佳：${state.best.center}/12` : ''}</p>
       <button class="btn" data-act="quiz" data-mode="review" data-island="center">開始跨課總複習</button>
       <button class="btn" data-act="hero">🧭 冒險者與接關碼</button><button class="btn" data-act="guide">💬 問小嚮導</button></div>
     ${videoHtml(c)}
