@@ -159,6 +159,10 @@
     },
 
     mesh: meshFrom,
+    shape,
+    partMatrix,
+    /** 只取組件的零件清單（寫實版 real-kit.js 會換上材質貼圖） */
+    def: (name, opt) => defs[name](opt || {}),
 
     /** 把組件拆成碎片：回傳每一塊的世界座標、尺寸、角度、顏色 */
     chunks(group, max) {

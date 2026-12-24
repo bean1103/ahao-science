@@ -9,8 +9,8 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   class Fx {
-    constructor(scene) {
-      const mat = new T.MeshLambertMaterial();
+    constructor(scene, bitMaterial) {
+      const mat = bitMaterial || new T.MeshLambertMaterial();
       this.mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, CAP);
       this.puff = new T.InstancedMesh(new T.IcosahedronGeometry(0.5, 1), new T.MeshLambertMaterial({ transparent: true, opacity: 0.75, depthWrite: false }), 160);
       this.mesh.castShadow = true;
