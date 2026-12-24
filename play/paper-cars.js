@@ -1,4 +1,4 @@
-/* 八上夏季紙藝公路｜學生可以選的車。
+/* 紙藝公路｜學生可以選的車（四季公路和夏季公路共用）。
    加一台新車：在 LIST 多放一筆，build 裡用 box／ball… 疊出車身（車頭朝 +z，寬約 1.6、長約 2.8、高 2.3 以內）。 */
 (function(){
   'use strict';
@@ -52,6 +52,7 @@
     const add = (geo, color, x, y, z, rot, scale, opts) => {
       const m = new T.Mesh(geo, api.paperMat(color, opts)); m.position.set(x, y, z);
       if(rot) m.rotation.set(rot[0], rot[1], rot[2]); if(scale) m.scale.set(scale[0], scale[1], scale[2]);
+      m.material.color.set(color).convertSRGBToLinear(); // 兩條公路的車色才會一樣
       m.castShadow = true; body.add(m); return m;
     };
     const light = (x, y, z, c) => add(new T.BoxGeometry(.26, .18, .08), c, x, y, z, null, null, { emissive: c, emissiveIntensity: .4 });
@@ -85,5 +86,5 @@
     r.dispose(); r.forceContextLoss(); return out;
   }
 
-  window.SUMMER_CARS = { LIST, build, photos, get: id => LIST.find(c => c.id === id) || LIST[0] };
+  window.PAPER_CARS = { LIST, build, photos, get: id => LIST.find(c => c.id === id) || LIST[0] };
 })();

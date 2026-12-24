@@ -8,7 +8,6 @@ play/seasons-road/index.html 是「引擎」：開車、支線、學習面板、
 八上自己的東西放在另外兩個檔，改內容不必動這支程式：
     play/summer-road/data.js       25 站的學習目標、關鍵字和小檢核
     play/summer-road/landmarks.js  25 個站點模型、祭典攤位、沙灘和海
-    play/summer-road/cars.js       學生可以選的車
 
 四季公路的引擎改版之後，重新執行一次，八上就會跟著更新：
 
@@ -92,7 +91,7 @@ sub(".st-btn.season-g7.active{", ".st-btn.season-g8{border-color:rgba(255,216,74
 
 # ---------- 2. 章節資料 ----------
 sub('<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>',
-    '<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>\n<script src="./data.js"></script>\n<script src="./landmarks.js"></script>\n<script src="./cars.js"></script>')
+    '<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>\n<script src="./data.js"></script>\n<script src="./landmarks.js"></script>')
 sub("const STORAGE_KEY = 'ahao-seasons-road';", "const STORAGE_KEY = 'ahao-summer-road';")
 rows = []
 for i, (n, emoji, title, short, side, f, m, arch, roof, _) in enumerate(CHAPTERS):
@@ -319,102 +318,12 @@ sub("<div class=\"search-item-desc\">' + escapeHtml(k.def)", "<div class=\"searc
 sub("showToast(ch.emoji + ' ' + turnDir + '進入「' + ch.subjectLabel + ch.title + '」支線！');", "showToast(ch.emoji + ' ' + turnDir + '：' + ch.code + ' ' + ch.short);")
 sub("showToast(ch.emoji + ' 前往「' + ch.subjectLabel + ch.title + '」支線！');", "showToast(ch.emoji + ' 前往 ' + ch.code + ' ' + ch.short);")
 sub("showToast('🛣️ 已從 ' + ch.code + ' 支線匯回主幹道！（' + ch.nextHint + '）');", "showToast('🛣️ ' + ch.nextHint);")
-sub("'按 → 或點 ▶ 轉入「' + ch.title + '（' + firstCode + '～' + lastSec + '）」'", "'點 ▶ 轉入「' + ch.short + '」'")
-sub("'按 ← 或點 ◀ 轉入「' + ch.title + '（' + firstCode + '～' + lastSec + '）」'", "'點 ◀ 轉入「' + ch.short + '」'")
-sub("      const firstCode = ch.stations[0].code;\n      const lastSec = ch.stations[ch.stations.length - 2].code;\n", "")
-sub("'按 ← / → 或點 ◀ ▶ 進入「' + st.short + '」'", "'點 ◀ ▶ 看「' + st.short + '」'")
 sub("按 ← / → 或倒車回主幹道", "點 ◀ ▶ 回主幹道")
 
 sub("showToast('🗺️ 正在開往路中央的 ' + ch.subjectLabel + ch.code + ' 統整地圖！');", "showToast('🗺️ 開往 ' + ch.code + ' 統整圖');")
 sub("👆 點圖片可開啟全螢幕縮放檢視；橫向滑動或點上方分區鈕可局部放大細看", "👆 點圖放大，可左右滑")
 sub("🎯 已勾選學習目標！（進度自動儲存）", "🎯 完成一個學習目標！")
 sub("答對了！可以順手把這條學習目標打勾喔 ✓", "答對了！把目標打勾吧 ✓")
-
-# ---------- 選車：車身放在 cars.js，選好的車記在 state.car ----------
-cut("  function buildPaperCar(){", "  function buildDriftingParticles(){", """  const carApi = { get THREE(){ return THREE; }, paperMat, addPaperCutEdges };
-  function buildPaperCar(){
-    carGroup = new THREE.Group();
-    scene.add(carGroup);
-    setCar(state.car);
-  }
-  function setCar(id){
-    const car = window.SUMMER_CARS.get(id);
-    state.car = car.id;
-    document.getElementById('btn-car').setAttribute('aria-label', '換車，現在是' + car.name);
-    if(!carGroup) return;
-    carGroup.traverse(o => { if(o.geometry) o.geometry.dispose(); });
-    carGroup.clear();
-    carBodyMesh = new THREE.Group();
-    carGroup.add(carBodyMesh);
-    wheelMeshes = window.SUMMER_CARS.build(car.id, carApi, carGroup, carBodyMesh);
-    addPaperCutEdges(carGroup, 24);
-  }
-  let carPhotos = null;
-  function openGarage(){
-    if(!carPhotos){
-      carPhotos = {};
-      try{ if(typeof THREE !== 'undefined') carPhotos = window.SUMMER_CARS.photos(carApi); }catch(e){}
-    }
-    document.getElementById('car-list').innerHTML = window.SUMMER_CARS.LIST.map(c =>
-      '<button type="button" class="car-card" data-car="' + c.id + '" aria-pressed="' + (c.id === state.car) + '">'
-      + (carPhotos[c.id] ? '<img src="' + carPhotos[c.id] + '" alt="">' : '<span class="car-ph">🚗</span>') + '<b>' + c.name + '</b></button>').join('');
-    document.getElementById('garage').classList.add('open');
-    document.querySelector('.car-card[aria-pressed="true"]').focus();
-  }
-  function closeGarage(){ document.getElementById('garage').classList.remove('open'); }
-
-""")
-sub("    if(carGroup) addPaperCutEdges(carGroup, 24);\n", "")
-sub("mapViewedByCh:{}, welcomed:false };", "mapViewedByCh:{}, welcomed:false, car:'jeep' };")
-sub("        base.welcomed = !!parsed.welcomed;", "        base.welcomed = !!parsed.welcomed;\n        if(parsed.car) base.car = parsed.car;")
-sub('    <button class="hud-btn dof-pill on" id="btn-dof"', '    <button class="hud-btn dof-pill" id="btn-car" type="button" title="換一台車">🚗<span>換車</span></button>\n    <button class="hud-btn dof-pill on" id="btn-dof"')
-sub("🚗 出發去海邊</button>", '🚗 出發去海邊</button>\n      <button class="btn-pick" id="btn-pick" type="button">🎨 先選一台車</button>')
-sub("<!-- In-page Toast -->", """<!-- 選車 -->
-<div id="garage" role="dialog" aria-modal="true" aria-labelledby="garage-title">
-  <div class="garage-box">
-    <div class="garage-head"><h2 id="garage-title">🎨 選一台車</h2><button class="icon-close" id="btn-close-garage" type="button" aria-label="關閉選車">✕</button></div>
-    <div class="car-list" id="car-list"></div>
-  </div>
-</div>
-
-<!-- In-page Toast -->""")
-sub("/* Season Switcher Pills", """/* 選車 */
-#garage{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(14,30,36,.62)}
-#garage.open{display:flex}
-.garage-box{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line-hover);border-radius:20px;padding:16px}
-.garage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.garage-head h2{margin:0;font-size:20px;color:var(--ink)}
-.car-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:520px){.car-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.car-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 10px;border-radius:14px;border:3px solid transparent;background:linear-gradient(#bfe8f4 55%,#a5dc86 55%) border-box;color:#1d3a2a;font:inherit;cursor:pointer}
-.car-card img{width:100%;aspect-ratio:7/5;object-fit:contain}
-.car-card .car-ph{font-size:52px}
-.car-card b{font-size:16px}
-.car-card[aria-pressed="true"]{border-color:var(--gold)}
-.car-card:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.w-actions{flex-wrap:wrap;gap:8px}
-.btn-pick{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}
-
-/* Season Switcher Pills""")
-sub("  window.addEventListener('keydown', (e)=>{\n", """  document.getElementById('btn-car').addEventListener('click', openGarage);
-  document.getElementById('btn-pick').addEventListener('click', openGarage);
-  document.getElementById('btn-close-garage').addEventListener('click', closeGarage);
-  document.getElementById('garage').addEventListener('click', (e)=>{
-    if(e.target.id === 'garage'){ closeGarage(); return; }
-    const card = e.target.closest('[data-car]');
-    if(!card) return;
-    setCar(card.dataset.car);
-    state.welcomed = true; saveState();
-    welcomeCard.classList.add('hidden');
-    closeGarage();
-    showToast('🚗 換成' + window.SUMMER_CARS.get(state.car).name + '！');
-  });
-
-  window.addEventListener('keydown', (e)=>{
-    if(document.getElementById('garage').classList.contains('open')){ if(e.key === 'Escape') closeGarage(); return; }
-""")
-
-sub("scrollbar-width:none;justify-content:center;gap:3px", "scrollbar-width:none;justify-content:safe center;gap:3px")  # 放不下時從頭顯示，Ch.1 才不會被切掉
 
 # ---------- 7. 最後檢查：不能留下七上、九上或已刪掉的東西 ----------
 allowed = html.replace("🌸🍁 七上．九上", "")
