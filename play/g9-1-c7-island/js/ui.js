@@ -1,5 +1,5 @@
 // 介面：內容面板、文字清單、搜尋、測驗、學習單、動手玩、背包、居民對話與交易、證書、設定
-import { state, save, on, emit, $, $$, esc, shuffle, toast, prefersReduced, PASS, islandSteps, islandDone, mark,
+import { state, save, on, emit, $, $$, esc, shuffle, toast, prefersReduced, passOf, quizNOf, setQuizN, islandSteps, islandDone, mark,
   bagCount, addItem, takeItem, giveCard, resetProgress } from './store.js';
 import { DEMOS, runDemo } from './demos.js';
 import { initRPG, levelOf, AVATARS, REWARD, grant, quizStart, answerRight, flushQuiz, badges, checkBadges, makeCode, readCode, scoreText } from './rpg.js';
@@ -12,6 +12,7 @@ let panelId = null, lastTod = 'day', curTheme = null, demoCleanup = null;
 
 export function initUI(content, api) {
   C = content; A = api;
+  C.islands.forEach(i => setQuizN(i.id, i.quiz.length));
   initRPG(C);
   C.islands.forEach(i => byId[i.id] = i);
   byId.center = C.center;
@@ -150,7 +151,7 @@ function actButtons(i) {
   return `<div class="acts">
     <button class="btn ${s.ws ? 'done' : ''}" data-act="ws" data-island="${i.id}">📝 學習單<small>${s.ws ? '✔ 已完成' : '3 題'}</small></button>
     <button class="btn ${s.demo ? 'done' : ''}" data-act="demo" data-island="${i.id}">🧪 動手玩<small>${s.demo ? '✔ 玩過了' : esc(DEMOS[i.demo].title)}</small></button>
-    <button class="btn ${s.quiz ? 'done' : ''}" data-act="quiz" data-island="${i.id}">✅ 隨堂測驗<small>${best != null ? `最佳 ${best}/10` : `抽 10 題（題庫 ${i.quiz.length} 題）`}</small></button></div>`;
+    <button class="btn ${s.quiz ? 'done' : ''}" data-act="quiz" data-island="${i.id}">✅ 隨堂測驗<small>${best != null ? `最佳 ${Math.min(best, quizNOf(i.id))}/${quizNOf(i.id)}` : `抽 ${quizNOf(i.id)} 題（題庫 ${i.quiz.length} 題）`}</small></button></div>`;
 }
 function videoHtml(i) {
   if (!i.videos || !i.videos.length) return '';
@@ -185,8 +186,8 @@ function renderPanel() {
         <div class="badges">${C.islands.map(i => `<span class="badge ${islandDone(i.id) ? 'on' : ''}" style="--c:${i.color}" title="${esc(i.name)}">${islandDone(i.id) ? '🏅' : '🔒'} ${esc(i.short)}</span>`).join('')}</div>
         <table class="prog"><thead><tr><th>課</th><th>內容</th><th>學習單</th><th>動手玩</th><th>測驗</th></tr></thead><tbody>
         ${C.islands.map(i => { const s = islandSteps(i.id); return `<tr><td><button class="btn" data-act="open" data-island="${i.id}">${esc(i.short)}</button></td>
-          <td>${s.read ? '✔' : '—'}</td><td>${s.ws ? '✔' : '—'}</td><td>${s.demo ? '✔' : '—'}</td><td>${state.quiz[i.id] != null ? (s.quiz ? '✔ ' : '') + state.quiz[i.id] + '/10' : '—'}</td></tr>`; }).join('')}
-        </tbody></table><p class="small">測驗 10 題答對 ${PASS} 題以上算通過。四項都完成，就拿到那座島的島章 🏅，鐘塔那一面也會亮起來。</p></div>
+          <td>${s.read ? '✔' : '—'}</td><td>${s.ws ? '✔' : '—'}</td><td>${s.demo ? '✔' : '—'}</td><td>${state.quiz[i.id] != null ? (s.quiz ? '✔ ' : '') + Math.min(state.quiz[i.id], quizNOf(i.id)) + '/' + quizNOf(i.id) : '—'}</td></tr>`; }).join('')}
+        </tbody></table><p class="small">測驗答對八成以上算通過。四項都完成，就拿到那座島的島章 🏅，鐘塔那一面也會亮起來。</p></div>
       <div class="sec"><h3>🔁 跨課總複習測驗</h3><p>從三課題庫輪流抽 12 題（含歷屆會考題）。集滿 ${C.islands.length} 枚島章、跨課測驗答對 10 題以上，就能領通關證書。${state.quiz.center != null ? `<br>目前最佳：${state.quiz.center}/12` : ''}</p>
         <button class="btn primary" data-act="quiz" data-island="center">開始跨課測驗</button>
         ${certReady() ? '<button class="btn accent" data-act="cert">🏅 領通關證書</button>' : ''}
@@ -269,9 +270,9 @@ function openQuiz(id) {
       mark('quiz', id, score);
       flushQuiz(fresh);
       if (id === 'center' && score >= 10) grant('center', REWARD.center, '跨課總複習通過 🎉');
-      const pass = id === 'center' ? score >= 10 : score >= PASS;
+      const pass = id === 'center' ? score >= 10 : score >= passOf(id);
       $('#modal-body').innerHTML = `<h2 id="modal-title">測驗完成！</h2><p style="font-size:22px;font-weight:800">${score} / ${qs.length} 題答對 ${pass ? '🎉' : ''}</p>
-        <p>${pass ? (id === 'center' ? (certReady() ? '太厲害了，可以領通關證書！' : `太厲害了！再集滿島章（目前 ${badges().length}/${C.islands.length}）就能領證書。`) : '通過！這座島的測驗完成了。') : `再加油！${id === 'center' ? '答對 10 題' : `答對 ${PASS} 題`}以上就通過。`}</p>
+        <p>${pass ? (id === 'center' ? (certReady() ? '太厲害了，可以領通關證書！' : `太厲害了！再集滿島章（目前 ${badges().length}/${C.islands.length}）就能領證書。`) : '通過！這座島的測驗完成了。') : `再加油！${id === 'center' ? '答對 10 題' : `答對 ${passOf(id)} 題`}以上就通過。`}</p>
         ${wrong.length ? `<div class="sec"><h3>答錯的題目</h3><ul>${wrong.map(w => `<li>${esc(w.q)}<br><b>答案：${esc(w.o[w.a])}</b>　<span class="small">${esc(w.e)}</span></li>`).join('')}</ul></div>` : ''}
         <div class="row-btns"><button class="btn primary" id="qz-again">再測一次</button>${id === 'center' && certReady() ? '<button class="btn accent" data-act="cert">🏅 領證書</button>' : ''}<button class="btn" id="qz-close">關閉</button></div>`;
       $('#qz-again').onclick = () => openQuiz(id); $('#qz-close').onclick = closeModal; return;
