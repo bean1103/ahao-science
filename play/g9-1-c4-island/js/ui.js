@@ -399,7 +399,7 @@ function openQuiz(mode, id) {
   if (mode === 'final') {
     if (!finalUnlocked()) { toast(`集滿 ${R.centerUnlockStamps} 枚島章才能挑戰最終關卡（目前 ${stampCount()} 枚）`); return; }
     const units = C.islands.filter(i => state.stamps[i.id]).map(i => unitOf(i.id));
-    qs = roundRobin(units, R.finalN); title = '⚔️ 最終關卡'; pass = R.finalPass;
+    qs = roundRobin(units, R.finalN); title = '⚔️ 最終關卡'; pass = Math.min(R.finalPass, qs.length);
   } else if (mode === 'review') { qs = roundRobin(Object.keys(C.centerPool), 12); title = '🔁 跨課總複習'; pass = 10; }
   else {
     const i = byId[id], n = mode === 'challenge' ? R.challengeN : 10;

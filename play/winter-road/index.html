@@ -3068,7 +3068,7 @@ details.more p{margin:6px 0}
         + '<span class="goal-chk-box">' + (checked ? '✓' : '') + '</span></button>'
         + '<div class="goal-main" role="button" tabindex="0" aria-expanded="false">'
         + '<div class="goal-text">' + escapeHtml(g.s || g.text) + '</div>'
-        + '<div class="goal-toggle-hint">點擊展開重點說明與小檢核 ▾</div></div></div>'
+        + '<div class="goal-toggle-hint">點擊展開重點說明' + (g.quiz ? '與小檢核' : '') + ' ▾</div></div></div>'
         + '<div class="goal-detail">'
         + '<div class="detail-block"><span class="detail-label">💡 核心說明</span><div>' + escapeHtml(g.cs || g.concept) + '</div></div>'
         + '<div class="detail-block"><span class="detail-label warn">⚠️ 常見易錯提醒</span><div>' + escapeHtml(g.ps || g.pitfall) + '</div></div>'
@@ -3150,7 +3150,7 @@ details.more p{margin:6px 0}
       function toggleGoal(){
         const exp = card.classList.toggle('expanded');
         main.setAttribute('aria-expanded', String(exp));
-        main.querySelector('.goal-toggle-hint').textContent = exp ? '收合重點說明 ▴' : '點擊展開重點說明與小檢核 ▾';
+        main.querySelector('.goal-toggle-hint').textContent = exp ? '收合重點說明 ▴' : '點擊展開重點說明' + (card.querySelector('.mini-quiz') ? '與小檢核' : '') + ' ▾';
       }
       main.addEventListener('click', toggleGoal);
       main.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleGoal(); } });
