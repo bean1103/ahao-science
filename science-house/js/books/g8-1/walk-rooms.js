@@ -6,7 +6,7 @@
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   const IN = Math.PI / 2; // 左牆的東西面向走道
-  SH.WalkRooms = {
+  (SH.WalkRooms = SH.WalkRooms || {})["g8-1"] = {
     ch01: {
       name: "測量工坊", intro: "推開紅門，裡面是量長度、體積和質量的地方",
       board: ["測量值 ＝ 準確值 ＋ 一位估計值 ＋ 單位", "密度 D ＝ M ÷ V"],

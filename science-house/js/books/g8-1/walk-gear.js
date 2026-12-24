@@ -6,57 +6,9 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   const RK = SH.RealKit;
   const PI = Math.PI;
-  const W = RK.W;
-  const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-  const steel = "metal:#aeb0ae";
-  const iron = "metal:#55565a";
-  const brass = "metal:#c08a36";
+  const { W, range, steel, iron, brass, rod, beaker, flask, tube, rack, burner, tripod, flame, bubbles, thermo, card, tag, lift } = SH.GearKit;
 
-  /* ---------- 小工具 ---------- */
-  // 從 (x1,y1) 到 (x2,y2) 的細桿或光線
-  const rod = (x1, y1, x2, y2, z, w, mat) => ["cyl", [w, Math.hypot(x2 - x1, y2 - y1), w], [(x1 + x2) / 2, (y1 + y2) / 2, z], mat, { r: [0, 0, -Math.atan2(x2 - x1, y2 - y1)] }];
-  const beaker = (x, z, w, h, color, lv) => {
-    const p = [["cyl", [w, h, w], [x, h / 2, z], "glass:#e4f4fb"], ["ring", [w * 1.07, w * 1.07, w], [x, h, z], "glass:#ffffff", { r: [PI / 2, 0, 0] }]];
-    if (color) p.push(["cyl", [w * 0.93, h * lv, w * 0.93], [x, (h * lv) / 2 + 0.015, z], `liquid:${color}`]);
-    range(4, (i) => p.push(["box", [w * 0.22, 0.012, 0.012], [x, h * (0.25 + i * 0.16), z + w / 2], "plain:#ffffff"]));
-    return p;
-  };
-  const flask = (x, z, w, h, color) => [["cone", [w, h * 0.72, w], [x, h * 0.36, z], "glass:#e4f4fb"], ["cyl", [w * 0.28, h * 0.32, w * 0.28], [x, h * 0.84, z], "glass:#e4f4fb"], ["cyl", [w * 0.86, h * 0.24, w * 0.86], [x, h * 0.13, z], `liquid:${color}`]];
-  const tube = (x, y, z, h, color, lv, w) => {
-    const d = w || 0.13;
-    const p = [["cyl", [d, h, d], [x, y + h / 2, z], "glass:#e4f4fb"], ["ball", [d, d, d], [x, y, z], "glass:#e4f4fb"]];
-    if (color) p.push(["cyl", [d * 0.86, h * lv, d * 0.86], [x, y + (h * lv) / 2, z], `liquid:${color}`]);
-    return p;
-  };
-  const rack = (x, n, gap) => {
-    const w = n * gap + 0.12;
-    return [["box", [w, 0.05, 0.3], [x, 0.03, 0], W.light], ["box", [w, 0.05, 0.3], [x, 0.42, 0], W.light], ["box", [0.06, 0.45, 0.28], [x - w / 2, 0.22, 0], W.mid], ["box", [0.06, 0.45, 0.28], [x + w / 2, 0.22, 0], W.mid]];
-  };
-  const burner = (x, z) => [["ball", [0.3, 0.24, 0.3], [x, 0.12, z], "liquid:#b9c9e8"], ["cyl", [0.12, 0.08, 0.12], [x, 0.25, z], brass], ["cyl", [0.05, 0.05, 0.05], [x, 0.3, z], "plain:#f2ead6"]];
-  const tripod = (x, z, w, h) => [["cyl", [w, 0.025, w], [x, h, z], iron]].concat(range(3, (i) => ["cyl", [0.035, h, 0.035], [x + Math.cos(i * 2.094 + 0.5) * w * 0.44, h / 2, z + Math.sin(i * 2.094 + 0.5) * w * 0.44], iron]));
-  const flame = (x, y, z, s) => ({
-    pivot: [x, y, z],
-    parts: [["cone", [0.13 * s, 0.26 * s, 0.13 * s], [0, 0.12 * s, 0], "glow:#ff8a2a"], ["cone", [0.07 * s, 0.15 * s, 0.07 * s], [0, 0.08 * s, 0.035 * s], "glow:#ffe9a0"]],
-    tick(g, t) { g.scale.set(1 + Math.sin(t * 17 + x) * 0.08, 1 + Math.sin(t * 11 + x * 3) * 0.16, 1); g.rotation.z = Math.sin(t * 7 + x) * 0.08; },
-  });
-  // 往上冒的氣泡：一組共用一個動作
-  const bubbles = (x, z, w, y0, y1, n, speed) => range(n, (i) => ({
-    pivot: [x + Math.sin(i * 2.7) * w, y0, z + Math.cos(i * 1.9) * w],
-    parts: [["ball", [0.035 + (i % 3) * 0.01, 0.035 + (i % 3) * 0.01, 0.035], [0, 0, 0], "glass:#ffffff"]],
-    tick(g, t) { g.position.y = y0 + (((t * speed + i / n) % 1) * (y1 - y0)); },
-  }));
-  const thermo = (x, y, z, h, lv) => [["cyl", [0.05, h, 0.05], [x, y + h / 2, z], "glass:#ffffff"], ["cyl", [0.022, h * lv, 0.022], [x, y + (h * lv) / 2, z], "glow:#d2281e"], ["ball", [0.075, 0.085, 0.075], [x, y, z], "glow:#d2281e"]];
-  const card = (text, sub, bg, ink) => (c, w, h) => {
-    c.fillStyle = bg || "#fbf3dc"; c.fillRect(0, 0, w, h);
-    c.fillStyle = ink || "#33241a"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = `900 ${h * (sub ? 0.46 : 0.6)}px ${FONT}`; c.fillText(text, w / 2, h * (sub ? 0.36 : 0.54), w * 0.92);
-    if (sub) { c.font = `700 ${h * 0.24}px ${FONT}`; c.fillText(sub, w / 2, h * 0.76, w * 0.92); }
-  };
-  // 立在桌邊的小名牌
-  const tag = (x, text, z) => ({ w: 0.12 + text.length * 0.085, h: 0.13, px: Math.round((0.12 + text.length * 0.085) * 640), p: [x, 0.075, z || 0.46], r: [-0.25, 0, 0], draw: card(text) });
-
-  const G = (SH.WalkGear = {
+  const G = Object.assign((SH.WalkGear = SH.WalkGear || {}), {
     "g8-1-exp-1-1-a": () => RK.convert("balance"),
     "g8-1-exp-1-1-b": () => RK.convert("timer"),
     "g8-1-exp-1-2": () => RK.convert("rulers"),
@@ -233,7 +185,6 @@
     range(3, (i) => parts.push(["box", [0.1, 0.1, 0.1], [-0.96 + i * 0.09, 0.25, (i % 2) * 0.1 - 0.04], "liquid:#ffffff", { r: [i, 1, 0] }]));
     return { parts, subs: [{ pivot: [0.72, 0.5, 0], parts: [["cyl", [0.022, 1, 0.022], [0, 0.5, 0], "glow:#d2281e"]], tick(g, t) { g.scale.y = 0.42 + Math.sin(t * 0.7) * 0.2; } }], signs: [tag(-0.88, "冰水"), tag(-0.36, "常溫水"), tag(0.16, "熱水"), tag(0.72, "自製溫度計")] };
   };
-  const lift = (parts, y) => parts.map((p) => { const q = p.slice(); q[2] = [p[2][0], p[2][1] + y, p[2][2]]; return q; });
   G["g8-1-exp-5-2-a"] = () => {
     const parts = [];
     const subs = [];
