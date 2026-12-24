@@ -684,6 +684,7 @@ details.more p{margin:6px 0}
 
 
 /* 選車 */
+@media(max-width:480px){.hud-top .brand-dot{display:none}.hud-top .brand-title{font-size:12px;white-space:nowrap}.hud-top .brand-chip{padding-left:9px;padding-right:9px}}
 #garage{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(14,30,36,.62)}
 #garage.open{display:flex}
 .garage-box{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line-hover);border-radius:20px;padding:16px}
@@ -892,7 +893,7 @@ details.more p{margin:6px 0}
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
 <script src="./data.js"></script>
 <script src="./landmarks.js"></script>
-<script src="./cars.js"></script>
+<script src="../paper-cars.js"></script>
 <script>
 (function(){
   'use strict';
@@ -2239,7 +2240,7 @@ details.more p{margin:6px 0}
     setCar(state.car);
   }
   function setCar(id){
-    const car = window.SUMMER_CARS.get(id);
+    const car = window.PAPER_CARS.get(id);
     state.car = car.id;
     document.getElementById('btn-car').setAttribute('aria-label', '換車，現在是' + car.name);
     if(!carGroup) return;
@@ -2247,16 +2248,16 @@ details.more p{margin:6px 0}
     carGroup.clear();
     carBodyMesh = new THREE.Group();
     carGroup.add(carBodyMesh);
-    wheelMeshes = window.SUMMER_CARS.build(car.id, carApi, carGroup, carBodyMesh);
+    wheelMeshes = window.PAPER_CARS.build(car.id, carApi, carGroup, carBodyMesh);
     addPaperCutEdges(carGroup, 24);
   }
   let carPhotos = null;
   function openGarage(){
     if(!carPhotos){
       carPhotos = {};
-      try{ if(typeof THREE !== 'undefined') carPhotos = window.SUMMER_CARS.photos(carApi); }catch(e){}
+      try{ if(typeof THREE !== 'undefined') carPhotos = window.PAPER_CARS.photos(carApi); }catch(e){}
     }
-    document.getElementById('car-list').innerHTML = window.SUMMER_CARS.LIST.map(c =>
+    document.getElementById('car-list').innerHTML = window.PAPER_CARS.LIST.map(c =>
       '<button type="button" class="car-card" data-car="' + c.id + '" aria-pressed="' + (c.id === state.car) + '">'
       + (carPhotos[c.id] ? '<img src="' + carPhotos[c.id] + '" alt="">' : '<span class="car-ph">🚗</span>') + '<b>' + c.name + '</b></button>').join('');
     document.getElementById('garage').classList.add('open');
@@ -3316,7 +3317,7 @@ details.more p{margin:6px 0}
     state.welcomed = true; saveState();
     welcomeCard.classList.add('hidden');
     closeGarage();
-    showToast('🚗 換成' + window.SUMMER_CARS.get(state.car).name + '！');
+    showToast('🚗 換成' + window.PAPER_CARS.get(state.car).name + '！');
   });
 
   window.addEventListener('keydown', (e)=>{
