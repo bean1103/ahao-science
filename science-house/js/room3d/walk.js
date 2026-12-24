@@ -55,7 +55,7 @@
       this.fx._after = null;
       this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.userData.sign) { o.material.map.dispose(); o.material.dispose(); } });
       this.world.clear();
-      Object.assign(this, { room, theme, chapter: room.title.split("｜")[1], count: room.stations.length, stars: [], glide: null, tour: null, at: -1 });
+      Object.assign(this, { room, theme, chapter: theme.plaque || room.title.split("｜")[1], count: room.stations.length, stars: [], glide: null, tour: null, at: -1 });
       this.cleared = new Set(room.stations.map((s) => s.expId).filter((id) => SH.Progress.isDone(id)));
       this.renderer.toneMappingExposure = theme.light || 1.15;
       this._buildHouse();
@@ -243,7 +243,7 @@
       this._sign(2.34, 0.58, 768, plaque(theme.name, theme.sign || "#1f4436"), 0, 3.62, -6.93);
       this._sign(5.0, 1.64, 1280, (c, w, h) => {
         c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#eee9d8";
-        c.font = `900 ${h * 0.25}px ${SERIF}`; c.fillText(this.room.title.replace("｜", " "), w / 2, h * 0.24);
+        c.font = `900 ${h * 0.25}px ${SERIF}`; c.fillText(this.room.title.replace("｜", " "), w / 2, h * 0.24, w * 0.92);
         c.font = `700 ${h * 0.14}px ${SERIF}`; c.fillStyle = "#f0d58c"; c.fillText(theme.board[0], w / 2, h * 0.53, w * 0.92);
         c.fillStyle = "#cfe3d3"; c.fillText(theme.board[1], w / 2, h * 0.78);
       }, 0, 2.05, -6.91);
@@ -365,7 +365,7 @@
     _tour(dt) {
       const t = (this.tour.t += dt);
       const cues = [
-        [0, `探究實作屋・${this.room.pill.split(" · ")[0]}`, `穿過城門，走進${this.room.title.split("｜")[0]}的工坊`],
+        [0, `探究實作屋・${this.theme.house}`, `穿過城門，走進${this.room.title.split("｜")[0]}的工坊`],
         [4.2, this.chapter, this.theme.intro],
         [8.6, this.theme.name, `裡面有${this._num()}座實驗台`],
       ];
@@ -445,7 +445,7 @@
       this.world.add(g);
       this.stars.push({ g, from: from || home, home, t: from ? 0 : 1, s });
     }
-    _num() { return "零一二三四五六七八"[this.count]; }
+    _num() { return "零一兩三四五六七八"[this.count]; }
 
     /* ---------- 操作 ---------- */
     resize() {

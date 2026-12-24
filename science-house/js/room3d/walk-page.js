@@ -6,17 +6,40 @@
   const SH = global.ScienceHouse;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(global.location.search);
-  const BOOK = "g8-1";
-  const rooms = SH.Books[BOOK].rooms;
-  const ids = Object.keys(SH.WalkRooms).filter((id) => rooms[id]);
   const SEEN = "ahao_science_house_toured_v1";
+  const books = Object.keys(SH.WalkBooks).filter((id) => SH.WalkBooks[id].live || global.SHOW_ALL_WALKS);
+  let book; // 目前這一冊的代號
   let room;
   let view;
   let modal;
   let timer = 0;
 
-  const flatUrl = (id) => `index.html?book=${BOOK}&room=${id}&flat=1`;
-  const firstId = () => (ids.includes(params.get("room")) ? params.get("room") : ids[0]);
+  const flatUrl = () => `index.html?book=${book}&room=${room}&flat=1`;
+
+  // 每一冊的房間、實驗與器材，要用到才載入
+  const loaded = {};
+  function loadBook(id) {
+    if (loaded[id]) return loaded[id];
+    const b = SH.WalkBooks[id];
+    const files = b.lib.concat("walk-gear.js", "walk-rooms.js");
+    Object.keys(b.rooms).forEach((r) => b.rooms[r].concat("room").forEach((f) => files.push(`rooms/${r}/${f}.js`)));
+    const jobs = files.map((f) => new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.async = false; // 照順序執行
+      s.src = `js/books/${id}/${f}`;
+      s.onload = ok;
+      s.onerror = () => bad(new Error(s.src));
+      document.head.appendChild(s);
+    }));
+    loaded[id] = Promise.all(jobs).then(() => {
+      // 匾額要用到宋體字，最多等 2.5 秒
+      const text = JSON.stringify(SH.WalkRooms[id]) + Object.keys(b.rooms).map((r) => SH.Books[id].rooms[r].title).join("");
+      const font = document.fonts ? Promise.all(["900", "700"].map((w) => document.fonts.load(`${w} 60px "Noto Serif TC"`, text))).catch(() => 0) : 0;
+      return Promise.race([font, new Promise((r) => setTimeout(r, 2500))]);
+    });
+    loaded[id].catch(() => { delete loaded[id]; });
+    return loaded[id];
+  }
 
   // 導覽每間房自動播一次就好，之後直接站在工坊裡
   function seen(id) {
@@ -43,12 +66,16 @@
     $("enter").hidden = !station;
   }
 
-  function show(id, quick) {
-    room = rooms[id];
-    $("room").value = id;
-    $("flat").href = flatUrl(id);
+  function show(bookId, roomId, quick) {
+    const def = SH.Books[bookId].rooms[roomId];
+    book = bookId;
+    room = roomId;
+    $("room").value = `${book}/${room}`;
+    $("flat").href = flatUrl();
+    $("lobby").href = `index.html?book=${book}`;
     $("say").classList.remove("show");
-    view.load(room, SH.WalkRooms[id], seen(`${BOOK}-${id}`) || quick);
+    document.title = `${def.title.replace("｜", " ")}｜探究實作屋`;
+    view.load(def, Object.assign({ house: SH.WalkBooks[book].house }, SH.WalkRooms[book][room]), seen(`${book}-${room}`) || quick);
   }
 
   function boot() {
@@ -63,30 +90,31 @@
       });
     } catch (_) {
       // 開不了立體畫面：換到原本的平面房間，實驗內容完全一樣
-      global.location.replace(flatUrl(firstId()) + (exp ? `&exp=${encodeURIComponent(exp)}` : ""));
+      global.location.replace(flatUrl() + (exp ? `&exp=${encodeURIComponent(exp)}` : ""));
       return;
     }
     modal = new SH.LabModal((open) => {
       view.paused = open;
       view.keys = {};
-      if (!open) room.stations.forEach((s) => { if (SH.Progress.isDone(s.expId)) view.clear(s.expId); });
+      if (!open) view.room.stations.forEach((s) => { if (SH.Progress.isDone(s.expId)) view.clear(s.expId); });
     });
-    $("wait").remove();
-    $("room").innerHTML = ids.map((id) => `<option value="${id}">${rooms[id].title.replace("｜", " ")}</option>`).join("");
+    $("wait").hidden = true;
     $("room").addEventListener("change", () => {
-      const id = $("room").value;
+      const [b, r] = $("room").value.split("/");
       $("room").blur();
-      try { global.history.replaceState(null, "", `?book=${BOOK}&room=${id}`); } catch (_) { /* 有些瀏覽器不允許本機檔案改網址 */ }
-      show(id);
+      loadBook(b).then(() => {
+        try { global.history.replaceState(null, "", `?book=${b}&room=${r}`); } catch (_) { /* 有些瀏覽器不允許本機檔案改網址 */ }
+        show(b, r);
+      }).catch(() => { $("room").value = `${book}/${room}`; say("這間房載入失敗，請檢查網路再試一次"); });
     });
 
-    show(firstId(), Boolean(exp));
-    const at = room.stations.findIndex((s) => s.expId === exp);
+    show(book, room, Boolean(exp));
+    const at = view.room.stations.findIndex((s) => s.expId === exp);
     if (at >= 0) { view.go(at); modal.open(exp); }
 
     global.addEventListener("keydown", (e) => { if (e.code === "Escape" && modal.isOpen()) modal.close(); });
     $("skip").addEventListener("click", () => view.skipTour());
-    $("prev").addEventListener("click", () => view.go(view.at < 0 ? room.stations.length - 1 : view.at - 1));
+    $("prev").addEventListener("click", () => view.go(view.at < 0 ? view.count - 1 : view.at - 1));
     $("next").addEventListener("click", () => view.go(view.at + 1));
     $("enter").addEventListener("click", () => view.go(view.at, true));
     $("again").addEventListener("click", () => view.startTour());
@@ -94,8 +122,13 @@
     view.canvas.addEventListener("webglcontextrestored", () => global.location.reload());
   }
 
-  // 匾額要用到宋體字，最多等 2.5 秒
-  const text = JSON.stringify(SH.WalkRooms) + ids.map((id) => rooms[id].title).join("");
-  const font = document.fonts ? Promise.all([document.fonts.load('900 60px "Noto Serif TC"', text), document.fonts.load('700 60px "Noto Serif TC"', text)]).catch(() => 0) : Promise.resolve();
-  Promise.race([font, new Promise((r) => setTimeout(r, 2500))]).then(() => setTimeout(boot, 30));
+  $("room").innerHTML = books.map((id) => {
+    const b = SH.WalkBooks[id];
+    return `<optgroup label="${b.name}">${Object.keys(b.rooms).map((r) => `<option value="${id}/${r}">${b.name} Ch.${b.titles[r]}</option>`).join("")}</optgroup>`;
+  }).join("");
+  const has = (b, r) => books.includes(b) && SH.WalkBooks[b].rooms[r];
+  book = books.includes(params.get("book")) ? params.get("book") : books[0];
+  room = has(book, params.get("room")) ? params.get("room") : "ch01";
+  $("room").value = `${book}/${room}`;
+  loadBook(book).then(() => setTimeout(boot, 30)).catch(() => { $("wait").textContent = "載入失敗，請檢查網路，再重新整理一次。"; });
 })(window);
