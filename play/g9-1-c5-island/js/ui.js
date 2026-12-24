@@ -508,8 +508,8 @@ function openFind(tab) {
   openModal(`<h2 id="modal-title">${isG ? '💬 小嚮導問答' : '🔍 搜尋'}</h2>
     <div class="tabs" role="tablist"><button class="tab ${isG ? 'on' : ''}" role="tab" aria-selected="${isG}" id="f-g">💬 小嚮導問答</button><button class="tab ${isG ? '' : 'on'}" role="tab" aria-selected="${!isG}" id="f-s">🔍 關鍵字搜尋</button></div>
     ${isG ? `<p class="small">用一句話問我第 5 章的問題，我會從網站內容找出最相關的段落，並告訴你出自哪座島。我不會幫你寫測驗答案喔！</p>
-      <form id="gq-f" class="row-btns" style="margin-top:4px"><input class="search-in" id="gq" placeholder="例如：跑步為什麼會喘？" aria-label="輸入問題" autocomplete="off" style="flex:1;min-width:200px"><button class="btn primary">問小嚮導</button></form>
-      <div class="scen" style="margin-top:8px">${['跑步為什麼會喘？', '吸氣時橫膈怎麼動？', '尿素在哪裡形成？', '天冷為什麼會發抖？', '胰島素有什麼作用？', '蜥蜴是外溫動物嗎？'].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}</div>
+      <form id="gq-f" class="row-btns" style="margin-top:4px"><input class="search-in" id="gq" placeholder="例如：岩石為什麼會風化？" aria-label="輸入問題" autocomplete="off" style="flex:1;min-width:200px"><button class="btn primary">問小嚮導</button></form>
+      <div class="scen" style="margin-top:8px">${['岩石為什麼會風化？', 'V 型谷怎麼形成？', '花岡岩的顆粒為什麼比較大？', '石灰岩是怎麼形成的？', '琥珀是礦物嗎？', '海水裡為什麼有鹽？'].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}</div>
       <div id="gres" aria-live="polite"></div>`
     : `<input class="search-in" id="sq" type="search" placeholder="輸入關鍵字，例如：橫膈、尿素、胰島素" aria-label="搜尋關鍵字" autocomplete="off">
       <div class="scen" style="margin-top:8px">${['地下水面', '地層下陷', '風化', '海岸線', '火成岩', '大理岩', '石英', '鹽酸'].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}</div>
