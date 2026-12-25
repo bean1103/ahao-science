@@ -45,7 +45,10 @@
         <div class="relative z-10 text-center">
             <h1 class="text-3xl md:text-5xl font-black mb-2 text-black tracking-wider">🌟 110-115會考自然解析 🌟</h1>
             <p class="text-2xl md:text-3xl font-black text-purple-600 mb-3 tracking-widest drop-shadow-sm">阿豪自然=學好自然</p>
-            <p class="text-gray-600 font-bold mb-6 text-lg">囊括六年精華，輸入「年份-題號」立即解鎖！</p>
+            <p class="text-gray-600 font-bold mb-6 text-lg">囊括六年精華，選年份、點題號，或直接輸入「年份-題號」！</p>
+
+            <div id="years" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-4"></div>
+            <div id="nums" class="grid grid-cols-6 sm:grid-cols-10 gap-2 mb-6" aria-label="題號"></div>
             
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <input type="text" id="searchInput" 
@@ -421,6 +424,34 @@
             "110-54": { subject: "【地科】", source: "第五冊第6章", concept: "變動的地球", answer: "B", explanation: "由圖表可知生物的生存年代由早到晚依序為：始祖鳥或劍龍→暴龍或三角龍→甲類生物。暴龍生存時始祖鳥已滅絕(A錯)，劍龍滅絕許久後才有三角龍(C、D錯)。三角龍與暴龍生存年代重疊可能同時生存，可能有被攻擊行為。故選【B】。", quote: "🦖 把時間軸拉出來看，所有的陷阱都逃不過你的法眼！恭喜完成！ 🦖" }
         };
 
+        // 年份和題號按鈕。網址加 #115 打開那一年，加 #115-12 直接打開那一題
+        const years = [...new Set(Object.keys(qaData).map(k => k.split('-')[0]))].sort((a, b) => b - a);
+        let year = years[0];
+        function drawPicker() {
+            const cur = document.getElementById('searchInput').value.trim();
+            document.getElementById('years').innerHTML = years.map(y =>
+                `<a href="#${y}" class="border-2 border-black rounded-xl py-2 text-xl font-black ${y === year ? 'bg-dopaYellow' : 'bg-white'}" ${y === year ? 'aria-current="true"' : ''}>${y}</a>`).join('');
+            document.getElementById('nums').innerHTML = Object.keys(qaData).filter(k => k.startsWith(year + '-'))
+                .map(k => +k.split('-')[1]).sort((a, b) => a - b).map(n => {
+                    const on = cur === `${year}-${n}`;
+                    return `<a href="#${year}-${n}" aria-label="${year} 年第 ${n} 題" class="border-2 border-black rounded-lg py-2 text-lg font-bold ${on ? 'bg-dopaPink' : 'bg-gray-50'}" ${on ? 'aria-current="true"' : ''}>${n}</a>`;
+                }).join('');
+        }
+        function route() {
+            const m = location.hash.match(/^#(\d{3})(-\d+)?$/), input = document.getElementById('searchInput');
+            if (m && years.includes(m[1])) year = m[1];
+            if (m && m[2]) {
+                input.value = m[1] + m[2];
+                searchQuestion();
+                if (qaData[input.value]) document.getElementById('resultContainer').scrollIntoView({ block: 'start' });
+            } else {
+                input.value = '';
+                document.getElementById('resultContainer').classList.add('hidden');
+            }
+            drawPicker();
+        }
+        addEventListener('hashchange', route);
+
         // 按下 Enter 鍵也可以搜尋
         function handleKeyPress(e) {
             if (e.key === 'Enter') {
@@ -471,6 +502,7 @@
                 errorMsg.innerText = "找不到這題喔！請確認輸入格式為「年份-題號」，例如：115-1。";
             }
         }
+        route();
     </script>
 <a id="ahao-back" href="../../index.html#exam" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#1b1f4a;color:#ffd84d;border:2px solid #ffd84d;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)">← 阿豪自然</a><style>.sync-indicator{display:none!important}html,body{overflow-x:hidden}</style></body>
 </html>

@@ -4,16 +4,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="app.css"></head>
 <body><main class="wrap">
-<a class="back" href="../../index.html#more">‹ 回首頁</a>
+<a class="back" href="../../index.html#exam">‹ 會考專區</a>
 <div class="intro"><img src="../../assets/chars/cheer.webp" alt="阿豪老師"><div><h1>模擬考詳解</h1><p>選一份考卷，對答案、看解析，把錯題標起來複習。</p></div></div>
-<a class="exam" href="5.html" data-n="5"><div><b>115 第二次複習考</b><small>115-G9-2 複，範圍 1～4 冊，50 題</small></div>›</a>
-<a class="exam" href="1.html" data-n="1"><div><b>115 第一次模擬考</b><small>115-G9-1 模，50 題</small></div>›</a>
-<a class="exam" href="2.html" data-n="2"><div><b>114 第四次模擬考</b><small>114-G9-4 模，50 題</small></div>›</a>
-<a class="exam" href="3.html" data-n="3"><div><b>第三次複習考（康版）</b><small>九年級，50 題</small></div>›</a>
-<a class="exam" href="4.html" data-n="4"><div><b>114 第二次複習考</b><small>九年級，50 題</small></div>›</a>
+<div id="exams"></div>
 </main>
 <script src="app.js"></script>
 <script>
-document.querySelectorAll("[data-n]").forEach(a=>{const w=Object.values(marksOf(a.dataset.n)).filter(m=>m==="x").length;
-  if(w)a.querySelector("small").insertAdjacentHTML("beforeend",`　<em>錯題 ${w}</em>`)});
+// 考卷清單和首頁的會考專區共用 data/exam.json，新增考卷只要改那裡
+fetch("../../data/exam.json",{cache:"no-cache"}).then(r=>r.json()).then(x=>{
+  document.getElementById("exams").innerHTML=x.mocks.map(m=>{const w=Object.values(marksOf(m.n)).filter(k=>k==="x").length;
+    return `<a class="exam" href="${m.n}.html"><div><b>${esc(m.t)}</b><small>${esc(m.d)}${w?`　<em>錯題 ${w}</em>`:""}</small></div>›</a>`}).join("");
+}).catch(()=>{document.getElementById("exams").innerHTML='<p class="empty">考卷清單載入失敗，請重新整理。</p>'});
 </script></body></html>
