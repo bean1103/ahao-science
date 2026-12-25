@@ -3,6 +3,11 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   const IN = Math.PI / 2;
   (SH.WalkRooms = SH.WalkRooms || {})["g7-1"] = {
+    // 合院大廳（room3d/court.js）
+    lobby: {
+      court: true, name: "生物庭院", motto: "仔細看 處處是生命", intro: "老榕樹遮著陽光，池裡有魚，四周是六間工坊",
+      hello: "歡迎來到生物庭院！", pose: "magnify", left: "oldTree", right: "pond", lacquer: "#3f6a34", sign: "#1f3a26", light: 1.25,
+    },
     ch01: {
       name: "顯微工坊", intro: "把看不見的小東西，放大到看得清楚", plaque: "顯微鏡",
       board: ["總倍率 ＝ 目鏡倍率 × 物鏡倍率", "先低倍找目標，再換高倍看細節"],

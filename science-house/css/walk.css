@@ -31,3 +31,8 @@ body.r3.walk { background: #2a1a12; }
 .walk .back { flex: none; display: inline-flex; align-items: center; min-height: 44px; color: #f6ead2; font-weight: 800; text-decoration: none; }
 .walk .r3-top h1 { flex: 1; min-width: 0; display: flex; justify-content: center; }
 @media (max-width: 700px) { .walk .r3-top { padding-inline: 12px; } .room-pick { min-width: 0; } .room-pick span { display: none; } .room-pick select { max-width: 100%; font-size: 16px; } }
+
+/* 進出房間的轉場：門裡的燈光蓋滿畫面，再淡出 */
+.veil { position: absolute; inset: 0; z-index: 4; background: #f0c88c; opacity: 0; pointer-events: none; transition: opacity 0.55s; }
+.veil.on { opacity: 1; pointer-events: auto; }
+@media (max-width: 700px) { .cap p { font-size: 15px; } }

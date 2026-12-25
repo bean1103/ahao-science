@@ -15,7 +15,8 @@
   const EYE = 1.6;
 
   class Walk {
-    /** hooks：onCaption(標題, 說明, 站|null)、onEnter(實驗台)、onSay(文字)、onStar(數量)、onTour(是否導覽中) */
+    /** hooks：onCaption(標題, 說明, 站|null)、onEnter(實驗台)、onSay(文字)、onStar(數量)、onTour(是否導覽中)
+     *  合院大廳另外用到 onVeil(畫面轉場)、onExit(回街區) */
     constructor(stage, hooks) {
       Object.assign(this, { stage, hooks, stations: [], stars: [], time: 0, paused: false, cleared: new Set(), keys: {}, yaw: 0, pitch: 0, at: -1, shake: 0 });
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }));
@@ -55,12 +56,16 @@
       this.fx._after = null;
       this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.userData.sign) { o.material.map.dispose(); o.material.dispose(); } });
       this.world.clear();
-      Object.assign(this, { room, theme, chapter: theme.plaque || room.title.split("｜")[1], count: room.stations.length, stars: [], glide: null, tour: null, at: -1 });
-      this.cleared = new Set(room.stations.map((s) => s.expId).filter((id) => SH.Progress.isDone(id)));
+      Object.assign(this, { room, theme, chapter: theme.plaque || room.title.split("｜")[1], count: room.stations.length, stars: [], glide: null, tour: null, at: -1, entering: null, lighting: null, toLight: null });
+      this.court = theme.court ? SH.Court : null; // 合院大廳：天井的蓋法和走法在 court.js
+      this.cleared = new Set(room.stations.filter((s) => (s.ids ? s.done === s.ids.length : SH.Progress.isDone(s.expId))).map((s) => s.expId));
       this.renderer.toneMappingExposure = theme.light || 1.15;
-      this._buildHouse();
-      this._buildStations();
-      this._grass();
+      if (this.court) this.court.build(this);
+      else {
+        this._buildHouse();
+        this._buildStations();
+        this._grass();
+      }
       this.hooks.onStar(this.cleared.size, this.count);
       this.startTour();
       if (quick) this.skipTour();
@@ -223,13 +228,6 @@
       });
 
       // 牆角與桌腳的陰影，讓東西「踩在地上」
-      const cv = document.createElement("canvas");
-      cv.width = cv.height = 64;
-      const g = cv.getContext("2d");
-      const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32);
-      rg.addColorStop(0, "rgba(20,12,4,.75)"); rg.addColorStop(1, "rgba(20,12,4,0)");
-      g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
-      this.blob = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
       [[-4.9, 0, 1.6, 17], [4.9, 0, 1.6, 17], [0, -6.9, 14, 1.8]].forEach((a) => this._shade(this.world, a[0], a[1], a[2], a[3]));
 
       // 匾額、黑板、布條
@@ -265,7 +263,17 @@
         }, k * 4.065, 1.33, -0.4, k < 0 ? PI / 2 : -PI / 2);
       });
     }
+    _blob() {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 64;
+      const g = cv.getContext("2d");
+      const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+      rg.addColorStop(0, "rgba(20,12,4,.75)"); rg.addColorStop(1, "rgba(20,12,4,0)");
+      g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+      this.blob = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    }
     _shade(parent, x, z, w, d) {
+      if (!this.blob) this._blob();
       const m = new T.Mesh(new T.PlaneGeometry(w, d), this.blob);
       m.rotation.x = -PI / 2;
       m.position.set(x, 0.012, z);
@@ -364,6 +372,7 @@
     }
     _tour(dt) {
       const t = (this.tour.t += dt);
+      if (this.court) { this.court.tour(this); return; }
       const cues = [
         [0, `探究實作屋・${this.theme.house}`, `穿過城門，走進${this.room.title.split("｜")[0]}的工坊`],
         [4.2, this.chapter, this.theme.intro],
@@ -385,13 +394,15 @@
       this.tour = null;
       this.doors.forEach((d) => { d.g.rotation.y = d.base - d.dir * 1.5; });
       this._shadow();
+      this.hooks.onTour(false);
+      if (this.court) { this.court.land(this); return; }
       this.pos.set(0, EYE, 5.6);
       this.yaw = this.pitch = 0;
-      this.hooks.onTour(false);
       this.hooks.onCaption(this.theme.name, "點實驗台走過去，拖曳轉頭", null);
     }
     /** 走到第 i 座實驗台前面；enter=true 走到就打開實驗 */
     go(i, enter) {
+      if (this.court) { this.court.go(this, i, enter); return; }
       if (this.tour) this.skipTour();
       const s = this.stations[(i + this.count) % this.count];
       if (this.at === s.i && !this.glide) { if (enter) this.hooks.onEnter(s.st); return; }
@@ -486,12 +497,14 @@
     }
     _tap(x, y) {
       if (this.tour) { this.skipTour(); return; }
+      if (this.entering) return;
       const r = this.canvas.getBoundingClientRect();
       const ray = new T.Raycaster();
       ray.setFromCamera(new T.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), this.cam);
-      const list = [this.static].concat(this.stations.map((s) => s.g), this.stations.map((s) => s.crate).filter(Boolean), this.breaks.filter((b) => !b.broken).map((b) => b.g));
-      const hit = ray.intersectObjects(list, true)[0];
+      const list = this.court ? this.world.children : [this.static].concat(this.stations.map((s) => s.g), this.stations.map((s) => s.crate).filter(Boolean), this.breaks.filter((b) => !b.broken).map((b) => b.g));
+      const hit = ray.intersectObjects(list, true).find((h) => !h.object.isSprite);
       if (!hit) return;
+      if (this.court && this.court.tap(this, hit.object)) return;
       let g = hit.object;
       while (g && !g.userData.station && !g.userData.crateOf && !g.userData.breakable) g = g.parent;
       if (g) {
@@ -506,10 +519,12 @@
         const to = this._fence(new T.Vector3(hit.point.x, EYE, hit.point.z));
         this.at = -1;
         this.hooks.onCaption("", "", null);
-        this.glide = { t: 0, d: clamp(to.distanceTo(this.pos) / 3.2, 0.5, 2.6), a: this.pos.clone(), b: to, y0: this.yaw, y1: this.yaw, p0: this.pitch, p1: this.pitch * 0.4 };
+        if (this.court && this.court.blocked(to)) return;
+        const via = this.court && this.court.route(this.pos, to);
+        this.glide = { t: 0, d: clamp(to.distanceTo(this.pos) / 3.2, 0.5, 2.6), a: this.pos.clone(), b: to, via, y0: this.yaw, y1: this.yaw, p0: this.pitch, p1: this.pitch * 0.4 };
       }
     }
-    _fence(p) { p.x = clamp(p.x, -1.9, 1.9); p.z = clamp(p.z, -5.4, 6.2); return p; }
+    _fence(p) { if (this.court) return this.court.fence(p); p.x = clamp(p.x, -1.9, 1.9); p.z = clamp(p.z, -5.4, 6.2); return p; }
 
     _loop(ts) {
       global.requestAnimationFrame(this._loop);
@@ -522,22 +537,26 @@
       this.time += dt;
       let bob = 0;
       if (this.tour) this._tour(dt);
+      else if (this.entering) this.glide = null;
       else if (this.glide) {
         const g = this.glide;
         g.t = Math.min(1, g.t + dt / g.d);
         const e = ease(g.t);
         this.pos.lerpVectors(g.a, g.b, e);
+        if (g.via) this.pos.multiplyScalar(0).addScaledVector(g.a, (1 - e) ** 2).addScaledVector(g.ctl || (g.ctl = g.via.clone().multiplyScalar(2).addScaledVector(g.a, -0.5).addScaledVector(g.b, -0.5)), 2 * e * (1 - e)).addScaledVector(g.b, e * e);
         this.yaw = g.y0 + (g.y1 - g.y0) * e;
         this.pitch = g.p0 + (g.p1 - g.p0) * e;
         bob = Math.sin(this.time * 9) * 0.012 * Math.sin(e * PI);
-        if (g.t >= 1) { this.glide = null; if (g.enter) this.hooks.onEnter(this.stations[this.at].st); }
+        if (g.t >= 1) { this.glide = null; if (g.enter) { if (this.court) this.court.go(this, this.at, true); else this.hooks.onEnter(this.stations[this.at].st); } }
       } else {
         const f = (this.keys.u ? 1 : 0) - (this.keys.d ? 1 : 0);
         this.yaw += ((this.keys.l ? 1 : 0) - (this.keys.r ? 1 : 0)) * 1.7 * dt;
         if (f) {
+          const was = this.pos.clone();
           this.pos.x -= Math.sin(this.yaw) * f * 2.8 * dt;
           this.pos.z -= Math.cos(this.yaw) * f * 2.8 * dt;
           this._fence(this.pos);
+          if (this.court && this.court.blocked(this.pos)) this.pos.copy(was);
           bob = Math.sin(this.time * 9) * 0.014;
           if (this.at >= 0) { this.at = -1; this.hooks.onCaption("", "", null); }
         }
@@ -560,6 +579,7 @@
         s.g.position.y += Math.sin(s.t * PI) * 0.35 + (s.t >= 1 ? Math.sin(this.time * 2) * 0.04 : 0);
         s.g.rotation.y = this.time * (s.t < 1 ? 8 : 1.4);
       });
+      if (this.court) this.court.step(this, dt);
       if (this.fx.busy || this._fxOn) { this.fx.update(dt); this._shadow(); this._fxOn = this.fx.busy; }
       this.shake = Math.max(0, this.shake - dt * 0.3);
       this.cam.position.copy(this.pos);

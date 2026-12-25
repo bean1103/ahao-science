@@ -7,6 +7,11 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   const IN = Math.PI / 2; // 左牆的東西面向走道
   (SH.WalkRooms = SH.WalkRooms || {})["g8-1"] = {
+    // 合院大廳（room3d/court.js）
+    lobby: {
+      court: true, name: "理化工坊院", motto: "動手做 才知道", intro: "煉丹爐燒著火，銅鐘掛在架上，四周是六間工坊",
+      hello: "歡迎來到理化工坊院！", pose: "flask", left: "furnace", right: "bronzeBell", lacquer: "#8f2a20", light: 1.25,
+    },
     ch01: {
       name: "測量工坊", intro: "推開紅門，裡面是量長度、體積和質量的地方",
       board: ["測量值 ＝ 準確值 ＋ 一位估計值 ＋ 單位", "密度 D ＝ M ÷ V"],

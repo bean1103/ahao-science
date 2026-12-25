@@ -11,6 +11,7 @@
 - **寫實走動版（七上 6 間、八上 6 間、九上 7 間）**：`walk.html?book=g8-1&room=ch01`，第一人稱走進古城工坊（three.js，紋理都在瀏覽器即時產生）。實驗內容與通關紀錄和平面版共用；通關後木箱碎開，整間通關後陶甕、木桶可以隨手打碎。
   - 從大廳或 `index.html?book=<冊別>&room=ch0N` 進房會自動換到寫實版；裝置開不了立體畫面時留在平面版，也可加 `&flat=1` 指定平面版（`js/core/walkGate.js`）。哪幾冊開放寫實版、每間房載入哪些檔案，寫在 `js/core/walkBooks.js`。
   - 房間主題在 `js/books/<冊別>/walk-rooms.js`，實驗台器材在 `walk-gear.js`，走動與碎裂在 `js/room3d/`。
+  - **合院大廳（七上、八上、九上）**：`walk.html?book=<冊別>`，天井蓋法在 `js/room3d/court.js`，主題寫在 `walk-rooms.js` 的 `lobby`。`walkBooks.js` 的 `lobby.live` 改成 `false` 就換回平面大廳；整章通關後門口燈籠會亮。
 - **網址直達指定房子／房間／實驗**：
   - `index.html` → 進入最外層 **6 棟探究實作屋園區**
   - `index.html?book=g7-1` → 直達 **G7 上大廳**

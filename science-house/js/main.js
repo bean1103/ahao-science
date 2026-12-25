@@ -87,7 +87,8 @@
       const url = SH.WalkGate.url(bookId, roomId);
       if (!url) return false;
       try {
-        global.history.replaceState(null, "", `?book=${bookId}`);
+        // 從街區進大廳：上一頁回街區，並站在這棟房子前面
+        global.history.replaceState(null, "", roomId === "lobby" ? `?from=${bookId}` : `?book=${bookId}`);
       } catch (_) {
         // 有些瀏覽器不允許本機檔案改網址
       }
@@ -438,7 +439,7 @@
     } else if (paramRoom && SH.Books["g7-1"] && SH.Books["g7-1"].rooms[paramRoom]) {
       roomManager.enterBook("g7-1", paramRoom);
     } else {
-      roomManager.enterCampus();
+      roomManager.enterCampus(null, SH.Books[params.get("from")] ? params.get("from") : null);
     }
 
     engine.start();
