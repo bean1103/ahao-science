@@ -507,7 +507,7 @@ function openFind(tab) {
   const isG = tab === 'guide';
   openModal(`<h2 id="modal-title">${isG ? '💬 小嚮導問答' : '🔍 搜尋'}</h2>
     <div class="tabs" role="tablist"><button class="tab ${isG ? 'on' : ''}" role="tab" aria-selected="${isG}" id="f-g">💬 小嚮導問答</button><button class="tab ${isG ? '' : 'on'}" role="tab" aria-selected="${!isG}" id="f-s">🔍 關鍵字搜尋</button></div>
-    ${isG ? `<p class="small">用一句話問我第 1 章的問題，我會從網站內容找出最相關的段落，並告訴你出自哪座島。我不會幫你寫測驗答案喔！</p>
+    ${isG ? `<p class="small">用一句話問我第 3 章的問題，我會從網站內容找出最相關的段落，並告訴你出自哪座島。我不會幫你寫測驗答案喔！</p>
       <form id="gq-f" class="row-btns" style="margin-top:4px"><input class="search-in" id="gq" placeholder="例如：在太空中聽得到聲音嗎？" aria-label="輸入問題" autocomplete="off" style="flex:1;min-width:200px"><button class="btn primary">問小嚮導</button></form>
       <div class="scen" style="margin-top:8px">${['落葉會跟著水波前進嗎？', '在太空中聽得到聲音嗎？', '為什麼先看到閃電才聽到雷聲？', '吹瓶子時水越多音調越高嗎？', '回聲的距離為什麼要除以 2？', '人聽得到超聲波嗎？'].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}</div>
       <div id="gres" aria-live="polite"></div>`

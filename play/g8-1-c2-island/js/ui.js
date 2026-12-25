@@ -508,7 +508,7 @@ function openFind(tab) {
   const isG = tab === 'guide';
   openModal(`<h2 id="modal-title">${isG ? '💬 小嚮導問答' : '🔍 搜尋'}</h2>
     <div class="tabs" role="tablist"><button class="tab ${isG ? 'on' : ''}" role="tab" aria-selected="${isG}" id="f-g">💬 小嚮導問答</button><button class="tab ${isG ? '' : 'on'}" role="tab" aria-selected="${!isG}" id="f-s">🔍 關鍵字搜尋</button></div>
-    ${isG ? `<p class="small">用一句話問我第 1 章的問題，我會從網站內容找出最相關的段落，並告訴你出自哪座島。我不會幫你寫測驗答案喔！</p>
+    ${isG ? `<p class="small">用一句話問我第 2 章的問題，我會從網站內容找出最相關的段落，並告訴你出自哪座島。我不會幫你寫測驗答案喔！</p>
       <form id="gq-f" class="row-btns" style="margin-top:4px"><input class="search-in" id="gq" placeholder="例如：白煙是水蒸氣嗎？" aria-label="輸入問題" autocomplete="off" style="flex:1;min-width:200px"><button class="btn primary">問小嚮導</button></form>
       <div class="scen" style="margin-top:8px">${['白煙是水蒸氣嗎？', '生鏽是什麼變化？', '怎麼檢驗二氧化碳？', '重量百分濃度怎麼算？', '怎樣才算飽和溶液？', '粗鹽要怎麼變乾淨？'].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}</div>
       <div id="gres" aria-live="polite"></div>`
