@@ -81,17 +81,17 @@ function atomBall(x, el, px, py, r) {      // 寫著元素符號的原子球
 
 /* ========== 1-1 藥水反應室：變色、氣體、沉澱、溫度、分類 ========== */
 const RX = {
-  cu: ['🔵 硫酸銅', '藍色的硫酸銅晶體，加熱以後會變成什麼樣子？'], gas: ['🫧 大理石', '大理石加鹽酸，把產生的氣體通入澄清石灰水。'],
-  ppt: ['⚪ 混合溶液', '兩杯都是透明的：碳酸鈉溶液和氯化鈣溶液。倒在一起會怎樣？'], heat: ['🌡️ 氧化鈣', '把氧化鈣（生石灰）放進水裡，看溫度計。'], sort: ['🗂️ 分類', '']
+  cu: ['🔵 硫酸銅', '藍色的硫酸銅晶體，加熱以後會變成什麼樣子？'], gas: ['🫧 小蘇打', '加熱小蘇打粉，把產生的氣體通入澄清石灰水。'],
+  ppt: ['⚪ 混合溶液', '兩杯都是透明的：碳酸鈉溶液和氯化鈣溶液。倒在一起會怎樣？'], heat: ['🌡️ 自熱罐', '自熱罐裡裝了氧化鈣和水。把氧化鈣放進水裡，看溫度計。'], sort: ['🗂️ 分類', '']
 };
 const CHG = { p: '物理變化', c: '化學變化' };
-const CASES = [['冰塊熔化成水', 'p', '還是 H₂O，只是狀態改變。'], ['鐵釘生鏽', 'c', '鐵變成了鐵鏽，是新的物質。'], ['打開汽水冒泡', 'p', '二氧化碳本來就溶在汽水裡。'], ['蛋殼泡醋冒泡', 'c', '碳酸鈣和醋反應，產生二氧化碳。'], ['水彩顏料加水變淡', 'p', '只是把顏料稀釋，沒有新物質。'], ['蘋果切開後變褐色', 'c', '果肉的成分和氧反應，產生褐色的物質。'], ['紙張撕成碎片', 'p', '只改變形狀和大小，還是紙。'], ['紙張燒成灰', 'c', '燃燒產生二氧化碳、水和灰燼。']];
+const CASES = [['冰塊熔化成水', 'p', '還是 H₂O，只是狀態改變。'], ['鐵釘生鏽', 'c', '鐵變成了鐵鏽，是新的物質。'], ['打開汽水冒泡', 'p', '二氧化碳本來就溶在汽水裡。'], ['大理石加鹽酸冒泡', 'c', '大理石和鹽酸反應，產生二氧化碳。'], ['乾冰昇華', 'p', '固態的二氧化碳變成氣態，還是二氧化碳。'], ['牛奶酸掉', 'c', '牛奶變質，產生了新物質。'], ['紙張撕成碎片', 'p', '只改變形狀和大小，還是紙。'], ['紙張燒成灰', 'c', '燃燒產生二氧化碳、水和灰燼。']];
 const RE_MISSIONS = [
   { t: '加熱硫酸銅晶體，再滴水讓它變回來', ok: s => s.cu, say: '加熱：藍色變白色，吸熱。加水：白色變藍色，放熱。' },
-  { t: '讓澄清石灰水變混濁', ok: s => s.gas, say: '大理石和鹽酸產生二氧化碳，二氧化碳使石灰水變混濁。' },
+  { t: '加熱小蘇打粉，讓澄清石灰水變混濁', ok: s => s.gas, say: '小蘇打受熱分解，產生二氧化碳和水。二氧化碳使石灰水變混濁，水使氯化亞鈷試紙變粉紅色。' },
   { t: '混合兩杯透明的溶液，做出沉澱', ok: s => s.ppt, say: '白色固體是碳酸鈣，難溶於水，慢慢沉到杯底。' },
-  { t: '不用火，讓水溫上升', ok: s => s.heat, say: '氧化鈣＋水→氫氧化鈣，放出熱量。自熱食品就是用這個方法。' },
-  { t: '把 8 張變化卡全部分類正確', ok: s => s.sort, say: '判斷的關鍵：有沒有產生新的物質。' }
+  { t: '不用火，讓水溫上升', ok: s => s.heat, say: '氧化鈣＋水→氫氧化鈣，放出熱量，溫度上升。暖暖包也是放熱反應。' },
+  { t: '把 8 張變化卡全部分類正確', ok: s => s.sort, say: '判斷的關鍵：本質有沒有改變，有沒有生成新物質。' }
 ];
 function beaker(x, px, py, w, h, level, col) {      // 燒杯：px 中心、py 底部
   if (level > 0) rrect(x, px - w / 2 + 2, py - level, w - 4, level, [0, 0, 7, 7], col);
@@ -122,12 +122,13 @@ function reactDemo(host, done) {
       if (S.step === 2 && on) for (let k = 0; k < 3; k++) { const v = (t * 1.3 + k / 3) % 1; disc(x, 155, 62 + v * 76, 5, '#4aa3e8'); } if (S.step === 2) { rrect(x, 146, 6, 18, 28, 8, '#e06a5c'); rrect(x, 150, 34, 10, 22, 3, 'rgba(225,240,250,.9)', '#51606d', 2); }
       text(x, S.step === 0 ? '藍色晶體' : S.step === 1 ? (u < 1 ? '加熱中…' : '白色粉末') : (u < 1 ? '滴水中…' : '變回藍色'), 298, 118, 18, INK, 'center', true); if (S.step && u >= 1) { text(x, S.step === 1 ? '吸收熱量' : '放出熱量', 298, 146, 16, S.step === 1 ? BLUE : RED, 'center', true); text(x, S.step === 1 ? '水蒸氣跑掉了' : '再和水結合', 298, 170, 14, DIM); }
     } else if (S.mode === 'gas') {
-      beaker(x, 292, 246, 92, 100, 66, mixCol('#d8ecf8', '#f4f4ee', clamp(u * 1.5 - 0.5, 0, 1))); const m = clamp(u * 1.5 - 0.5, 0, 1); for (let k = 0; k < 60 * m; k++) disc(x, 252 + hash(k) * 80, 186 + hash(k + 40) * 56, 2.4, '#b9bcae');
-      x.beginPath(); x.moveTo(94, 118); x.lineTo(94, 150); x.lineTo(52, 236); x.quadraticCurveTo(50, 246, 60, 246); x.lineTo(156, 246); x.quadraticCurveTo(166, 246, 164, 236); x.lineTo(122, 150); x.lineTo(122, 118); x.closePath(); x.fillStyle = 'rgba(225,240,250,.55)'; x.fill();
-      spill(x, [[68, 206], [148, 206], [162, 240], [156, 245], [60, 245], [54, 240]], 'rgba(160,205,240,.75)'); [[82, 238, 11], [104, 236, 13], [126, 239, 10], [94, 226, 8]].forEach(([a, b, r], k) => { const q = r * (1 - 0.35 * u); spill(x, [[a - q, b + 5], [a - q * 0.7, b - q * 0.7], [a + q * 0.4, b - q], [a + q, b + 3]], k % 2 ? '#c9c4ba' : '#ddd8cd'); });
-      x.strokeStyle = '#51606d'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(94, 118); x.lineTo(94, 150); x.lineTo(52, 236); x.quadraticCurveTo(50, 246, 60, 246); x.lineTo(156, 246); x.quadraticCurveTo(166, 246, 164, 236); x.lineTo(122, 150); x.lineTo(122, 118); x.stroke(); rrect(x, 90, 106, 36, 18, 4, '#a87148');
-      const P = [[108, 130], [108, 70], [292, 70], [292, 228]]; path(x, P, '#8a97a3', 8); path(x, P, '#e9f2f8', 4); if (on) { for (let k = 0; k < 9; k++) { const v = (t * 0.35 + k / 9) % 1, q = along(P, v); disc(x, q[0], q[1], 3.2, '#7a8794'); } for (let k = 0; k < 14; k++) { const v = (t * 1.1 + k / 14) % 1; disc(x, 74 + hash(k) * 66, 236 - v * 30, 2.8, 'rgba(255,255,255,.95)'); } for (let k = 0; k < 5; k++) { const v = (t * 1.2 + k / 5) % 1; disc(x, 292 + (hash(k) - 0.5) * 30 * v, 226 - v * 44, 4, 'rgba(255,255,255,.95)'); } }
-      text(x, '大理石＋鹽酸', 108, 264, 14.5, INK, 'center', true); text(x, '石灰水', 292, 264, 14.5, INK, 'center', true); text(x, u >= 1 ? '變混濁了！' : on ? '二氧化碳 CO₂' : '澄清透明', 200, on ? 50 : 118, 15.5, u >= 1 ? RED : DIM, 'center', true);
+      const m = clamp(u * 1.5 - 0.5, 0, 1); beaker(x, 306, 246, 84, 100, 66, mixCol('#d8ecf8', '#f4f4ee', m)); for (let k = 0; k < 60 * m; k++) disc(x, 270 + hash(k) * 72, 186 + hash(k + 40) * 56, 2.4, '#b9bcae');
+      const P = [[178, 132], [226, 141], [226, 84], [306, 84], [306, 228]]; path(x, P, '#8a97a3', 8); path(x, P, '#e9f2f8', 4);
+      x.save(); x.translate(104, 118); x.rotate(0.19); rrect(x, -74, -20, 150, 40, [20, 4, 4, 20], 'rgba(225,240,250,.7)', '#51606d', 2.6); rrect(x, 70, -22, 16, 44, 4, '#a87148'); for (let k = 0; k < 44; k++) disc(x, -60 + hash(k) * 62, 15 - hash(k + 50) * 13, 3.4, k % 3 ? '#ffffff' : '#dfe4e8'); path(x, [[-62, 17], [6, 17]], '#c9d1d8', 1.5); for (let k = 0; k < 6; k++) if (u > 0.3 + k * 0.08) disc(x, 26 + k * 7, 14 - (k % 2) * 3, 2.6, '#6db3ea'); x.restore();
+      flame(x, 72, 206, 34, t, on); rrect(x, 52, 208, 40, 34, 6, '#4a5d8f'); path(x, [[128, 98], [128, 246]], '#8a97a3', 5); rrect(x, 100, 244, 56, 7, 3, '#8a97a3');
+      if (on) { for (let k = 0; k < 9; k++) { const v = (t * 0.35 + k / 9) % 1, q = along(P, v); disc(x, q[0], q[1], 3.2, '#7a8794'); } for (let k = 0; k < 5; k++) { const v = (t * 1.2 + k / 5) % 1; disc(x, 306 + (hash(k) - 0.5) * 30 * v, 226 - v * 44, 4, 'rgba(255,255,255,.95)'); } }
+      text(x, '小蘇打粉', 76, 70, 14.5, INK, 'center', true); text(x, '石灰水', 306, 264, 14.5, INK, 'center', true); text(x, u >= 1 ? '變混濁了！' : on ? '二氧化碳 CO₂' : '澄清透明', 306, 62, 15.5, u >= 1 ? RED : DIM, 'center', true);
+      if (u >= 1) { path(x, [[172, 152], [184, 184]], DIM, 1.6); x.save(); x.translate(194, 206); x.rotate(-0.2); rrect(x, -8, -22, 16, 44, 2, '#5b9be6', '#51606d', 1.4); rrect(x, -8, -22, 16, 20, 2, '#f7a3c0'); x.restore(); text(x, '試紙遇水變粉紅', 190, 266, 13, '#b0305f', 'center', true); }
     } else if (S.mode === 'ppt') {
       const p = clamp(u * 2.5, 0, 1), f = clamp(u * 1.8 - 0.5, 0, 1), s = clamp(u * 1.8 - 0.8, 0, 1); beaker(x, 170, 246, 130, 120, 48 + 34 * p, 'rgba(190,222,244,.7)');
       if (f > 0) for (let k = 0; k < 150 * f; k++) { const y0 = 170 + hash(k + 70) * 70, y1 = 243 - hash(k + 20) * 13; disc(x, 110 + hash(k) * 120, lerp(y0, y1, s), 3, k % 3 ? '#ffffff' : '#dfe6ec'); disc(x, 110 + hash(k) * 120, lerp(y0, y1, s), 1, '#b7c3cd'); }
@@ -140,12 +141,12 @@ function reactDemo(host, done) {
     }
     if (u >= 1 && S.busy) { S.busy = false; if (S.mode !== 'cu') S[S.mode] = true; else if (S.step === 2) S.cu = true; update(); }
   }
-  const btnText = () => ({ cu: S.step === 1 ? '💧 滴水' : '🔥 加熱', gas: '🫗 加入鹽酸', ppt: '🫗 倒在一起', heat: '⚪ 放入氧化鈣' }[S.mode]);
+  const btnText = () => ({ cu: S.step === 1 ? '💧 滴水' : '🔥 加熱', gas: '🔥 加熱', ppt: '🫗 倒在一起', heat: '⚪ 放入氧化鈣' }[S.mode]);
   function update() {
     const so = S.mode === 'sort'; $('#re-lab').hidden = $('#re-run').hidden = so; $('#re-sort').hidden = !so; $('#re-go').textContent = btnText(); $('#re-go').disabled = S.busy;
     const c = CASES[S.i]; $('#re-card').textContent = c ? c[0] : '分類完成！';
     $('#re-info').innerHTML = so ? (c ? `第 <b>${S.i + 1}</b> 張，共 ${CASES.length} 張。這是哪一種變化？` : Object.entries(CHG).map(([k, n]) => `<b>${n}</b>：${CASES.filter(e => e[1] === k).map(e => e[0]).join('、')}`).join('<br>'))
-      : S[S.mode] || (S.mode === 'cu' && S.step === 1 && !S.busy) ? { cu: S.step === 1 ? '藍色變成白色。現在滴水看看！' : '硫酸銅晶體 ⇄ 白色硫酸銅＋水', gas: 'CaCO₃＋2HCl→CaCl₂＋H₂O＋<b>CO₂</b>', ppt: 'Na₂CO₃＋CaCl₂→2NaCl＋<b>CaCO₃</b>（沉澱）', heat: 'CaO＋H₂O→<b>Ca(OH)₂</b>，放出熱量' }[S.mode] : S.mode === 'cu' && S.step === 2 ? '在白色粉末上滴水，看看顏色怎麼變。' : RX[S.mode][1];
+      : S[S.mode] || (S.mode === 'cu' && S.step === 1 && !S.busy) ? { cu: S.step === 1 ? '藍色變成白色。現在滴水看看！' : '硫酸銅晶體 ⇄ 白色硫酸銅＋水', gas: '小蘇打 → 碳酸鈉＋水＋<b>二氧化碳</b>（吸熱反應）', ppt: 'Na₂CO₃＋CaCl₂→2NaCl＋<b>CaCO₃</b>（沉澱）', heat: 'CaO＋H₂O→<b>Ca(OH)₂</b>，放出熱量' }[S.mode] : S.mode === 'cu' && S.step === 2 ? '在白色粉末上滴水，看看顏色怎麼變。' : RX[S.mode][1];
     host.querySelectorAll('[data-mode]').forEach(b => setOn(b, b.dataset.mode === S.mode)); kit.check(S); L.kick();
   }
   const L = loop(draw);
@@ -159,20 +160,20 @@ function reactDemo(host, done) {
 /* ========== 1-2 守恆天平：蓋上或打開蓋子 ========== */
 const MA = {      // 名稱、反應式、打開時的質量變化（公克）、打開時的說明
   ppt: ['碳酸鈉＋氯化鈣', '產生白色沉澱', 0, '沉澱留在瓶子裡，沒有氣體進出，讀數不變。'],
-  gas: ['大理石＋鹽酸', '產生二氧化碳', -2.2, '二氧化碳跑到空氣中，讀數變小。'],
+  gas: ['大理石＋鹽酸', '產生二氧化碳', -2.2, '二氧化碳逸散到空氣中，讀數變小。'],
   steel: ['燃燒鋼絲絨', '鐵和氧結合', 1.6, '空氣中的氧和鐵結合，讀數變大。']
 };
 const MS_MISSIONS = [
-  { t: '不蓋蓋子做沉澱反應，看讀數', ok: s => s.log.ppt0, say: '沒有氣體進出，所以不蓋蓋子讀數也不變。' },
-  { t: '大理石＋鹽酸：蓋上、打開各做一次', ok: s => s.log.gas0 && s.log.gas1, say: '蓋上時讀數不變；打開時二氧化碳跑掉，讀數變小。' },
-  { t: '找出讓讀數「變大」的方法', ok: s => s.log.steel0, say: '打開蓋子燃燒鋼絲絨。鐵和空氣中的氧結合，固體變重了。' },
+  { t: '在非密閉系統做沉澱反應，看讀數', ok: s => s.log.ppt0, say: '沒有氣體進出，所以打開瓶子讀數也不變。' },
+  { t: '大理石＋鹽酸：密閉、非密閉各做一次', ok: s => s.log.gas0 && s.log.gas1, say: '密閉時質量不變；非密閉時二氧化碳逸散，讀數變小。' },
+  { t: '找出讓讀數「變大」的方法', ok: s => s.log.steel0, say: '在非密閉系統燃燒鋼絲絨。鐵和空氣中的氧結合，固體變重了。' },
   { t: '回答：16 公克的硫燃燒，需要多少氧？', ok: s => s.ans, say: '生成物的總質量＝反應物的總質量，32－16＝16 公克。' }
 ];
 function massDemo(host, done) {
   host.innerHTML = `
-    <p>選一個反應，決定要不要蓋蓋子，再看天平的讀數。</p>${missionHtml(MS_MISSIONS)}
+    <p>選一個反應，再選密閉系統或非密閉系統，看天平的讀數怎麼變。</p>${missionHtml(MS_MISSIONS)}
     ${chips('rx', Object.entries(MA).map(([k, v]) => [k, v[0]]), '選反應')}
-    ${chips('lid', [['1', '🔒 蓋上蓋子'], ['0', '🔓 打開蓋子']], '選蓋子')}
+    ${chips('lid', [['1', '🔒 密閉系統'], ['0', '🔓 非密閉系統']], '選蓋子')}
     <div class="demo-stage"><canvas id="ms-cv" aria-label="放在電子天平上的瓶子"></canvas></div>
     <div class="row-btns"><button class="btn primary" id="ms-go">▶ 開始反應</button></div>
     <p class="demo-out" aria-live="polite" id="ms-out"></p><div id="ms-tb" style="overflow-x:auto"></div>
@@ -198,16 +199,16 @@ function massDemo(host, done) {
       }
     }
     jar(); x.strokeStyle = '#51606d'; x.lineWidth = 3; x.stroke(); path(x, [[146, 62], [234, 62]], open ? 'rgba(0,0,0,0)' : '#51606d', 3); if (open) { path(x, [[148, 62], [156, 62]], '#51606d', 4); path(x, [[224, 62], [232, 62]], '#51606d', 4); x.save(); x.translate(56, 200); rrect(x, -30, -6, 60, 18, 5, '#a87148', '#6b4a2a', 2); x.restore(); } else rrect(x, 144, 44, 92, 22, 5, '#a87148', '#6b4a2a', 2);
-    text(x, open ? '開放' : '密閉', 322, 150, 17, open ? RED : BLUE, 'center', true); text(x, u >= 1 ? '反應後' : on ? '反應中…' : '反應前', 322, 174, 14.5, DIM); if (u >= 1) text(x, !open || !MA[S.rx][2] ? '讀數不變' : MA[S.rx][2] > 0 ? '變大了' : '變小了', 322, 200, 16, INK, 'center', true);
-    if (u >= 1 && S.busy) { S.busy = false; S.log[S.rx + S.lid] = true; $('#ms-out').textContent = '✔ ' + (open ? MA[S.rx][3] : '蓋子蓋緊了，沒有物質進出，讀數不變。'); update(); }
+    text(x, open ? '非密閉' : '密閉', 322, 150, 17, open ? RED : BLUE, 'center', true); text(x, u >= 1 ? '反應後' : on ? '反應中…' : '反應前', 322, 174, 14.5, DIM); if (u >= 1) text(x, !open || !MA[S.rx][2] ? '讀數不變' : MA[S.rx][2] > 0 ? '變大了' : '變小了', 322, 200, 16, INK, 'center', true);
+    if (u >= 1 && S.busy) { S.busy = false; S.log[S.rx + S.lid] = true; $('#ms-out').textContent = '✔ ' + (open ? MA[S.rx][3] : '密閉系統沒有物質進出，反應前後質量不變。'); update(); }
   }
   function update() {
     $('#ms-go').disabled = S.busy; const c = (k, l) => S.log[k + l] ? (M0 + (l === '0' ? MA[k][2] : 0)).toFixed(1) + ' g' : '？';
-    $('#ms-tb').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center"><tr>${['反應', '反應前', '蓋上，反應後', '打開，反應後'].map(h => `<th style="padding:5px;border-bottom:2px solid var(--line)">${h}</th>`).join('')}</tr>${Object.entries(MA).map(([k, v]) => `<tr>${[v[0], '200.0 g', c(k, '1'), c(k, '0')].map(z => `<td style="padding:5px;border-bottom:1px solid var(--line)">${z}</td>`).join('')}</tr>`).join('')}</table>`;
+    $('#ms-tb').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center"><tr>${['反應', '反應前', '密閉，反應後', '非密閉，反應後'].map(h => `<th style="padding:5px;border-bottom:2px solid var(--line)">${h}</th>`).join('')}</tr>${Object.entries(MA).map(([k, v]) => `<tr>${[v[0], '200.0 g', c(k, '1'), c(k, '0')].map(z => `<td style="padding:5px;border-bottom:1px solid var(--line)">${z}</td>`).join('')}</tr>`).join('')}</table>`;
     [['rx', S.rx], ['lid', S.lid]].forEach(([n, v]) => host.querySelectorAll(`[data-${n}]`).forEach(b => setOn(b, b.dataset[n] === v))); kit.check(S); L.kick();
   }
   const L = loop(draw);
-  ['rx', 'lid'].forEach(n => host.querySelectorAll(`[data-${n}]`).forEach(b => b.addEventListener('click', () => { S[n] = b.dataset[n]; S.busy = false; t0 = null; $('#ms-out').textContent = `${MA[S.rx][0]}：${MA[S.rx][1]}。${S.lid === '1' ? '蓋子蓋緊了。' : '蓋子打開了。'}`; update(); })));
+  ['rx', 'lid'].forEach(n => host.querySelectorAll(`[data-${n}]`).forEach(b => b.addEventListener('click', () => { S[n] = b.dataset[n]; S.busy = false; t0 = null; $('#ms-out').textContent = `${MA[S.rx][0]}：${MA[S.rx][1]}。${S.lid === '1' ? '瓶蓋緊閉。' : '瓶蓋打開。'}`; update(); })));
   $('#ms-go').addEventListener('click', () => { t0 = prefersReduced() ? -99 : now; S.busy = true; $('#ms-out').textContent = ''; update(); });
   ask(host, '#ms-out', 'a', '16', () => { S.ans = true; }, '硫的質量＋氧的質量＝二氧化硫的質量。', update);
   update();
@@ -300,7 +301,7 @@ function equationDemo(host, done) {
   }
   function update() {
     const c = S.c[S.eq], best = EQS[S.eq][3], P = parts(), A = count(P.l), B = count(P.r), same = Object.keys(A).every(e => A[e] === B[e]), least = c.every((v, k) => v === best[k]); c.forEach((v, k) => { $(`#eq-c${k}`).textContent = v; });
-    if (least) S.ok[S.eq] = true; $('#eq-info').innerHTML = least ? '✔ <b>平衡了！</b>係數 1 平常可以省略不寫。' : same ? '兩邊原子一樣多了。再把係數約成<b>最簡單的整數比</b>。' : '還沒平衡：看紅色框，哪一種原子兩邊不一樣多？';
+    if (least) S.ok[S.eq] = true; $('#eq-info').innerHTML = least ? '✔ <b>平衡了！</b>係數 1 平常可以省略不寫。' : same ? '兩邊原子一樣多了。再把係數化成<b>最簡單的整數比</b>。' : '還沒平衡：看紅色框，哪一種原子兩邊不一樣多？';
     host.querySelectorAll('[data-eq]').forEach(b => setOn(b, b.dataset.eq === S.eq)); kit.check(S); L.kick();
   }
   const L = loop(draw);
