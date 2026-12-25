@@ -88,13 +88,14 @@ const mark = (host, list) => list.forEach(([n, v]) => host.querySelectorAll(`[da
 const FUEL = {
   na: { n: '鈉', raw: '#cfd5db', f1: '#ffb400', f2: '#ffe45c', rgb: '255,200,40', fire: '黃色火焰', out: '白色粉末', ox: '氧化鈉', ph: 1, eq: '4Na＋O₂→2Na₂O' },
   mg: { n: '鎂', raw: '#b9c2cb', f1: '#ffffff', f2: '#ffffff', rgb: '255,255,235', fire: '白色強光', out: '白色粉末', ox: '氧化鎂', ph: 1, eq: '2Mg＋O₂→2MgO' },
-  cu: { n: '銅', raw: '#d9743c', fire: '不會燃燒', out: '表面變黑', ox: '氧化銅', ph: 0, eq: '2Cu＋O₂→2CuO' },
-  c: { n: '碳', raw: '#33383f', f1: '#ff6a2a', f2: '#ffb45a', rgb: '255,110,40', fire: '燒得紅熱發亮', out: '無色氣體', ox: '二氧化碳', ph: -1, eq: 'C＋O₂→CO₂' },
+  zn: { n: '鋅', raw: '#8f9aa5', f1: '#a8d84a', f2: '#e9f5a0', rgb: '190,230,90', fire: '黃綠色火焰', out: '白色粉末', ox: '氧化鋅', ph: 1, wet: '弱鹼性', eq: '2Zn＋O₂→2ZnO' },
+  cu: { n: '銅', raw: '#d9743c', fire: '不容易燃燒', out: '表面變黑', ox: '氧化銅', ph: 0, wet: '中性（不溶於水）', eq: '2Cu＋O₂→2CuO' },
+  c: { n: '碳', raw: '#33383f', f1: '#ff6a2a', f2: '#ffb45a', rgb: '255,110,40', fire: '發出橘紅色光', out: '無色氣體', ox: '二氧化碳', ph: -1, eq: 'C＋O₂→CO₂' },
   s: { n: '硫', raw: '#f0cf2a', f1: '#5a4be0', f2: '#9a8cff', rgb: '110,90,255', fire: '藍紫色火焰', out: '有臭味的氣體', ox: '二氧化硫', ph: -1, eq: 'S＋O₂→SO₂' }
 };
 const BU_MISSIONS = [
-  { t: '五種元素都點火，放進氧氣瓶', ok: s => s.burn.size === 5, say: '鈉、鎂、碳、硫會燃燒。銅不會燃燒，只有表面變黑。五種都和氧結合，都是氧化反應。' },
-  { t: '五種產物都加水，用石蕊試紙測試', ok: s => s.wet.size === 5, say: '金屬氧化物能溶於水的是鹼性，非金屬氧化物溶於水是酸性。氧化銅不溶於水，試紙沒有變色。' },
+  { t: '六種元素都點火，放進氧氣瓶', ok: s => s.burn.size === 6, say: '鈉、鎂、鋅、碳、硫會燃燒。銅不容易燃燒，只有表面變黑。六種都和氧結合，都是氧化反應。' },
+  { t: '六種產物都加水，用石蕊試紙測試', ok: s => s.wet.size === 6, say: '金屬氧化物溶於水是鹼性，非金屬氧化物溶於水是酸性。氧化鋅難溶於水，只有弱鹼性。氧化銅不溶於水，試紙不變色，是中性。' },
   { t: '回答：磷是非金屬，它的氧化物溶於水是什麼性質？', ok: s => s.ans, say: '非金屬氧化物溶於水，大多是酸性，會讓藍色石蕊試紙變紅。' }
 ];
 function burnDemo(host, done) {
@@ -115,20 +116,21 @@ function burnDemo(host, done) {
     rrect(x, cx - 72, 66, 144, 190, 18, 'rgba(190,225,245,.28)', '#51606d', 2.6); rrect(x, cx - 44, 48, 88, 22, 5, 'rgba(190,225,245,.35)', '#51606d', 2.4);
     if (w > 0.1) { const h = 48 * clamp((w - 0.1) / 0.15, 0, 1); rrect(x, cx - 70, 254 - h, 140, h, [0, 0, 16, 16], 'rgba(70,150,230,.35)'); }
     if (u >= 1 && w < 0.5) { if (F.ph === 1) powder(x, cx, 248, 100, 44, ['#ffffff', '#eef1f5', '#d9dfe6']); if (F.ph < 0) for (let k = 0; k < 12; k++) disc(x, cx + (hash(k) - 0.5) * 110, 110 + hash(k + 40) * 120 + Math.sin(t * 2 + k) * 3, 9, S.k === 's' ? 'rgba(190,185,150,.28)' : 'rgba(170,185,200,.25)'); }
+    if (S.k === 'zn' && w >= 0.5) powder(x, cx, 250, 100, 30, ['#ffffff', '#eef1f5', '#d9dfe6']);      // 氧化鋅難溶於水，大多沉在瓶底
     if (w === 0 && !(F.ph === 1 && u >= 1)) {
       const y = lerp(20, 170, clamp(u * 5, 0, 1)) - (u === 0 ? -20 : 0); path(x, [[cx + 60, y - 100], [cx + 36, y], [cx + 20, y + 4]], '#7d8a96', 4); x.fillStyle = '#7d8a96'; x.beginPath(); x.arc(cx, y, 24, 0, Math.PI); x.fill(); if (!(F.ph < 0 && u >= 1)) { if (S.k === 'cu') rrect(x, cx - 19, y - 8, 38, 9, 2, u > 0.5 ? '#26282c' : F.raw, '#4a3a30', 1.2); else powder(x, cx, y, 40, 16, [F.raw], 4); }
       if (on) { if (F.f1) { if (S.k === 'mg') { for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * 2, r = 26 + Math.sin(t * 20 + k * 3) * 14; path(x, [[cx, y - 10], [cx + Math.cos(a) * r, y - 10 + Math.sin(a) * r]], '#e8a92c', 1.6); } disc(x, cx, y - 10, 17, '#fff'); } else flame(x, cx, y - 2, S.k === 'c' ? 24 : 38, t, F.f1, F.f2); } else text(x, '沒有火焰', cx, y - 30, 14, DIM, 'center', true); }
     }
     if (w > 0) {        // 兩張石蕊試紙
       const v = clamp((w - 0.65) / 0.3, 0, 1), R = '#e2574c', B = '#4a78d6'; [[262, R, F.ph === 1 ? B : R, '紅色試紙'], [326, B, F.ph === -1 ? R : B, '藍色試紙']].forEach(([px, c0, c1, n]) => { rrect(x, px - 15, 84, 30, 100, 3, c0, '#51606d', 1.4); if (v > 0) { const h = 60 * v; rrect(x, px - 15, 184 - h, 30, h, 3, c1); } text(x, n, px, 202, 13, INK, 'center', true); if (w >= 1) text(x, c0 === c1 ? '不變色' : c1 === B ? '變藍' : '變紅', px, 222, 14, c0 === c1 ? DIM : OK, 'center', true); });
-      if (w >= 1) text(x, F.ph === 1 ? '鹼性' : F.ph === -1 ? '酸性' : '不溶於水', 294, 58, 18, F.ph === 1 ? BLUE : F.ph === -1 ? RED : INK, 'center', true);
+      if (w >= 1) text(x, F.wet || (F.ph === 1 ? '鹼性' : '酸性'), 294, 58, F.ph ? 18 : 16, F.ph === 1 ? BLUE : F.ph === -1 ? RED : INK, 'center', true);
     } else { text(x, F.n, 294, 76, 26, INK, 'center', true); text(x, u === 0 ? '還沒點火' : u < 1 ? (S.k === 'cu' ? '加熱中…' : F.fire) : `產物：${F.ox}`, 294, 112, 15, u >= 1 ? OK : DIM, 'center', true); if (u >= 1) { text(x, F.out, 294, 138, 14, INK); text(x, F.eq, 294, 164, 13.5, INK, 'center', true); } }
     if (S.act === 'burn' && u >= 1) { S.act = ''; S.burn.add(S.k); update(); } if (S.act === 'wet' && w >= 1) { S.act = ''; S.wet.add(S.k); update(); }
   }
   function update() {
     const F = FUEL[S.k], b = S.burn.has(S.k); $('#bu-wet').disabled = !b || !!S.act; $('#bu-go').disabled = !!S.act;
     $('#bu-info').innerHTML = b ? `${F.n}＋氧 → <b>${F.ox}</b>（${F.fire}，${F.out}）` : `按「點火」，看看${F.n}在氧氣裡會怎樣。`;
-    $('#bu-tb').innerHTML = table(['元素', '燃燒現象', '產物', '水溶液'], Object.entries(FUEL).map(([k, v]) => [v.n, S.burn.has(k) ? v.fire : '？', S.burn.has(k) ? v.ox : '？', S.wet.has(k) ? ['酸性', '不溶於水', '鹼性'][v.ph + 1] : '？']));
+    $('#bu-tb').innerHTML = table(['元素', '燃燒現象', '產物', '水溶液'], Object.entries(FUEL).map(([k, v]) => [v.n, S.burn.has(k) ? v.fire : '？', S.burn.has(k) ? v.ox : '？', S.wet.has(k) ? v.wet || (v.ph === 1 ? '鹼性' : '酸性') : '？']));
     mark(host, [['fu', S.k]]); kit.check(S); L.kick();
   }
   const L = loop(draw), start = a => { S.act = a; t0 = now; if (prefersReduced()) t0 = -99; update(); };
