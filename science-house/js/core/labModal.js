@@ -39,6 +39,9 @@
       this.observer = new MutationObserver(() => this._afterRender());
       global.addEventListener("resize", () => { if (this.isOpen()) this._afterRender(); });
 
+      // 放大鏡和「放大圖」一次只開一種
+      this.lens = new SH.BenchLens(this.overlay.querySelector(".lab-shell"), this.contentEl, this.zoomBtn, (on) => { if (on) this._setZoom(false); });
+
       this.closeBtn.addEventListener("click", () => this.close());
       this.zoomBtn.addEventListener("click", () => this._setZoom(!this.contentEl.classList.contains("bench-zoom")));
       this.overlay.addEventListener("click", (e) => {
@@ -55,6 +58,7 @@
       if (!exp) return;
 
       this._setZoom(false);
+      this.lens.toggle(false);
       this.activeExp = exp;
       this.epTag.textContent = exp.code || exp.id;
       this.titleEl.textContent = exp.title;
@@ -109,9 +113,10 @@
 
     // 手機版「放大圖」：放大後置中，並重新判斷工作台要不要釘住
     _setZoom(on) {
+      if (on) this.lens.toggle(false);
       this.contentEl.classList.toggle("bench-zoom", on);
       this.zoomBtn.setAttribute("aria-pressed", String(on));
-      this.zoomBtn.textContent = on ? "↩ 縮回" : "🔍 放大圖";
+      this.zoomBtn.textContent = on ? "↩ 縮回" : "⤢ 放大圖";
       if (!this.activeExp) return;
       this._afterRender();
       const bench = this.contentEl.querySelector(".bench-box");
@@ -189,7 +194,7 @@
     _refreshStatus() {
       if (!this.activeExp) return;
       const done = SH.Progress.isDone(this.activeExp.id);
-      this.statusEl.textContent = done ? "★ 已通關" : "進行中";
+      this.statusEl.innerHTML = done ? "★<span> 已通關</span>" : "進行中";
       this.statusEl.className = "lab-badge-status" + (done ? " done" : "");
     }
 
@@ -199,6 +204,7 @@
         this.cleanupFn = null;
       }
       this.observer.disconnect();
+      this.lens.toggle(false);
       clearTimeout(this._toastTimer);
       const toast = this.overlay.querySelector(".lab-clear-toast");
       if (toast) toast.classList.remove("show");
