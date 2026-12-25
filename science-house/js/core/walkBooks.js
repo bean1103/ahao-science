@@ -7,7 +7,7 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   SH.WalkBooks = {
     "g7-1": {
-      name: "七上", house: "G7 上", live: true, lobby: { live: false }, lib: [],
+      name: "七上", house: "G7 上", live: true, lobby: { live: true }, lib: [],
       titles: { ch01: "1 顯微鏡", ch02: "2 生物體的組成", ch03: "3 生物體的營養", ch04: "4 生物體的運輸作用", ch05: "5 生物體的協調作用", ch06: "6 生物體的恆定" },
       rooms: {
         ch01: ["exp-1-3-a", "exp-1-3-b", "exp-1-3-c"],
@@ -19,7 +19,7 @@
       },
     },
     "g8-1": {
-      name: "八上", house: "G8 上", live: true, lobby: { live: false }, lib: ["lab-kit.js"],
+      name: "八上", house: "G8 上", live: true, lobby: { live: true }, lib: ["lab-kit.js"],
       titles: { ch01: "1 基本測量", ch02: "2 物質的世界", ch03: "3 波動與聲音", ch04: "4 光、影像與顏色", ch05: "5 溫度與熱", ch06: "6 物質的基本結構" },
       rooms: {
         ch01: ["exp-1-1-a", "exp-1-1-b", "exp-1-2", "exp-1-3-a", "exp-1-3-b", "exp-1-3-c"],
@@ -31,7 +31,7 @@
       },
     },
     "g9-1": {
-      name: "九上", house: "G9 上", live: true, lobby: { live: false }, lib: [],
+      name: "九上", house: "G9 上", live: true, lobby: { live: true }, lib: [],
       titles: { ch01: "1 直線運動", ch02: "2 力與運動", ch03: "3 功與能", ch04: "4 電流、電壓與歐姆定律", ch05: "5 地球的環境", ch06: "6 板塊運動與岩層的秘密", ch07: "7 浩瀚的宇宙" },
       rooms: {
         ch01: ["exp-1-2", "exp-1-3"],
