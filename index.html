@@ -328,6 +328,13 @@ h2{font-size:22px}
 .menu.six .mbtn{min-height:104px}
 .menu.six .mbtn b{max-width:100%;white-space:nowrap}.menu.six .mbtn .pic{width:70px}
 :root[data-layout="d"] .menu.six{grid-template-columns:repeat(4,minmax(0,1fr))}
+.years{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-layout="d"] .years{grid-template-columns:repeat(6,minmax(0,1fr))}
+.years .lk{text-align:center}.years b{display:block;font-size:26px;line-height:1.2}
+.semh{margin:16px 0 8px;font-size:16px}
+.lk.soon{border-style:dashed!important;background:none;color:var(--muted)}
+.notehead{margin:12px 0}.notehead h1{margin:0;font-size:24px;line-height:1.35}
+.notes{display:grid;gap:12px}.notes img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
 .gcard.soon{opacity:.55;border-style:dashed}
 .gcard.soon b{color:var(--muted)}
 
@@ -543,16 +550,46 @@ function drawIslMap(force){
     g.addEventListener("click",say);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})});
   box.querySelectorAll("a").forEach(a=>{const say=()=>{msg.innerHTML=`🏝️ <b>${a.dataset.tip}</b> 已開放，點下去出發！`};a.addEventListener("mouseenter",say);a.addEventListener("focus",say)});
 }
-// ===== six sections (+ 其他) =====
+// ===== 會考專區 =====
+// 內容都在 data/exam.json：years 會考年份、mocks 複習考（n 對應 play/mock-answers/<n>.html）、
+// notes 各章手寫重點，寫成 "9-1-7":["assets/notes/g9-1-c7-1", …]，一頁一項；
+// 每頁兩個檔：<名稱>.webp（寬 1400，頁面上看）和 <名稱>-full.webp（原尺寸，點圖放大）。沒寫的章節顯示「整理中」。
+let EXAM={years:[],mocks:[],notes:{}};
+const notesOf=id=>EXAM.notes[id]||[];
+const mockWrong=n=>{try{return Object.values(JSON.parse(store.get("ahao-mock-"+n)||"{}")).filter(m=>m==="x").length}catch(e){return 0}};
+function examPage(){
+  const G=DATA.find(x=>x.g===grade)||DATA[1];
+  return `${secHead("exam")}
+  <section class="block" id="cap"><div class="block-head"><h2>歷屆<mark class="hl yellow">會考</mark></h2><span class="sub">選一年，點題號看解析</span></div>
+    <div class="years">${EXAM.years.map(y=>`<a class="lk" href="play/exam-110-115/#${y}"><b>${y}</b><small>年會考</small></a>`).join("")}</div></section>
+  <section class="block" id="mocks"><div class="block-head"><h2>複習考與<mark class="hl orange">模擬考</mark></h2><span class="sub">對答案、看解析、標錯題</span></div>
+    <div class="links">${EXAM.mocks.map(x=>{const w=mockWrong(x.n);return lk(`play/mock-answers/${x.n}.html`,`📝 ${esc(x.t)}`,esc(x.d)+(w?` · 我的錯題 ${w}`:""))}).join("")}</div></section>
+  <section class="block" id="notes"><div class="block-head"><h2>各章<mark class="hl green">手寫重點</mark></h2><span class="sub">考前快速看一遍</span></div>
+    <div class="tabs" role="tablist">${DATA.map(x=>`<button role="tab" data-g="${x.g}" data-stay="1" aria-selected="${x.g===G.g}">${x.label}</button>`).join("")}</div>
+    ${G.sems.map(S=>`<h3 class="semh">${S.label}</h3><div class="links">${S.ch.map(C=>{const id=`${G.g}-${S.s}-${C.c}`,n=notesOf(id).length,t=`${ICON[id]||"📖"} Ch.${C.c} ${esc(C.n)}`;
+      return n?lk(`#note-${id}`,t,`手寫重點 ${n} 頁`):`<div class="lk soon">${t}<small>手寫重點整理中</small></div>`}).join("")}</div>`).join("")}</section>`;
+}
+function notePage(id){
+  const c=byId(id),imgs=c?notesOf(id):[];
+  if(!imgs.length)return `<div class="crumb"><a href="#exam">會考專區</a></div><div class="empty">這一章的手寫重點還在整理中。</div>`;
+  const has=flat.filter(x=>notesOf(x.id).length),i=has.indexOf(c),prev=has[i-1],next=has[i+1];
+  return `<div class="crumb"><a href="#exam">會考專區</a> › 手寫重點</div>
+  <div class="notehead"><h1>${c.sl} Ch.${c.c} ${esc(c.n)}</h1><span class="sub">點圖片可以放大看</span></div>
+  <div class="notes">${imgs.map((s,k)=>`<a href="${esc(s)}-full.webp" target="_blank" rel="noopener"><img src="${esc(s)}.webp" width="1400" height="1980" alt="${esc(c.n)} 手寫重點第 ${k+1} 頁" ${k?'loading="lazy"':""}></a>`).join("")}</div>
+  <div class="links" style="margin-top:16px">${lk(`#ch-${id}`,"🎬 看這一章的影片和練習",`${c.sl} Ch.${c.c}`)}</div>
+  <div class="pager">${prev?`<a href="#note-${prev.id}"><small>‹ 上一章重點</small>${prev.sl} Ch.${prev.c} ${esc(prev.n)}</a>`:"<span></span>"}${next?`<a href="#note-${next.id}"><small>下一章重點 ›</small>${next.sl} Ch.${next.c} ${esc(next.n)}</a>`:"<span></span>"}</div>`;
+}
+// ===== seven sections (+ 其他) =====
 const SECS=[
  {k:"videos",ico:"🎬",n:"影片",d:"講解、重點整理、解題，每天自動更新",pose:"laptop"},
  {k:"islands",ico:"🏝️",n:"島嶼課程",d:"每章一座島，闖關式複習整章",pose:"cheer"},
  {k:"road",ico:"🛣️",n:"學習公路",d:"整冊學習目標＋統整圖解一路走完",pose:"point"},
  {k:"lab",ico:"🏠",n:"探究實作屋",d:"走進實驗室，動手操作儀器",pose:"flask"},
  {k:"bank",ico:"🧭",n:"題庫練習",d:"自己刷題、基會試煉，答錯看解析",pose:"think"},
+ {k:"exam",ico:"🏆",n:"會考專區",d:"歷屆會考、複習考、各章手寫重點",pose:"magnify"},
  {k:"tools",ico:"🧰",n:"課程工具",d:"計時器、抽籤、分組、考試時程",pose:"present"},
- {k:"more",ico:"✨",n:"其他",d:"會考解析、對戰、小遊戲、段考範圍",pose:"book"}];
-const OLDHASH={map:"videos",exam:"more",games:"more",parents:"more"};
+ {k:"more",ico:"✨",n:"其他",d:"對戰、小遊戲、段考範圍、給家長",pose:"book"}];
+const OLDHASH={map:"videos",games:"more",parents:"more"};
 function navBar(cur){return `<nav class="nav" aria-label="網站分區"><a href="#home" ${cur==="home"?'aria-current="page"':""}><span aria-hidden="true">🏠</span>首頁</a>${SECS.map(x=>`<a href="#${x.k}" ${cur===x.k?'aria-current="page"':""}><span aria-hidden="true">${x.ico}</span>${x.n}</a>`).join("")}</nav>`}
 function secHead(k,extra=""){const x=SECS.find(y=>y.k===k);return `<div class="sechead">${mascot(x.pose)}<div><h1>${x.ico} ${x.n}</h1><p>${x.d}</p>${extra}</div></div>`}
 const card=(href,ico,title,desc,small,cls="")=>`<a class="gcard ${cls}" href="${href}"><span class="gico" aria-hidden="true">${ico}</span><b>${title}</b><span>${desc}</span>${small?`<small>${small}</small>`:""}</a>`;
@@ -586,6 +623,7 @@ const SECVIEW={
   <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八上、八下、九上")}</div>
   <section class="block"><div class="block-head"><h2><mark class="hl yellow">基會</mark>試煉</h2><span class="sub">會考程度的 Boss</span></div>
     <div class="links">${flat.filter(c=>c.quiz).map(c=>lk(P(c.quiz),`👑 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"基會試煉")).join("")}</div></section>`,
+ exam:examPage,
  tools:()=>`${secHead("tools")}
   <div class="links" style="margin-top:20px">
     ${lk("play/timer/","⏱️ 課堂漂浮時鐘","倒數計時，可浮在 GoodNotes、投影片上")}
@@ -597,8 +635,6 @@ const SECVIEW={
     ${lk("play/g8-2-battle/?edit","🛠 題庫管理","老師專用：新增、修改題目，或從 Excel 貼上")}
   </div>`,
  more:()=>`${secHead("more")}
-  <section class="block" id="exam"><div class="block-head"><h2>會考<mark class="hl yellow">大魔王</mark></h2><span class="sub">九年級最終關卡</span></div>
-    <div class="links">${lk("play/exam-110-115/","🏆 110～115 會考自然解析","歷屆試題逐題解析")}${lk("play/mock-answers/","📝 模擬考詳解","每次模擬考的題目解說")}</div></section>
   <section class="block" id="battle"><div class="block-head"><h2>全班<mark class="hl pink">對戰</mark></h2><span class="sub">老師開房投影，平板一起搶答</span></div>
     <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-1-battle/","🏆 八上會考對戰群島","八上 1～6 章歷屆會考題")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}${lk("play/g9-1-battle/","🏆 九上會考對戰群島","九上 1～7 章歷屆會考題")}</div></section>
   <section class="block" id="games"><div class="block-head"><h2>互動<mark class="hl green">小遊戲</mark></h2><span class="sub">邊玩邊複習觀念</span></div>
@@ -729,6 +765,7 @@ function level(id){
         <a href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${v.kind}${v.date?"　"+v.date:""}</small></span></a></div>`}).join(""):`<div class="boss off"><span class="ico">🎬</span><span>影片整理中<small>阿豪老師上傳後會自動出現</small></span></div>`}</div></section>
     <section><div class="boss-head"><h2><mark class="hl pink">Boss</mark> 戰</h2><img src="${CHAR.hazmat}" alt=""></div>
       <div class="vids">
+        ${notesOf(id).length?`<a class="boss quiz" href="#note-${id}"><span class="ico">✍️</span><span>手寫重點<small>這一章的會考重點，${notesOf(id).length} 頁</small></span></a>`:""}
         ${c.game?`<a class="boss game" href="${P(c.game)}"><span class="ico">🎮</span><span>互動小遊戲<small>邊玩邊複習觀念</small></span></a>`:`<div class="boss off"><span class="ico">🎮</span><span>互動小遊戲<small>這座島還沒有</small></span></div>`}
         ${c.quiz?`<a class="boss quiz" href="${P(c.quiz)}"><span class="ico">👑</span><span>基會試煉<small>會考程度的 Boss</small></span></a>`:`<div class="boss off"><span class="ico">👑</span><span>基會試煉<small>這座島還沒有</small></span></div>`}
         ${c.g==="8"&&c.s==="2"?`<a class="boss game" href="play/g8-2-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八下 1～6 章</small></span></a>`:""}
@@ -754,16 +791,16 @@ function level(id){
 }
 
 function render(){
-  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), view=document.getElementById("view");
+  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), view=document.getElementById("view");
   const sec=SECVIEW[h]?h:null;
-  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":"home"));
-  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):sec?secPage(sec):home();
+  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":nt?"exam":"home"));
+  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):nt?notePage(nt[1]):sec?secPage(sec):home();
   const cur=document.querySelector('.nav a[aria-current]');if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=cur.offsetLeft-cur.parentNode.clientWidth/2+cur.offsetWidth/2;
   view.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{grade=b.dataset.g;store.set("ahao-grade",grade);render();if(!b.dataset.stay)document.getElementById("map").scrollIntoView()}));
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
   const qi=document.getElementById("q");if(qi){const sr=document.getElementById("sr");const upd=()=>{query=qi.value;sr.innerHTML=searchResults(query)};qi.addEventListener("input",upd);if(query)upd()}
-  if(m||rg||sec){
+  if(m||rg||nt||sec){
     const id=m&&m[1];
     if(m)document.getElementById("clear").addEventListener("click",()=>{const p=prog[id]||(prog[id]={q:[]});p.clear=p.clear?0:1;save();render()});
     if(!render.keep) window.scrollTo(0,0);
@@ -781,7 +818,7 @@ function stars(){
   for(let i=0;i<Math.round(w*h/5000);i++){x.fillStyle=`rgba(238,241,255,${.25+rnd()*.6})`;const r=rnd()*1.4+.3;x.beginPath();x.arc(rnd()*w,rnd()*h,r,0,7);x.fill()}
 }
 applyLayout();stars();
-Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(toBook)}).catch(()=>{}),loadSettings().catch(()=>{})]).finally(()=>render());
+Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(toBook)}).catch(()=>{}),loadSettings().catch(()=>{}),fetch("data/exam.json",{cache:"no-cache"}).then(r=>r.json()).then(x=>{EXAM=x}).catch(()=>{})]).finally(()=>render());
 </script>
 
 <script src="play/float.js"></script>
