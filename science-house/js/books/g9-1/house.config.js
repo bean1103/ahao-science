@@ -1,7 +1,7 @@
 /**
- * house.config.js｜九年級自然科學第五冊（g9-1，國九上：理化＋地球科學）科學屋總藍圖
+ * house.config.js｜九年級自然科學第五冊（g9-1，國九上：理化＋地球科學）探究實作屋總藍圖
  * ★ 嚴格依據《G902.pdf》KIST 學思達講義第五冊 7 章節、26 項正式「探究實作」建置
- * ★ 使用 SH.layoutLobbyDoors 配置 7 扇章節門（上排 5 扇＋下排左右 2 扇）與中央「走出科學園區」大門
+ * ★ 使用 SH.layoutLobbyDoors 配置 7 扇章節門（上排 5 扇＋下排左右 2 扇）與中央「走出園區」大門
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -10,7 +10,7 @@
 
   book.id = "g9-1";
   book.shortTitle = "G9 上";
-  book.name = "G9 上自然科學屋";
+  book.name = "G9 上探究實作屋";
 
   // 大廳 7 扇章節門註冊表
   book.chapterDoors = [
@@ -96,9 +96,9 @@
   // 中央探索大廳房間定義
   book.rooms.lobby = {
     id: "lobby",
-    pill: "G9 上科學屋",
+    pill: "G9 上探究實作屋",
     title: "G9 上｜理化・地球科學大廳（7 間房）",
-    desc: "從大廳走進 Ch1～Ch4 理化與 Ch5～Ch7 地科共 7 間實驗室，或由下方大門回到科學園區。",
+    desc: "從大廳走進 Ch1～Ch4 理化與 Ch5～Ch7 地科共 7 間實驗室，或由下方大門回到園區。",
     floorColor: "#e6dfec",
     floorLineColor: "#d3c8df",
     wallColor: "#f3eff8",
@@ -109,7 +109,7 @@
       y: 22,
       w: 500,
       h: 72,
-      title: "G9 上自然科學屋｜理化＋地科 7 間實驗室",
+      title: "G9 上探究實作屋｜理化＋地科 7 間實驗室",
       subtitle: "Ch1～Ch7 共 26 座互動實驗台全數開放！點亮全部星星吧！",
     },
 
@@ -155,7 +155,7 @@
         x: 520,
         y: 304,
         dialog:
-          "歡迎來到「G9 上自然科學屋」！上排 5 扇門是 Ch1 直線運動到 Ch5 地球的環境，下排左右是 Ch6 板塊與岩層、Ch7 浩瀚的宇宙，共 26 座探究實驗台全數開放，快挑一間進去動手做實驗吧！",
+          "歡迎來到「G9 上探究實作屋」！上排 5 扇門是 Ch1 直線運動到 Ch5 地球的環境，下排左右是 Ch6 板塊與岩層、Ch7 浩瀚的宇宙，共 26 座探究實驗台全數開放，快挑一間進去動手做實驗吧！",
       },
     ],
 

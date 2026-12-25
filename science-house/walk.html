@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>探究實作屋｜阿豪自然</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/house.css">
+<link rel="stylesheet" href="css/lab-modal.css">
+<link rel="stylesheet" href="css/walk-layout.css">
+<link rel="stylesheet" href="css/walk.css">
+</head>
+<body class="r3 walk">
+<header class="r3-top">
+  <a class="back" id="lobby" href="index.html?book=g8-1">← 大廳</a>
+  <h1><label class="room-pick"><span>房間</span><select id="room" aria-label="選擇房間"></select></label></h1>
+  <span class="r3-stars" id="stars" role="status">★ 0 / 6</span>
+</header>
+<main class="r3-stage" id="stage">
+  <p class="r3-wait" id="wait">正在砌牆、架樑…</p>
+  <div class="cap" id="cap" aria-live="polite">
+    <h2 id="capTitle"></h2>
+    <p id="capSub"></p>
+    <button type="button" id="enter" hidden>開始實驗</button>
+  </div>
+  <p class="tag" id="tourTag" hidden>導覽鏡頭</p>
+  <button type="button" class="skip" id="skip" hidden>跳過導覽</button>
+  <button type="button" class="turn" id="prev" aria-label="上一座實驗台">‹</button>
+  <button type="button" class="turn" id="next" aria-label="下一座實驗台">›</button>
+  <p class="r3-say" id="say" role="status"></p>
+  <div class="veil" id="veil"></div>
+</main>
+<footer class="r3-bar">
+  <button type="button" id="again">重看導覽</button>
+  <a id="flat" href="index.html?book=g8-1&flat=1">畫面不順？改用平面版</a>
+</footer>
+
+  <!-- 互動實驗台彈窗（「把世界放桌上」風格工作台容器） -->
+  <div class="overlay hidden" id="labOverlay" role="dialog" aria-modal="true" aria-label="互動實驗台">
+    <div class="lab-shell">
+      <div class="lab-header">
+        <div class="lab-header-left">
+          <span class="lab-ep-tag" id="labEpTag">CH1 · 1-1</span>
+          <div class="lab-title-group">
+            <h2 id="labTitle">實驗名稱</h2>
+            <p id="labSubtitle">對應講義頁碼與核心探究目標</p>
+          </div>
+        </div>
+        <div class="lab-header-right">
+          <span class="lab-badge-status" id="labBadgeStatus">未通關</span>
+          <button class="lab-zoom" id="labZoomBtn" type="button" aria-pressed="false">🔍 放大圖</button>
+          <button class="icon-close" id="closeLabModal" type="button" aria-label="關閉實驗台">✕</button>
+        </div>
+      </div>
+
+      <!-- 步驟進度指示列 -->
+      <div class="lab-stepper" id="labStepper"></div>
+
+      <!-- 各實驗模組動態渲染區 -->
+      <div class="lab-content" id="labContent"></div>
+    </div>
+  </div>
+
+  <script src="js/vendor/three-r160.min.js"></script>
+  <script src="js/core/walkBooks.js"></script>
+  <script src="js/core/progress.js"></script>
+  <script src="../play/battle-fx/fx.js"></script>
+  <script src="js/core/labModal.js"></script>
+  <script src="js/room3d/kit.js"></script>
+  <script src="js/room3d/fx.js"></script>
+  <script src="js/room3d/textures.js"></script>
+  <script src="js/room3d/real-kit.js"></script>
+  <script src="js/room3d/props.js"></script>
+  <script src="js/room3d/gear-kit.js"></script>
+  <script src="js/room3d/court.js"></script>
+  <script src="js/room3d/walk.js"></script>
+  <script src="js/room3d/walk-page.js"></script>
+</body>
+</html>

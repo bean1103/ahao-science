@@ -95,6 +95,13 @@
       tree(W - 24, st.ty + 82, 38);
       tree(W - 34, st.ty + 122, 32);
     });
+    // 每條街兩盞路燈，立在馬路前緣
+    streets.forEach((st, r) => {
+      [60, 230].forEach((u, i) => {
+        const p = st.P(u, zones.roadV1);
+        furniture.push({ type: "pole", x: p.x - 8, y: p.y - 66, w: 16, h: 66, order: r * 2 + i, solid: false });
+      });
+    });
     const low = streets[streets.length - 1];
     tree(laneX + 10, low.walkY(laneX) + 84, 40);
     tree(laneX + 54, low.walkY(laneX) + 104, 34);
@@ -372,6 +379,7 @@
     ctx.fillStyle = "#2c4636";
     engine._roundRect(ctx, 15, 13, W - 30, 52, 5);
     ctx.fill();
+    if (room.id === "lobby") SH.PixelFx.marquee(ctx, { x: 12.5, y: 10.5, w: W - 25, h: 57 }, engine._sinceEnter() - 0.3, ["#ffd84a"]);
     ctx.textAlign = "center";
     ctx.fillStyle = "#f4f2e8";
     let size = 18;

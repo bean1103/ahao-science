@@ -31,7 +31,8 @@ def js(v):
 def build(slug):
     bank = json.loads((ROOT / "data" / "battle" / f"{slug}.json").read_text(encoding="utf-8"))
     html = ENGINE.read_text(encoding="utf-8")
-    qs = [dict(q, id=i) for i, q in enumerate(bank["questions"])]
+    # 題號就是陣列順序；拿掉題目時，後面的題目用 k 保留原題號，學生的練習紀錄和錯題本才不會錯位
+    qs = [dict(q, id=q.get("k", i)) for i, q in enumerate(bank["questions"])]
     bid, short = bank["id"], bank["short"]
 
     def sub(pattern, repl, count_min=1, flags=0, literal=True):
@@ -62,7 +63,7 @@ def build(slug):
     sub("八下自然（我的版本）", f"{short}自然（我的版本）")
     sub("g:'8-2'", f"g:'{bank['sem']}'")
     sub("S[0]==='8-2'", f"S[0]==='{bank['sem']}'")
-    sub(re.escape("阿豪老師的平板即時對戰｜六座島、三百題，全班一起搶答！"), bank["sub"], count_min=2, literal=False)
+    sub(re.escape("阿豪老師的平板即時對戰｜六座島、256 題，全班一起搶答！"), bank["sub"], count_min=2, literal=False)
     sub("內建八下題庫", f"內建{short}題庫", count_min=2)
     sub("內建的八下題庫", f"內建的{short}題庫")
 

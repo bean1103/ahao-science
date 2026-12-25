@@ -327,9 +327,6 @@ h2{font-size:22px}
 .sechead div{padding-bottom:14px}.sechead p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .menu.six .mbtn{min-height:104px}
 .menu.six .mbtn b{max-width:100%;white-space:nowrap}.menu.six .mbtn .pic{width:70px}
-:root[data-layout="d"] .menu.six{grid-template-columns:repeat(5,minmax(0,1fr))}
-.menu.six .mbtn:last-child:nth-child(odd){grid-column:1/-1}
-:root[data-layout="d"] .menu.six .mbtn:last-child:nth-child(odd){grid-column:auto}
 /* home: 探究實作屋 + 學習公路 pulled out as big entries.
    Phone: text left, picture right, so the floating 阿豪 (bottom right) only ever covers the picture. */
 .feats{display:grid;gap:10px;margin:20px 0 24px}
@@ -346,6 +343,14 @@ h2{font-size:22px}
 :root[data-layout="d"] .feat .go b{display:block;font-size:22px;padding:10px 12px}
 :root[data-layout="d"] .feat .go span{display:block;font-size:14px;padding:10px 12px}
 :root[data-layout="d"] .feat img{height:auto;max-height:none;aspect-ratio:8/5}
+:root[data-layout="d"] .menu.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.years{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-layout="d"] .years{grid-template-columns:repeat(6,minmax(0,1fr))}
+.years .lk{text-align:center}.years b{display:block;font-size:26px;line-height:1.2}
+.semh{margin:16px 0 8px;font-size:16px}
+.lk.soon{border-style:dashed!important;background:none;color:var(--muted)}
+.notehead{margin:12px 0}.notehead h1{margin:0;font-size:24px;line-height:1.35}
+.notes{display:grid;gap:12px}.notes img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
 .gcard.soon{opacity:.55;border-style:dashed}
 .gcard.soon b{color:var(--muted)}
 
@@ -375,7 +380,7 @@ h2{font-size:22px}
 
 <script>
 const OLD="https://sites.google.com/view/ahaos-teaching-channel/";
-const PLAY={"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱": "play/g8-1-c5-game/", "首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物": "play/g8-1-c6-game/", "首頁/基會試煉/八年級上學期/八上-ch-5-基會試煉": "play/g8-1-c5-quiz/", "首頁/基會試煉/八年級上學期/八上-ch-6-基會試煉": "play/g8-1-c6-quiz/", "首頁/基會試煉/八年級下學期/八下-ch-1-化學反應": "play/g8-2-c1-game/", "首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原": "play/g8-2-c2-game/", "首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽": "play/g8-2-c3-game/", "首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡": "play/g8-2-c4-game/", "首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙": "play/g9-1-c7-game/", "首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉": "play/g9-1-c7-quiz/", "首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉": "play/g9-1-c4-quiz/", "110115-會考自然解析": "play/exam-110-115/", "考試時程": "play/exam-schedule/", "模擬考時程": "play/mock-schedule/", "模擬考-詳解": "play/mock-answers/", "島嶼課程複習/g9_1_c3": "play/g9-1-c3-island/", "島嶼課程複習/g7_1_c3": "play/g7-1-c3-island/", "島嶼課程複習/g9_1_c2": "play/g9-1-c2-island/", "島嶼課程複習/g7_1_c4": "play/g7-1-c4-island/", "g9_1_c6": "play/g9-1-c6-island/"};
+const PLAY={"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱": "play/g8-1-c5-game/", "首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物": "play/g8-1-c6-game/", "首頁/基會試煉/八年級下學期/八下-ch-1-化學反應": "play/g8-2-c1-game/", "首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原": "play/g8-2-c2-game/", "首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽": "play/g8-2-c3-game/", "首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡": "play/g8-2-c4-game/", "首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙": "play/g9-1-c7-game/", "首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉": "play/g9-1-c7-quiz/", "首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉": "play/g9-1-c4-quiz/", "110115-會考自然解析": "play/exam-110-115/", "考試時程": "play/exam-schedule/", "模擬考時程": "play/mock-schedule/", "模擬考-詳解": "play/mock-answers/", "島嶼課程複習/g9_1_c3": "play/g9-1-c3-island/", "島嶼課程複習/g7_1_c3": "play/g7-1-c3-island/", "島嶼課程複習/g9_1_c2": "play/g9-1-c2-island/", "島嶼課程複習/g7_1_c4": "play/g7-1-c4-island/", "g9_1_c6": "play/g9-1-c6-island/"};
 const P=p=>PLAY[p]||(p.startsWith("play/")?p:OLD+p);
 const YT=q=>"https://www.youtube.com/channel/UCJtQ4k093PWRBCbzpuM9fVQ/search?query="+encodeURIComponent(q);
 // 島嶼課程: give a chapter  isl:"play/<folder>/"  and it lights up on the island overview map,
@@ -383,38 +388,38 @@ const YT=q=>"https://www.youtube.com/channel/UCJtQ4k093PWRBCbzpuM9fVQ/search?que
 const DATA=[
  {g:"7",label:"七年級",sems:[
   {s:"1",label:"七上",ch:[
-   {c:"1",n:"生命世界與科學方法",sec:["1-1 生命的起源與特徵","1-2 探究自然的方法","1-3 實驗器材的使用"]},
-   {c:"2",n:"生物體的構造",sec:["2-1 細胞的發現","2-2 細胞的構造","2-3 物質進出細胞的方式","2-4 生物體的組成層次"]},
+   {c:"1",n:"生命世界與科學方法",sec:["1-1 多采多姿的生命世界","1-2 探究自然的科學方法","1-3 進入實驗室"],isl:"play/g7-1-c1-island/"},
+   {c:"2",n:"生物體的組成",sec:["2-1 生物的基本單位","2-2 細胞的構造","2-3 物質進出細胞的方式","2-4 生物體的組成層次"],isl:"play/g7-1-c2-island/"},
    {c:"3",n:"生物體的營養",sec:["3-3 光合作用","3 消化介紹"],isl:"play/g7-1-c3-island/"},
    {c:"4",n:"生物體的運輸作用",sec:["4-2 心臟","4-3 血液成分","4-4 人體的循環系統","4 維管束傳輸","4 人體的終極防禦"],isl:"play/g7-1-c4-island/"},
    {c:"5",n:"生物體的協調作用",sec:["5-1 刺激與反應","5-2 神經系統","5-3 內分泌系統","5-4 動物的行為","5-5 植物對環境的感應"],isl:"play/g7-1-c5-island/"},
-   {c:"6",n:"生物體的恆定性",sec:["6-1 恆定性與體溫調節","6-2 呼吸與氣體的恆定","6-3 排泄與水分的恆定","6-4 血糖的恆定"]}]}]},
+   {c:"6",n:"生物體的恆定性",sec:["6-1 呼吸與氣體的恆定","6-2 排泄與水分的恆定","6-3 體溫與血糖的恆定"],isl:"play/g7-1-c6-island/"}]}]},
  {g:"8",label:"八年級",sems:[
   {s:"1",label:"八上",ch:[
-   {c:"1",n:"基本測量",sec:["1-1 長度、質量與時間","1-2 測量與估計","1-3 體積與密度"]},
-   {c:"2",n:"物質的世界",sec:["2-1 認識物質","2-2 溶液與濃度","2-3 混合物的分離"]},
-   {c:"3",n:"波動與聲音",sec:["3-1 波的傳播與特徵","3-2 多變的聲音","3-3 聲波的反射與超聲波","3-4 聲波的傳播與應用"]},
-   {c:"4",n:"光",sec:["4-1 光的傳播","4-2 光的反射與面鏡成像","4-3 光的折射","4-4 透鏡成像","4-5 色散與顏色"]},
-   {c:"5",n:"溫度與熱",sec:["5-1 溫度與溫度計","5-2 熱量與熱平衡","5-3 比熱","5-4 熱對物質的影響","5-5 熱的傳播"],
-    game:"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱",quiz:"首頁/基會試煉/八年級上學期/八上-ch-5-基會試煉"},
-   {c:"6",n:"元素與化合物",sec:["6-1 元素與化合物","6-2 常見的元素","6-3 物質結構與原子","6-4 週期表","6-5 分子與化學式"],
-    game:"首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物",quiz:"首頁/基會試煉/八年級上學期/八上-ch-6-基會試煉"}]},
+   {c:"1",n:"基本測量",sec:["1-1 長度、質量與時間","1-2 測量與估計","1-3 體積與密度"],isl:"play/g8-1-c1-island/"},
+   {c:"2",n:"物質的世界",sec:["2-1 認識物質","2-2 溶液與濃度","2-3 混合物的分離"],isl:"play/g8-1-c2-island/"},
+   {c:"3",n:"波動與聲音",sec:["3-1 波的傳播與特徵","3-2 聲音的形成","3-3 多變的聲音","3-4 聲波的傳播與應用"],isl:"play/g8-1-c3-island/"},
+   {c:"4",n:"光、影像與顏色",sec:["4-1 光的傳播","4-2 光的反射與面鏡成像","4-3 光的折射","4-4 透鏡成像","4-5 色散與顏色"],isl:"play/g8-1-c4-island/"},
+   {c:"5",n:"溫度與熱",sec:["5-1 溫度與溫度計","5-2 熱量","5-3 比熱","5-4 熱對物質的影響","5-5 熱的傳播方式"],
+    isl:"play/g8-1-c5-island/",game:"首頁/基會試煉/八年級上學期/八上-ch-5溫度與熱"},
+   {c:"6",n:"物質的基本結構",sec:["6-1 元素與化合物","6-2 生活中常見的元素","6-3 物質結構與原子","6-4 週期表","6-5 分子與化學式"],
+    isl:"play/g8-1-c6-island/",game:"首頁/基會試煉/八年級上學期/八上-ch-6元素與化合物"}]},
   {s:"2",label:"八下",ch:[
-   {c:"1",n:"化學反應",sec:["1-1 常見的化學反應","1-2 質量守恆","1-3 原子量與分子量","1-4 化學反應式"],game:"首頁/基會試煉/八年級下學期/八下-ch-1-化學反應"},
-   {c:"2",n:"氧化還原",sec:["2-1 氧化反應","2-2 氧化與還原","2-3 氧化還原的應用"],game:"首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原"},
-   {c:"3",n:"酸鹼鹽",sec:["3-1 電解質","3-2 酸與鹼","3-3 酸鹼強弱與 pH 值","3-4 中和與鹽類"],game:"首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽"},
+   {c:"1",n:"化學反應",sec:["1-1 常見的化學反應","1-2 質量守恆定律","1-3 反應式與化學計量"],game:"首頁/基會試煉/八年級下學期/八下-ch-1-化學反應"},
+   {c:"2",n:"氧化還原反應",sec:["2-1 氧化反應與活性","2-2 氧化與還原","2-3 氧化還原的應用"],game:"首頁/基會試煉/八年級下學期/八下-ch-2-氧化還原"},
+   {c:"3",n:"電解質與酸鹼鹽",sec:["3-1 電解質","3-2 酸和鹼","3-3 酸鹼的強弱與pH值","3-4 酸鹼反應"],game:"首頁/基會試煉/八年級下學期/八下-ch-3-酸鹼鹽"},
    {c:"4",n:"反應速率與平衡",sec:["4-1 反應速率","4-2 可逆反應與平衡"],game:"首頁/基會試煉/八年級下學期/八下-ch-4-反應速率與平衡"},
-   {c:"5",n:"有機化合物",sec:["5-1 有機化合物","5-2 常見的有機化合物","5-3 肥皂與清潔劑","5-4 聚合物與衣料纖維"]},
-   {c:"6",n:"力與壓力",sec:["6-1 力的定義","6-2 摩擦力","6-3 壓力","6-4 浮力"]}]}]},
+   {c:"5",n:"有機化合物",sec:["5-1 有機化合物的組成","5-2 常見的有機化合物","5-3 聚合物與衣料纖維","5-4 有機物在生活中的應用"]},
+   {c:"6",n:"力與壓力",sec:["6-1 力與平衡","6-2 摩擦力","6-3 壓力","6-4 浮力"]}]}]},
  {g:"9",label:"九年級",sems:[
   {s:"1",label:"九上",ch:[
-   {c:"1",n:"直線運動",sec:["1-1 位置、路徑長與位移","1-2 速率與速度","1-3 加速度運動","1-4 自由落體運動"]},
+   {c:"1",n:"直線運動",isl:"play/g9-1-c1-island/",sec:["1-1 位置、路徑長與位移","1-2 速率與速度","1-3 加速度運動","1-4 自由落體運動"]},
    {c:"2",n:"力與運動",sec:["2-1 慣性定律","2-2 運動定律","2-3 作用力與反作用力","2-4 圓周運動與萬有引力","2-5 力矩與槓桿原理"],isl:"play/g9-1-c2-island/"},
    {c:"3",n:"功與能",sec:["3-1 功與功率","3-2 動能","3-3 位能、能量守恆定律與能源","3-4 簡單機械"],isl:"play/g9-1-c3-island/"},
-   {c:"4",n:"基本的電學",sec:["4-1 靜電","4-2 電流","4-3 電壓","4-4 電阻與歐姆定律"],quiz:"首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉"},
-   {c:"5",n:"地球的環境",sec:["5-1 我們的地球","5-2 地表的改變","5-3 岩石與礦物"]},
+   {c:"4",n:"基本的電學",sec:["4-1 靜電","4-2 電流","4-3 電壓","4-4 電阻與歐姆定律"],isl:"play/g9-1-c4-island/",quiz:"首頁/基會試煉/九年級上學期/九上-ch-4-基會試煉"},
+   {c:"5",n:"地球的環境",sec:["5-1 我們的地球","5-2 地表的改變","5-3 岩石與礦物"],isl:"play/g9-1-c5-island/"},
    {c:"6",n:"板塊運動與岩層",sec:["6-1 地球的構造","6-2 板塊運動與內營力的影響","6-3 岩層的紀錄"],isl:"play/g9-1-c6-island/"},
-   {c:"7",n:"浩瀚的宇宙",sec:["7-1 太陽系與宇宙","7-2 晝夜與四季","7-3 月相與潮汐"],
+   {c:"7",n:"浩瀚的宇宙",sec:["7-1 太陽系與宇宙","7-2 晝夜與四季","7-3 月相與潮汐"],isl:"play/g9-1-c7-island/",
     game:"首頁/基會試煉/九年級上學期/九上ch-7-浩瀚的宇宙",quiz:"首頁/基會試煉/九年級上學期/九上-ch-7-基會試煉"}]},
   {s:"2",label:"九下",ch:[
    {c:"1",n:"電流的效應",sec:["1-1 電流的熱效應","1-2 家庭用電","1-3 電流的化學效應"]},
@@ -428,6 +433,9 @@ const CHAR=Object.fromEntries(["point","magnify","flask","laptop","tablet","hazm
 let VIDEOS=[];
 const WATCH=id=>"https://www.youtube.com/watch?v="+id;
 const KORD={"講解":0,"重點整理":1,"解題":2,"短影音":3};
+// 影片標題的小節編號和課本不同時，data/videos.json 的 bookSection 寫課本的小節；
+// 排序、段考範圍和畫面上的編號都用課本的。每日同步不會動到 bookSection。
+const toBook=v=>v.bookSection?{...v,section:v.bookSection,title:v.title.replace(/^(\d-\d-\d+-)\d+/,"$1"+v.bookSection)}:v;
 const vidsOf=c=>VIDEOS.filter(v=>v.chapter===c.id).sort((a,b)=>(KORD[a.kind]-KORD[b.kind])||((a.section??99)-(b.section??99))||(b.date||"").localeCompare(a.date||""));
 const ICON={"7-1-1":"🔬","7-1-2":"🦠","7-1-5":"🧠","7-1-6":"🌡️","7-1-3":"🌿","7-1-4":"🫀","8-1-1":"📏","8-1-2":"🧪","8-1-3":"🔊","8-1-4":"🔦","8-1-5":"🔥","8-1-6":"⚛️","8-2-1":"⚗️","8-2-2":"🔩","8-2-3":"🍋","8-2-4":"⏱️","8-2-5":"🧼","8-2-6":"🎈","9-1-1":"🏃","9-1-2":"🍎","9-1-3":"⚡","9-1-4":"🔋","9-1-5":"🪨","9-1-6":"🌋","9-1-7":"🪐","9-2-1":"💡","9-2-2":"🧲","9-2-3":"⛅","9-2-4":"🌏"};
 const flat=[];DATA.forEach(G=>G.sems.forEach(S=>S.ch.forEach(C=>flat.push({...C,g:G.g,s:S.s,sl:S.label,id:`${G.g}-${S.s}-${C.c}`}))));
@@ -558,16 +566,46 @@ function drawIslMap(force){
     g.addEventListener("click",say);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})});
   box.querySelectorAll("a").forEach(a=>{const say=()=>{msg.innerHTML=`🏝️ <b>${a.dataset.tip}</b> 已開放，點下去出發！`};a.addEventListener("mouseenter",say);a.addEventListener("focus",say)});
 }
-// ===== six sections (+ 其他) =====
+// ===== 會考專區 =====
+// 內容都在 data/exam.json：years 會考年份、mocks 複習考（n 對應 play/mock-answers/<n>.html）、
+// notes 各章手寫重點，寫成 "9-1-7":["assets/notes/g9-1-c7-1", …]，一頁一項；
+// 每頁兩個檔：<名稱>.webp（寬 1400，頁面上看）和 <名稱>-full.webp（原尺寸，點圖放大）。沒寫的章節顯示「整理中」。
+let EXAM={years:[],mocks:[],notes:{}};
+const notesOf=id=>EXAM.notes[id]||[];
+const mockWrong=n=>{try{return Object.values(JSON.parse(store.get("ahao-mock-"+n)||"{}")).filter(m=>m==="x").length}catch(e){return 0}};
+function examPage(){
+  const G=DATA.find(x=>x.g===grade)||DATA[1];
+  return `${secHead("exam")}
+  <section class="block" id="cap"><div class="block-head"><h2>歷屆<mark class="hl yellow">會考</mark></h2><span class="sub">選一年，點題號看解析</span></div>
+    <div class="years">${EXAM.years.map(y=>`<a class="lk" href="play/exam-110-115/#${y}"><b>${y}</b><small>年會考</small></a>`).join("")}</div></section>
+  <section class="block" id="mocks"><div class="block-head"><h2>複習考與<mark class="hl orange">模擬考</mark></h2><span class="sub">對答案、看解析、標錯題</span></div>
+    <div class="links">${EXAM.mocks.map(x=>{const w=mockWrong(x.n);return lk(`play/mock-answers/${x.n}.html`,`📝 ${esc(x.t)}`,esc(x.d)+(w?` · 我的錯題 ${w}`:""))}).join("")}</div></section>
+  <section class="block" id="notes"><div class="block-head"><h2>各章<mark class="hl green">手寫重點</mark></h2><span class="sub">考前快速看一遍</span></div>
+    <div class="tabs" role="tablist">${DATA.map(x=>`<button role="tab" data-g="${x.g}" data-stay="1" aria-selected="${x.g===G.g}">${x.label}</button>`).join("")}</div>
+    ${G.sems.map(S=>`<h3 class="semh">${S.label}</h3><div class="links">${S.ch.map(C=>{const id=`${G.g}-${S.s}-${C.c}`,n=notesOf(id).length,t=`${ICON[id]||"📖"} Ch.${C.c} ${esc(C.n)}`;
+      return n?lk(`#note-${id}`,t,`手寫重點 ${n} 頁`):`<div class="lk soon">${t}<small>手寫重點整理中</small></div>`}).join("")}</div>`).join("")}</section>`;
+}
+function notePage(id){
+  const c=byId(id),imgs=c?notesOf(id):[];
+  if(!imgs.length)return `<div class="crumb"><a href="#exam">會考專區</a></div><div class="empty">這一章的手寫重點還在整理中。</div>`;
+  const has=flat.filter(x=>notesOf(x.id).length),i=has.indexOf(c),prev=has[i-1],next=has[i+1];
+  return `<div class="crumb"><a href="#exam">會考專區</a> › 手寫重點</div>
+  <div class="notehead"><h1>${c.sl} Ch.${c.c} ${esc(c.n)}</h1><span class="sub">點圖片可以放大看</span></div>
+  <div class="notes">${imgs.map((s,k)=>`<a href="${esc(s)}-full.webp" target="_blank" rel="noopener"><img src="${esc(s)}.webp" width="1400" height="1980" alt="${esc(c.n)} 手寫重點第 ${k+1} 頁" ${k?'loading="lazy"':""}></a>`).join("")}</div>
+  <div class="links" style="margin-top:16px">${lk(`#ch-${id}`,"🎬 看這一章的影片和練習",`${c.sl} Ch.${c.c}`)}</div>
+  <div class="pager">${prev?`<a href="#note-${prev.id}"><small>‹ 上一章重點</small>${prev.sl} Ch.${prev.c} ${esc(prev.n)}</a>`:"<span></span>"}${next?`<a href="#note-${next.id}"><small>下一章重點 ›</small>${next.sl} Ch.${next.c} ${esc(next.n)}</a>`:"<span></span>"}</div>`;
+}
+// ===== seven sections (+ 其他) =====
 const SECS=[
  {k:"videos",ico:"🎬",n:"影片",d:"講解、重點整理、解題，每天自動更新",pose:"laptop"},
  {k:"islands",ico:"🏝️",n:"島嶼課程",d:"每章一座島，闖關式複習整章",pose:"cheer"},
  {k:"road",ico:"🛣️",n:"學習公路",d:"整冊學習目標＋統整圖解一路走完",pose:"point"},
  {k:"lab",ico:"🏠",n:"探究實作屋",d:"走進實驗室，動手操作儀器",pose:"flask"},
  {k:"bank",ico:"🧭",n:"題庫練習",d:"自己刷題、基會試煉，答錯看解析",pose:"think"},
+ {k:"exam",ico:"🏆",n:"會考專區",d:"歷屆會考、複習考、各章手寫重點",pose:"magnify"},
  {k:"tools",ico:"🧰",n:"課程工具",d:"計時器、抽籤、分組、考試時程",pose:"present"},
- {k:"more",ico:"✨",n:"其他",d:"會考解析、對戰、小遊戲、段考範圍",pose:"book"}];
-const OLDHASH={map:"videos",exam:"more",games:"more",parents:"more"};
+ {k:"more",ico:"✨",n:"其他",d:"對戰、小遊戲、段考範圍、給家長",pose:"book"}];
+const OLDHASH={map:"videos",games:"more",parents:"more"};
 function navBar(cur){return `<nav class="nav" aria-label="網站分區"><a href="#home" ${cur==="home"?'aria-current="page"':""}><span aria-hidden="true">🏠</span>首頁</a>${SECS.map(x=>`<a href="#${x.k}" ${cur===x.k?'aria-current="page"':""}><span aria-hidden="true">${x.ico}</span>${x.n}</a>`).join("")}</nav>`}
 function secHead(k,extra=""){const x=SECS.find(y=>y.k===k);return `<div class="sechead">${mascot(x.pose)}<div><h1>${x.ico} ${x.n}</h1><p>${x.d}</p>${extra}</div></div>`}
 const card=(href,ico,title,desc,small,cls="")=>`<a class="gcard ${cls}" href="${href}"><span class="gico" aria-hidden="true">${ico}</span><b>${title}</b><span>${desc}</span>${small?`<small>${small}</small>`:""}</a>`;
@@ -588,18 +626,20 @@ const SECVIEW={
   ${chapterMap()}`,
  islands:()=>`${islandsBlock()}`,
  road:()=>`${secHead("road")}
-  <div class="gcards" style="margin-top:20px">${card("play/seasons-road/","🌸🍁","四季紙藝公路","七上春（Ch.1～6）× 九上秋（Ch.1～7）：學習目標、課本關鍵字、章節統整圖解，13 章一條路走完","七上、九上")}
-    <div class="gcard soon"><span class="gico" aria-hidden="true">☀️❄️</span><b>夏季、冬季公路</b><span>其他冊的公路建造中</span></div></div>`,
+  <div class="gcards" style="margin-top:20px">${card("play/seasons-road/","🌸🍁","四季紙藝公路","七上春（Ch.1～6）× 九上秋（Ch.1～7）：學習目標、課本關鍵字、章節統整圖解，13 章一條路走完","七上、九上")}${card("play/summer-road/","☀️🏖️","夏季紙藝公路","八上理化（Ch.1～6）：選一台車開去海邊，25 站學習目標、關鍵字和章節統整圖","八上")}${card("play/winter-road/","❄️🏔️","冬季紙藝公路","八下理化（Ch.1～6）：選一台車開去雪山，20 站學習目標、關鍵字和章節統整圖","八下")}</div>`,
  lab:()=>`${secHead("lab")}
-  <div class="gcards" style="margin-top:20px">${card("./science-house/index.html","🏠","阿豪自然科學屋","走進科學園區，在每間實驗室動手操作代表性儀器","七上 Ch.1～6、九上 Ch.1～7 已開放，其他冊建造中")}</div>
+  <div class="gcards" style="margin-top:20px">${card("./science-house/index.html","🏠","探究實作屋","走進園區，在每間實驗室動手操作代表性儀器","七上 Ch.1～6、八上 Ch.1～6、九上 Ch.1～7 已開放，其他冊建造中")}</div>
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">七上</mark>實驗室</h2></div>
     <div class="links">${flat.filter(c=>c.g==="7"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g7-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>
+  <section class="block"><div class="block-head"><h2>直達<mark class="hl green">八上</mark>實驗室</h2></div>
+    <div class="links">${flat.filter(c=>c.g==="8"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g8-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">九上</mark>實驗室</h2></div>
     <div class="links">${flat.filter(c=>c.g==="9"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g9-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>`,
  bank:()=>`${secHead("bank")}
-  <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八下")}</div>
+  <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八上、八下、九上")}</div>
   <section class="block"><div class="block-head"><h2><mark class="hl yellow">基會</mark>試煉</h2><span class="sub">會考程度的 Boss</span></div>
     <div class="links">${flat.filter(c=>c.quiz).map(c=>lk(P(c.quiz),`👑 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"基會試煉")).join("")}</div></section>`,
+ exam:examPage,
  tools:()=>`${secHead("tools")}
   <div class="links" style="margin-top:20px">
     ${lk("play/timer/","⏱️ 課堂漂浮時鐘","倒數計時，可浮在 GoodNotes、投影片上")}
@@ -611,10 +651,8 @@ const SECVIEW={
     ${lk("play/g8-2-battle/?edit","🛠 題庫管理","老師專用：新增、修改題目，或從 Excel 貼上")}
   </div>`,
  more:()=>`${secHead("more")}
-  <section class="block" id="exam"><div class="block-head"><h2>會考<mark class="hl yellow">大魔王</mark></h2><span class="sub">九年級最終關卡</span></div>
-    <div class="links">${lk("play/exam-110-115/","🏆 110～115 會考自然解析","歷屆試題逐題解析")}${lk("play/mock-answers/","📝 模擬考詳解","每次模擬考的題目解說")}</div></section>
   <section class="block" id="battle"><div class="block-head"><h2>全班<mark class="hl pink">對戰</mark></h2><span class="sub">老師開房投影，平板一起搶答</span></div>
-    <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}</div></section>
+    <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-1-battle/","🏆 八上會考對戰群島","八上 1～6 章歷屆會考題")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}${lk("play/g9-1-battle/","🏆 九上會考對戰群島","九上 1～7 章歷屆會考題")}</div></section>
   <section class="block" id="games"><div class="block-head"><h2>互動<mark class="hl green">小遊戲</mark></h2><span class="sub">邊玩邊複習觀念</span></div>
     <div class="links">${flat.filter(c=>c.game).map(c=>lk(P(c.game),`🎮 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"互動小遊戲")).join("")}</div></section>
   <section class="block" id="ranges"><div class="block-head"><h2>段考<mark class="hl orange">範圍</mark></h2><span class="sub">照清單複習影片</span></div>
@@ -624,8 +662,8 @@ const SECVIEW={
 // home: these two sections get big picture cards of their own (not in the small grid below)
 const FEATS=[
  {k:"lab",href:"./science-house/index.html",img:"assets/home/lab.webp",pick:"選章節進實驗室"},
- {k:"road",href:"play/seasons-road/",img:"assets/home/road.webp",pick:"看有哪些公路"}];
-function featRow(){return `<div class="feats">${FEATS.map(f=>{const x=SECS.find(y=>y.k===f.k);return `<div class="feat"><a class="go" href="${f.href}"><b>${x.ico} ${x.n}</b><img src="${f.img}" width="800" height="500" alt=""><span>${x.d}</span></a><a class="pick" href="#${f.k}">${f.pick}<span aria-hidden="true">›</span></a></div>`}).join("")}</div>`}
+ {k:"road",href:"#road",img:"assets/home/road.webp",d:"七上、八上、八下、九上，開車走完整冊重點",pick:"選一條公路"}];
+function featRow(){return `<div class="feats">${FEATS.map(f=>{const x=SECS.find(y=>y.k===f.k);return `<div class="feat"><a class="go" href="${f.href}"><b>${x.ico} ${x.n}</b><img src="${f.img}" width="800" height="500" alt=""><span>${f.d||x.d}</span></a><a class="pick" href="#${f.k}">${f.pick}<span aria-hidden="true">›</span></a></div>`}).join("")}</div>`}
 function secPage(k){return SECVIEW[k]()}
 function home(){
   const total=flat.length, cleared=flat.filter(c=>state(c.id)==="clear").length;
@@ -748,14 +786,21 @@ function level(id){
         <a href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${v.kind}${v.date?"　"+v.date:""}</small></span></a></div>`}).join(""):`<div class="boss off"><span class="ico">🎬</span><span>影片整理中<small>阿豪老師上傳後會自動出現</small></span></div>`}</div></section>
     <section><div class="boss-head"><h2><mark class="hl pink">Boss</mark> 戰</h2><img src="${CHAR.hazmat}" alt=""></div>
       <div class="vids">
+        ${notesOf(id).length?`<a class="boss quiz" href="#note-${id}"><span class="ico">✍️</span><span>手寫重點<small>這一章的會考重點，${notesOf(id).length} 頁</small></span></a>`:""}
         ${c.game?`<a class="boss game" href="${P(c.game)}"><span class="ico">🎮</span><span>互動小遊戲<small>邊玩邊複習觀念</small></span></a>`:`<div class="boss off"><span class="ico">🎮</span><span>互動小遊戲<small>這座島還沒有</small></span></div>`}
         ${c.quiz?`<a class="boss quiz" href="${P(c.quiz)}"><span class="ico">👑</span><span>基會試煉<small>會考程度的 Boss</small></span></a>`:`<div class="boss off"><span class="ico">👑</span><span>基會試煉<small>這座島還沒有</small></span></div>`}
         ${c.g==="8"&&c.s==="2"?`<a class="boss game" href="play/g8-2-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八下 1～6 章</small></span></a>`:""}
         ${c.g==="8"&&c.s==="2"?`<a class="boss quiz" href="practice/?bank=g8b&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss game" href="play/g7-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，七上 1～6 章</small></span></a>`:""}
         ${(c.g==="7"||c.g==="9")&&c.s==="1"?`<a class="boss isl" href="play/seasons-road/?ch=g${c.g}-ch${c.c}"><span class="ico">🌸🍁</span><span>四季紙藝公路（七上春 × 九上秋）<small>七上 1～6 章、九上 1～7 章學習目標＋統整圖解</small></span></a>`:""}
-        ${(c.g==="7"||c.g==="9")&&c.s==="1"?`<a class="boss isl" href="./science-house/index.html?book=g${c.g}-1&room=ch0${c.c}"><span class="ico">🏠</span><span>阿豪自然科學屋（互動實驗）<small>直達${c.g==="7"?"七":"九"}上 Ch.${c.c} 實驗室，動手操作儀器</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"&&+c.c<=6?`<a class="boss isl" href="play/summer-road/?ch=g8-ch${c.c}"><span class="ico">☀️🏖️</span><span>夏季紙藝公路（八上）<small>選一台車，開進這一章的學習目標＋統整圖</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="2"&&+c.c<=6?`<a class="boss isl" href="play/winter-road/?ch=g8-ch${c.c}"><span class="ico">❄️🏔️</span><span>冬季紙藝公路（八下）<small>選一台車，開到雪山，沿路看學習目標＋統整圖</small></span></a>`:""}
+        ${c.s==="1"?`<a class="boss isl" href="./science-house/index.html?book=g${c.g}-1&room=ch0${c.c}"><span class="ico">🏠</span><span>探究實作屋（互動實驗）<small>直達${{7:"七",8:"八",9:"九"}[c.g]}上 Ch.${c.c} 實驗室，動手操作儀器</small></span></a>`:""}
         ${c.g==="7"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g7a&ch=${c.c}"><span class="ico">🧭</span><span>島嶼自習所<small>練這一章的題目，答錯看解析</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss game" href="play/g8-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，八上歷屆會考題</small></span></a>`:""}
+        ${c.g==="8"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g8a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考題，看全國答對率</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss game" href="play/g9-1-battle/"><span class="ico">⚔️</span><span>平板對戰<small>全班一起搶答，九上歷屆會考題</small></span></a>`:""}
+        ${c.g==="9"&&c.s==="1"?`<a class="boss quiz" href="practice/?bank=g9a&ch=${c.c}"><span class="ico">🧭</span><span>歷屆會考自習<small>練這一章的會考題，看全國答對率</small></span></a>`:""}
         ${c.isl?`<a class="boss isl" href="${P(c.isl)}"><span class="ico">🏝️</span><span>島嶼課程複習<small>G${c.g}_${c.s}_C${c.c}</small></span></a>`:""}
       </div>
       ${st==="clear"?`<div class="win"><img src="${CHAR.cheer}" alt="阿豪老師歡呼"><div><b>恭喜通關！</b><span class="sub">這座島已經點亮了</span></div></div>`:""}
@@ -767,16 +812,16 @@ function level(id){
 }
 
 function render(){
-  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), view=document.getElementById("view");
+  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), view=document.getElementById("view");
   const sec=SECVIEW[h]?h:null;
-  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":"home"));
-  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):sec?secPage(sec):home();
+  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":nt?"exam":"home"));
+  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):nt?notePage(nt[1]):sec?secPage(sec):home();
   const cur=document.querySelector('.nav a[aria-current]');if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=cur.offsetLeft-cur.parentNode.clientWidth/2+cur.offsetWidth/2;
   view.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{grade=b.dataset.g;store.set("ahao-grade",grade);render();if(!b.dataset.stay)document.getElementById("map").scrollIntoView()}));
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
   const qi=document.getElementById("q");if(qi){const sr=document.getElementById("sr");const upd=()=>{query=qi.value;sr.innerHTML=searchResults(query)};qi.addEventListener("input",upd);if(query)upd()}
-  if(m||rg||sec){
+  if(m||rg||nt||sec){
     const id=m&&m[1];
     if(m)document.getElementById("clear").addEventListener("click",()=>{const p=prog[id]||(prog[id]={q:[]});p.clear=p.clear?0:1;save();render()});
     if(!render.keep) window.scrollTo(0,0);
@@ -794,7 +839,7 @@ function stars(){
   for(let i=0;i<Math.round(w*h/5000);i++){x.fillStyle=`rgba(238,241,255,${.25+rnd()*.6})`;const r=rnd()*1.4+.3;x.beginPath();x.arc(rnd()*w,rnd()*h,r,0,7);x.fill()}
 }
 applyLayout();stars();
-Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v}).catch(()=>{}),loadSettings().catch(()=>{})]).finally(()=>render());
+Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(toBook)}).catch(()=>{}),loadSettings().catch(()=>{}),fetch("data/exam.json",{cache:"no-cache"}).then(r=>r.json()).then(x=>{EXAM=x}).catch(()=>{})]).finally(()=>render());
 </script>
 
 <script src="play/float.js"></script>

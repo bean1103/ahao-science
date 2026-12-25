@@ -1,5 +1,109 @@
 [
  {
+  "id": "_xTapIopgEE",
+  "title": "G9_1_C1-3 加速度",
+  "date": "2026-12-24",
+  "chapter": "9-1-1",
+  "section": 3,
+  "kind": "講解"
+ },
+ {
+  "id": "SlKBLBMHATQ",
+  "title": "G9_1_C1-2 速率與速度",
+  "date": "2026-12-24",
+  "chapter": "9-1-1",
+  "section": 2,
+  "kind": "講解"
+ },
+ {
+  "id": "vMKhGqwEfgc",
+  "title": "G9_1_C1-1 路徑長與位移",
+  "date": "2026-12-24",
+  "chapter": "9-1-1",
+  "section": 1,
+  "kind": "講解"
+ },
+ {
+  "id": "_cA343XGQjM",
+  "title": "G9_1_C7-3 潮汐",
+  "date": "2026-12-24",
+  "chapter": "9-1-7",
+  "section": 3,
+  "kind": "講解"
+ },
+ {
+  "id": "GkGKAuJNcOY",
+  "title": "G9_1_C7-2 晝夜與四季",
+  "date": "2026-12-24",
+  "chapter": "9-1-7",
+  "section": 2,
+  "kind": "講解"
+ },
+ {
+  "id": "yHpDUErAgOk",
+  "title": "G9_1_C7-1 太陽系",
+  "date": "2026-12-24",
+  "chapter": "9-1-7",
+  "section": 1,
+  "kind": "講解"
+ },
+ {
+  "id": "uRVFe1bw9rE",
+  "title": "第一天像拖著大石頭｜持續出現，稜角會磨掉｜阿豪自然學好不難",
+  "date": "2026-12-24",
+  "chapter": null,
+  "section": null,
+  "kind": "講解"
+ },
+ {
+  "id": "vy9TAPZ51e0",
+  "title": "所有向上生長，都要先經歷一段反向的體感｜阿豪自然學好不難",
+  "date": "2026-12-24",
+  "chapter": null,
+  "section": null,
+  "kind": "講解"
+ },
+ {
+  "id": "M4Ih2BPEM0I",
+  "title": "阿豪立體3D化！MV感運鏡｜阿豪自然學好不難",
+  "date": "2026-12-23",
+  "chapter": null,
+  "section": null,
+  "kind": "講解"
+ },
+ {
+  "id": "N5r2eRp2NSM",
+  "title": "G9_1_C4-4 歐姆定律",
+  "date": "2026-12-23",
+  "chapter": "9-1-4",
+  "section": 4,
+  "kind": "講解"
+ },
+ {
+  "id": "9hlwOtoADWk",
+  "title": "G9_1_C4-3 電壓",
+  "date": "2026-12-23",
+  "chapter": "9-1-4",
+  "section": 3,
+  "kind": "講解"
+ },
+ {
+  "id": "H3MQTTJoz2U",
+  "title": "G7_1_C5-3 血糖的恆定",
+  "date": "2026-12-23",
+  "chapter": "7-1-5",
+  "section": 3,
+  "kind": "講解"
+ },
+ {
+  "id": "Pdf-lKiRzUU",
+  "title": "高度決定眼界｜站得夠高，破事入不了眼",
+  "date": "2026-12-23",
+  "chapter": null,
+  "section": null,
+  "kind": "講解"
+ },
+ {
   "id": "XPE2cI_ioow",
   "title": "G7_1 刺激與反應 觀念8 植物的感應｜向性慢慢長、觸發運動快快動",
   "date": "2026-12-22",
@@ -424,7 +528,8 @@
   "chapter": "8-1-3",
   "section": 3,
   "kind": "講解",
-  "order": 18
+  "order": 18,
+  "bookSection": 4
  },
  {
   "id": "juv6wg9JScA",
@@ -433,7 +538,8 @@
   "chapter": "8-1-3",
   "section": 2,
   "kind": "講解",
-  "order": 19
+  "order": 19,
+  "bookSection": 3
  },
  {
   "id": "xN5TjaVAjwY",
@@ -685,7 +791,8 @@
   "chapter": "8-2-5",
   "section": 4,
   "kind": "講解",
-  "order": 47
+  "order": 47,
+  "bookSection": 3
  },
  {
   "id": "HOcOBMPuUgU",
@@ -694,7 +801,8 @@
   "chapter": "8-2-5",
   "section": 3,
   "kind": "講解",
-  "order": 48
+  "order": 48,
+  "bookSection": 4
  },
  {
   "id": "ynNLVDWQx50",

@@ -1,5 +1,5 @@
 /**
- * main.js｜阿豪自然科學園區主啟動器（串接 6 棟科學屋園區、4～7 間章節房、輸入控制、快速導覽與進度 HUD）
+ * main.js｜探究實作屋園區主啟動器（串接 6 棟探究實作屋園區、4～7 間章節房、輸入控制、快速導覽與進度 HUD）
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -73,13 +73,31 @@
     }
 
     const roomManager = new SH.RoomManager(campusRoom, SH.Books, player, (room, book) => {
-      roomPill.textContent = room.pill || (book ? book.name : "阿豪自然科學園區");
+      roomPill.textContent = room.pill || (book ? book.name : "六棟園區");
       roomTitle.textContent = room.title;
       if (btnCampus) {
         btnCampus.classList.toggle("hidden", !book);
       }
       hideNpcDialog();
       refreshHud();
+    });
+
+    // 有寫實走動版的房間換頁過去；先把網址改成這棟大廳，按上一頁才會回到大廳
+    roomManager.walkTo = (bookId, roomId) => {
+      const url = SH.WalkGate.url(bookId, roomId);
+      if (!url) return false;
+      try {
+        // 從街區進大廳：上一頁回街區，並站在這棟房子前面
+        global.history.replaceState(null, "", roomId === "lobby" ? `?from=${bookId}` : `?book=${bookId}`);
+      } catch (_) {
+        // 有些瀏覽器不允許本機檔案改網址
+      }
+      global.location.assign(url);
+      return true;
+    };
+    // 從寫實房間按上一頁回來時，更新星星數
+    global.addEventListener("pageshow", (e) => {
+      if (e.persisted) refreshHud();
     });
 
     const engine = new SH.HouseEngine(canvas, player, roomManager);
@@ -101,8 +119,8 @@
         if (!isBookReady(h.bookId)) {
           const openNames = SH.BookCatalog.filter((b) => isBookReady(b.id)).map((b) => `「${b.shortTitle}」`);
           const hint = openNames.length
-            ? `現在可以先到已開放的 ${openNames.join("、")} 科學屋做實驗喔！`
-            : "請稍候，科學屋即將陸續開放！";
+            ? `現在可以先到已開放的 ${openNames.join("、")} 探究實作屋做實驗喔！`
+            : "請稍候，探究實作屋即將陸續開放！";
           showNpcDialog(
             "阿豪老師",
             `「${h.title}」還在建造中 🚧 完工後就會開放！${hint}`,
@@ -340,18 +358,18 @@
         });
       }
 
-      // 區塊二：全園區 6 棟科學屋（G7上～G9下）
+      // 區塊二：全園區 6 棟探究實作屋（G7上～G9下）
       const secAll = document.createElement("div");
       secAll.className = "qnav-section-title";
-      secAll.textContent = "🏘️ 切換科學屋｜國中六冊探索園區（G7上～G9下）";
+      secAll.textContent = "🏘️ 切換探究實作屋｜國中六冊探索園區（G7上～G9下）";
       quickNavGrid.appendChild(secAll);
 
       const campusBtn = document.createElement("button");
       campusBtn.type = "button";
       campusBtn.className = "qnav-card" + (roomManager.isInCampus() ? " active" : "");
       campusBtn.innerHTML = `
-        <div class="qnav-top"><span>🌳 戶外園區</span><span class="qnav-tag">6 棟科學屋</span></div>
-        <div class="qnav-title">阿豪自然科學園區廣場</div>
+        <div class="qnav-top"><span>🌳 戶外園區</span><span class="qnav-tag">6 棟探究實作屋</span></div>
+        <div class="qnav-title">探究實作屋園區廣場</div>
         <div class="qnav-desc">回到最外層草地廣場，一次瀏覽 G7上～G9下 六棟房子。</div>
       `;
       campusBtn.addEventListener("click", () => {
@@ -410,7 +428,7 @@
       }
     });
 
-    // 依網址參數啟動：預設落在最外層「6 棟科學屋園區」；若帶 ?book=g7-1 或 ?room=ch01 則直達該處！
+    // 依網址參數啟動：預設落在最外層「6 棟探究實作屋園區」；若帶 ?book=g7-1 或 ?room=ch01 則直達該處！
     const paramBook = params.get("book");
     const paramRoom = params.get("room");
     const paramExp = params.get("exp");
@@ -421,7 +439,7 @@
     } else if (paramRoom && SH.Books["g7-1"] && SH.Books["g7-1"].rooms[paramRoom]) {
       roomManager.enterBook("g7-1", paramRoom);
     } else {
-      roomManager.enterCampus();
+      roomManager.enterCampus(null, SH.Books[params.get("from")] ? params.get("from") : null);
     }
 
     engine.start();
