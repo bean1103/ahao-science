@@ -1,96 +1,163 @@
 /**
- * exp-4-4.js｜4-4 探究實作：實驗 4-2 凸透鏡的成像觀察（講義 P.44–46）
- * 找焦距 → 移動燈與紙屏，記錄 5 種位置的成像性質
+ * exp-4-4.js｜4-4 探究實作：實驗 4-2 凸透鏡的成像觀察（講義 P.44–46）｜看圖動手版
+ * 拖白紙找焦距 → 拖燈和紙屏，記錄 5 種位置的成像性質
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
-  const F = 10;
-  const K = 6;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const F = 10; // 焦距 10 cm
+  const K = 6; // 步驟 2：1 cm = 6
   const LX = 260;
-  const CY = 140;
-  const HO = 30;
+  const CY = 170;
+  const HO = 48;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const di = (d) => (F * d) / (d - F);
   const zone = (d) => (d > 20 ? "a" : d === 20 ? "b" : d > 10 ? "c" : d === 10 ? "d" : "e");
-  const ZN = { a: "兩倍焦距外（> 2f）", b: "兩倍焦距上（= 2f）", c: "2f 與 f 之間", d: "焦距上（= f）", e: "焦點以內（< f）" };
+  const ZN = { a: "兩倍焦距外", b: "兩倍焦距上", c: "2f 與 f 之間", d: "焦點上", e: "焦點以內" };
+  const CHIP = { a: "2f 外", b: "2f 上", c: "f～2f", d: "f 上", e: "f 內" };
+  const SPOT = { a: 30, b: 20, c: 15, d: 10, e: 6 };
   const RES = { a: ["能", "倒立縮小實像"], b: ["能", "倒立相等實像"], c: ["能", "倒立放大實像"], d: ["否", "不成像"], e: ["否", "正立放大虛像"] };
-  const lens = () => D.path(`M ${LX} 62 Q ${LX + 20} ${CY} ${LX} 218 Q ${LX - 20} ${CY} ${LX} 62 Z`, "#cfe6f0", 3, { fill: "rgba(150,215,245,.35)" });
-  const candle = (x, y, h, op, blur) => {
-    const u = h / 30;
-    return `<g transform="translate(${D.n1(x)} ${D.n1(y)}) scale(${D.n1(Math.abs(u) * 100) / 100} ${D.n1(u * 100) / 100})" opacity="${op || 1}" ${blur ? `style="filter:blur(${D.n1(blur)}px)"` : ""}>${D.rect(-4, -18, 8, 18, "#fff", { r: 1 })}<path d="M 0 -17 C -7 -21 -3 -27 0 -32 C 3 -27 7 -21 0 -17 Z" fill="#ff8a3c"/></g>`;
-  };
+  const RAY = "#ffe07a";
+
+  // 用 SVG 濾鏡做模糊，iPhone 的 Safari 才看得到效果
+  const soft = (v) => `<filter id="lnBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${D.n1(v)}"/></filter>`;
+  const blurred = (v, g) => (v > 0.3 ? `<g filter="url(#lnBlur)">${g}</g>` : g);
+  const lens = (h) => `<path d="M ${LX} ${CY - h} Q ${LX + 34} ${CY} ${LX} ${CY + h} Q ${LX - 34} ${CY} ${LX} ${CY - h} Z" fill="url(#baLens)" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>` + D.path(`M ${LX - 8} ${CY - h * 0.6} Q ${LX - 13} ${CY - 10} ${LX - 9} ${CY + 14}`, "#fff", 4, { extra: 'opacity=".7"' });
+  const ray = (x1, y1, x2, y2, w) => D.line(x1, y1, x2, y2, RAY, w || 3);
+  /** 從正面看紙屏的小視窗 */
+  const front = (title, inner) => D.rect(18, 296, 150, 128, C.paper, { r: 12, s: "#fff", sw: 4 }) + `<svg x="22" y="300" width="142" height="120" viewBox="0 0 142 120">${inner}</svg>` + A.text(182, 418, title, { a: "start", size: 22, fill: C.soft });
+
+  const P = 9.5; // 步驟 1：1 cm = 9.5
+  const paper = (name, x, h) => `<g data-drag="${name}">${A.hit(x - 30, CY - h - 40, 60, h * 2 + 80)}${D.rect(x - 5, CY - h, 10, h * 2, C.paper, { r: 3, s: C.ink, sw: 2 })}${A.tag(x, CY - h - 20, name === "paper" ? "白紙" : "紙屏", "orange", { size: 22 })}</g>`;
+  const building = '<g><rect x="22" y="44" width="30" height="66" fill="#4a7fa0"/><rect x="58" y="18" width="34" height="92" fill="#ee7f2c"/><rect x="98" y="58" width="26" height="52" fill="#2f9d84"/><path d="M 30 56 h 14 M 30 70 h 14 M 67 32 h 16 M 67 46 h 16 M 67 60 h 16" stroke="#fff6e4" stroke-width="6"/></g>';
+
+  const sharp = (s) => s.d > F && Math.abs(s.p - di(s.d)) < 0.3;
+  function autoRecord(s) {
+    s.tip = "";
+    if (sharp(s)) s.rec[zone(s.d)] = true;
+  }
+  function sayImage(s) {
+    const z = zone(s.d);
+    if (s.d > F) {
+      const v = di(s.d);
+      if (v > 40) return "像跑到桌子外面了，把<b>燈</b>往後退一點";
+      return sharp(s) ? `清楚了！是<b>${RES[z][1]}</b>` : `像還模糊，把<b>紙屏</b>${v > s.p ? "往右" : "往左"}拖`;
+    }
+    if (!s.rec[z]) return "拖拖看紙屏，找得到<b>清楚的像</b>嗎？";
+    return z === "d" ? "燈在焦點上，光線互相平行，<b>不成像</b>" : "從右邊透過透鏡看，是<b>正立放大虛像</b>";
+  }
 
   define({
+    show: true,
+    watch: ["spot"],
     id: "g8-1-exp-4-4",
     code: "CH4 · 4-4",
     title: "探究實作｜凸透鏡的成像觀察",
     subtitle: "對應講義 P.44–46（實驗 4-2）｜移動燈和紙屏，找出清楚的像",
-    state: () => ({ sc: 20, fok: false, d: 30, p: 25, rec: {}, tip: "", ok: false }),
+    state: () => ({ sc: 21, fok: false, d: 30, dTo: null, p: 25, rec: {}, tip: "" }),
     steps: [
       {
-        name: "找焦距", kicker: "步驟 1 · 對準遠方的大樓", title: "移動白紙，找到最清楚的位置",
-        round: "遠方的光近似平行光", premise: (s) => `白紙離透鏡 ${s.sc} cm`,
+        name: "找焦距",
+        ask: "大樓的像，是正的還是倒的？",
+        guess: { opts: ["正的", "倒的"], right: 1, why: "光線通過透鏡後交叉，落在紙上的像就上下顛倒了。" },
+        say: (s) => (s.fok && s.sc === F ? "白紙離透鏡 <b>10 cm</b> 最清楚，這就是焦距" : s.sc === F ? "變清楚了！按下按鈕<b>記錄焦距</b>" : "左右拖<b>白紙</b>，拖到像最清楚"),
         svg: (s) => {
-          const x = LX + s.sc * 9;
-          const fx = LX + F * 9;
-          let g = lens() + D.line(20, CY, 500, CY, "rgba(255,255,255,.3)", 1.5, 'stroke-dasharray="8 6"');
-          [-50, -25, 0, 25, 50].forEach((dy) => { const y2 = CY + dy - (dy * (x - LX)) / (fx - LX); g += D.line(20, CY + dy, LX, CY + dy, "#ffd84a", 2) + D.line(LX, CY + dy, x, y2, "#ffd84a", 2); });
-          g += D.rect(x - 3, 70, 6, 140, "#fff");
+          const x = LX + s.sc * P;
+          const fx = LX + F * P;
           const b = Math.abs(s.sc - F);
-          const bl = (o) => `<g style="filter:blur(${b}px)">${o}</g>`;
-          g += D.rect(18, 206, 124, 84, "#dfeaf0", { r: 6, s: "#fff" }) + bl(`<g transform="rotate(180 80 248)">${D.rect(44, 238, 22, 38, "#5b7688")}${D.rect(70, 222, 24, 54, "#e07a5f")}${D.rect(98, 246, 20, 30, "#4d9480")}</g>`) + D.text(154, 278, b === 0 ? "最清楚！大樓是倒立的" : "模糊的像", { a: "start", size: 17, fill: b === 0 ? "#7ee3bd" : "#ffd84a" });
-          return g + D.text(70, 40, "遠方大樓的光") + D.text(x, 60, "白紙");
+          let g = A.defs + soft(b * 1.1) + D.line(14, CY, 506, CY, "rgba(255,255,255,.28)", 2, 'stroke-dasharray="8 7"');
+          [-70, -35, 0, 35, 70].forEach((dy) => { g += ray(14, CY + dy, LX, CY + dy) + ray(LX, CY + dy, x, CY + dy - (dy * (x - LX)) / (fx - LX)); });
+          g += lens(100) + A.text(20, 62, "遠方大樓的光 →", { a: "start", size: 22, fill: RAY });
+          g += paper("paper", x, 90);
+          g += D.line(LX, CY + 112, x, CY + 112, C.orange, 3) + D.line(LX, CY + 104, LX, CY + 120, C.orange, 3) + D.line(x, CY + 104, x, CY + 120, C.orange, 3) + A.tag(Math.max(LX + 48, (LX + x) / 2), CY + 142, `${s.sc} cm`, "orange", { size: 25 });
+          return g + front("紙上看到的", blurred(b, `<g transform="rotate(180 71 64)">${building}</g>`)) + (b === 0 ? A.tag(224, 376, "最清楚", "teal", { size: 24 }) : "");
         },
+        hand: (s) => [LX + s.sc * P, CY + 30, -104, 0],
+        drags: { paper: { move(s, x) { s.sc = clamp(Math.round((x - LX) / P), 4, 24); s.tip = ""; } } },
         tasks: (s) => [["找出這個透鏡的焦距", s.fok]],
-        panel: (s) => H.slider(s, "sc", "白紙到透鏡的距離", 5, 25, 1, " cm") + H.btn("這裡最清楚，記錄焦距", "foc", null, { kind: "teal" }) + (s.tip ? H.pill(s.tip, s.ok ? "success" : "warn") : ""),
+        panel: (s) => H.slider(s, "sc", "白紙到透鏡", 4, 24, 1, " cm") + H.btn("這裡最清楚", "foc", null, { kind: "orange" }) + (s.tip ? H.pill(s.tip, "warn") : ""),
       },
       {
-        name: "五種位置", kicker: "步驟 2 · 焦距 f = 10 cm", title: "移動燈，再移動紙屏找清楚的像",
-        round: (s) => ZN[zone(s.d)], premise: (s) => `物距 ${s.d} cm，紙屏 ${s.p} cm`,
+        name: "五種位置",
+        ask: "燈越靠近焦點，紙屏上的像會？",
+        guess: { opts: ["越來越大", "越來越小", "大小不變"], right: 0, why: "燈從 2f 外移向焦點，實像由小變大，而且離透鏡越來越遠。" },
+        say: sayImage,
         svg: (s) => {
           const ox = LX - s.d * K;
-          let g = D.line(10, CY, 510, CY, "rgba(255,255,255,.4)", 1.5) + lens();
-          [[-20, "2f"], [-10, "f"], [10, "f"], [20, "2f"]].forEach(([c, n]) => { g += D.circle(LX + c * K, CY, 4, "#fff") + D.text(LX + c * K, CY + 22, n, { size: 15 }); });
           const px = LX + s.p * K;
-          g += D.rect(px - 2, 40, 4, 200, "rgba(255,255,255,.65)");
           const yT = CY - HO;
+          const ok = sharp(s);
+          let g = A.defs;
+          let img = "";
+          let blur = 0;
+          let rays = "";
           if (s.d > F) {
             const v = di(s.d);
             const ix = LX + v * K;
-            const ih = (v / s.d) * HO;
-            const ext = (x1, y1, x2, y2) => { const m = (y2 - y1) / (x2 - x1); return D.line(x1, y1, 516, y1 + m * (516 - x1), "rgba(255,216,74,.75)", 2); };
-            g += D.line(ox, yT, LX, yT, "#ffd84a", 2) + ext(LX, yT, ix, CY + ih) + ext(ox, yT, ix, CY + ih);
-            const blur = Math.min(9, Math.abs(s.p - v) * 0.9);
-            g += candle(px, CY, -(s.p / s.d) * HO, blur > 0.5 ? 0.6 : 1, blur > 0.5 ? blur : 0);
+            const iy = CY + (v / s.d) * HO;
+            const upto = (x1, y1) => { const m = (iy - y1) / (ix - x1); return ray(x1, y1, px, y1 + m * (px - x1)); };
+            rays = ray(ox, yT, LX, yT) + upto(LX, yT) + upto(ox, yT);
+            blur = Math.min(11, Math.abs(s.p - v) * 1.1);
+            img = blurred(blur, A.candle(71, 60 - HO * clamp(s.p / s.d, 0.2, 1.9) * 0.5, -HO * clamp(s.p / s.d, 0.2, 1.9), s.t));
           } else if (s.d === F) {
-            g += D.line(ox, yT, LX, yT, "#ffd84a", 2) + D.line(LX, yT, 516, yT + HO * (256 / 60), "rgba(255,216,74,.75)", 2) + D.line(ox, yT, 516, yT + (HO / 60) * (516 - ox), "rgba(255,216,74,.75)", 2) + D.text(400, 40, "光線平行，不會交會", { fill: "#ffd84a", size: 16 });
+            const m = HO / (F * K);
+            rays = ray(ox, yT, LX, yT) + ray(LX, yT, 512, yT + m * (512 - LX)) + ray(ox, yT, 512, yT + m * (512 - ox));
+            blur = 14;
+            img = blurred(blur, A.candle(71, 0, -110, s.t));
           } else {
             const v = (F * s.d) / (F - s.d);
             const ix = LX - v * K;
             const ih = (v / s.d) * HO;
-            g += D.line(ox, yT, LX, yT, "#ffd84a", 2) + D.line(LX, yT, 516, yT + (HO / 60) * 256, "rgba(255,216,74,.75)", 2) + D.line(ox, yT, 516, yT + (HO / (s.d * K)) * (516 - ox), "rgba(255,216,74,.75)", 2) + D.line(LX, yT, ix, CY - ih, "rgba(255,255,255,.5)", 1.5, 'stroke-dasharray="5 5"') + D.line(ox, yT, ix, CY - ih, "rgba(255,255,255,.5)", 1.5, 'stroke-dasharray="5 5"') + candle(ix, CY, ih, 0.55) + D.text(80, 280, "從右邊透過透鏡看，才看得到虛像", { a: "start", fill: "#b7d3e3" });
+            const m1 = HO / (F * K);
+            const m2 = HO / (s.d * K);
+            rays = ray(ox, yT, LX, yT) + ray(LX, yT, 512, yT + m1 * (512 - LX)) + ray(ox, yT, 512, yT + m2 * (512 - ox));
+            if (s.rec.e) rays += D.line(LX, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + D.line(ox, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + A.candle(ix, CY, ih, s.t, 'opacity=".5"') + A.text(ix - 30, CY - ih * 0.45, "虛像", { a: "end", size: 22, fill: C.teal });
+            blur = 14;
+            img = blurred(blur, A.candle(71, 0, -110, s.t));
           }
-          g += candle(ox, CY, HO) + D.text(ox, CY + 44, "燈", { fill: "#ff8a5c", size: 16 }) + D.text(px, 32, "紙屏");
-          return g;
+          g += soft(blur) + D.line(14, CY, 506, CY, "rgba(255,255,255,.5)", 3) + rays + lens(92);
+          [[-20, "2f"], [-10, "f"], [10, "f"], [20, "2f"]].forEach(([c, n]) => { g += D.circle(LX + c * K, CY, 6, C.teal, { s: C.ink }) + A.text(LX + c * K, CY + 28, n, { size: 22, fill: C.teal }); });
+          if (ok) g += A.candle(px, CY, (-HO * s.p) / s.d, s.t);
+          g += `<g data-drag="screen">${A.hit(px - 28, 20, 56, 250)}${D.rect(px - 4, 60, 8, 220, C.paper, { r: 3, s: C.ink, sw: 1.5, extra: `opacity="${ok ? 0.45 : 0.9}"` })}${A.tag(px, 42, "紙屏", "orange", { size: 22 })}</g>`;
+          g += `<g data-drag="lamp">${A.hit(ox - 32, CY - 90, 64, 150)}${A.candle(ox, CY, HO, s.t)}${s.dTo === null ? A.ring(ox, CY - 24, 38, 0) : ""}${A.tag(ox, CY - 84, "燈", "orange", { size: 22 })}</g>`;
+          return g + front("紙屏上看到的", img) + (ok ? A.tag(258, 376, RES[zone(s.d)][1], "teal", { size: 22 }) : "");
+        },
+        anim: (s) => s.dTo !== null,
+        hand: (s) => [LX + s.p * K, CY + 40, s.p > 15 ? -60 : 60, 0],
+        drags: {
+          lamp: { start(s) { s.dTo = null; }, move(s, x) { s.d = clamp(Math.round((LX - x) / K), 5, 38); s.tip = ""; }, end: autoRecord },
+          screen: {
+            move(s, x) {
+              s.p = clamp(Math.round(((x - LX) / K) * 2) / 2, 5, 40);
+              if (s.d > F && Math.abs(s.p - di(s.d)) < 0.8) s.p = di(s.d); // 靠近時吸過去，手指比較好對準
+            },
+            end: autoRecord,
+          },
         },
         sub: (s) => H.card("成像紀錄", "講義 P.45 表格", H.table(["燈的位置", "紙屏成像", "性質"], Object.keys(ZN).map((k) => [ZN[k], s.rec[k] ? RES[k][0] : "—", s.rec[k] ? RES[k][1] : "—"]))),
-        tasks: (s) => [[`五種位置都記錄（${Object.keys(s.rec).length}/5）`, Object.keys(s.rec).length === 5]],
-        panel: (s) => H.slider(s, "d", "燈到透鏡（物距）", 5, 40, 1, " cm") + H.slider(s, "p", "紙屏到透鏡", 5, 40, 0.5, " cm") + H.btn("記錄這個位置", "rec", null, { kind: "teal" }) + (s.tip ? H.pill(s.tip, s.ok ? "success" : "warn") : H.desc("提示：物距 30、20、15、10、7 cm 都試試看。")),
+        tasks: (s) => [[`五種位置都看過（${Object.keys(s.rec).length}/5）`, Object.keys(s.rec).length === 5]],
+        panel: (s) => `<div class="show-five">${Object.keys(CHIP).map((k) => H.btn(`${s.rec[k] ? "✓ " : ""}${CHIP[k]}`, "spot", k, { active: zone(s.d) === k })).join("")}</div>` + H.slider(s, "p", "紙屏到透鏡", 5, 40, 0.5, " cm") + H.btn("怎麼移都沒有清楚的像", "none", null, { disabled: Boolean(s.rec[zone(s.d)]) }) + (s.tip ? H.pill(s.tip, "warn") : ""),
       },
     ],
-    onStep(s) { s.tip = ""; },
-    onInput(s) { s.tip = ""; },
+    tick(s, dt) {
+      if (s.dTo === null) return false;
+      const m = 34 * dt;
+      const gap = s.dTo - s.d;
+      s.d = Math.abs(gap) <= m ? s.dTo : s.d + Math.sign(gap) * m;
+      if (s.d !== s.dTo) return false;
+      s.dTo = null;
+      autoRecord(s);
+      return true;
+    },
+    onStep(s) { s.tip = ""; if (s.dTo !== null) { s.d = s.dTo; s.dTo = null; } },
+    onInput(s, k) { s.tip = ""; if (k === "p") autoRecord(s); },
     acts: {
-      foc(s) { s.ok = s.sc === F; if (s.ok) s.fok = true; s.tip = s.ok ? "焦距是 10 cm！遠方來的平行光會聚在焦點上。" : "像還有點模糊，再移動一下。"; },
-      rec(s) {
+      foc(s) { s.tip = s.sc === F ? "" : "還有點模糊，再拖一下白紙。"; if (s.sc === F) s.fok = true; },
+      spot(s, z) { s.tip = ""; s.dTo = SPOT[z]; },
+      none(s) {
         const z = zone(s.d);
-        if (s.d > F) {
-          const v = di(s.d);
-          if (v > 40) { s.ok = false; s.tip = "像在桌子外面太遠了，把燈往後移一點（物距 14 cm 以上）。"; return; }
-          if (Math.abs(v - s.p) > 0.6) { s.ok = false; s.tip = `紙屏上的像還是模糊的，${v > s.p ? "把紙屏往遠處移" : "把紙屏往透鏡移"}。`; return; }
-        }
-        s.ok = true;
-        s.rec[z] = true;
-        s.tip = z === "d" ? "燈在焦點上：折射後的光線互相平行，找不到像。" : z === "e" ? "紙屏上怎麼移都沒有像；從另一側透過透鏡看，會看到正立放大的虛像，這就是放大鏡。" : `紙屏上出現${RES[z][1]}。`;
+        if (z === "d" || z === "e") { s.rec[z] = true; s.tip = ""; } else s.tip = "這個位置找得到，再慢慢拖紙屏。";
       },
     },
     quiz: [

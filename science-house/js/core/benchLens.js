@@ -136,7 +136,7 @@
       twin.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id")); // 漸層、裁切仍指向原圖的定義
       const css = global.getComputedStyle(bench);
       twin.style.cssText = `position:relative;top:0;box-sizing:border-box;margin:0;box-shadow:none;width:${bench.offsetWidth}px;height:${bench.offsetHeight}px;max-height:none;padding:${css.padding};border-radius:0;`;
-      this.copy.className = "lens-copy" + (bench.closest(".kit-lab") ? " kit-lab" : "");
+      this.copy.className = "lens-copy" + (bench.closest(".kit-lab") ? " kit-lab" : "") + (bench.closest(".kit-show") ? " kit-show" : "");
       this.copy.replaceChildren(twin);
       this.size = `${bench.offsetWidth}x${bench.offsetHeight}`;
       this.dirty = false;
