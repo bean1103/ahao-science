@@ -1,191 +1,87 @@
 /**
- * exp-3-2-b.js｜3-2 探究實作：重力位能的秘密──高度與質量的關係（講義 P.82）
- * 控制變因改變質量（1 本 vs 3 本）與高度（30 cm vs 90 cm），觀察落下聲響分貝與黏土凹陷深度，歸納 Ep = mgh
+ * exp-3-2-b.js｜3-2 探究實作：重力位能的秘密（講義 P.82）｜看圖動手版
+ * 把書拖到高處放手，看黏土凹多深 → 一樣高，比 1 本和 3 本
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const Ep = (n, h) => 0.5 * n * 9.8 * (h / 100);
+  const Y = (h) => 330 - h * 2.7; // 書的底部
+  const dent = (n, h) => Math.round(Ep(n, h) * 4.2);
+  const books = (x, y, n) => [0, 1, 2].slice(0, n).map((i) => D.rect(x - 56, y - 24 - i * 24, 112, 24, ["#5ec4e8", C.orange, "#5ee2c0"][i], { r: 4, s: C.ink, sw: 3.5 }) + D.rect(x - 50, y - 17 - i * 24, 106, 10, "#fff", { r: 2 })).join("");
+  const clay = (x, w, d) => D.path(`M ${x - w} 330 L ${x - 60} 330 L ${x - 56} ${330 + d} L ${x + 56} ${330 + d} L ${x + 60} 330 L ${x + w} 330 L ${x + w} 412 L ${x - w} 412 Z`, C.ink, 4, { fill: "#c98f6b" });
+  const ruler = () => D.line(66, 60, 66, 330, "#dcebf5", 4) + [0, 30, 60, 90].map((h) => D.line(56, Y(h), 76, Y(h), "#dcebf5", 4) + A.text(48, Y(h) + 8, h, { size: 23, a: "end", fill: C.soft })).join("") + A.text(8, 40, "公分", { size: 22, a: "start", fill: C.soft });
+  const drop = (s, n, h) => { s.f = { n, h, p: 0 }; };
+  const cur = (s) => (s.f ? s.f.h * (1 - s.f.p * s.f.p) : s.h);
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-3-2-b",
     code: "CH3 · 3-2B",
-    title: "探究實作｜重力位能的秘密（高度與質量）",
-    subtitle: "對應講義 P.82｜實測不同高度與質量落體的聲響與凹陷深度，推導重力位能 Ep = mgh",
-
-    mount(container, api) {
-      const steps = ["1. 調整高度與質量實測", "2. 重力位能與高空墜物討論"];
-      const state = {
-        step: 0,
-        massKg: 0.5, // 0.5 or 1.5 kg
-        heightCm: 30, // 30 or 90 cm
-        dropped: false,
-        records: {},
-        qFormula: "", // mgh
-        qSafety: "",  // danger
-        checked: false,
-      };
-
-      function calcEp(m, hCm) {
-        return Number((m * 9.8 * (hCm / 100)).toFixed(2));
-      }
-
-      function hasHeightCmp() {
-        const vals = Object.values(state.records);
-        return vals.some((a) => vals.some((b) => a.m === b.m && a.h !== b.h));
-      }
-      function hasMassCmp() {
-        const vals = Object.values(state.records);
-        return vals.some((a) => vals.some((b) => a.h === b.h && a.m !== b.m));
-      }
-
-      function checkDone() {
-        const qOk = state.qFormula === "mgh" && state.qSafety === "danger";
-        if (state.checked && hasHeightCmp() && hasMassCmp() && qOk) api.markComplete();
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const ep = calcEp(state.massKg, state.heightCm);
-        const dentMm = state.dropped ? Math.round(ep * 4.2) : 0;
-        const db = state.dropped ? Math.round(52 + ep * 3.1) : 0;
-        const hCmp = hasHeightCmp();
-        const mCmp = hasMassCmp();
-        const rows = Object.values(state.records);
-        const qOk = state.qFormula === "mgh" && state.qSafety === "danger";
-
-        const yTop = state.dropped ? 212 + dentMm * 0.25 : 190 - state.heightCm * 1.45;
-        const books = state.massKg > 1 ? 3 : 1;
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 控制變因實測重力位能（講義 P.82）</div>
-              <h3>改變高度或書本數量後釋放，觀察黏土凹陷與聲響</h3>
-              <div style="font-size:12px;font-weight:800;margin-bottom:5px;">選擇書本質量：</div>
-              <div class="tool-btn-grid" style="margin-bottom:8px;">
-                <button type="button" class="tool-btn ${state.massKg === 0.5 ? "active" : ""}" data-m="0.5">1 本書（0.5 kg）</button>
-                <button type="button" class="tool-btn ${state.massKg === 1.5 ? "active" : ""}" data-m="1.5">3 本書（1.5 kg）</button>
-              </div>
-              <div style="font-size:12px;font-weight:800;margin-bottom:5px;">選擇釋放高度：</div>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                <button type="button" class="tool-btn ${state.heightCm === 30 ? "active" : ""}" data-h="30">低處（30 cm）</button>
-                <button type="button" class="tool-btn ${state.heightCm === 90 ? "active" : ""}" data-h="90">高處（90 cm）</button>
-              </div>
-              <button type="button" class="tool-btn orange-action" id="btnDrop32b" style="width:100%;margin-bottom:8px;">⬇️ 釋放落書並測量</button>
-              <table class="mini-table">
-                <thead><tr><th>質量</th><th>高度</th><th>重力位能</th><th>凹陷 / 聲響</th></tr></thead>
-                <tbody>
-                  ${rows.length ? rows.map((r) => `<tr><td>${r.m} kg</td><td>${r.h} cm</td><td><strong>${r.ep} J</strong></td><td>${r.dent}mm / ${r.db}dB</td></tr>`).join("") : `<tr><td colspan="4">請至少完成「同質比高」與「同高比質」對照！</td></tr>`}
-                </tbody>
-              </table>
-              <div class="insight-pill ${hCmp && mCmp ? "success" : ""}">
-                比高度：${hCmp ? "✔ 完成" : "待測"} ｜ 比質量：${mCmp ? "✔ 完成" : "待測"}
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnNext32b" style="width:100%;margin-top:8px;" ${hCmp && mCmp ? "" : "disabled"}>
-                ${hCmp && mCmp ? "前往講義高空墜物討論 →" : "完成兩組變因對照後解鎖"}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.82 歸納與生活應用</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 重力位能大小與物體質量 m、離地高度 h 的關係為何？
-                  <select id="q32b1" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="mgh" ${state.qFormula === "mgh" ? "selected" : ""}>皆成正比（Ep = m g h），質量越大、高度越高，重力位能越大</option>
-                    <option value="inv" ${state.qFormula === "inv" ? "selected" : ""}>高度越高，重力位能越小</option>
-                  </select>
-                </label>
-                <label>(2) 為什麼從大樓 10 樓掉落一顆小螺絲或小石頭也非常危險？
-                  <select id="q32b2" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="safe" ${state.qSafety === "safe" ? "selected" : ""}>質量小就一定安全</option>
-                    <option value="danger" ${state.qSafety === "danger" ? "selected" : ""}>高度極高使重力位能很大，落地時全轉為巨大動能造成嚴重傷害</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck32b" style="width:100%;">核對答案</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 3-2 重力位能的秘密！Ep = mgh，高空絕不可拋物！</div>`
-                : `<div class="insight-pill warn">再檢查一下：高度越大、質量越大，重力位能越大喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">重力位能落體檢測台</span>
-                  <span class="bench-premise">Ep = ${ep} J ｜ ${state.dropped ? `聲響 ${db} dB` : "準備釋放"}</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 285" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 高度尺 -->
-                  <line x1="90" y1="45" x2="90" y2="232" stroke="#9ec5db" stroke-width="2" />
-                  <line x1="82" y1="60" x2="98" y2="60" stroke="#ffd84a" stroke-width="2" />
-                  <text x="72" y="64" text-anchor="end" fill="#ffd84a" font-size="10" font-weight="800">90cm</text>
-                  <line x1="82" y1="146" x2="98" y2="146" stroke="#3cc6a3" stroke-width="2" />
-                  <text x="72" y="150" text-anchor="end" fill="#3cc6a3" font-size="10" font-weight="800">30cm</text>
-                  <text x="72" y="232" text-anchor="end" fill="#b8d0de" font-size="10" font-weight="800">0cm</text>
-
-                  <!-- 書本堆 -->
-                  <g transform="translate(260, ${yTop.toFixed(1)})">
-                    ${Array.from({ length: books }).map((_, i) => `
-                      <rect x="-56" y="${-16 - i * 16}" width="112" height="14" rx="3" fill="${i % 2 === 0 ? "#f28c38" : "#e36d2d"}" stroke="#fff" stroke-width="1.5" />
-                    `).join("")}
-                    <text x="0" y="${-20 - books * 16}" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="900">${state.massKg} kg（${books} 本）</text>
-                  </g>
-
-                  <!-- 測試黏土墊 -->
-                  <path d="M 140 232 L 195 232 Q 260 ${232 + dentMm * 0.7} 325 232 L 380 232 L 380 264 L 140 264 Z" fill="#b88b67" stroke="#e6c8a8" stroke-width="2" />
-                  <text x="260" y="255" text-anchor="middle" fill="#2b1b0e" font-size="11" font-weight="900">
-                    ${state.dropped ? `撞擊凹陷深度：${dentMm} mm ｜ 聲響 ${db} dB` : "平整黏土吸收墊（等待撞擊）"}
-                  </text>
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-m]").forEach((b) => {
-          b.addEventListener("click", () => { state.massKg = Number(b.dataset.m); state.dropped = false; render(); });
-        });
-        container.querySelectorAll("[data-h]").forEach((b) => {
-          b.addEventListener("click", () => { state.heightCm = Number(b.dataset.h); state.dropped = false; render(); });
-        });
-        const bd = container.querySelector("#btnDrop32b");
-        if (bd) {
-          bd.addEventListener("click", () => {
-            state.dropped = true;
-            const epVal = calcEp(state.massKg, state.heightCm);
-            state.records[`${state.massKg}-${state.heightCm}`] = {
-              m: state.massKg,
-              h: state.heightCm,
-              ep: epVal,
-              dent: Math.round(epVal * 4.2),
-              db: Math.round(52 + epVal * 3.1),
-            };
-            render();
+    title: "探究實作｜重力位能的秘密",
+    subtitle: "對應講義 P.82｜放得越高、越重，黏土凹得越深嗎？",
+    state: () => ({ h: 0, f: null, last: null, low: 0, up: 0, one: false, three: false }),
+    watch: ["let", "num"],
+    steps: [
+      {
+        name: "比高度",
+        ask: "書放得越高，黏土會怎樣？",
+        guess: { opts: ["凹得越深", "凹得越淺", "都一樣"], right: 0, why: "越高，重力位能越大，掉下來撞得越用力。" },
+        say: (s) => (s.f ? "掉下去了！" : s.up && s.low ? "高的凹 <b>比較深</b>，位能比較大" : s.last ? (s.low ? "再拖到<b>80 公分以上</b>放手" : "再從<b>低的地方</b>放手一次") : "把<b>書</b>往上拖，再放手"),
+        svg: (s) => {
+          const y = Y(cur(s));
+          const hit = !s.f && s.last && !s.h;
+          let g = A.defs + ruler() + clay(230, 130, hit ? s.last[1] : 0) + `<g data-drag="bk">${A.hit(160, y - 60 + (hit ? s.last[1] : 0), 140, 90)}${books(230, y + (hit ? s.last[1] : 0), 1)}${!s.f && !s.h && !s.last ? D.arrow(230, y - 34, 230, y - 96, C.orange, 9) : ""}</g>`;
+          if (s.h && !s.f) g += A.tag(230, y + 26, `${s.h} 公分`, "orange", { size: 26 });
+          g += A.text(440, 76, "凹下去", { size: 27, fill: C.soft }) + [["low", "低處", 150], ["up", "高處", 236]].map(([k, n, ty]) => A.text(440, ty, n, { size: 25, fill: k === "low" ? C.teal : C.orange }) + A.text(440, ty + 36, s[k] ? `${s[k]} 毫米` : "—", { size: 30 })).join("");
+          return g;
+        },
+        anim: (s) => Boolean(s.f),
+        hand: (s) => (s.last ? [600, 600, 0, 0] : [234, 326, 0, -190]),
+        drags: { bk: { start(s, x, y) { if (s.f) return; s.gy = y; s.v0 = 0; s.h = 1; s.dg = true; }, move(s, x, y) { if (s.dg) s.h = Math.max(1, Math.min(90, Math.round((s.gy - y) / 2.7))); }, end(s) { if (!s.dg) return; s.dg = false; const h = s.h > 8 ? s.h : 30; s.h = 0; drop(s, 1, h); } } },
+        tasks: (s) => [["從低處放手（40 公分以下）", Boolean(s.low)], ["從高處放手（80 公分以上）", Boolean(s.up)]],
+        panel: (s) => H.row(H.btn("從 30 公分放", "let", 30, { disabled: Boolean(s.f) }), H.btn("從 90 公分放", "let", 90, { disabled: Boolean(s.f) })),
+      },
+      {
+        name: "比重量",
+        ask: "一樣高，3 本會凹得比較深嗎？",
+        guess: { opts: ["會，深很多", "一樣深", "比較淺"], right: 0, why: "3 本的質量是 3 倍，重力位能也是 3 倍。" },
+        say: (s) => (s.f ? "都從 <b>90 公分</b>放手" : s.one && s.three ? "3 倍重，凹下去也約 <b>3 倍深</b>" : "點下面，比較 <b>1 本和 3 本</b>"),
+        svg: (s) => {
+          let g = A.defs;
+          [[1, 134, "one"], [3, 386, "three"]].forEach(([n, x, k]) => {
+            const fly = s.f && s.f.n === n;
+            const d = s[k] && !fly ? dent(n, 90) : 0;
+            const y = fly ? Y(cur(s)) : s[k] ? 330 + d : Y(90) + 26;
+            g += clay(x, 112, d) + `<g data-act="num" data-v="${n}">${A.hit(x - 110, 20, 220, 310)}${books(x, y, n)}</g>` + (s[k] && !fly ? A.tag(x, 200, `${d} 毫米`, n > 1 ? "orange" : "teal", { size: 31 }) : fly ? "" : `<g data-act="num" data-v="${n}">${D.rect(x - 78, 196, 156, 62, C.orange, { r: 18, s: "#fff", sw: 4 })}${A.text(x, 238, `放 ${n} 本`, { size: 31, fill: C.ink })}</g>`);
           });
-        }
-        const bn = container.querySelector("#btnNext32b");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q32b1");
-        const q2 = container.querySelector("#q32b2");
-        if (q1) q1.addEventListener("change", () => { state.qFormula = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qSafety = q2.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck32b");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
+          return g + A.text(134, 392, "0.5 公斤", { size: 26, fill: C.ink }) + A.text(386, 400, "1.5 公斤", { size: 26, fill: C.ink });
+        },
+        anim: (s) => Boolean(s.f),
+        hand: (s) => (s.one || s.three ? [600, 600, 0, 0] : [160, 246, 0, -10]),
+        sub: (s) => H.table(["", "公斤", "位能（焦耳）", "凹下去"], [["1 本", 0.5, s.one ? Ep(1, 90).toFixed(1) : "—", s.one ? `${dent(1, 90)} 毫米` : "—"], ["3 本", 1.5, s.three ? Ep(3, 90).toFixed(1) : "—", s.three ? `${dent(3, 90)} 毫米` : "—"]]),
+        tasks: (s) => [["放 1 本", s.one], ["放 3 本", s.three]],
+        panel: (s) => H.row(H.btn("放 1 本", "num", 1, { disabled: Boolean(s.f) }), H.btn("放 3 本", "num", 3, { disabled: Boolean(s.f) })),
+      },
+    ],
+    onStep(s) { s.f = null; s.h = 0; },
+    tick(s, dt) {
+      if (!s.f) return false;
+      s.f.p = Math.min(1, s.f.p + dt / 0.8);
+      if (s.f.p < 1) return false;
+      const { n, h } = s.f;
+      s.f = null;
+      if (s.step === 0) { s.last = [h, dent(1, h)]; if (h <= 40) s.low = dent(1, h); if (h >= 80) s.up = dent(1, h); } else s[n > 1 ? "three" : "one"] = true;
+      return true;
     },
+    acts: { let(s, h) { drop(s, 1, Number(h)); }, num(s, n) { if (!s.f) drop(s, Number(n), 90); } },
+    quiz: [
+      { q: "重力位能和質量、高度有什麼關係？", opts: ["越重、越高，位能越大", "越高，位能越小"], a: 0, why: "Ep＝mgh，和質量、高度都成正比。", hint: "哪一次黏土凹得最深？" },
+      { q: "從高樓丟下一顆小石頭，危險嗎？", opts: ["不危險，因為很小", "很危險，因為很高"], a: 1, why: "高度很高，位能會變成很大的動能。", hint: "回步驟 1，比較高處和低處。", at: 0 },
+      { q: "書往下掉的時候，位能變成什麼？", opts: ["動能", "消失了"], a: 0, why: "越掉越快，位能慢慢變成動能。", hint: "書越掉越快還是越慢？" },
+    ],
+    win: "水力發電廠，就是用高處的水來發電。",
   });
 })(window);

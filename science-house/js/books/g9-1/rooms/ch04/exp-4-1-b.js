@@ -1,159 +1,79 @@
 /**
- * exp-4-1-b.js｜4-1 探究實作：驗電瓶實驗（講義 P.108–109，彈性單元）
- * 實驗一（感應：未摩擦靠近 / 摩擦靠近不接觸 / 移開）＋ 實驗二（接觸起電：摩擦接觸 / 移開 / 手指接地）
+ * exp-4-1-b.js｜4-1 探究實作：驗電瓶實驗（講義 P.108–109）｜看圖動手版
+ * 帶電的尺靠近不碰 → 直接碰到再移開 → 用手指碰，把電放掉
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const B = global.ScienceHouse.BioArt;
+  const P = global.ScienceHouse.PhysArt;
+  const HOME = [96, 250];
+  const TOP = [330, 112]; // 迴紋針頂端
+  const CLOTH = [[0, "沒摩擦的尺"], [1, "摩擦過的尺"]];
+  const pos = (s) => s.rp || HOME;
+  const gap = (s) => { const [x, y] = pos(s); return Math.hypot(x + 74 - TOP[0], y - TOP[1]); };
+  const neg = (s) => s.step === 1 || s.ch === 1;
+  const close = (s) => (s.rp ? Math.max(0, Math.min(1, (190 - gap(s)) / 130)) : 0);
+  const open = (s) => (s.step === 1 && s.got ? 30 + (neg(s) ? close(s) * 8 : 0) : neg(s) ? close(s) * 34 : 0);
+  const near = (s) => { if (s.step === 0) { if (close(s) > 0.75) { if (s.ch === 1) { s.ind = true; } else s.neu = true; } } else if (gap(s) < 34) { s.got = true; s.gnd = false; s.hitt = true; } };
+  const view = (s) => {
+    const a = open(s);
+    const [x, y] = pos(s);
+    let g = A.defs + A.table(410) + D.path("M 282 176 L 282 210 Q 218 226 218 278 L 218 390 Q 218 406 234 406 L 426 406 Q 442 406 442 390 L 442 278 Q 442 226 378 210 L 378 176 Z", C.line, 5, { fill: "rgba(214,243,255,.12)" }) + D.rect(276, 152, 108, 30, "#c98f4e", { r: 6, s: C.ink, sw: 4 });
+    g += D.line(330, 112, 330, 292, C.ink, 12) + D.line(330, 112, 330, 292, "#c9d5dc", 7) + D.circle(330, 108, 15, "none", { s: "#c9d5dc", sw: 7 });
+    g += [-1, 1].map((d) => `<g transform="rotate(${D.n1(-d * a)} 330 290)">${D.rect(330 + (d < 0 ? -20 : 2), 290, 18, 84, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 })}${a > 9 ? A.text(330 + d * 11, 350, "−", { size: 32, fill: "#17324d" }) : ""}</g>`).join("");
+    if (s.step === 0 && a > 9) g += A.text(372, 118, "＋＋", { size: 31, a: "start", fill: "#ff9a8c" });
+    if (s.step === 1 && s.got) g += A.text(372, 118, "−−", { size: 34, a: "start", fill: "#8fdcff" });
+    g += `<g data-drag="rod">${A.hit(x - 88, y - 38, 180, 76)}${D.rect(x - 74, y - 17, 148, 34, neg(s) ? "#7fc4ee" : "#c9d5dc", { r: 6, s: C.ink, sw: 4 })}${neg(s) ? [-48, -10, 28].map((d) => A.text(x + d + 8, y + 11, "−", { size: 32, fill: "#17324d" })).join("") : A.text(x, y + 9, "塑膠尺", { size: 25, fill: C.ink })}</g>`;
+    return g + A.text(486, 330, "鋁箔", { size: 24, fill: C.soft });
+  };
+  const rod = { rod: { start(s, x, y) { const h = pos(s); s.off = [h[0] - x, h[1] - y]; }, move(s, x, y) { const lim = s.step === 0 ? 216 : 246; s.rp = [Math.max(80, Math.min(lim, x + s.off[0])), Math.max(30, Math.min(390, y + s.off[1]))]; near(s); }, end(s) { if (s.rp) { if (s.step === 0 && s.ind && s.ch === 1) s.away = true; if (s.step === 1 && s.got) s.stay = true; } s.rp = null; } } };
 
-  const ACTIONS = [
-    { id: "neutral", group: 1, label: "① 未摩擦尺靠近", rodNear: true, rodCharged: false, touch: false, finger: false, foilAngle: 3, topCharge: "", botCharge: "", tip: "塑膠尺未摩擦不帶電，驗電瓶內電荷維持均勻中性，兩片鋁箔垂下不動。" },
-    { id: "induce", group: 1, label: "② 摩擦尺靠近（不接觸）", rodNear: true, rodCharged: true, touch: false, finger: false, foilAngle: 34, topCharge: "＋ ＋ ＋", botCharge: "−  −", tip: "【靜電感應】負電塑膠尺把電子排斥到最底端鋁箔！頂端帶正電，兩片鋁箔都帶負電互相排斥而張開！" },
-    { id: "induceAway", group: 1, label: "③ 移開塑膠尺", rodNear: false, rodCharged: false, touch: false, finger: false, foilAngle: 3, topCharge: "", botCharge: "", tip: "剛剛完全沒有接觸，總電荷仍為 0！塑膠尺一移開，電子流回原位，鋁箔立刻閉合！" },
-    { id: "contact", group: 2, label: "④ 摩擦尺接觸迴紋針", rodNear: true, rodCharged: true, touch: true, finger: false, foilAngle: 38, topCharge: "− −", botCharge: "−  −", tip: "【接觸起電】塑膠尺直接碰到金屬迴紋針，多餘的電子直接轉移進驗電瓶，鋁箔大張開！" },
-    { id: "contactAway", group: 2, label: "⑤ 接觸後移開塑膠尺", rodNear: false, rodCharged: false, touch: false, finger: false, foilAngle: 30, topCharge: "− −", botCharge: "−  −", tip: "重點觀察！因為電子已經轉移進瓶內，即使移開塑膠尺，兩片鋁箔依然帶負電「保持張開」！" },
-    { id: "ground", group: 2, label: "⑥ 手指碰迴紋針（接地）", rodNear: false, rodCharged: false, touch: false, finger: true, foilAngle: 3, topCharge: "", botCharge: "", tip: "【接地放電】人體是導體，手指碰觸後多餘電子經人體導入大地，驗電瓶恢復電中性，鋁箔立刻閉合！" },
-  ];
-
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-4-1-b",
     code: "CH4 · 4-1B",
-    title: "探究實作｜驗電瓶實驗（感應 × 接觸 × 接地）",
-    subtitle: "對應講義 P.108–109｜操作驗電瓶 6 步驟，清楚比較靜電感應與接觸起電後鋁箔開合的差異",
-
-    mount(container, api) {
-      const steps = ["1. 操作驗電瓶 6 步驟", "2. 感應 vs. 接觸核對"];
-      const state = {
-        step: 0,
-        actId: "neutral",
-        tested: { neutral: true },
-        qWhyOpen: "", // repel
-        qDiff: "",    // stay_open
-        checked: false,
-      };
-
-      function checkDone() {
-        const expOk = state.tested.induce && state.tested.induceAway && state.tested.contactAway && state.tested.ground;
-        const qOk = state.qWhyOpen === "repel" && state.qDiff === "stay_open";
-        if (state.checked && expOk && qOk) api.markComplete();
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const act = ACTIONS.find((a) => a.id === state.actId) || ACTIONS[0];
-        const testedCount = Object.keys(state.tested).length;
-        const readyNext = state.tested.induce && state.tested.induceAway && state.tested.contactAway && state.tested.ground;
-        const qOk = state.qWhyOpen === "repel" && state.qDiff === "stay_open";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 依序操作講義實驗一（感應）與實驗二（接觸）</div>
-              <h3>觀察上方迴紋針與底部兩片鋁箔的電荷分布</h3>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                ${ACTIONS.map((a) => `
-                  <button type="button" class="tool-btn ${state.actId === a.id ? "active" : ""}" data-act="${a.id}" style="font-size:11.5px;padding:7px 6px;">
-                    ${state.tested[a.id] ? "✓ " : ""}${a.label}
-                  </button>
-                `).join("")}
-              </div>
-              <div class="insight-pill ${act.foilAngle > 10 ? "success" : ""}">${act.tip}</div>
-              <button type="button" class="tool-btn teal-action" id="btnNext41b" style="width:100%;margin-top:10px;" ${readyNext ? "" : "disabled"}>
-                ${readyNext ? "前往感應 vs. 接觸核對 →" : `請操作 ②③⑤⑥ 關鍵步驟對照（已測 ${testedCount}/6）`}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.108–109 驗電瓶結論核對</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 無論感應或接觸，驗電瓶底部的兩片鋁箔為什麼會「張開」？
-                  <select id="q41b1" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="repel" ${state.qWhyOpen === "repel" ? "selected" : ""}>兩片鋁箔帶了「同性電荷」，同性相斥而彼此推開</option>
-                    <option value="wind" ${state.qWhyOpen === "wind" ? "selected" : ""}>塑膠尺扇風把鋁箔吹開</option>
-                  </select>
-                </label>
-                <label>(2) 「靜電感應」與「接觸起電」在移開帶電塑膠尺後，最大差別為何？
-                  <select id="q41b2" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="both_close" ${state.qDiff === "both_close" ? "selected" : ""}>兩者移開後都會立刻閉合</option>
-                    <option value="stay_open" ${state.qDiff === "stay_open" ? "selected" : ""}>感應移開後會立刻閉合；接觸起電移開後因已得電子會「保持張開」，直到接地才閉合</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck41b" style="width:100%;">核對答案</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 4-1 驗電瓶實驗！感應是暫時分離電荷、接觸則是真的把電子轉移過去！</div>`
-                : `<div class="insight-pill warn">小提醒：鋁箔張開一定是「同性電相斥」，接觸起電移開後仍保有電子所以繼續張開喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        const rodX = act.touch ? 248 : 138;
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">透明玻璃驗電瓶工作台</span>
-                  <span class="bench-premise">鋁箔狀態：${act.foilAngle > 10 ? "⚡ 張開（同性相斥）" : "閉合（電中性）"}</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 290" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 帶電／未帶電塑膠尺 -->
-                  ${act.rodNear ? `
-                    <rect x="${rodX - 108}" y="52" width="116" height="24" rx="5" fill="${act.rodCharged ? "#f28c38" : "#95a8b5"}" stroke="#fff" stroke-width="2" />
-                    <text x="${rodX - 50}" y="68" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">${act.rodCharged ? "− − − 帶負電尺" : "未摩擦尺"}</text>
-                  ` : ""}
-
-                  <!-- 手指接地 -->
-                  ${act.finger ? `
-                    <rect x="272" y="54" width="120" height="22" rx="11" fill="#ffe0c2" stroke="#c99768" stroke-width="2" />
-                    <text x="334" y="69" text-anchor="middle" fill="#4a2c12" font-size="10" font-weight="900">👆 手指接地導走電子</text>
-                  ` : ""}
-
-                  <!-- 驗電瓶玻璃瓶身 -->
-                  <rect x="175" y="106" width="170" height="162" rx="22" fill="rgba(195,232,248,0.16)" stroke="#9ed2e8" stroke-width="3" />
-                  <!-- 瓶蓋與絕緣塞 -->
-                  <rect x="218" y="92" width="84" height="18" rx="4" fill="#8b6b4c" />
-                  <!-- 迴紋針金屬球與導線 -->
-                  <circle cx="260" cy="64" r="16" fill="#d9e4ec" stroke="#607b8c" stroke-width="2.5" />
-                  <line x1="260" y1="80" x2="260" y2="168" stroke="#d9e4ec" stroke-width="4" />
-                  <!-- 頂端電荷 -->
-                  <text x="260" y="42" text-anchor="middle" fill="${act.topCharge.includes("＋") ? "#ff7b72" : "#3cc6a3"}" font-size="13" font-weight="900">${act.topCharge}</text>
-
-                  <!-- 兩片金屬鋁箔 -->
-                  <g transform="translate(260, 168)">
-                    <line x1="0" y1="0" x2="0" y2="68" stroke="#ffd84a" stroke-width="6" stroke-linecap="round" transform="rotate(${act.foilAngle})" />
-                    <line x1="0" y1="0" x2="0" y2="68" stroke="#ffd84a" stroke-width="6" stroke-linecap="round" transform="rotate(${-act.foilAngle})" />
-                    <text x="0" y="88" text-anchor="middle" fill="#3cc6a3" font-size="14" font-weight="900">${act.botCharge}</text>
-                  </g>
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-act]").forEach((b) => {
-          b.addEventListener("click", () => { state.actId = b.dataset.act; state.tested[state.actId] = true; render(); });
-        });
-        const bn = container.querySelector("#btnNext41b");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q41b1");
-        const q2 = container.querySelector("#q41b2");
-        if (q1) q1.addEventListener("change", () => { state.qWhyOpen = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qDiff = q2.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck41b");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
+    title: "探究實作｜驗電瓶實驗",
+    subtitle: "對應講義 P.108–109｜兩片鋁箔，什麼時候會張開？",
+    state: () => ({ ch: 0, rp: null, neu: false, ind: false, away: false, got: false, stay: false, gnd: false }),
+    steps: [
+      {
+        name: "靠近不碰",
+        ask: "帶電的尺靠近，鋁箔會怎樣？",
+        guess: { opts: ["張開", "掉下來", "沒有反應"], right: 0, why: "尺上的電子把瓶裡的電子趕到鋁箔。兩片都帶負電，就互相推開。" },
+        say: (s) => (s.rp && s.ch && close(s) > 0.5 ? "鋁箔<b>張開了</b>！放手讓尺離開" : s.away ? "尺離開，鋁箔就<b>合起來</b>" : s.ch ? "把<b>帶負電的尺</b>拖到迴紋針旁邊" : s.neu ? "沒反應。換<b>摩擦過的尺</b>試試" : "把<b>塑膠尺</b>拖到迴紋針旁邊"),
+        svg: (s) => view(s) + P.chips("rod", CLOTH, s.ch, {}, 8, { size: 27, h: 56 }),
+        hand: (s) => (s.neu || s.ind ? [600, 600, 0, 0] : [104, 270, 100, -110]),
+        drags: rod,
+        tasks: (s) => [["沒摩擦的尺靠近", s.neu], ["摩擦過的尺靠近", s.ind], ["把尺移開", s.away]],
+        panel: (s) => H.row(...CLOTH.map(([v, n]) => H.btn(n, "rod", v, { active: s.ch === v }))) + H.row(H.btn("靠近迴紋針", "near", null, { kind: "orange" }), H.btn("移開", "away")),
+      },
+      {
+        name: "碰到再移開",
+        ask: "碰到再移開，鋁箔會合起來嗎？",
+        guess: { opts: ["會合起來", "還是張開"], right: 1, why: "碰到的時候，電子已經跑進瓶子裡了，尺離開也不會帶走。" },
+        say: (s) => (s.gnd ? "電子從手指<b>流走了</b>，鋁箔合起來" : s.stay && !s.rp ? "還是<b>張開</b>！點<b>手指</b>碰迴紋針" : s.got ? "電子<b>跑進瓶子</b>了，放手移開尺" : "把<b>帶負電的尺</b>拖去碰迴紋針"),
+        svg: (s) => view(s) + (s.stay && !s.rp ? `<g data-act="ground">${A.hit(400, 10, 116, 150)}${B.hand(452, s.gnd ? 150 : 128, 0.95)}${s.gnd ? "" : B.aim(404, 12, 98, 128)}</g>` : ""),
+        hand: (s) => (s.stay && !s.gnd ? [466, 100, 0, -8] : s.got ? [600, 600, 0, 0] : [104, 270, 130, -130]),
+        drags: rod,
+        tasks: (s) => [["用尺碰迴紋針", Boolean(s.hitt)], ["移開尺，看鋁箔", s.stay], ["用手指碰一下", s.gnd]],
+        panel: (s) => `<div class="kit-three">${H.btn("尺碰上去", "touch", null, { kind: s.got || s.gnd ? "" : "orange" })}${H.btn("移開尺", "away", null, { disabled: !s.got })}${H.btn("手指碰", "ground", null, { disabled: !s.stay || s.gnd })}</div>`,
+      },
+    ],
+    onStep(s) { s.rp = null; },
+    acts: {
+      rod(s, v) { s.ch = Number(v); s.rp = null; },
+      near(s) { s.rp = [196, 112]; near(s); },
+      touch(s) { s.rp = [246, 112]; near(s); },
+      away(s) { rod.rod.end(s); },
+      ground(s) { if (s.stay) { s.gnd = true; s.got = false; } },
     },
+    quiz: [
+      { q: "鋁箔為什麼會張開？", opts: ["兩片帶一樣的電，互相推開", "被尺的風吹開"], a: 0, why: "同性電相斥。", hint: "看兩片鋁箔上的符號。" },
+      { q: "沒有碰到就移開尺，鋁箔會？", opts: ["合起來", "一直張開"], a: 0, why: "瓶子沒有得到電子，尺一走就恢復原狀。", hint: "回步驟 1 再試一次。", at: 0 },
+      { q: "碰過再移開尺，鋁箔會？", opts: ["合起來", "一直張開"], a: 1, why: "電子留在瓶子裡，要用手指碰才會流走。", hint: "回步驟 2 看看。", at: 1 },
+    ],
+    win: "摸門把被電到，就是電子從你的手流走了。",
   });
 })(window);
