@@ -62,6 +62,14 @@
     /** 比大小的格子 */
     sign: (act, v, x, y, val, good) => `<g data-act="${act}" data-v="${v}">${D.rect(x - 30, y - 28, 60, 56, val ? (good ? C.teal : C.orange) : "#0d2230", { r: 14, s: val ? "#fff" : C.orange, sw: 3 })}${A.text(x, y + 11, { "": "？", ">": "＞", "=": "＝", "<": "＜" }[val], { size: 31, fill: val ? C.ink : C.orange })}</g>`,
     next: (v) => { const L = [">", "=", "<"]; return L[(L.indexOf(v) + 1) % 3]; },
+    /** 手（手指朝下），指尖在 x, y */
+    hand: (x, y, k, flip) => `<g transform="translate(${n1(x)} ${n1(y)}) scale(${flip ? -k : k} ${k})"><path d="M -27 -60 L -27 -118 L 25 -118 L 25 -60 Q 44 -58 44 -34 Q 40 -24 32 -32 L 25 -40 L 25 -10 Q 19 0 13 -10 L 12 -4 Q 5 6 -1 -4 L -2 -2 Q -9 7 -15 -4 L -15 -12 Q -21 -4 -27 -14 Z" fill="#f6c9a0" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M 12 -38 L 12 -10 M -1 -38 L -1 -6 M -15 -38 L -15 -12" stroke="#c98d62" stroke-width="2.5"/></g>`,
+    /** 可以拖的時間軸：p 是 0~1，end 是右邊的字；搭配 trackDrag */
+    track(p, y, end) {
+      const kx = 60 + p * 400;
+      return D.line(60, y, 460, y, "rgba(255,255,255,.3)", 12) + D.line(60, y, kx, y, C.orange, 12) + `<g data-drag="time">${A.hit(kx - 44, y - 42, 88, 88)}${D.circle(kx, y, 30, C.paper, { s: C.orange, sw: 6 })}${D.line(kx, y, kx, y - 18, C.ink, 5)}${D.line(kx, y, kx + 13, y, C.ink, 5)}</g>` + (p < 0.9 ? A.text(494, y + 8, end, { size: 25, fill: C.soft }) : "");
+    },
+    trackDrag: (key, max) => ({ move(s, x) { s[key] = Math.max(0, Math.min(max, Math.round(((x - 60) / 400) * max))); if (s[key] >= max) s.full = true; } }),
     /** 滴管：尖端在 x, y + 62 */
     pip: (c) => (x, y) => D.rect(x - 13, y - 66, 26, 44, c, { r: 12, s: C.ink, sw: 4 }) + D.path(`M ${n1(x - 9)} ${n1(y - 24)} L ${n1(x - 9)} ${n1(y + 28)} L ${n1(x)} ${n1(y + 62)} L ${n1(x + 9)} ${n1(y + 28)} L ${n1(x + 9)} ${n1(y - 24)} Z`, C.ink, 3, { fill: c, extra: 'fill-opacity=".45"' }),
   };

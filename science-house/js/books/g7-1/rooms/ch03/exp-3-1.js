@@ -15,7 +15,7 @@
   const drip = (s, i) => { s.io[i] = true; s.last = i; };
   const TB = [["葡萄糖", "#d9412b", "紅"], ["水", "#2e86de", "藍"], ["蘋果汁", "#ee7b2f", "橘"], ["芭樂汁", "#e6c02f", "黃"], ["檸檬汁", "#4fae55", "綠"], ["白飯", "#2e86de", "藍"]];
   const TX = (i) => 50 + i * 84;
-  const BOT = [260, 62];
+  const BOT = [260, 46];
   const add = (s) => { s.ben = true; };
   const mix = (a, b, k) => { const v = (h, j) => parseInt(h.slice(1 + j * 2, 3 + j * 2), 16); return `rgb(${[0, 1, 2].map((j) => Math.round(v(a, j) + (v(b, j) - v(a, j)) * k)).join(",")})`; };
 

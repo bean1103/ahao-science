@@ -6,6 +6,7 @@
   const { define, H, D } = global.ScienceHouse.G8Lab;
   const A = global.ScienceHouse.BenchArt;
   const C = A.C;
+  const B = global.ScienceHouse.BioArt;
   // 名稱、20 分鐘後的質量變化、彎曲、手感
   const GP = [["沒加東西", -0.1, 0, "幾乎沒變", "#9eb8c7"], ["加食鹽", -1.3, 1, "變軟，還出水", C.orange], ["加清水", 0.5, 0, "變硬、變胖", C.teal], ["加鹽水", -1.1, 0.9, "變軟、能彎曲", "#ff8f78"]];
   const X = [68, 196, 324, 452];
@@ -65,12 +66,10 @@
             g += A.tag(X[i], 44, `${m(s, i).toFixed(1)} g`, Math.abs(d) < 0.15 ? null : d > 0 ? "teal" : "orange", { size: 28, w: 112 }) + A.text(X[i], 322, q[0], { size: 25, fill: q[4] });
             if (s.min >= 20) g += A.text(X[i], 102, ["沒變", "變軟", "變硬", "變軟"][i], { size: 27 });
           });
-          const kx = 60 + p * 400;
-          g += D.line(60, 384, 460, 384, "rgba(255,255,255,.3)", 12) + D.line(60, 384, kx, 384, C.orange, 12) + `<g data-drag="time">${A.hit(kx - 44, 342, 88, 88)}${D.circle(kx, 384, 30, C.paper, { s: C.orange, sw: 6 })}${D.line(kx, 384, kx, 366, C.ink, 5)}${D.line(kx, 384, kx + 13, 384, C.ink, 5)}</g>`;
-          return g + (s.min < 18 ? A.text(494, 392, "20", { size: 25, fill: C.soft }) : "");
+          return g + B.track(p, 384, "20");
         },
         hand: () => [64, 396, 180, 0],
-        drags: { time: { move(s, x) { s.min = Math.max(0, Math.min(20, Math.round((x - 60) / 20))); if (s.min >= 20) s.full = true; } } },
+        drags: { time: B.trackDrag("min", 20) },
         sub: (s) => H.table(["", "開始", "現在", "摸起來"], GP.map((q, i) => [q[0], "5.0 g", `${m(s, i).toFixed(1)} g`, s.min >= 20 ? q[3] : "—"])),
         tasks: (s) => [["等到 20 分鐘", Boolean(s.full)]],
         panel: (s) => H.slider(s, "min", "經過時間", 0, 20, 1, " 分"),

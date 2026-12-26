@@ -8,7 +8,7 @@
   const C = A.C;
   const B = global.ScienceHouse.BioArt;
   const LIM = (v) => Math.max(-54, Math.min(54, v));
-  const PAD = [260, 352];
+  const PAD = [260, 372];
   const T = 'font-family="Georgia, \'Noto Sans TC\', serif"';
   const glyph = (x, y, ch, flip, size) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) rotate(${flip ? 180 : 0})">${D.text(0, size * 0.33, ch, { size, fill: "#1b2f3c", extra: T })}</g>`;
   const push = (s, dx, dy) => { s.x = LIM(s.x + dx); s.y = LIM(s.y + dy); note(s); };
@@ -28,7 +28,7 @@
       svg: (s) => {
         let g = A.defs + B.field(`v${k}`, 164, 172, 148, glyph(164, 172 + vy(s) * 2.3, o.real, o.flip, 120));
         g += D.line(16, 172, 312, 172, "rgba(13,34,48,.18)", 2) + A.text(422, 44, o.scope, { size: 26, fill: C.orange }) + A.text(422, 74, "載物台", { size: 22, fill: C.soft });
-        g += D.rect(326, 92, 188, 190, "#33424d", { r: 12, s: C.ink, sw: 4 }) + slide(420, 188 + s[k], "", k) + A.text(420, 196 + s[k], "？", { size: 40, fill: "#1b2f3c" }) + (s[`${k}ok`] ? "" : D.arrow(498, 176, 498, 116, C.orange, 7) + D.arrow(498, 200, 498, 260, C.orange, 7));
+        g += D.rect(326, 92, 188, 190, "#33424d", { r: 12, s: C.ink, sw: 4 }) + slide(420, 188 + s[k], "", k) + `<g pointer-events="none">${A.text(420, 196 + s[k], "？", { size: 40, fill: "#1b2f3c" })}</g>` + (s[`${k}ok`] ? "" : D.arrow(498, 176, 498, 116, C.orange, 7) + D.arrow(498, 200, 498, 260, C.orange, 7));
         if (s[`${k}ok`]) ["b", "d", "p", "q"].forEach((c, i) => { const on = s[`${k}a`] === c; g += `<g data-act="pick" data-v="${k}|${c}">${D.rect(16 + i * 124, 338, 116, 92, on ? (c === o.real ? C.teal : C.orange) : C.paper, { r: 14, s: "#fff", sw: 4 })}${D.text(74 + i * 124, 404, c, { size: 62, fill: C.ink, extra: T })}</g>`; });
         return g;
       },
@@ -55,9 +55,9 @@
         svg: (s) => {
           let g = A.defs + B.field("vc", 132, 130, 114, glyph(132 - s.x * 1.3, 130 - s.y * 1.3, s.ch, true, 84)) + B.field("vd", 388, 130, 114, glyph(388 + s.x * 1.3, 130 + s.y * 1.3, s.ch, false, 84));
           g += A.text(118, 284, "複式顯微鏡", { size: 25, fill: C.orange }) + A.text(402, 284, "解剖顯微鏡", { size: 25, fill: C.teal });
-          return g + slide(PAD[0] + s.x, PAD[1] + s.y * 0.7, s.ch, "slide") + A.text(452, 420, "玻片", { size: 24, fill: C.soft });
+          return g + slide(PAD[0] + s.x, PAD[1] + s.y * 0.5, s.ch, "slide") + A.text(452, 420, "玻片", { size: 24, fill: C.soft });
         },
-        hand: () => [264, 374, 0, -48],
+        hand: () => [264, 390, 0, -40],
         drags: { slide: { start(s, x, y) { s.gx = x - s.x; s.gy = y - s.y; }, move(s, x, y) { s.x = LIM(x - s.gx); s.y = LIM(y - s.gy); note(s); } } },
         tasks: (s) => [["往上推一次", s.up], ["往左推一次", s.left]],
         panel: (s) => H.row(H.btn("↑ 往上", "mv", "u"), H.btn("↓ 往下", "mv", "d")) + H.row(H.btn("← 往左", "mv", "l"), H.btn("→ 往右", "mv", "r")) + H.pick(s, "ch", [["b", "字母 b"], ["上", "中文 上"]]),

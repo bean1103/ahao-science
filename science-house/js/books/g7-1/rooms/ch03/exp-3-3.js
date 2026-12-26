@@ -9,7 +9,7 @@
   const B = global.ScienceHouse.BioArt;
   /** 葉片：a 照光處顏色、b 遮光處顏色 */
   const leafArt = (x, y, k, a, b, foil) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) scale(${k})"><clipPath id="lf${Math.round(k * 100)}"><path d="M 0 -150 Q 104 -60 88 40 Q 70 118 0 150 Q -70 118 -88 40 Q -104 -60 0 -150 Z"/></clipPath><path d="M 0 146 L 0 190" stroke="#4f7d3c" stroke-width="10" stroke-linecap="round"/><g clip-path="url(#lf${Math.round(k * 100)})"><rect x="-110" y="-160" width="220" height="320" fill="${a}"/><rect x="-110" y="-40" width="220" height="84" fill="${b}"/></g><path d="M 0 -150 Q 104 -60 88 40 Q 70 118 0 150 Q -70 118 -88 40 Q -104 -60 0 -150 Z" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M 0 -130 L 0 146 M 0 -80 L 46 -104 M 0 -80 L -46 -104 M 0 -10 L 74 -44 M 0 -10 L -74 -44 M 0 66 L 72 36 M 0 66 L -72 36" stroke="rgba(13,34,48,.35)" stroke-width="4" fill="none"/>${foil ? '<rect x="-112" y="-46" width="224" height="96" rx="8" fill="url(#baSteel)" stroke="#0d2230" stroke-width="4"/><path d="M -90 -30 L -50 30 M -30 -36 L 0 36 M 30 -30 L 60 34 M 80 -34 L 98 10" stroke="#fff" stroke-width="4" opacity=".7"/>' : ""}</g>`;
-  const FOIL = [170, 206];
+  const FOIL = [150, 206];
   const LEAF = [150, 200];
   const JAR = [260, 92];
   const SOAK = [140, 180];
@@ -36,10 +36,10 @@
         say: (s) => (s.soft >= 1 ? "葉子<b>煮軟了</b>，還是綠色的" : s.soft ? "用沸水把葉子<b>煮軟</b>" : s.foil ? "把<b>葉子</b>拖進沸水裡" : "把<b>鋁箔</b>拉下來"),
         svg: (s) => {
           let g = A.defs + A.table(410) + pot(318, 176, s.t, true);
-          if (!s.foil) g += leafArt(150, 200, 0.98, "#46a05a", "#63b074", false) + A.item(s, "foil", FOIL, [214, 88], (x, y) => D.rect(x - 128, y - 44, 220, 92, "url(#baSteel)", { r: 8, s: C.ink, sw: 4 }) + D.path(`M ${D.n1(x - 104)} ${D.n1(y - 30)} l 36 60 M ${D.n1(x - 44)} ${D.n1(y - 34)} l 30 66 M ${D.n1(x + 20)} ${D.n1(y - 30)} l 28 62`, "#fff", 4, { extra: 'opacity=".7"' }) + A.text(x - 18, y + 12, "鋁箔", { size: 28, fill: C.ink }));
+          if (!s.foil) g += leafArt(150, 200, 0.98, "#46a05a", "#63b074", false) + A.item(s, "foil", FOIL, [214, 88], (x, y) => D.rect(x - 110, y - 44, 220, 92, "url(#baSteel)", { r: 8, s: C.ink, sw: 4 }) + D.path(`M ${D.n1(x - 86)} ${D.n1(y - 30)} l 36 60 M ${D.n1(x - 26)} ${D.n1(y - 34)} l 30 66 M ${D.n1(x + 38)} ${D.n1(y - 30)} l 28 62`, "#fff", 4, { extra: 'opacity=".7"' }) + A.text(x, y + 12, "鋁箔", { size: 28, fill: C.ink }));
           else if (!s.soft) g += A.item(s, "leaf", LEAF, [180, 340], (x, y) => leafArt(x, y, 0.98, "#46a05a", "#63b074", false));
-          else g += `<g transform="rotate(${s.soft >= 1 ? 14 : 0} 406 300)">${leafArt(406, 272, 0.5, "#46a05a", "#63b074", false)}</g>` + A.water(318, 176, 300, 366, "rgba(255,154,120,.28)");
-          return g + A.text(406, 204, "沸水", { size: 27, fill: C.orange }) + (s.soft >= 1 ? A.tag(150, 200, "煮軟了", "teal", { size: 30 }) : "");
+          else g += `<g transform="rotate(${s.soft >= 1 ? 14 : 0} 406 300)">${leafArt(406, 290, 0.46, "#46a05a", "#63b074", false)}</g>` + A.water(318, 176, 300, 366, "rgba(255,154,120,.28)");
+          return g + A.text(406, 184, "沸水", { size: 27, fill: C.orange }) + (s.soft >= 1 ? A.tag(150, 200, "煮軟了", "teal", { size: 30 }) : "");
         },
         anim: (s) => s.foil && s.soft < 1,
         hand: () => [190, 226, 130, -60],
@@ -59,7 +59,7 @@
           if (s.bath) g += glass(390, 300);
           g += pot(300, 180, s.t, s.bath) + A.text(390, 212, "熱水", { size: 26, fill: C.teal });
           if (s.warn) g += [90, 118, 146].map((x, i) => A.flame(x, 262, s.t + i, 1.7)).join("") + A.tag(118, 150, "會著火！", "orange", { size: 28 });
-          if (!s.bath) g += A.item(s, "alc", JAR, [104, 124], glass) + A.text(384, 84, "酒精＋葉子", { size: 25 });
+          if (!s.bath) g += A.item(s, "alc", JAR, [104, 124], glass) + A.text(400, 84, "酒精＋葉子", { size: 25 });
           else if (s.de >= 1) g += A.tag(260, 60, "葉綠素溶到酒精裡", "teal", { size: 27 });
           return g;
         },

@@ -8,6 +8,7 @@
   const C = A.C;
   const B = global.ScienceHouse.BioArt;
   const SM = { onion: ["洋蔥鱗葉", "#d9b3d6"], cheek: ["口腔皮膜", "#f3b8a6"], leaf: ["葉下表皮", "#7ccf72"] };
+  const SH3 = { onion: "洋蔥", cheek: "口腔", leaf: "葉子" };
   const KS = Object.keys(SM);
   const cells = (k, x, y, z, st) => (k === "leaf" ? B.leaf(x, y, z * 0.95) : B[k](x, y, z, st));
   const DROP = [84, 112];
@@ -25,7 +26,7 @@
     s.tip = n ? `拍好了！換拍<b>${SM[n][0]}</b>` : "";
     if (n) { s.p = n; s.ph = 92; }
   };
-  const PX = (v) => 60 + v * 3.7; // 手機離目鏡的距離換成 x
+  const PX = (v) => 60 + v * 3.4; // 手機離目鏡的距離換成 x
 
   define({
     show: true,
@@ -81,7 +82,7 @@
           const r = Math.max(22, 116 - d * 2.3);
           let g = A.defs + D.rect(14, 10, 318, 250, "#0b1a23", { r: 24, s: "#dcebf5", sw: 7 });
           g += `<clipPath id="scr"><rect x="20" y="16" width="306" height="238" rx="18"/></clipPath><g clip-path="url(#scr)">${B.field("cam", 172 + (s.ph < 47 ? (47 - s.ph) * 2.6 : 0), 135, s.ph < 47 ? 116 + (47 - s.ph) * 2 : r, cells(s.p, 172, 135, 0.8 * Math.max(0.35, r / 116), true), { blur: Math.max(0, d - 8) * 0.14 })}</g>`;
-          g += A.text(424, 34, "拍好的", { size: 24, fill: C.soft }) + KS.map((k, i) => { const y = 78 + i * 76; return s.pic[k] ? B.field(`t${k}`, 382, y, 28, cells(k, 382, y, 0.34, true)) + A.text(420, y + 8, SM[k][0].slice(0, 2), { size: 24, a: "start", fill: C.teal }) : D.circle(382, y, 28, "none", { s: s.p === k ? C.orange : "rgba(255,255,255,.35)", sw: 3, extra: 'stroke-dasharray="6 5"' }) + A.text(420, y + 8, SM[k][0].slice(0, 2), { size: 24, a: "start", fill: s.p === k ? C.orange : C.soft }); }).join("");
+          g += A.text(424, 34, "拍好的", { size: 24, fill: C.soft }) + KS.map((k, i) => { const y = 78 + i * 76; return s.pic[k] ? B.field(`t${k}`, 382, y, 28, cells(k, 382, y, 0.34, true)) + A.text(420, y + 8, SH3[k], { size: 24, a: "start", fill: C.teal }) : D.circle(382, y, 28, "none", { s: s.p === k ? C.orange : "rgba(255,255,255,.35)", sw: 3, extra: 'stroke-dasharray="6 5"' }) + A.text(420, y + 8, SH3[k], { size: 24, a: "start", fill: s.p === k ? C.orange : C.soft }); }).join("");
           // 下排：目鏡和手機
           g += D.rect(16, 330, 60, 56, "#33424d", { r: 8, s: C.ink, sw: 4 }) + D.rect(76, 338, 22, 40, "#5f7886", { s: C.ink, sw: 3 }) + A.text(56, 418, "目鏡", { size: 23, fill: C.soft });
           const x = PX(s.ph) - 90;
@@ -89,7 +90,7 @@
           return g + `<g data-act="snap">${D.rect(396, 312, 112, 96, d <= 8 ? C.orange : "#3a4d5a", { r: 20, s: "#fff", sw: 4 })}${A.text(452, 370, "拍照", { size: 31, fill: d <= 8 ? C.ink : "#9fb4c0" })}</g>`;
         },
         hand: (s) => [PX(s.ph) - 74, 372, -100, 0],
-        drags: { phone: { start(s, x) { s.gx = x; s.v0 = s.ph; s.tip = ""; }, move(s, x) { s.ph = Math.max(12, Math.min(100, Math.round(s.v0 + (x - s.gx) / 3.7))); } } },
+        drags: { phone: { start(s, x) { s.gx = x; s.v0 = s.ph; s.tip = ""; }, move(s, x) { s.ph = Math.max(12, Math.min(100, Math.round(s.v0 + (x - s.gx) / 3.4))); } } },
         tasks: (s) => [[`拍下三種細胞（${Object.keys(s.pic).length}/3）`, KS.every((k) => s.pic[k])]],
         panel: (s) => H.slider(s, "ph", "手機和目鏡的距離", 12, 100, 1, "") + H.btn("拍照", "snap", null, { kind: "orange", disabled: PH(s) > 8 }),
       },

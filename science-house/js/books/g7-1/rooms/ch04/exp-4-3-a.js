@@ -1,213 +1,90 @@
 /**
- * exp-4-3-a.js｜4-3 探究實作：探測心音與脈搏（講義 P.105–106）
- * 學生親手操作：靜坐 1 分鐘、使用聽診器（附不可敲擊薄膜安全提醒）與食指中指測脈搏、起立蹲下 40 下後再測對照
+ * exp-4-3-a.js｜4-3 探究實作：探測心音與脈搏（講義 P.105–106）｜看圖動手版
+ * 放聽診器、按脈搏 → 安靜時數一分鐘 → 蹲 40 下再數一次
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const STE = [440, 90];
+  const FIN = [440, 330];
+  const REST = 74;
+  const RUN = 118;
+  const beat = (s, bpm) => (s.cnt !== null ? Math.max(0, Math.sin((s.t * Math.PI * 2 * bpm) / 60)) : 0);
+  const heart = (x, y, k) => `<path transform="translate(${D.n1(x)} ${D.n1(y)}) scale(${D.n1(k * 100) / 100})" d="M 0 26 C -44 -4 -30 -34 -12 -28 Q -2 -26 0 -14 Q 2 -26 12 -28 C 30 -34 44 -4 0 26 Z" fill="#f0452f" stroke="${C.ink}" stroke-width="4"/>`;
+  const chest = (x, y) => D.circle(x, y, 27, "url(#baSteel)", { s: C.ink, sw: 4 }) + D.circle(x, y, 14, "#e9f1f5", { s: "#6d828e", sw: 3 });
+  /** 坐著的人：上半身和放在桌上的手 */
+  const man = () => D.rect(92, 158, 176, 206, "#4fa8d8", { r: 44, s: C.ink, sw: 5 }) + D.rect(158, 134, 44, 40, "#f6c9a0", { s: C.ink, sw: 4 }) + D.circle(180, 88, 62, "#f6c9a0", { s: C.ink, sw: 5 }) + D.path("M 118 84 Q 116 22 180 20 Q 244 22 242 84 Q 220 52 180 56 Q 140 52 118 84 Z", C.ink, 3, { fill: "#33424d" }) + D.circle(158, 96, 6, C.ink) + D.circle(202, 96, 6, C.ink) + D.path("M 164 120 Q 180 130 196 120", C.ink, 4) + D.path("M 246 226 Q 286 256 270 330 L 350 330", C.ink, 48, { extra: 'stroke-linecap="round" stroke-linejoin="round"' }) + D.path("M 246 226 Q 286 256 270 330 L 350 330", "#f6c9a0", 39, { extra: 'stroke-linecap="round" stroke-linejoin="round"' });
+  const fingers = (x, y) => [-15, 13].map((d) => D.rect(x + d - 11, y - 62, 23, 72, "#ffdcb8", { r: 11, s: C.ink, sw: 3.5 })).join("") + D.rect(x - 32, y - 92, 66, 46, "#ffdcb8", { r: 14, s: C.ink, sw: 3.5 });
+  const count = (s, key) => { if (s.cnt === null && !s[key]) { s.cnt = 0; s.ck = key; } };
+  const squat = (s) => { s.sq = Math.min(40, s.sq + 5); s.dn = 0.35; };
+  const stick = (x, y, dn) => { const h = dn ? 70 : 0; return D.circle(x, y + h, 38, "#f6c9a0", { s: C.ink, sw: 5 }) + D.circle(x - 12, y + h, 5, C.ink) + D.circle(x + 14, y + h, 5, C.ink) + D.rect(x - 34, y + 40 + h, 68, 96, "#4fa8d8", { r: 18, s: C.ink, sw: 5 }) + D.path(`M ${x - 32} ${y + 62 + h} L ${x - 78} ${y + 82 + h} M ${x + 32} ${y + 62 + h} L ${x + 78} ${y + 82 + h}`, "#f6c9a0", 17) + (dn ? D.path(`M ${x - 18} ${y + 206} L ${x - 62} ${y + 214} L ${x - 46} ${y + 268} M ${x + 18} ${y + 206} L ${x + 62} ${y + 214} L ${x + 46} ${y + 268}`, "#33424d", 22) : D.path(`M ${x - 18} ${y + 136} L ${x - 20} ${y + 268} M ${x + 18} ${y + 136} L ${x + 20} ${y + 268}`, "#33424d", 24)); };
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g7-1-exp-4-3-a",
-    code: "CH4 · 4-3(一)",
-    title: "探究實作｜探測心音與脈搏（運動前後對照）",
-    subtitle: "對應講義 P.105–106｜操作聽診器與手腕脈搏計時，比較靜坐與起立蹲下 40 下後的變化",
-
-    mount(container, api) {
-      const steps = ["1. 靜坐測量運動前", "2. 起立蹲下 40 下再測", "3. 講義問題與討論"];
-      const state = {
-        step: 0,
-        rested: false,
-        measuredBefore: false,
-        knockWarn: false,
-        squats: 0, // 0 ~ 40
-        measuredAfter: false,
-        // 講義 P.105–106 問題討論
-        qRest: "",  // baseline
-        qSame: "",  // equal
-        qWhy: "",   // oxygen
-        qChecked: false,
-      };
-
-      function checkDone() {
-        const ok = state.qRest === "baseline" && state.qSame === "equal" && state.qWhy === "oxygen";
-        if (state.measuredBefore && state.measuredAfter && ok) {
-          api.markComplete();
-        }
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => {
-          if (idx <= state.step || (idx === 1 && state.measuredBefore) || (idx === 2 && state.measuredAfter)) {
-            state.step = idx;
-            render();
+    code: "CH4 · 4-3A",
+    title: "探究實作｜探測心音與脈搏",
+    subtitle: "對應講義 P.105–106｜運動前後，心跳和脈搏有什麼變化？",
+    state: () => ({ ste: false, fin: false, cnt: null, ck: "", rest: false, run: false, sq: 0, dn: 0 }),
+    watch: ["count", "squat"],
+    steps: [
+      {
+        name: "安靜時",
+        ask: "心跳和脈搏，次數一樣嗎？",
+        guess: { opts: ["心跳比較多", "脈搏比較多", "一樣多"], right: 2, why: "心臟每跳一下，血液就推動脈一下，所以次數一樣。" },
+        say: (s) => (s.rest ? `心跳和脈搏都是每分鐘 <b>${REST}</b> 下` : s.cnt !== null ? "正在數一分鐘……" : !s.ste ? "把<b>聽診器</b>拖到胸口" : !s.fin ? "把<b>兩根手指</b>拖到手腕" : "點<b>開始數</b>，數一分鐘"),
+        svg: (s) => {
+          const b = beat(s, REST);
+          let g = A.defs + man() + heart(202, 236, 0.9 + b * 0.18) + A.table(362);
+          if (s.ste) g += D.path("M 206 246 Q 330 210 330 90 Q 330 40 400 44", "#33424d", 9) + chest(206, 240) + A.tag(436, 60, s.rest ? `心跳 ${REST}` : "心跳", "teal", { size: 27 });
+          else g += A.item(s, "ste", STE, [96, 90], (x, y) => chest(x, y)) + A.text(440, 170, "聽診器", { size: 26 });
+          if (s.fin) g += fingers(330, 326) + A.tag(436, 260, s.rest ? `脈搏 ${REST}` : "脈搏", "orange", { size: 27 });
+          else if (s.ste) g += A.item(s, "fin", FIN, [84, 116], (x, y) => fingers(x, y + 40)) + A.text(440, 236, "食指中指", { size: 26 });
+          if (s.ste && s.fin && !s.rest) g += `<g data-act="count" data-v="rest">${D.rect(374, 134, 136, 76, C.orange, { r: 20, s: "#fff", sw: 4 })}${A.text(442, 182, s.cnt === null ? "開始數" : `${Math.round(s.cnt * 60)} 秒`, { size: 30, fill: C.ink })}</g>`;
+          return g + A.text(260, 422, "先安靜坐 1 分鐘再量", { size: 24, fill: C.soft });
+        },
+        anim: (s) => s.cnt !== null,
+        hand: (s) => (s.fin ? [442, 192, 0, -10] : s.ste ? [440, 360, -110, -30] : [444, 110, -230, 130]),
+        drags: { ste: A.drop("ste", STE, [90, 150, 240, 190], (s) => { s.ste = true; }), fin: A.drop("fin", FIN, [240, 230, 130, 190], (s) => { s.fin = true; }) },
+        tasks: (s) => [["放好聽診器和手指", s.ste && s.fin], ["數一分鐘", s.rest]],
+        panel: (s) => `<div class="kit-three">${H.btn("放聽診器", "ste", null, { kind: s.ste ? "" : "orange", disabled: s.ste })}${H.btn("按脈搏", "fin", null, { kind: s.ste && !s.fin ? "orange" : "", disabled: s.fin })}${H.btn("開始數", "count", "rest", { kind: s.ste && s.fin && !s.rest ? "orange" : "", disabled: !s.ste || !s.fin || s.rest || s.cnt !== null })}</div>` + H.desc("聽診器戴在耳朵上時，<b>不可以敲</b>圓盤，會傷到耳朵。不要用大拇指量，它自己也有脈搏。"),
+      },
+      {
+        name: "蹲 40 下",
+        ask: "蹲 40 下以後，心跳會變多少？",
+        guess: { opts: ["變慢", "差不多", "變快很多"], right: 2, why: "運動時肌肉需要更多氧氣和養分，所以心臟跳得更快。" },
+        say: (s) => (s.run ? `變成每分鐘 <b>${RUN}</b> 下，兩個還是一樣多` : s.cnt !== null ? "趕快數一分鐘……" : s.sq < 40 ? `點<b>這個人</b>，已經蹲 ${s.sq} 下` : "點<b>馬上數</b>，數一分鐘"),
+        svg: (s) => {
+          let g = A.defs + A.table(404) + `<g data-act="squat">${A.hit(20, 40, 230, 360)}${stick(136, 128, s.dn > 0)}</g>`;
+          if (s.cnt !== null || s.run) g += heart(136, 212, 0.8 + beat(s, RUN) * 0.25);
+          if (s.sq < 40) g += D.circle(384, 170, 88, "none", { s: "rgba(255,255,255,.25)", sw: 16 }) + (s.sq ? D.circle(384, 170, 88, "none", { s: C.orange, sw: 16, extra: `stroke-dasharray="${D.n1((553 * s.sq) / 40)} 560" transform="rotate(-90 384 170)"` }) : "") + A.text(384, 184, s.sq, { size: 54 }) + A.text(384, 300, "蹲滿 40 下", { size: 27, fill: C.soft });
+          else {
+            const bar = (x, v, col, n) => D.rect(x, 330 - v * 1.9, 62, v * 1.9, col, { r: 8, s: C.ink, sw: 3 }) + A.text(x + 31, 318 - v * 1.9, v, { size: 28 }) + A.text(x + 31, 362, n, { size: 24, fill: C.soft });
+            g += bar(300, REST, C.teal, "安靜");
+            g += s.run ? bar(414, RUN, C.orange, "運動後") : `<g data-act="count" data-v="run">${D.rect(382, 196, 128, 80, C.orange, { r: 20, s: "#fff", sw: 4 })}${A.text(446, 247, s.cnt === null ? "馬上數" : `${Math.round(s.cnt * 60)} 秒`, { size: 30, fill: C.ink })}</g>`;
           }
-        });
-
-        const hrBefore = state.measuredBefore ? 74 : 0;
-        const pulseBefore = state.measuredBefore ? 74 : 0;
-        const hrAfter = state.measuredAfter ? 118 : 0;
-        const pulseAfter = state.measuredAfter ? 118 : 0;
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 運動前測量（講義 P.105）</div>
-              <h3>先靜坐 1 分鐘，再用聽診器與手指同步計時！</h3>
-              <p class="panel-desc">甲持聽診器壓緊左胸前測心音；乙用<strong>食指與中指</strong>探測甲的左手腕脈搏（不可用大拇指，大拇指本身有脈搏）。</p>
-              <div class="choice-list">
-                <button type="button" class="tool-btn ${state.rested ? "teal-action" : "orange-action"}" id="btnRest" ${state.rested ? "disabled" : ""}>
-                  ${state.rested ? "✓ 1. 已靜坐 1 分鐘回復平靜狀態" : "🪑 1. 受試者先靜坐 1 分鐘"}
-                </button>
-                <button type="button" class="tool-btn ${state.measuredBefore ? "teal-action" : "orange-action"}" id="btnMeasB" ${!state.rested || state.measuredBefore ? "disabled" : ""}>
-                  ${state.measuredBefore ? "✓ 2. 已測得運動前：心音 74、脈搏 74 次/分" : "🩺 2. 放上聽診器＆測脈搏（計時 1 分鐘）"}
-                </button>
-                <button type="button" class="tool-btn" id="btnKnock">💥 （錯誤示範）戴著聽診器敲擊薄膜</button>
-              </div>
-              ${state.knockWarn ? `<div class="insight-pill warn">⚠️ 講義安全警告：使用聽診器絕對不可敲擊薄膜，以免瞬間巨響造成聽力受損！</div>` : ""}
-              ${state.measuredBefore ? `
-                <button type="button" class="tool-btn teal-action" id="btnToSq" style="width:100%;margin-top:10px;">
-                  前往步驟 2：進行起立蹲下 40 下並再測 →
-                </button>
-              ` : ""}
-            </div>
-          `;
-        } else if (state.step === 1) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 運動後對照測量（起立蹲下 40 下）</div>
-              <h3>完成起立蹲下 40 下，立刻再測 1 分鐘！</h3>
-              <div class="slider-group">
-                <div class="slider-label">
-                  <span>🏃 起立蹲下進度</span>
-                  <span style="color:#d97121;">${state.squats} / 40 下</span>
-                </div>
-                <input type="range" id="slSquat" min="0" max="40" step="5" value="${state.squats}" />
-              </div>
-              <button type="button" class="tool-btn ${state.measuredAfter ? "teal-action" : "orange-action"}" id="btnMeasA" style="width:100%;" ${state.squats < 40 || state.measuredAfter ? "disabled" : ""}>
-                ${state.measuredAfter ? "✓ 運動後測得：心音 118、脈搏 118 次/分！" : "🩺 立刻測「運動後」心音與脈搏（1 分鐘）"}
-              </button>
-              ${state.measuredAfter ? `
-                <div class="insight-pill success">
-                  明顯上升！心音與脈搏從 <strong>74 次/分 → 118 次/分</strong>，而且同一次測量的兩者次數相等！
-                </div>
-                <button type="button" class="tool-btn teal-action" id="btnToQ43a" style="width:100%;margin-top:10px;">
-                  前往步驟 3：講義 P.105–106 問題討論 →
-                </button>
-              ` : ""}
-            </div>
-          `;
-        } else {
-          const ok = state.qRest === "baseline" && state.qSame === "equal" && state.qWhy === "oxygen";
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 3 · 講義 P.105–106 問題與討論核對</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 為什麼要先靜坐 1 分鐘才測量？
-                  <select id="q43r" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="baseline" ${state.qRest === "baseline" ? "selected" : ""}>取得平靜時的基準值，才能與運動後比較</option>
-                    <option value="tired" ${state.qRest === "tired" ? "selected" : ""}>因為靜坐心跳會比運動更快</option>
-                  </select>
-                </label>
-                <label>(2) 同一次測量時，心搏與脈搏次數的關係？
-                  <select id="q43s" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="equal" ${state.qSame === "equal" ? "selected" : ""}>相同（脈搏是由心臟搏動引起動脈管壁搏動）</option>
-                    <option value="double" ${state.qSame === "double" ? "selected" : ""}>脈搏一定是心搏的兩倍</option>
-                  </select>
-                </label>
-                <label>(3) 運動後心搏與脈搏加快的主要原因是？
-                  <select id="q43w" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="oxygen" ${state.qWhy === "oxygen" ? "selected" : ""}>加速血液循環，提供肌肉更多氧氣與養分並帶走廢物</option>
-                    <option value="cold" ${state.qWhy === "cold" ? "selected" : ""}>為了讓體溫降到 0°C</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck43a" style="width:100%;">核對討論答案</button>
-              ${state.qChecked ? (ok
-                ? `<div class="insight-pill success">★ 恭喜通關 4-3 探測心音與脈搏！</div>`
-                : `<div class="insight-pill warn">有題目不太對喔，再檢查一下三個選項！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">${state.measuredAfter ? "運動前後心搏與脈搏對照" : "2 人一組 · 聽診器與脈搏探測台"}</span>
-                  <span class="bench-premise">計時皆為 1 分鐘 · 單位：次/分鐘</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 心電波紋裝飾 -->
-                  <path d="M 24 72 L 110 72 L 124 38 L 138 102 L 152 54 L 166 72 L 260 72 L 274 32 L 288 106 L 302 50 L 316 72 L 496 72" fill="none" stroke="${state.measuredAfter ? "#f28c38" : "#3cc6a3"}" stroke-width="3" opacity="0.85" />
-
-                  <!-- 柱狀比較圖：運動前 vs 運動後 -->
-                  <line x1="60" y1="228" x2="460" y2="228" stroke="#8db2c7" stroke-width="2" />
-                  ${[
-                    { label: "運動前·心音", val: hrBefore, x: 96, col: "#3cc6a3" },
-                    { label: "運動前·脈搏", val: pulseBefore, x: 186, col: "#5fd9ba" },
-                    { label: "運動後·心音", val: hrAfter, x: 296, col: "#f28c38" },
-                    { label: "運動後·脈搏", val: pulseAfter, x: 386, col: "#ffaa63" },
-                  ].map((b) => {
-                    const h = Math.round((b.val / 140) * 115);
-                    return `
-                      <rect x="${b.x}" y="${228 - h}" width="54" height="${h}" rx="7" fill="${b.col}" />
-                      <text x="${b.x + 27}" y="${220 - h}" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${b.val || "—"}</text>
-                      <text x="${b.x + 27}" y="248" text-anchor="middle" fill="#d9ebf5" font-size="10" font-weight="800">${b.label}</text>
-                    `;
-                  }).join("")}
-                </svg>
-              </div>
-
-              <div class="data-subcard">
-                <div class="subcard-title"><span>講義 P.105 實驗紀錄表</span><span>單位：次/分鐘</span></div>
-                <table class="mini-table" style="margin-top:4px;">
-                  <thead><tr><th>項目</th><th>運動前（靜坐後）</th><th>運動後（起立蹲下 40 下）</th></tr></thead>
-                  <tbody>
-                    <tr><td>心音次數</td><td><strong>${hrBefore || "待測"}</strong></td><td><strong>${hrAfter || "待測"}</strong></td></tr>
-                    <tr><td>脈搏次數</td><td><strong>${pulseBefore || "待測"}</strong></td><td><strong>${pulseAfter || "待測"}</strong></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        const bR = container.querySelector("#btnRest");
-        if (bR) bR.addEventListener("click", () => { state.rested = true; render(); });
-        const bMB = container.querySelector("#btnMeasB");
-        if (bMB) bMB.addEventListener("click", () => { state.measuredBefore = true; state.knockWarn = false; render(); });
-        const bK = container.querySelector("#btnKnock");
-        if (bK) bK.addEventListener("click", () => { state.knockWarn = true; render(); });
-        const bSq = container.querySelector("#btnToSq");
-        if (bSq) bSq.addEventListener("click", () => { state.step = 1; render(); });
-
-        const slS = container.querySelector("#slSquat");
-        if (slS) slS.addEventListener("input", () => { state.squats = Number(slS.value); render(); });
-        const bMA = container.querySelector("#btnMeasA");
-        if (bMA) bMA.addEventListener("click", () => { state.measuredAfter = true; render(); });
-        const bQ = container.querySelector("#btnToQ43a");
-        if (bQ) bQ.addEventListener("click", () => { state.step = 2; render(); });
-
-        const qr = container.querySelector("#q43r");
-        const qs = container.querySelector("#q43s");
-        const qw = container.querySelector("#q43w");
-        if (qr) qr.addEventListener("change", () => { state.qRest = qr.value; state.qChecked = false; });
-        if (qs) qs.addEventListener("change", () => { state.qSame = qs.value; state.qChecked = false; });
-        if (qw) qw.addEventListener("change", () => { state.qWhy = qw.value; state.qChecked = false; });
-
-        const bChk = container.querySelector("#btnCheck43a");
-        if (bChk) bChk.addEventListener("click", () => { state.qChecked = true; render(); });
-      }
-
-      render();
+          return g;
+        },
+        anim: (s) => s.cnt !== null || s.dn > 0,
+        hand: (s) => (s.sq < 40 ? [140, 236, 0, -12] : [446, 256, 0, -10]),
+        sub: (s) => H.table(["每分鐘", "安靜時", "運動後"], [["心跳", s.rest ? REST : "—", s.run ? RUN : "—"], ["脈搏", s.rest ? REST : "—", s.run ? RUN : "—"]]),
+        tasks: (s) => [["蹲 40 下", s.sq >= 40], ["馬上數一分鐘", s.run]],
+        panel: (s) => H.row(H.btn("蹲 5 下", "squat", null, { kind: s.sq < 40 ? "orange" : "", disabled: s.sq >= 40 }), H.btn("馬上數", "count", "run", { kind: s.sq >= 40 && !s.run ? "orange" : "", disabled: s.sq < 40 || s.run || s.cnt !== null })),
+      },
+    ],
+    onStep(s) { s.cnt = null; },
+    tick(s, dt) {
+      if (s.dn > 0) { s.dn -= dt; if (s.dn <= 0) { s.dn = 0; return true; } }
+      if (s.cnt !== null) { s.cnt += dt / 4; if (s.cnt >= 1) { s.cnt = null; s[s.ck] = true; return true; } }
+      return false;
     },
+    acts: { ste(s) { s.ste = true; }, fin(s) { if (s.ste) s.fin = true; }, count, squat },
+    quiz: [
+      { q: "為什麼要先安靜坐 1 分鐘再量？", opts: ["先知道平常的數字，才能比較", "坐著心跳會比較快"], a: 0, why: "有了平常的數字，才看得出運動後變了多少。", hint: "沒有原本的數字，怎麼知道變快？" },
+      { q: "同一次測量，心跳和脈搏的次數？", opts: ["一樣", "脈搏是心跳的兩倍"], a: 0, why: "脈搏是心臟跳動推著血液造成的。", hint: "回步驟 2，看下面的表格。" },
+      { q: "運動後心跳為什麼變快？", opts: ["多送氧氣和養分給肌肉", "讓體溫降到 0°C"], a: 0, why: "血液流得快，也能把廢物快點帶走。", hint: "肌肉用力時需要什麼？" },
+    ],
+    win: "現在就按一下手腕，數數看你自己的脈搏。",
   });
 })(window);

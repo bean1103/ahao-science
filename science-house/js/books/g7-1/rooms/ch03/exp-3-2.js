@@ -6,6 +6,7 @@
   const { define, H, D } = global.ScienceHouse.G8Lab;
   const A = global.ScienceHouse.BenchArt;
   const C = A.C;
+  const B = global.ScienceHouse.BioArt;
   // 名稱、裡面的液體、泡什麼水、最後顏色、顏色名稱
   const BG = [["A", ["煮沸過", "的酵素"], "溫水", "#2e86de", "藍"], ["B", ["正常", "的酵素"], "溫水", "#ee6b2f", "橘紅"], ["C", ["正常", "的酵素"], "冰水", "#4fae55", "綠"], ["D", ["清水", "沒酵素"], "溫水", "#2e86de", "藍"]];
   const X = [68, 196, 324, 452];
@@ -53,11 +54,10 @@
           const p = s.min / 20;
           let g = A.defs;
           BG.forEach((b, i) => { g += bag(i, 60, { fill: "rgba(190,225,240,.5)", paper: true, op: 1 - p * [0, 0.85, 0.28, 0][i] }) + D.rect(X[i] - 62, 126, 124, 128, wash(i), { r: 10 }) + A.text(X[i], 294, b[2], { size: 28, fill: i === 2 ? "#8fdcff" : C.orange }) + A.text(X[i], 38, b[1].join("").replace("的酵素", "").replace("沒酵素", ""), { size: 25, fill: C.soft }); if (i === 2) g += [[-34, 140], [4, 134], [34, 146]].map(([a, y]) => D.rect(X[i] + a - 12, y, 24, 20, "#eaf8ff", { r: 4, s: "#8fdcff", sw: 2, extra: 'opacity=".9"' })).join(""); });
-          const kx = 60 + p * 400;
-          return g + D.line(60, 376, 460, 376, "rgba(255,255,255,.3)", 12) + D.line(60, 376, kx, 376, C.orange, 12) + `<g data-drag="time">${A.hit(kx - 44, 332, 88, 88)}${D.circle(kx, 376, 30, C.paper, { s: C.orange, sw: 6 })}${D.line(kx, 376, kx, 358, C.ink, 5)}${D.line(kx, 376, kx + 13, 376, C.ink, 5)}</g>` + (s.min < 18 ? A.text(494, 384, "20", { size: 25, fill: C.soft }) : "");
+          return g + B.track(p, 376, "20");
         },
         hand: () => [64, 388, 180, 0],
-        drags: { time: { move(s, x) { s.min = Math.max(0, Math.min(20, Math.round((x - 60) / 20))); if (s.min >= 20) s.full = true; } } },
+        drags: { time: B.trackDrag("min", 20) },
         tasks: (s) => [["泡滿 20 分鐘", s.full]],
         panel: (s) => H.slider(s, "min", "浸泡時間", 0, 20, 1, " 分"),
       },
