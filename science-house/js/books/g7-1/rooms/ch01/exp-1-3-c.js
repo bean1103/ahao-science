@@ -1,325 +1,80 @@
 /**
- * exp-1-3-c.js｜1-3 顯微鏡的使用與探究（任務 7 ＋ 講義 P.23 問題 3 實作驗證）
- * 任務 7：同種玻片並排放入「複式顯微鏡」與「解剖顯微鏡」，同步推動玻片比較成像與移動方向
- * 任務 8（實戰應用）：紅豆（複式鏡影像 d）與麻糬（解剖鏡影像 b）移回中央＋推測原字母
+ * exp-1-3-c.js｜1-3 顯微鏡的使用（任務 7、講義 P.22–23 問題 3）｜看圖動手版
+ * 推同一張玻片，比較複式和解剖顯微鏡 → 幫紅豆和麻糬把字母移到中央，猜原本寫什麼
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const B = global.ScienceHouse.BioArt;
+  const LIM = (v) => Math.max(-54, Math.min(54, v));
+  const PAD = [260, 352];
+  const T = 'font-family="Georgia, \'Noto Sans TC\', serif"';
+  const glyph = (x, y, ch, flip, size) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) rotate(${flip ? 180 : 0})">${D.text(0, size * 0.33, ch, { size, fill: "#1b2f3c", extra: T })}</g>`;
+  const push = (s, dx, dy) => { s.x = LIM(s.x + dx); s.y = LIM(s.y + dy); note(s); };
+  const note = (s) => { if (s.y <= -18) s.up = true; if (s.x <= -18) s.left = true; };
+  const slide = (x, y, ch, name) => `<g data-drag="${name}">${A.hit(x - 100, y - 60, 200, 120)}${D.rect(x - 88, y - 38, 176, 76, "#d6f3ff", { r: 8, s: C.ink, sw: 4 })}${D.rect(x - 34, y - 32, 68, 64, "#f6fcff", { r: 4, s: "#9cc3d3", sw: 2 })}${ch ? D.text(x, y + 17, ch, { size: 52, fill: "#1b2f3c", extra: T }) : ""}</g>`;
 
-  SH.registerExperiment({
+  /** 實戰題：看到的字、原本的字、視野是否相反 */
+  function mission(o) {
+    const k = o.key;
+    const vy = (s) => (o.flip ? -s[k] : s[k]);
+    const mid = (s) => Math.abs(s[k]) <= 12;
+    return {
+      name: o.name,
+      ask: (s) => (s[`${k}ok`] ? "玻片上原本寫的是？" : "字母切到一半，玻片往哪推？"),
+      guess: { opts: ["往上推", "往下推"], right: o.right, why: o.why },
+      say: (s) => (s[`${k}a`] === o.real ? o.win : s[`${k}a`] ? o.no : s[`${k}ok`] ? `看到的是 <b>${o.seen}</b>。點下面，選原本的字母` : "上下拖<b>玻片</b>，把字母移到中央"),
+      svg: (s) => {
+        let g = A.defs + B.field(`v${k}`, 164, 172, 148, glyph(164, 172 + vy(s) * 2.3, o.real, o.flip, 120));
+        g += D.line(16, 172, 312, 172, "rgba(13,34,48,.18)", 2) + A.text(422, 44, o.scope, { size: 26, fill: C.orange }) + A.text(422, 74, "載物台", { size: 22, fill: C.soft });
+        g += D.rect(326, 92, 188, 190, "#33424d", { r: 12, s: C.ink, sw: 4 }) + slide(420, 188 + s[k], "", k) + A.text(420, 196 + s[k], "？", { size: 40, fill: "#1b2f3c" }) + (s[`${k}ok`] ? "" : D.arrow(498, 176, 498, 116, C.orange, 7) + D.arrow(498, 200, 498, 260, C.orange, 7));
+        if (s[`${k}ok`]) ["b", "d", "p", "q"].forEach((c, i) => { const on = s[`${k}a`] === c; g += `<g data-act="pick" data-v="${k}|${c}">${D.rect(16 + i * 124, 338, 116, 92, on ? (c === o.real ? C.teal : C.orange) : C.paper, { r: 14, s: "#fff", sw: 4 })}${D.text(74 + i * 124, 404, c, { size: 62, fill: C.ink, extra: T })}</g>`; });
+        return g;
+      },
+      hand: () => [424, 214, 0, o.right ? 44 : -44],
+      drags: { [k]: { start(s, x, y) { s.gy = y; s.v0 = s[k]; }, move(s, x, y) { s[k] = LIM(s.v0 + y - s.gy); if (mid(s)) s[`${k}ok`] = true; }, end(s) { if (mid(s)) s[k] = 0; } } },
+      tasks: (s) => [["把字母移到中央", s[`${k}ok`]], ["找出原本的字母", s[`${k}a`] === o.real]],
+      panel: (s) => H.row(H.btn("玻片往上推", "nudge", `${k}|-18`), H.btn("玻片往下推", "nudge", `${k}|18`)),
+    };
+  }
+
+  define({
+    show: true,
     id: "g7-1-exp-1-3-c",
-    code: "CH1 · 任務 7 & 應用",
-    title: "顯微鏡的使用與探究（下）：複式 vs. 解剖顯微鏡成像方向",
-    subtitle: "對應講義 P.22 任務 7、P.23 問題 3｜同步推動兩台顯微鏡玻片，驗證上下左右成像差異",
-
-    mount(container, api) {
-      const steps = ["任務 7：雙鏡同步推玻片", "實戰 1：紅豆的複式鏡挑戰", "實戰 2：麻糬的解剖鏡挑戰"];
-      const state = {
-        step: 0,
-        // 任務 7：雙鏡共用同一張玻片位置
-        letter: "b",
-        slideX: 0,
-        slideY: 0,
-        lastDir: "尚未移動玻片",
-        ansCompoundUp: "",  // down (下)
-        ansDissectUp: "",   // up (上)
-        t7Checked: false,
-        // 實戰 1：紅豆（講義 P.23 第3-4題：複式視野下方看到 d -> 原字母為 p，玻片往下推回中央）
-        p1SlideY: -54, // 複式鏡中 vy = -slideY = +54（在下方）
-        p1Centered: false,
-        p1OrigLetter: "",
-        // 實戰 2：麻糬（講義 P.23 第5-6題：解剖視野下方看到 b -> 原字母為 b，玻片往上推回中央）
-        p2SlideY: 54,  // 解剖鏡中 vy = +slideY = +54（在下方）
-        p2Centered: false,
-        p2OrigLetter: "",
-      };
-
-      function checkAllDone() {
-        const ok7 = state.ansCompoundUp === "down" && state.ansDissectUp === "up";
-        const okP1 = state.p1Centered && state.p1OrigLetter === "p";
-        const okP2 = state.p2Centered && state.p2OrigLetter === "b";
-        if (ok7 && okP1 && okP2) {
-          api.markComplete();
-        }
-      }
-
-      function render() {
-        checkAllDone();
-        api.setSteps(steps, state.step, (idx) => {
-          state.step = idx;
-          render();
-        });
-
-        let leftSvg = "";
-        let subcardHtml = "";
-        let rightHtml = "";
-
-        if (state.step === 0) {
-          const ok7 = state.ansCompoundUp === "down" && state.ansDissectUp === "up";
-          leftSvg = `
-            <div class="bench-meta">
-              <span class="bench-round">任務 7 · 複式 vs. 解剖顯微鏡同步觀察</span>
-              <span class="bench-premise">同種玻片（實物：「${state.letter}」） · 最低倍率</span>
-            </div>
-            <svg class="bench-svg" viewBox="0 0 520 305" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <clipPath id="clipC7"><circle cx="140" cy="144" r="98" /></clipPath>
-                <clipPath id="clipD7"><circle cx="380" cy="144" r="98" /></clipPath>
-              </defs>
-
-              <!-- 左：複式顯微鏡（上下左右相反） -->
-              <circle cx="140" cy="144" r="103" fill="#0d1b24" stroke="#f28c38" stroke-width="3" />
-              <circle cx="140" cy="144" r="98" fill="#f3f9fc" />
-              <g clip-path="url(#clipC7)">
-                <line x1="42" y1="144" x2="238" y2="144" stroke="rgba(23,43,58,0.18)" stroke-dasharray="4 4" />
-                <line x1="140" y1="46" x2="140" y2="242" stroke="rgba(23,43,58,0.18)" stroke-dasharray="4 4" />
-                <g transform="translate(${140 - state.slideX}, ${144 - state.slideY}) rotate(180)">
-                  <text x="0" y="22" text-anchor="middle" fill="#172b3a" font-size="64" font-weight="900" font-family="Georgia, 'Noto Sans TC', serif">${state.letter}</text>
-                </g>
-              </g>
-              <rect x="64" y="262" width="152" height="24" rx="7" fill="#f28c38" />
-              <text x="140" y="278" text-anchor="middle" fill="#291505" font-size="12" font-weight="900">複式顯微鏡（相反）</text>
-
-              <!-- 右：解剖顯微鏡（上下左右正常） -->
-              <circle cx="380" cy="144" r="103" fill="#0d1b24" stroke="#3cc6a3" stroke-width="3" />
-              <circle cx="380" cy="144" r="98" fill="#f3f9fc" />
-              <g clip-path="url(#clipD7)">
-                <line x1="282" y1="144" x2="478" y2="144" stroke="rgba(23,43,58,0.18)" stroke-dasharray="4 4" />
-                <line x1="380" y1="46" x2="380" y2="242" stroke="rgba(23,43,58,0.18)" stroke-dasharray="4 4" />
-                <g transform="translate(${380 + state.slideX}, ${144 + state.slideY})">
-                  <text x="0" y="22" text-anchor="middle" fill="#172b3a" font-size="64" font-weight="900" font-family="Georgia, 'Noto Sans TC', serif">${state.letter}</text>
-                </g>
-              </g>
-              <rect x="304" y="262" width="152" height="24" rx="7" fill="#3cc6a3" />
-              <text x="380" y="278" text-anchor="middle" fill="#0d261f" font-size="12" font-weight="900">解剖顯微鏡（正常）</text>
-            </svg>
-          `;
-
-          subcardHtml = `
-            <div class="subcard-title"><span>同步操作狀態</span><span>${state.lastDir}</span></div>
-            <div class="legend-row">
-              <span><i class="dot orange"></i>複式顯微鏡：上下左右相反（玻片上推 → 影像往下）</span>
-              <span><i class="dot teal"></i>解剖顯微鏡：上下左右正常（玻片上推 → 影像往上）</span>
-            </div>
-          `;
-
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">任務 7 · 同步操作兩台顯微鏡的載玻片</div>
-              <div style="display:flex;gap:5px;margin-bottom:8px;">
-                ${["b", "d", "p", "上"].map((ch) => `
-                  <button type="button" class="tool-btn ${state.letter === ch ? "active" : ""}" style="flex:1;padding:6px 4px;font-size:12px;" data-ch7="${ch}">玻片 ${ch}</button>
-                `).join("")}
-                <button type="button" class="tool-btn" style="padding:6px 8px;font-size:12px;" id="btnReset7">歸中</button>
-              </div>
-              <div class="scope-pad">
-                <div></div>
-                <button type="button" data-mv7="up">↑</button>
-                <div></div>
-                <button type="button" data-mv7="left">←</button>
-                <div class="center-label">推玻片</div>
-                <button type="button" data-mv7="right">→</button>
-                <div></div>
-                <button type="button" data-mv7="down">↓</button>
-                <div></div>
-              </div>
-            </div>
-            <div class="panel-card">
-              <div class="panel-kicker">講義 P.22 任務 7 實測紀錄</div>
-              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:800;">
-                <span>1. 複式鏡玻片「往上」移，影像向</span>
-                <select id="selCUp" style="padding:4px 7px;border-radius:7px;border:1.5px solid #172b3a;font-weight:800;">
-                  <option value="">請選</option><option value="up" ${state.ansCompoundUp === "up" ? "selected" : ""}>上</option><option value="down" ${state.ansCompoundUp === "down" ? "selected" : ""}>下</option>
-                </select>
-                <span>移動</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;font-weight:800;">
-                <span>2. 解剖鏡玻片「往上」移，影像向</span>
-                <select id="selDUp" style="padding:4px 7px;border-radius:7px;border:1.5px solid #172b3a;font-weight:800;">
-                  <option value="">請選</option><option value="up" ${state.ansDissectUp === "up" ? "selected" : ""}>上</option><option value="down" ${state.ansDissectUp === "down" ? "selected" : ""}>下</option>
-                </select>
-                <span>移動</span>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck7" style="width:100%;">核對任務 7 答案</button>
-              ${state.t7Checked ? (ok7
-                ? `<div class="insight-pill success">完全正確！接著來挑戰講義 P.23 紅豆與麻糬的實戰會考題！</div>
-                   <button type="button" class="tool-btn orange-action" id="btnGoP1" style="width:100%;margin-top:8px;">挑戰實戰 1：紅豆的複式顯微鏡 →</button>`
-                : `<div class="insight-pill warn">請按一下上面的「↑」鈕，盯著左邊複式鏡與右邊解剖鏡的字母分別往哪跑！</div>`
-              ) : ""}
-            </div>
-          `;
-        } else if (state.step === 1) {
-          // 講義 P.23 問題3 (3-4)：紅豆以複式顯微鏡看到下方切到一半的 d
-          const vy = -state.p1SlideY;
-          const centered = Math.abs(vy) <= 12;
-          if (centered) state.p1Centered = true;
-
-          leftSvg = `
-            <div class="bench-meta">
-              <span class="bench-round">實戰 1 · 紅豆的複式顯微鏡（講義 P.23 題 3–4）</span>
-              <span class="bench-premise">影像在視野最下方切到一半</span>
-            </div>
-            <svg class="bench-svg" viewBox="0 0 520 305" xmlns="http://www.w3.org/2000/svg">
-              <defs><clipPath id="clipP1"><circle cx="260" cy="152" r="114" /></clipPath></defs>
-              <circle cx="260" cy="152" r="119" fill="#0d1b24" stroke="${centered ? "#3cc6a3" : "#f28c38"}" stroke-width="3.5" />
-              <circle cx="260" cy="152" r="114" fill="#f3f9fc" />
-              <g clip-path="url(#clipP1)">
-                <line x1="146" y1="152" x2="374" y2="152" stroke="${centered ? "#22a87f" : "rgba(23,43,58,0.2)"}" stroke-dasharray="4 4" />
-                <line x1="260" y1="38" x2="260" y2="266" stroke="${centered ? "#22a87f" : "rgba(23,43,58,0.2)"}" stroke-dasharray="4 4" />
-                <!-- 實物是 p，經複式顯微鏡旋轉180度後看起來像 d -->
-                <g transform="translate(260, ${152 + vy}) rotate(180)">
-                  <text x="0" y="22" text-anchor="middle" fill="#172b3a" font-size="78" font-weight="900" font-family="Georgia, serif">p</text>
-                </g>
-              </g>
-              <text x="260" y="294" text-anchor="middle" fill="${centered ? "#7ee3bd" : "#ffbc7d"}" font-size="12" font-weight="800">
-                ${centered ? "✔ 完整英文字母已移至中央！（複式視野中看到 d）" : "請推動載玻片，把切到一半的字母移進正中央！"}
-              </text>
-            </svg>
-          `;
-
-          subcardHtml = `
-            <div class="subcard-title"><span>複式顯微鏡口訣</span><span>像偏哪裡、玻片就往哪推</span></div>
-            <div class="legend-row"><span>視野中字母偏在「下方」，所以要把玻片往「下方」推！</span></div>
-          `;
-
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">講義 P.23 第 3 題 · 動手推玻片</div>
-              <h3>紅豆應將玻片往哪推，才能看到完整字母？</h3>
-              <div class="tool-btn-grid" style="margin-bottom:8px;">
-                <button type="button" class="tool-btn" id="p1Up">↑ 將玻片往上推</button>
-                <button type="button" class="tool-btn orange-action" id="p1Down">↓ 將玻片往下推</button>
-              </div>
-              ${state.p1Centered ? `<div class="insight-pill success">✔ 成功移到中央！視野中清楚看到小寫「d」。</div>` : `<div class="insight-pill">試試看按「上」或「下」，看字母往哪跑！</div>`}
-            </div>
-            <div class="panel-card">
-              <div class="panel-kicker">講義 P.23 第 4 題 · 還原實物字母</div>
-              <h3>複式視野中看到「d」，紅豆在載玻片上寫下的原本是？</h3>
-              <div class="tool-btn-grid" style="grid-template-columns: repeat(4, 1fr);">
-                ${["b", "d", "p", "q"].map((ch) => `
-                  <button type="button" class="choice-btn ${state.p1OrigLetter === ch ? (ch === "p" ? "correct" : "wrong") : ""}" style="text-align:center;" data-p1ans="${ch}">${ch}</button>
-                `).join("")}
-              </div>
-              ${state.p1OrigLetter === "p" ? `
-                <div class="insight-pill success">答對了！「p」上下顛倒左右相反（旋轉 180°）就是「d」！</div>
-                <button type="button" class="tool-btn teal-action" id="btnGoP2" style="width:100%;margin-top:8px;">挑戰實戰 2：麻糬的解剖顯微鏡 →</button>
-              ` : state.p1OrigLetter ? `<div class="insight-pill warn">把手機或紙倒轉 180° 看看哪個字母轉完會變成 d 喔！</div>` : ""}
-            </div>
-          `;
-        } else {
-          // 講義 P.23 問題3 (5-6)：麻糬以解剖顯微鏡看到下方切到一半的 b
-          const vy = state.p2SlideY;
-          const centered = Math.abs(vy) <= 12;
-          if (centered) state.p2Centered = true;
-
-          leftSvg = `
-            <div class="bench-meta">
-              <span class="bench-round">實戰 2 · 麻糬的解剖顯微鏡（講義 P.23 題 5–6）</span>
-              <span class="bench-premise">影像在視野最下方切到一半</span>
-            </div>
-            <svg class="bench-svg" viewBox="0 0 520 305" xmlns="http://www.w3.org/2000/svg">
-              <defs><clipPath id="clipP2"><circle cx="260" cy="152" r="114" /></clipPath></defs>
-              <circle cx="260" cy="152" r="119" fill="#0d1b24" stroke="${centered ? "#3cc6a3" : "#ffd84a"}" stroke-width="3.5" />
-              <circle cx="260" cy="152" r="114" fill="#f3f9fc" />
-              <g clip-path="url(#clipP2)">
-                <line x1="146" y1="152" x2="374" y2="152" stroke="${centered ? "#22a87f" : "rgba(23,43,58,0.2)"}" stroke-dasharray="4 4" />
-                <line x1="260" y1="38" x2="260" y2="266" stroke="${centered ? "#22a87f" : "rgba(23,43,58,0.2)"}" stroke-dasharray="4 4" />
-                <!-- 解剖顯微鏡正立不翻轉 -->
-                <g transform="translate(260, ${152 + vy})">
-                  <text x="0" y="22" text-anchor="middle" fill="#172b3a" font-size="78" font-weight="900" font-family="Georgia, serif">b</text>
-                </g>
-              </g>
-              <text x="260" y="294" text-anchor="middle" fill="${centered ? "#7ee3bd" : "#ffd84a"}" font-size="12" font-weight="800">
-                ${centered ? "✔ 完整英文字母已移至中央！（解剖視野中看到 b）" : "請推動載玻片，把切到一半的字母移進正中央！"}
-              </text>
-            </svg>
-          `;
-
-          subcardHtml = `
-            <div class="subcard-title"><span>解剖顯微鏡口訣</span><span>與肉眼同向</span></div>
-            <div class="legend-row"><span>視野中字母在下方，想把它往上移回中央，就把玻片「往上」推！</span></div>
-          `;
-
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">講義 P.23 第 5 題 · 動手推玻片</div>
-              <h3>麻糬應將玻片往哪推，才能看到完整字母？</h3>
-              <div class="tool-btn-grid" style="margin-bottom:8px;">
-                <button type="button" class="tool-btn teal-action" id="p2Up">↑ 將玻片往上推</button>
-                <button type="button" class="tool-btn" id="p2Down">↓ 將玻片往下推</button>
-              </div>
-              ${state.p2Centered ? `<div class="insight-pill success">✔ 成功移到中央！解剖顯微鏡方向正常，視野中清楚看到「b」。</div>` : `<div class="insight-pill">注意這次是「解剖顯微鏡」喔！試試推往上或往下。</div>`}
-            </div>
-            <div class="panel-card">
-              <div class="panel-kicker">講義 P.23 第 6 題 · 還原實物字母</div>
-              <h3>解剖視野中看到「b」，麻糬在載玻片上寫下的原本是？</h3>
-              <div class="tool-btn-grid" style="grid-template-columns: repeat(4, 1fr);">
-                ${["b", "d", "p", "q"].map((ch) => `
-                  <button type="button" class="choice-btn ${state.p2OrigLetter === ch ? (ch === "b" ? "correct" : "wrong") : ""}" style="text-align:center;" data-p2ans="${ch}">${ch}</button>
-                `).join("")}
-              </div>
-              ${state.p2OrigLetter === "b" ? `<div class="insight-pill success">${api.isComplete() ? "★ 太棒了！任務 7 與紅豆／麻糬實戰全部通關，已點亮第 1 章顯微鏡星星！" : "答對了！記得回「任務 7」把兩格下拉填空也完成就能點亮星星喔！"}</div>` : state.p2OrigLetter ? `<div class="insight-pill warn">解剖顯微鏡成像「不會顛倒也不會左右相反」喔！</div>` : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">${leftSvg}</div>
-              <div class="data-subcard">${subcardHtml}</div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        // 事件綁定
-        container.querySelectorAll("[data-ch7]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.letter = btn.getAttribute("data-ch7"); render(); });
-        });
-        const r7 = container.querySelector("#btnReset7");
-        if (r7) r7.addEventListener("click", () => { state.slideX = 0; state.slideY = 0; state.lastDir = "已歸回正中央"; render(); });
-
-        container.querySelectorAll("[data-mv7]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const d = btn.getAttribute("data-mv7");
-            if (d === "up") { state.slideY = Math.max(-54, state.slideY - 18); state.lastDir = "玻片往上推 → 複式向下、解剖向上"; }
-            if (d === "down") { state.slideY = Math.min(54, state.slideY + 18); state.lastDir = "玻片往下推 → 複式向上、解剖向下"; }
-            if (d === "left") { state.slideX = Math.max(-54, state.slideX - 18); state.lastDir = "玻片往左推 → 複式向右、解剖向左"; }
-            if (d === "right") { state.slideX = Math.min(54, state.slideX + 18); state.lastDir = "玻片往右推 → 複式向左、解剖向右"; }
-            render();
-          });
-        });
-
-        const scu = container.querySelector("#selCUp");
-        const sdu = container.querySelector("#selDUp");
-        if (scu) scu.addEventListener("change", () => { state.ansCompoundUp = scu.value; state.t7Checked = false; });
-        if (sdu) sdu.addEventListener("change", () => { state.ansDissectUp = sdu.value; state.t7Checked = false; });
-        const b7 = container.querySelector("#btnCheck7");
-        if (b7) b7.addEventListener("click", () => { state.t7Checked = true; render(); });
-        const goP1 = container.querySelector("#btnGoP1");
-        if (goP1) goP1.addEventListener("click", () => { state.step = 1; render(); });
-
-        const p1Up = container.querySelector("#p1Up");
-        const p1Down = container.querySelector("#p1Down");
-        if (p1Up) p1Up.addEventListener("click", () => { state.p1SlideY = Math.max(-84, state.p1SlideY - 18); render(); });
-        if (p1Down) p1Down.addEventListener("click", () => { state.p1SlideY = Math.min(20, state.p1SlideY + 18); render(); });
-        container.querySelectorAll("[data-p1ans]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.p1OrigLetter = btn.getAttribute("data-p1ans"); render(); });
-        });
-        const goP2 = container.querySelector("#btnGoP2");
-        if (goP2) goP2.addEventListener("click", () => { state.step = 2; render(); });
-
-        const p2Up = container.querySelector("#p2Up");
-        const p2Down = container.querySelector("#p2Down");
-        if (p2Up) p2Up.addEventListener("click", () => { state.p2SlideY = Math.max(-20, state.p2SlideY - 18); render(); });
-        if (p2Down) p2Down.addEventListener("click", () => { state.p2SlideY = Math.min(84, state.p2SlideY + 18); render(); });
-        container.querySelectorAll("[data-p2ans]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.p2OrigLetter = btn.getAttribute("data-p2ans"); render(); });
-        });
-      }
-
-      render();
+    code: "CH1 · 1-3C",
+    title: "探究實作｜顯微鏡裡的方向",
+    subtitle: "對應講義 P.22 任務 7、P.23 問題 3｜玻片往上推，影像會往哪裡跑？",
+    state: () => ({ ch: "b", x: 0, y: 0, up: false, left: false, p1: -54, p1ok: false, p1a: "", p2: 54, p2ok: false, p2a: "" }),
+    steps: [
+      {
+        name: "推玻片",
+        ask: "玻片往上推，影像往哪裡跑？",
+        guess: { opts: ["兩台都往上", "複式往下，解剖往上", "兩台都往下"], right: 1, why: "複式顯微鏡看到的上下左右都相反；解剖顯微鏡和眼睛看到的一樣。" },
+        say: (s) => (s.up && s.left ? "複式<b>上下左右相反</b>，解剖<b>方向相同</b>" : s.up ? "再把玻片往<b>左</b>推看看" : "把<b>玻片</b>往上拖，看兩個圓"),
+        svg: (s) => {
+          let g = A.defs + B.field("vc", 132, 130, 114, glyph(132 - s.x * 1.3, 130 - s.y * 1.3, s.ch, true, 84)) + B.field("vd", 388, 130, 114, glyph(388 + s.x * 1.3, 130 + s.y * 1.3, s.ch, false, 84));
+          g += A.text(118, 284, "複式顯微鏡", { size: 25, fill: C.orange }) + A.text(402, 284, "解剖顯微鏡", { size: 25, fill: C.teal });
+          return g + slide(PAD[0] + s.x, PAD[1] + s.y * 0.7, s.ch, "slide") + A.text(452, 420, "玻片", { size: 24, fill: C.soft });
+        },
+        hand: () => [264, 374, 0, -48],
+        drags: { slide: { start(s, x, y) { s.gx = x - s.x; s.gy = y - s.y; }, move(s, x, y) { s.x = LIM(x - s.gx); s.y = LIM(y - s.gy); note(s); } } },
+        tasks: (s) => [["往上推一次", s.up], ["往左推一次", s.left]],
+        panel: (s) => H.row(H.btn("↑ 往上", "mv", "u"), H.btn("↓ 往下", "mv", "d")) + H.row(H.btn("← 往左", "mv", "l"), H.btn("→ 往右", "mv", "r")) + H.pick(s, "ch", [["b", "字母 b"], ["上", "中文 上"]]),
+      },
+      mission({ name: "紅豆的玻片", key: "p1", flip: true, real: "p", seen: "d", scope: "複式顯微鏡", right: 1, why: "複式顯微鏡方向相反。字偏在下面，玻片就往下推。", win: "答對！<b>p</b> 倒轉半圈，看起來就是 d", no: "想想看，哪個字母<b>倒轉半圈</b>會變成 d？" }),
+      mission({ name: "麻糬的玻片", key: "p2", flip: false, real: "b", seen: "b", scope: "解剖顯微鏡", right: 0, why: "解剖顯微鏡方向相同。字偏在下面，玻片就往上推。", win: "答對！解剖顯微鏡<b>看到什麼就是什麼</b>", no: "解剖顯微鏡看到的<b>不會顛倒</b>" }),
+    ],
+    acts: {
+      mv(s, d) { push(s, { l: -18, r: 18 }[d] || 0, { u: -18, d: 18 }[d] || 0); },
+      nudge(s, v) { const [k, n] = v.split("|"); s[k] = LIM(s[k] + Number(n)); if (Math.abs(s[k]) <= 12) s[`${k}ok`] = true; },
+      pick(s, v) { const [k, c] = v.split("|"); s[`${k}a`] = c; },
     },
+    quiz: [
+      { q: "複式顯微鏡的玻片往上移，影像會？", opts: ["往上", "往下", "不動"], a: 1, why: "複式顯微鏡看到的上下左右都相反。", hint: "回步驟 1 看左邊的圓。", at: 0 },
+      { q: "解剖顯微鏡的玻片往上移，影像會？", opts: ["往上", "往下", "不動"], a: 0, why: "解剖顯微鏡的方向和眼睛看到的一樣。", hint: "回步驟 1 看右邊的圓。", at: 0 },
+      { q: "用複式顯微鏡看，影像偏在右上方。玻片要往哪推才會到中央？", opts: ["右上方", "左下方"], a: 0, why: "像偏哪裡，玻片就往哪裡推。", hint: "紅豆的字偏在下面，玻片往哪推？" },
+    ],
+    win: "複式顯微鏡的口訣：像偏哪裡，就往哪裡推。",
   });
 })(window);
