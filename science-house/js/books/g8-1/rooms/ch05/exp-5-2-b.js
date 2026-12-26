@@ -31,7 +31,7 @@
         svg: (s) => {
           const [h, c] = at(s.mc, s.min);
           const inn = s.on || s.min > 0;
-          const mix = (t) => { const k = (t - 20) / 50; return `rgb(${Math.round(77 + 178 * k)},${Math.round(185 - 31 * k)},${Math.round(238 - 118 * k)})`; };
+          const mix = (t) => { const k = (t - 20) / 25 - 1; const [a, b] = k < 0 ? [[167, 139, 216], [77, 185, 238]] : [[167, 139, 216], [255, 154, 120]]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * Math.abs(k))).join(",")})`; };
           const tube = (x, y) => { const lv = 20 + s.mc * 1.6; return D.rect(x - 24, y + 92 - lv, 48, lv, mix(c), { r: 18 }) + D.path(`M ${x - 27} ${y - 96} L ${x - 27} ${y + 70} Q ${x - 27} ${y + 95} ${x} ${y + 95} Q ${x + 27} ${y + 95} ${x + 27} ${y + 70} L ${x + 27} ${y - 96}`, "#fff", 4.5, { fill: "rgba(255,255,255,.1)" }) + D.rect(x - 5, y - 80, 10, 150, "#f7fcff", { r: 5, s: C.ink, sw: 2 }) + D.rect(x - 2.5, y + 66 - 1.35 * c, 5, 1.35 * c, "#2f7fd1") + D.circle(x, y + 70, 8, "#2f7fd1", { s: C.ink }); };
           let g = A.defs + D.rect(6, 414, 230, 12, "url(#baWood)", { r: 6 }) + A.water(20, 196, 254, 410, mix(h)) + A.thermo(48, 170, 214, h);
           g += inn ? tube(130, 300) : "";

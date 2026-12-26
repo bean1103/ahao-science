@@ -118,7 +118,7 @@
       bath: goBath,
       mark(s) { s.mark[s.bath] = true; },
       thin(s) { s.thin = !s.thin; s.seenThin = true; },
-      chk(s) { s.ok = Math.abs(s.guess - 38) <= 2; s.tip = s.ok ? "答對！每 1 cm 是 10℃，<b>10 ＋ 28 ＝ 38℃</b>" : "還差一點，沿著<b>虛線</b>對過去看"; },
+      chk(s) { s.ok = Math.abs(s.guess - 38) <= 2; s.tip = s.ok ? "答對！10 ＋ 28 ＝ <b>38℃</b>" : "還差一點，沿著<b>虛線</b>對過去看"; },
     },
     quiz: [
       { q: "為什麼不能只靠手的感覺判斷溫度？", opts: ["手太小了", "感覺會受之前碰過的冷熱影響", "手的溫度永遠不變"], a: 1, why: "泡過熱水和冰水的手，對同一盆水感覺不同。", hint: "步驟 1 兩隻手的感覺一樣嗎？" },

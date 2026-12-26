@@ -20,6 +20,7 @@
   };
   const COLS = [1, 2, 17, 18];
   const DECK = [1, 8, 4, 9, 0, 7, 11, 5, 2, 6, 10, 3]; // 發牌順序
+  const INK = (g) => (g === 2 ? C.ink : C.paper);
   const CX = [130, 234, 354, 458];
   const RY = (p) => 42 + (p - 1) * 74;
   const HOME = [260, 390];
@@ -58,13 +59,13 @@
               if (e < 0) continue;
               const [x, y, on] = [CX[i] - 48, RY(p), s.put[e]];
               const over = s.mv && s.mv.go && Math.abs(s.mv.x - CX[i]) < 48 && Math.abs(s.mv.y - y - 34) < 36;
-              g += `<g data-act="slot" data-v="${c}|${p}">${D.rect(x, y, 96, 68, on ? G[c][2] : over ? "rgba(255,157,77,.4)" : "rgba(255,255,255,.08)", { r: 11, s: on ? "#fff" : over ? C.orange : G[c][2], sw: 4 })}${on ? A.text(x + 48, y + 32, `${E[e][2]} ${E[e][0]}`, { size: 26 }) + A.text(x + 48, y + 59, E[e][1], { size: 23 }) : A.text(x + 48, y + 45, "？", { size: 28, fill: C.soft })}</g>`;
+              g += `<g data-act="slot" data-v="${c}|${p}">${D.rect(x, y, 96, 68, on ? G[c][2] : over ? "rgba(255,157,77,.4)" : "rgba(255,255,255,.08)", { r: 11, s: on ? "#fff" : over ? C.orange : G[c][2], sw: 4 })}${on ? A.text(x + 48, y + 32, `${E[e][2]} ${E[e][0]}`, { size: 26, fill: INK(c) }) + A.text(x + 48, y + 59, E[e][1], { size: 23, fill: INK(c) }) : A.text(x + 48, y + 45, "？", { size: 28, fill: C.soft })}</g>`;
             }
           });
           for (let p = 1; p <= 4; p += 1) g += A.text(38, RY(p) + 43, `週期${p}`, { size: 22, fill: C.soft });
           if (n < 0) return g + A.tag(260, 390, "12 張都排好了", "teal", { size: 28 });
           const e = E[n];
-          return g + A.item(s, "card", HOME, [170, 84], (x, y) => D.rect(x - 85, y - 42, 170, 84, G[e[3]][2], { r: 14, s: "#fff", sw: 5 }) + A.text(x, y - 4, `${e[2]} ${e[0]}`, { size: 34 }) + A.text(x, y + 30, e[1], { size: 25 })) + A.text(506, 420, `${Object.keys(s.put).length + 1}/12`, { a: "end", size: 23, fill: C.soft });
+          return g + A.item(s, "card", HOME, [170, 84], (x, y) => D.rect(x - 85, y - 42, 170, 84, G[e[3]][2], { r: 14, s: "#fff", sw: 5 }) + A.text(x, y - 4, `${e[2]} ${e[0]}`, { size: 34, fill: INK(e[3]) }) + A.text(x, y + 30, e[1], { size: 25, fill: INK(e[3]) })) + A.text(506, 420, `${Object.keys(s.put).length + 1}/12`, { a: "end", size: 23, fill: C.soft });
         },
         hand: () => [290, 400, -140, -150],
         drags: { card: Object.assign(A.drop("card", HOME, [0, 0, 0, 0], () => {}), { end(s) { const m = s.mv; s.mv = null; if (!m || !m.go || m.y > 344) return; const i = CX.reduce((b, x, k) => (Math.abs(x - m.x) < Math.abs(CX[b] - m.x) ? k : b), 0); slot(s, `${COLS[i]}|${Math.max(1, Math.min(4, Math.floor((m.y - 42) / 74) + 1))}`); } }) },

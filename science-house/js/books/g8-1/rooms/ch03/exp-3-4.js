@@ -47,7 +47,7 @@
           if (s.tool === "tube") g += D.path(`M 84 ${cy - 20} L 426 ${cy - 20} M 84 ${cy + 20} L 426 ${cy + 20}`, C.teal, 9);
           g += D.path(`M 20 ${cy - 20} L 48 ${cy - 20} L 78 ${cy - 46} L 78 ${cy + 46} L 48 ${cy + 20} L 20 ${cy + 20} Z`, C.ink, 4, { fill: "url(#baSteel)" });
           g += D.path(`M 440 ${cy - 6} Q 432 ${cy - 62} 470 ${cy - 62} Q 508 ${cy - 58} 498 ${cy - 6} Q 494 ${cy + 16} 482 ${cy + 30} Q 474 ${cy + 60} 456 ${cy + 50} Q 440 ${cy + 40} 448 ${cy + 16} Q 438 ${cy + 8} 440 ${cy - 6} Z`, C.ink, 4, { fill: "#ffe3c2" }) + D.path(`M 456 ${cy - 10} Q 456 ${cy - 40} 474 ${cy - 40} Q 488 ${cy - 34} 480 ${cy - 8} Q 470 ${cy + 6} 464 ${cy + 28}`, C.ink, 4);
-          g += A.tag(448, 48, `音量：${TOOL[s.tool][1]}`, "orange", { size: 23, w: 134 }) + D.rect(8, 336, 504, 98, "rgba(255,255,255,.07)", { r: 16 });
+          g += A.tag(424, 48, `音量：${TOOL[s.tool][1]}`, "orange", { size: 23, w: 170 }) + D.rect(8, 336, 504, 98, "rgba(255,255,255,.07)", { r: 16 });
           if (s.tool !== "horn") g += A.item(s, "horn", HOME.horn, [190, 62], (x, y) => D.path(`M ${x - 86} ${y - 9} L ${x - 30} ${y - 26} L ${x - 30} ${y + 26} L ${x - 86} ${y + 9} Z`, C.teal, 5, { fill: "rgba(95,224,192,.25)" }) + A.text(x + 34, y + 9, "加油棒", { size: 26 }), s.seen.horn);
           if (s.tool !== "tube") g += A.item(s, "tube", HOME.tube, [190, 62], (x, y) => D.path(`M ${x - 86} ${y - 11} L ${x - 24} ${y - 11} M ${x - 86} ${y + 11} L ${x - 24} ${y + 11}`, C.teal, 6) + A.text(x + 36, y + 9, "聽診器", { size: 26 }), s.seen.tube);
           return g;

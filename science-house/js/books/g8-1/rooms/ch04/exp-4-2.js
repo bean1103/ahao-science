@@ -92,7 +92,7 @@
         panel: (s) => H.pick(s, "mir", [["cc", "凹面鏡"], ["cv", "凸面鏡"]]) + H.slider(s, "d", "玩偶到鏡子", 5, 70, 1, " cm"),
       },
     ],
-    onStep(s) { if (s.step === 1) see(s); },
+    onStep(s) { if (s.step === 1) { s.mir = "cc"; see(s); } },
     onInput(s, k) {
       if (k === "mir") s.light = false;
       if (s.step === 1) see(s);

@@ -50,7 +50,7 @@
     },
     /** 玻璃外殼：畫在水和物體的前面 */
     glass(x, w, y, yBot) {
-      return `<path d="M ${n1(x - 8)} ${n1(y - 4)} Q ${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + 10)} L ${n1(x)} ${n1(yBot - 8)} Q ${n1(x)} ${n1(yBot + 3)} ${n1(x + 10)} ${n1(yBot + 3)} L ${n1(x + w - 10)} ${n1(yBot + 3)} Q ${n1(x + w)} ${n1(yBot + 3)} ${n1(x + w)} ${n1(yBot - 8)} L ${n1(x + w)} ${n1(y + 10)} Q ${n1(x + w)} ${n1(y)} ${n1(x + w + 8)} ${n1(y - 4)}" fill="url(#baGlass)" stroke="${C.line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + D.rect(x + 9, y + 18, 5, Math.max(0, yBot - y - 44), "#fff", { r: 3, extra: 'opacity=".45"' });
+      return `<g pointer-events="none"><path d="M ${n1(x - 8)} ${n1(y - 4)} Q ${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + 10)} L ${n1(x)} ${n1(yBot - 8)} Q ${n1(x)} ${n1(yBot + 3)} ${n1(x + 10)} ${n1(yBot + 3)} L ${n1(x + w - 10)} ${n1(yBot + 3)} Q ${n1(x + w)} ${n1(yBot + 3)} ${n1(x + w)} ${n1(yBot - 8)} L ${n1(x + w)} ${n1(y + 10)} Q ${n1(x + w)} ${n1(y)} ${n1(x + w + 8)} ${n1(y - 4)}" fill="url(#baGlass)" stroke="${C.line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + D.rect(x + 9, y + 18, 5, Math.max(0, yBot - y - 44), "#fff", { r: 3, extra: 'opacity=".45"' }) + "</g>";
     },
     /** 石頭：x 為中心，y 為底部，高 50 */
     stone: (x, y) => `<g transform="translate(${n1(x)} ${n1(y)})"><path d="M -44 -2 Q -50 -34 -20 -46 Q 10 -56 34 -38 Q 52 -20 42 -3 Q 0 5 -44 -2 Z" fill="url(#baStone)" stroke="#40382e" stroke-width="3" stroke-linejoin="round"/><path d="M -28 -30 Q -14 -42 6 -42" fill="none" stroke="#efe6d6" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M 12 -20 L 22 -26 M -18 -14 L -8 -17" stroke="#5a5043" stroke-width="3" stroke-linecap="round"/></g>`,
