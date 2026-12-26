@@ -27,6 +27,9 @@
  *   say(s)     圖下方的一句話，跟著操作改變
  *   guess      { opts, right, why, say }：先猜才能動手（say 是還沒猜時圖下方那句話），任務完成後和結果對照
  *   drags      { 名稱: { move(s, x, y), end(s) } }：圖裡加上 data-drag="名稱" 就能拖
+ *   hand(s)    [x, y, 位移x, 位移y]：手指提示，學生一動手就消失
+ *   watch      （寫在最外層）[動作名稱]：按了以後要看圖的動作，矮手機會自動把圖捲回來
+ * 圖裡也能放 data-act，點圖就等於按按鈕。
  * 核對題一次只出一題，點了馬上知道對不對；題目可加 at 指定要看哪一步的圖。
  */
 (function (global) {
@@ -167,6 +170,10 @@
       const p = (d) => `${n1(x2 - L * Math.cos(a + d))} ${n1(y2 - L * Math.sin(a + d))}`;
       return D.line(x1, y1, x2, y2, c, w || 2.5) + `<path d="M ${p(0.5)} L ${n1(x2)} ${n1(y2)} L ${p(-0.5)}" fill="none" stroke="${c}" stroke-width="${w || 2.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
     },
+    /** 手指提示：指尖在 x, y，往 (dx, dy) 移動 */
+    hand(x, y, dx, dy) {
+      return `<g class="show-hand" style="--dx:${dx}px;--dy:${dy}px"><g transform="translate(${n1(x)} ${n1(y)})"><circle r="15" fill="#fff" opacity=".45"/><path d="M -7 4 Q -7 -4 0 -4 Q 7 -4 7 4 L 7 27 Q 13 24 17 28 Q 23 26 27 31 Q 33 31 34 38 L 34 54 Q 33 70 18 72 L 5 72 Q -5 70 -10 60 L -20 43 Q -20 35 -12 37 L -7 42 Z" fill="#ffe3c2" stroke="#0d2230" stroke-width="3.5" stroke-linejoin="round"/><path d="M 17 29 V 41 M 27 32 V 42" stroke="#0d2230" stroke-width="2.5" stroke-linecap="round"/></g></g>`;
+    },
     /** 燒杯：level 0~1 */
     beaker(x, y, w, h, level, color) {
       const lh = (h - 6) * level;
@@ -215,7 +222,7 @@
       subtitle: def.subtitle,
       mount(container, api) {
         const show = Boolean(def.show);
-        const s = Object.assign({ step: 0, t: 0, ans: {}, checked: false, qi: 0, guessed: {} }, def.state ? def.state() : {});
+        const s = Object.assign({ step: 0, t: 0, ans: {}, checked: false, qi: 0, guessed: {}, touched: {} }, def.state ? def.state() : {});
         const sorters = def.sorters || {};
         Object.keys(sorters).forEach((k) => {
           s[`sort_${k}`] = { queue: sorters[k].items.map((_, i) => i), done: {}, msg: "", ok: true };
@@ -314,7 +321,7 @@
           } else update(metaEl, `<span class="bench-round">${val(st.round)}</span><span class="bench-premise">${val(st.premise)}</span>`);
           // 用同一個 svg 命名空間解析，才能正確更新圖形
           const tpl = document.createElement("template");
-          tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${st.svg(s)}</svg>`;
+          tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${st.svg(s)}${show && st.hand && s.step < quizIdx && !s.touched[s.step] ? D.hand(...st.hand(s)) : ""}</svg>`;
           morphChildren(svgBox, tpl.content.firstChild);
         }
 
@@ -399,21 +406,25 @@
         root.addEventListener("click", (e) => {
           const el = e.target.closest("[data-act]");
           if (!el || !root.contains(el) || el.disabled) return;
+          if (show && el.closest(".bench-svg") && root.classList.contains("is-locked")) return;
           const act = el.getAttribute("data-act");
+          if (act !== "guess") s.touched[s.step] = true;
           const v = el.getAttribute("data-v");
           const k = el.getAttribute("data-k");
           if (builtIn[act]) builtIn[act](v, k);
           else if (def.acts && def.acts[act]) def.acts[act](s, v !== null && v !== "" && !Number.isNaN(Number(v)) ? Number(v) : v, render);
           else return;
           render();
+          // 要看圖的動作：矮螢幕上把圖捲回來，不然只看得到按鈕
+          if (show && (act === "guess" || (def.watch || []).includes(act))) container.scrollTo({ top: 0, behavior: "smooth" });
         });
         /* ----- 直接在圖上拖（滑鼠、手指共用） ----- */
         if (show) {
           let drag = null;
           const lensTouch = (e) => e.pointerType !== "mouse" && Boolean(root.closest(".lens-on")); // 手指正在移動放大鏡
           const point = (e) => {
-            const r = svgBox.getBoundingClientRect();
-            return [((e.clientX - r.left) / r.width) * 520, ((e.clientY - r.top) / r.height) * 440];
+            const m = svgBox.getScreenCTM().inverse(); // 圖等比例置中時也算得準
+            return [m.a * e.clientX + m.e, m.d * e.clientY + m.f];
           };
           const handle = (e) => (root.classList.contains("is-locked") ? null : e.target.closest("[data-drag]"));
           svgBox.addEventListener("touchstart", (e) => {
@@ -425,6 +436,7 @@
             const d = (benchStep().drags || {})[el.getAttribute("data-drag")];
             if (!d) return;
             drag = { d, id: e.pointerId };
+            s.touched[s.step] = true;
             svgBox.setPointerCapture(e.pointerId);
             root.classList.add("is-dragging");
             if (d.start) d.start(s, ...point(e));

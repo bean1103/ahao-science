@@ -16,15 +16,17 @@
   const T = (k, t) => 20 + rate(k) * t;
   const MAX = 4;
 
-  function cup(s, k, cx, min, on) {
+  function cup(s, key, k, cx) {
+    const min = s[key];
+    const on = s.on === key;
     const w = 150;
     const x = cx - w / 2;
     const bot = 286;
     const m = M[k];
     const temp = T(k, min);
-    let g = A.tag(cx, 32, m.n, k === "w1" ? "teal" : "orange", { size: 21 });
+    let g = A.tag(cx, 32, m.n, k === "w1" ? "teal" : "orange", { size: 25 });
     g += D.path(`M ${cx - 92} 292 L ${cx + 92} 292`, "#8aa3b0", 7) + D.path(`M ${cx - 78} 295 L ${cx - 88} 402 M ${cx + 78} 295 L ${cx + 88} 402`, "#8aa3b0", 7);
-    g += A.burner(cx, 352, on, s.t);
+    g += `<g data-act="fire" data-v="${key}">${A.hit(cx - 60, 298, 120, 106)}${A.burner(cx, 352, on, s.t)}</g>`; // 點酒精燈就點火
     g += A.water(x, w, bot - m.lv, bot, k === "gl" ? "gly" : "water");
     // 溫度計：0~100℃
     const tx = cx + 34;
@@ -38,7 +40,8 @@
   /** 兩杯並排的一個步驟；key 是這一輪的狀態名稱 */
   function race(key, a, b, o) {
     return Object.assign({
-      svg: (s) => A.defs + cup(s, a, 136, s[key], s.on === key) + cup(s, b, 384, s[key], s.on === key) + A.table(404) + D.line(260, 70, 260, 300, "rgba(255,255,255,.16)", 2, 'stroke-dasharray="4 8"') + A.tag(260, 330, `${s[key].toFixed(1)} 分`, null, { size: 21, w: 96 }),
+      svg: (s) => A.defs + cup(s, key, a, 136) + cup(s, key, b, 384) + A.table(404) + D.line(260, 70, 260, 300, "rgba(255,255,255,.16)", 2, 'stroke-dasharray="4 8"') + A.tag(260, 330, `${s[key].toFixed(1)} 分`, null, { size: 25, w: 96 }),
+      hand: () => [136, 372, 0, -14],
       anim: (s) => s.on === key,
       tasks: (s) => [["兩杯一起加熱 4 分鐘", Boolean(s.done[key])]],
       panel: (s) => H.btn(s.on === key ? "加熱中…" : s.done[key] ? "再看一次" : "🔥 同時點火", "fire", key, { kind: "orange", disabled: s.on === key }),
@@ -60,6 +63,7 @@
 
   define({
     show: true,
+    watch: ["fire"],
     id: "g8-1-exp-5-2-a",
     code: "CH5 · 5-2A",
     title: "探究實作｜影響溫度上升的因素",
@@ -84,16 +88,17 @@
         say: (s) => (s.hit.w2 ? "水變 2 倍，加熱時間也要 <b>2 倍</b>" : goal(s) === "w1" ? "拖時間線，找出水 <b>100 g</b> 剛好 40℃" : "100 g 要 2 分鐘。再找水 <b>200 g</b> 剛好 40℃"),
         svg: (s) => {
           let g = A.defs + D.rect(GX, GY, GW, GH, "rgba(255,255,255,.05)", { r: 0 });
-          [0, 20, 40, 60, 80, 100].forEach((v) => { g += D.line(GX, Yt(v), GX + GW, Yt(v), "rgba(255,255,255,.14)", 1.5) + A.text(GX - 9, Yt(v) + 6, v, { a: "end", size: 17, fill: v === 40 ? C.orange : C.soft }); });
-          [0, 1, 2, 3, 4].forEach((v) => { g += D.line(X(v), GY, X(v), GY + GH, "rgba(255,255,255,.14)", 1.5) + A.text(X(v), GY + GH + 24, v, { size: 17, fill: C.soft }); });
+          [0, 20, 40, 60, 80, 100].forEach((v) => { g += D.line(GX, Yt(v), GX + GW, Yt(v), "rgba(255,255,255,.14)", 1.5) + A.text(GX - 9, Yt(v) + 6, v, { a: "end", size: 21, fill: v === 40 ? C.orange : C.soft }); });
+          [0, 1, 2, 3, 4].forEach((v) => { g += D.line(X(v), GY, X(v), GY + GH, "rgba(255,255,255,.14)", 1.5) + A.text(X(v), GY + GH + 24, v, { size: 21, fill: C.soft }); });
           g += D.line(GX, Yt(40), GX + GW, Yt(40), C.orange, 2.5, 'stroke-dasharray="8 7"');
-          g += A.text(GX - 34, 26, "溫度 (℃)", { a: "start", size: 17, fill: C.soft }) + A.text(GX + GW + 44, GY + GH + 28, "時間(分)", { a: "start", size: 17, fill: C.soft });
-          Object.keys(M).forEach((k) => { const dim = k === "gl" ? 0.45 : 1; g += `<g opacity="${dim}">${D.line(X(0), Yt(20), X(4), Yt(T(k, 4)), M[k].col, 5)}${A.text(GX + GW + 16, Yt(T(k, 4)) + 6, M[k].n, { a: "start", size: 18, fill: M[k].col })}</g>`; });
+          g += A.text(GX - 34, 26, "溫度 (℃)", { a: "start", size: 21, fill: C.soft }) + A.text(GX + GW + 44, GY + GH + 28, "時間(分)", { a: "start", size: 21, fill: C.soft });
+          Object.keys(M).forEach((k) => { const dim = k === "gl" ? 0.45 : 1; g += `<g opacity="${dim}">${D.line(X(0), Yt(20), X(4), Yt(T(k, 4)), M[k].col, 5)}${A.text(GX + GW + 16, Yt(T(k, 4)) + 6, M[k].n, { a: "start", size: 22, fill: M[k].col })}</g>`; });
           const lx = X(s.look);
           g += D.line(lx, GY - 6, lx, GY + GH, "#fff", 3);
-          ["w1", "w2"].forEach((k) => { const on = k === goal(s); g += D.circle(lx, Yt(T(k, s.look)), on ? 10 : 7, M[k].col, { s: "#fff", sw: 3 }); if (on) g += A.tag(lx + (s.look > 2.4 ? -46 : 46), Yt(T(k, s.look)) - 26, `${T(k, s.look).toFixed(0)}℃`, T(k, s.look) === 40 ? "orange" : null, { size: 20 }); });
-          return g + `<g data-drag="time">${A.hit(lx - 34, GY - 20, 68, GH + 70)}${A.tag(lx, GY + GH + 22, `${s.look} 分`, "teal", { size: 20 })}</g>`;
+          ["w1", "w2"].forEach((k) => { const on = k === goal(s); g += D.circle(lx, Yt(T(k, s.look)), on ? 10 : 7, M[k].col, { s: "#fff", sw: 3 }); if (on) g += A.tag(lx + (s.look > 2.4 ? -46 : 46), Yt(T(k, s.look)) - 26, `${T(k, s.look).toFixed(0)}℃`, T(k, s.look) === 40 ? "orange" : null, { size: 24 }); });
+          return g + `<g data-drag="time">${A.hit(lx - 34, GY - 20, 68, GH + 70)}${A.tag(lx, GY + GH + 22, `${s.look} 分`, "teal", { size: 24 })}</g>`;
         },
+        hand: (s) => [X(s.look), GY + GH + 24, 82, 0],
         drags: { time: { move(s, x) { s.look = Math.max(0, Math.min(MAX, Math.round(((x - GX) / GW) * MAX * 2) / 2)); }, end: readChart } },
         sub: () => H.card("加熱 4 分鐘", "起始都是 20℃（模擬值）", H.table(["", "升高", "吸收熱量"], Object.keys(M).map((k) => [M[k].n, `${(rate(k) * 4).toFixed(0)}℃`, "4000 卡"]))),
         tasks: (s) => [["找出水 100 g 到 40℃ 的時間", Boolean(s.hit.w1)], ["找出水 200 g 到 40℃ 的時間", Boolean(s.hit.w2)]],
@@ -110,7 +115,7 @@
       s.on = "";
       return true;
     },
-    acts: { fire(s, key) { s[key] = 0; s.on = key; } },
+    acts: { fire(s, key) { if (s.on) return; s[key] = 0; s.on = key; } },
     quiz: [
       { q: "同一杯水，加熱時間越久，上升的溫度？", opts: ["越多，兩者成正比", "越少，兩者成反比", "固定不變"], a: 0, why: "每多 1 分鐘，100 g 水多上升 10℃。", hint: "看關係圖，每過 1 分鐘，線升高的度數一樣嗎？" },
       { q: "要讓 100 g 和 200 g 的水都上升 20℃，哪一杯加熱比較久？", opts: ["100 g", "200 g", "一樣久"], a: 1, why: "上升溫度相同時，加熱時間和水量成正比。", hint: "看圖：到達 40℃ 分別花了幾分鐘？" },

@@ -28,10 +28,10 @@
   const A = {
     C,
     defs,
-    text: (x, y, str, o) => D.text(x, y, str, Object.assign({ size: 20, fill: C.paper }, o)),
+    text: (x, y, str, o) => D.text(x, y, str, Object.assign({ size: 24, fill: C.paper }, o)),
     /** 膠囊標籤：kind = teal / orange / 不填（深色） */
     tag(x, y, str, kind, o) {
-      const p = Object.assign({ size: 20, w: 0 }, o);
+      const p = Object.assign({ size: 24, w: 0 }, o);
       // 中文約一個字寬，英數約 0.6 個字寬
       const len = Array.from(str).reduce((k, ch) => k + (ch.charCodeAt(0) > 255 ? 1 : 0.6), 0);
       const w = p.w || len * p.size + 26;

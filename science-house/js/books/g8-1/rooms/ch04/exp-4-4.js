@@ -26,10 +26,10 @@
   const lens = (h) => `<path d="M ${LX} ${CY - h} Q ${LX + 34} ${CY} ${LX} ${CY + h} Q ${LX - 34} ${CY} ${LX} ${CY - h} Z" fill="url(#baLens)" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>` + D.path(`M ${LX - 8} ${CY - h * 0.6} Q ${LX - 13} ${CY - 10} ${LX - 9} ${CY + 14}`, "#fff", 4, { extra: 'opacity=".7"' });
   const ray = (x1, y1, x2, y2, w) => D.line(x1, y1, x2, y2, RAY, w || 3);
   /** 從正面看紙屏的小視窗 */
-  const front = (title, inner) => D.rect(18, 296, 150, 128, C.paper, { r: 12, s: "#fff", sw: 4 }) + `<svg x="22" y="300" width="142" height="120" viewBox="0 0 142 120">${inner}</svg>` + A.text(182, 418, title, { a: "start", size: 18, fill: C.soft });
+  const front = (title, inner) => D.rect(18, 296, 150, 128, C.paper, { r: 12, s: "#fff", sw: 4 }) + `<svg x="22" y="300" width="142" height="120" viewBox="0 0 142 120">${inner}</svg>` + A.text(182, 418, title, { a: "start", size: 22, fill: C.soft });
 
   const P = 9.5; // 步驟 1：1 cm = 9.5
-  const paper = (name, x, h) => `<g data-drag="${name}">${A.hit(x - 30, CY - h - 40, 60, h * 2 + 80)}${D.rect(x - 5, CY - h, 10, h * 2, C.paper, { r: 3, s: C.ink, sw: 2 })}${A.tag(x, CY - h - 20, name === "paper" ? "白紙" : "紙屏", "orange", { size: 18 })}</g>`;
+  const paper = (name, x, h) => `<g data-drag="${name}">${A.hit(x - 30, CY - h - 40, 60, h * 2 + 80)}${D.rect(x - 5, CY - h, 10, h * 2, C.paper, { r: 3, s: C.ink, sw: 2 })}${A.tag(x, CY - h - 20, name === "paper" ? "白紙" : "紙屏", "orange", { size: 22 })}</g>`;
   const building = '<g><rect x="22" y="44" width="30" height="66" fill="#4a7fa0"/><rect x="58" y="18" width="34" height="92" fill="#ee7f2c"/><rect x="98" y="58" width="26" height="52" fill="#2f9d84"/><path d="M 30 56 h 14 M 30 70 h 14 M 67 32 h 16 M 67 46 h 16 M 67 60 h 16" stroke="#fff6e4" stroke-width="6"/></g>';
 
   const sharp = (s) => s.d > F && Math.abs(s.p - di(s.d)) < 0.3;
@@ -50,6 +50,7 @@
 
   define({
     show: true,
+    watch: ["spot"],
     id: "g8-1-exp-4-4",
     code: "CH4 · 4-4",
     title: "探究實作｜凸透鏡的成像觀察",
@@ -58,7 +59,7 @@
     steps: [
       {
         name: "找焦距",
-        ask: "遠方大樓的像，會是正的還是倒的？",
+        ask: "大樓的像，是正的還是倒的？",
         guess: { opts: ["正的", "倒的"], right: 1, why: "光線通過透鏡後交叉，落在紙上的像就上下顛倒了。" },
         say: (s) => (s.fok && s.sc === F ? "白紙離透鏡 <b>10 cm</b> 最清楚，這就是焦距" : s.sc === F ? "變清楚了！按下按鈕<b>記錄焦距</b>" : "左右拖<b>白紙</b>，拖到像最清楚"),
         svg: (s) => {
@@ -67,11 +68,12 @@
           const b = Math.abs(s.sc - F);
           let g = A.defs + soft(b * 1.1) + D.line(14, CY, 506, CY, "rgba(255,255,255,.28)", 2, 'stroke-dasharray="8 7"');
           [-70, -35, 0, 35, 70].forEach((dy) => { g += ray(14, CY + dy, LX, CY + dy) + ray(LX, CY + dy, x, CY + dy - (dy * (x - LX)) / (fx - LX)); });
-          g += lens(100) + A.text(20, 62, "遠方大樓的光 →", { a: "start", size: 19, fill: RAY });
+          g += lens(100) + A.text(20, 62, "遠方大樓的光 →", { a: "start", size: 22, fill: RAY });
           g += paper("paper", x, 90);
-          g += D.line(LX, CY + 112, x, CY + 112, C.orange, 3) + D.line(LX, CY + 104, LX, CY + 120, C.orange, 3) + D.line(x, CY + 104, x, CY + 120, C.orange, 3) + A.tag(Math.max(LX + 48, (LX + x) / 2), CY + 142, `${s.sc} cm`, "orange", { size: 21 });
-          return g + front("紙上看到的", blurred(b, `<g transform="rotate(180 71 64)">${building}</g>`)) + (b === 0 ? A.tag(224, 376, "最清楚", "teal", { size: 20 }) : "");
+          g += D.line(LX, CY + 112, x, CY + 112, C.orange, 3) + D.line(LX, CY + 104, LX, CY + 120, C.orange, 3) + D.line(x, CY + 104, x, CY + 120, C.orange, 3) + A.tag(Math.max(LX + 48, (LX + x) / 2), CY + 142, `${s.sc} cm`, "orange", { size: 25 });
+          return g + front("紙上看到的", blurred(b, `<g transform="rotate(180 71 64)">${building}</g>`)) + (b === 0 ? A.tag(224, 376, "最清楚", "teal", { size: 24 }) : "");
         },
+        hand: (s) => [LX + s.sc * P, CY + 30, -104, 0],
         drags: { paper: { move(s, x) { s.sc = clamp(Math.round((x - LX) / P), 4, 24); s.tip = ""; } } },
         tasks: (s) => [["找出這個透鏡的焦距", s.fok]],
         panel: (s) => H.slider(s, "sc", "白紙到透鏡", 4, 24, 1, " cm") + H.btn("這裡最清楚", "foc", null, { kind: "orange" }) + (s.tip ? H.pill(s.tip, "warn") : ""),
@@ -110,18 +112,19 @@
             const m1 = HO / (F * K);
             const m2 = HO / (s.d * K);
             rays = ray(ox, yT, LX, yT) + ray(LX, yT, 512, yT + m1 * (512 - LX)) + ray(ox, yT, 512, yT + m2 * (512 - ox));
-            if (s.rec.e) rays += D.line(LX, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + D.line(ox, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + A.candle(ix, CY, ih, s.t, 'opacity=".5"') + A.text(ix - 30, CY - ih * 0.45, "虛像", { a: "end", size: 19, fill: C.teal });
+            if (s.rec.e) rays += D.line(LX, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + D.line(ox, yT, ix, CY - ih, "#fff", 2, 'stroke-dasharray="6 6" opacity=".7"') + A.candle(ix, CY, ih, s.t, 'opacity=".5"') + A.text(ix - 30, CY - ih * 0.45, "虛像", { a: "end", size: 22, fill: C.teal });
             blur = 14;
             img = blurred(blur, A.candle(71, 0, -110, s.t));
           }
           g += soft(blur) + D.line(14, CY, 506, CY, "rgba(255,255,255,.5)", 3) + rays + lens(92);
-          [[-20, "2f"], [-10, "f"], [10, "f"], [20, "2f"]].forEach(([c, n]) => { g += D.circle(LX + c * K, CY, 6, C.teal, { s: C.ink }) + A.text(LX + c * K, CY + 28, n, { size: 19, fill: C.teal }); });
+          [[-20, "2f"], [-10, "f"], [10, "f"], [20, "2f"]].forEach(([c, n]) => { g += D.circle(LX + c * K, CY, 6, C.teal, { s: C.ink }) + A.text(LX + c * K, CY + 28, n, { size: 22, fill: C.teal }); });
           if (ok) g += A.candle(px, CY, (-HO * s.p) / s.d, s.t);
-          g += `<g data-drag="screen">${A.hit(px - 28, 20, 56, 250)}${D.rect(px - 4, 60, 8, 220, C.paper, { r: 3, s: C.ink, sw: 1.5, extra: `opacity="${ok ? 0.45 : 0.9}"` })}${A.tag(px, 42, "紙屏", "orange", { size: 18 })}</g>`;
-          g += `<g data-drag="lamp">${A.hit(ox - 32, CY - 90, 64, 150)}${A.candle(ox, CY, HO, s.t)}${s.dTo === null ? A.ring(ox, CY - 24, 38, 0) : ""}${A.tag(ox, CY - 84, "燈", "orange", { size: 18 })}</g>`;
-          return g + front("紙屏上看到的", img) + (ok ? A.tag(258, 376, RES[zone(s.d)][1], "teal", { size: 19 }) : "");
+          g += `<g data-drag="screen">${A.hit(px - 28, 20, 56, 250)}${D.rect(px - 4, 60, 8, 220, C.paper, { r: 3, s: C.ink, sw: 1.5, extra: `opacity="${ok ? 0.45 : 0.9}"` })}${A.tag(px, 42, "紙屏", "orange", { size: 22 })}</g>`;
+          g += `<g data-drag="lamp">${A.hit(ox - 32, CY - 90, 64, 150)}${A.candle(ox, CY, HO, s.t)}${s.dTo === null ? A.ring(ox, CY - 24, 38, 0) : ""}${A.tag(ox, CY - 84, "燈", "orange", { size: 22 })}</g>`;
+          return g + front("紙屏上看到的", img) + (ok ? A.tag(258, 376, RES[zone(s.d)][1], "teal", { size: 22 }) : "");
         },
         anim: (s) => s.dTo !== null,
+        hand: (s) => [LX + s.p * K, CY + 40, s.p > 15 ? -60 : 60, 0],
         drags: {
           lamp: { start(s) { s.dTo = null; }, move(s, x) { s.d = clamp(Math.round((LX - x) / K), 5, 38); s.tip = ""; }, end: autoRecord },
           screen: {

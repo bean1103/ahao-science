@@ -66,18 +66,20 @@
     for (let m = 10; m <= 240; m += 10) {
       const big = m % 50 === 0;
       glass += D.line(GX + GW - 2, Y(m), GX + GW - (big ? 34 : 18), Y(m), "#fff", big ? 3 : 1.8);
-      if (big) glass += A.text(GX + GW - 40, Y(m) + 6, m, { a: "end", size: 17 });
+      if (big) glass += A.text(GX + GW - 40, Y(m) + 6, m, { a: "end", size: 21 });
     }
     g += item + glass;
-    marks.forEach(([m, name]) => { g += D.line(GX - 10, Y(m), GX + 56, Y(m), C.teal, 2.5, 'stroke-dasharray="7 6"') + D.line(GX + GW + 2, Y(m), GX + GW + 12, Y(m), C.teal, 2.5) + A.text(GX + GW + 18, Y(m) + 6, name, { a: "start", size: 17, fill: C.teal }); });
-    return g + D.line(GX - 14, top, GX + 6, top, C.orange, 4) + A.tag(66, top, `${Math.round(v)} mL`, "orange", { size: 21, w: 104 });
+    marks.forEach(([m, name]) => { g += D.line(GX - 10, Y(m), GX + 56, Y(m), C.teal, 2.5, 'stroke-dasharray="7 6"') + D.line(GX + GW + 2, Y(m), GX + GW + 12, Y(m), C.teal, 2.5) + A.text(GX + GW + 18, Y(m) + 6, name, { a: "start", size: 21, fill: C.teal }); });
+    return g + D.line(GX - 14, top, GX + 6, top, C.orange, 4) + A.tag(62, top, `${Math.round(v)} mL`, "orange", { size: 25, w: 114 });
   }
   /** 橘色箭頭：水面從 a 升到 b */
-  const rise = (a, b) => D.line(112, Y(a), 124, Y(a), C.teal, 3) + D.arrow(118, Y(a) - 2, 118, Y(b) + 6, C.orange, 4);
+  const rise = (a, b) => D.arrow(129, Y(a) - 2, 129, Y(b) + 6, C.orange, 4);
   const dragOf = (k) => ({
-    start(s, x, y) { const o = s.o[k]; o.hold = true; o.path = []; o.dx = o.x - x; o.dy = o.y - y; },
+    start(s, x, y) { const o = s.o[k]; o.hold = true; o.moved = false; o.x0 = x; o.y0 = y; o.path = []; o.dx = o.x - x; o.dy = o.y - y; },
     move(s, x, y) {
       const o = s.o[k];
+      if (Math.hypot(x - o.x0, y - o.y0) < 6 && !o.moved) return; // 只是點一下
+      o.moved = true;
       const wasIn = inside(o);
       const wallL = GX + (k === "ball" ? 30 : 50);
       const wallR = GX + GW - (k === "ball" ? 30 : 50);
@@ -86,13 +88,14 @@
       // 杯口以下不能穿過玻璃
       if (o.y > RIM) o.x = wasIn ? clamp(o.x, wallL, wallR) : Math.max(o.x, GX + GW + 56);
     },
-    end(s) { const o = s.o[k]; o.hold = false; send(o, k, o.x < GX + GW + 70); },
+    end(s) { const o = s.o[k]; o.hold = false; send(o, k, o.moved ? o.x < GX + GW + 70 : !o.inn); },
   });
   const putBtn = (s, k, name) => { const o = s.o[k]; return H.btn(o.inn ? `把${name}拿出來` : `把${name}放進去`, "put", k, { kind: o.inn ? "" : "orange", disabled: o.path.length > 0 }); };
   const pick = (s, key, list) => `<div class="kit-three">${list.map((v) => H.btn(`${v} mL`, "vol", `${key}|${v}`, { active: s[key] === v })).join("")}</div>`;
 
   define({
     show: true,
+    watch: ["eye", "put", "swap"],
     id: "g8-1-exp-1-3-a",
     code: "CH1 · 1-3A",
     title: "探究實作｜物體體積的測量（排水法）",
@@ -113,15 +116,16 @@
           for (let v = 40; v <= 73; v += 1) {
             const big = v % 5 === 0;
             g += D.line(WX, yOf(v), WX - (big ? 40 : 22), yOf(v), "#fff", big ? 3.5 : 2);
-            if (big) g += A.text(WX - 48, yOf(v) + 7, v, { a: "end", size: 21 });
+            if (big) g += A.text(WX - 48, yOf(v) + 7, v, { a: "end", size: 25 });
           }
           if (s.guessed[0] !== undefined) g += D.line(EX - 34, s.ey, MX, 220, col, 4, 'stroke-dasharray="10 7"') + D.circle(MX, 220, 6, col) + D.circle(WX, cross(s), 8, col, { s: C.ink });
-          if (s.guessed[0] !== undefined) g += A.tag(326, cross(s) + (s.ey < 220 ? 34 : -34) * (ok ? -1 : 1), `${reading(s).toFixed(0)} mL`, ok ? "teal" : "orange", { size: 23 });
+          if (s.guessed[0] !== undefined) g += A.tag(326, cross(s) + (s.ey < 220 ? 34 : -34) * (ok ? -1 : 1), `${reading(s).toFixed(0)} mL`, ok ? "teal" : "orange", { size: 27 });
           g += D.line(EX, 80, EX, 360, "rgba(255,255,255,.22)", 6);
           g += `<g data-drag="eye">${A.hit(EX - 60, s.ey - 50, 120, 100)}<path d="M ${EX - 40} ${D.n1(s.ey)} Q ${EX} ${D.n1(s.ey - 36)} ${EX + 40} ${D.n1(s.ey)} Q ${EX} ${D.n1(s.ey + 36)} ${EX - 40} ${D.n1(s.ey)} Z" fill="#fff" stroke="${C.ink}" stroke-width="4"/>${D.circle(EX - 6, s.ey, 15, col, { s: C.ink, sw: 3 })}${D.circle(EX - 8, s.ey, 7, C.ink)}${D.circle(EX - 12, s.ey - 5, 3, "#fff")}</g>`;
-          return g + A.text(EX, 414, "上下拖眼睛", { size: 18, fill: C.soft });
+          return g + A.text(EX, 414, "上下拖", { size: 22, fill: C.soft });
         },
         anim: (s) => s.eyTo !== null,
+        hand: (s) => [EX + 4, s.ey + 8, 0, 150],
         drags: {
           eye: {
             start(s) { s.eyTo = null; },
@@ -137,6 +141,7 @@
         say: (s) => (s.vs === 60 ? "160 − 100 ＝ <b>60 mL</b>，升高多少就是多大" : settled(s.o.stone) ? "水面從 100 升到了 <b>160 mL</b>" : inside(s.o.stone) ? "看左邊的水面，<b>正在升高</b>" : "把石頭拖進量筒，盯著<b>水面</b>"),
         svg: (s) => cylinder(s, "stone", s.o.stone.inn || s.saw.stone ? [[100, "原本"]] : []) + (settled(s.o.stone) ? rise(100, 160) : ""),
         anim: true,
+        hand: () => [HOME, BOT - 20, -60, -170],
         drags: { stone: dragOf("stone") },
         tasks: (s) => [["把石頭放進水裡", Boolean(s.saw.stone)], ["算出石頭的體積", s.vs === 60]],
         panel: (s) => putBtn(s, "stone", "石頭") + (s.saw.stone ? `<div class="kit-q-title">石頭的體積是？</div>${pick(s, "vs", [60, 100, 160])}${s.vs && s.vs !== 60 ? H.pill("那是水面的刻度。只要算「升高了多少」。", "warn") : ""}` : ""),
@@ -150,6 +155,7 @@
             : settled(s.o.both) ? "整顆都沉下去了，水面到 <b>200 mL</b>" : "用石頭<b>拉著它</b>一起沉"),
         svg: (s) => cylinder(s, s.on, s.on === "both" ? [[160, "只有石頭"]] : [[100, "原本"]]) + (s.on === "both" && settled(s.o.both) ? rise(160, 200) : ""),
         anim: true,
+        hand: () => [HOME, BOT - 20, -60, -170],
         drags: { ball: dragOf("ball"), both: dragOf("both") },
         tasks: (s) => [["看看直接放會怎樣", Boolean(s.saw.ball)], ["用石頭拉它下去", Boolean(s.saw.both)], ["算出乒乓球的體積", s.vb === 40]],
         panel: (s) => `<div class="tool-btn-grid kit-gap">${H.btn("只有乒乓球", "swap", "ball", { active: s.on === "ball" })}${H.btn("綁上石頭", "swap", "both", { active: s.on === "both", disabled: !s.saw.ball })}</div>` + putBtn(s, s.on, s.on === "ball" ? "乒乓球" : "它們") +

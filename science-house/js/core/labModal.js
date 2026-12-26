@@ -131,6 +131,7 @@
       this.observer.disconnect();
       const phone = this._isPhone();
       if (phone) this._fixDirectionWords();
+      this._fitLabels();
       // 工作台不超過可視高度的 55% 才釘住，避免小手機上把操作區擠不見
       const bench = this.contentEl.querySelector(".bench-box");
       let pin = false;
@@ -139,6 +140,43 @@
       }
       this.contentEl.classList.toggle("pin-bench", pin);
       if (this.activeExp) this.observer.observe(this.contentEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    // 圖裡的小字由 CSS 放大；放大後會超出框、超出圖或壓到別的字時，縮回剛好放得下的大小（最小是原本的大小）
+    _fitLabels() {
+      const svg = this.contentEl.querySelector(".bench-svg");
+      if (!svg) return;
+      const items = Array.from(svg.querySelectorAll("text")).map((el) => ({ el, base: Number(el.getAttribute("font-size")) || 0 }));
+      const small = items.filter((o) => o.base > 0 && o.base <= 13);
+      if (!small.length) return;
+      small.forEach((o) => { o.el.style.fontSize = ""; });
+      const view = svg.getBoundingClientRect();
+      const boxes = Array.from(svg.querySelectorAll("rect, circle")).map((el) => el.getBoundingClientRect());
+      items.forEach((o) => {
+        o.r = o.el.getBoundingClientRect();
+        o.anchor = o.el.getAttribute("text-anchor") || "start";
+        o.big = parseFloat(global.getComputedStyle(o.el).fontSize) || o.base;
+        o.size = o.big;
+      });
+      const at = (o, size) => {
+        const k = size / o.big;
+        const w = o.r.width * k;
+        const h = o.r.height * k;
+        const left = o.anchor === "middle" ? o.r.left + (o.r.width - w) / 2 : o.anchor === "end" ? o.r.right - w : o.r.left;
+        const top = o.r.top + (o.r.height - h) * 0.78; // 基線大約在字高的 78%
+        return { left, top, right: left + w, bottom: top + h, w, h };
+      };
+      const hits = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.h, b.h) * 0.25;
+      small.forEach((o) => {
+        if (!o.r.width) return;
+        const org = at(o, o.base);
+        const mid = (org.left + org.right) / 2;
+        const inBox = boxes.filter((b) => b.left <= mid && b.right >= mid && b.top <= org.top + org.h * 0.2 && b.bottom >= org.bottom - org.h * 0.2).sort((a, b) => a.width * a.height - b.width * b.height)[0];
+        const others = items.filter((x) => x !== o && x.r.width && !hits(org, at(x, x.base || x.big)));
+        const fits = (r) => r.left >= view.left && r.right <= view.right && (!inBox || (r.left >= inBox.left + 2 && r.right <= inBox.right - 2)) && !others.some((x) => hits(r, at(x, x.size)));
+        while (o.size > o.base && !fits(at(o, o.size))) o.size = Math.max(o.base, o.size - 0.5);
+        if (o.size < o.big) o.el.style.fontSize = `${o.size}px`;
+      });
     }
 
     // 手機版是上下排列：把指向「左邊的圖」「右邊的面板」的字改成上／下
