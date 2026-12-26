@@ -1,249 +1,103 @@
 /**
- * exp-3-3.js｜3-3 探究實作：光與光合作用（講義 P.74–75）
- * 學生依序操作：拆鋁箔 → 沸水軟化 → 酒精「隔水」加熱脫色（含直接加熱安全警報！）→ 熱水漂洗 → 滴碘液顯影
+ * exp-3-3.js｜3-3 探究實作：光與光合作用（講義 P.74–75）｜看圖動手版
+ * 拆鋁箔、煮軟葉片 → 酒精隔水加熱脫色 → 漂洗後滴碘液，看哪裡有澱粉
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const B = global.ScienceHouse.BioArt;
+  /** 葉片：a 照光處顏色、b 遮光處顏色 */
+  const leafArt = (x, y, k, a, b, foil) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) scale(${k})"><clipPath id="lf${Math.round(k * 100)}"><path d="M 0 -150 Q 104 -60 88 40 Q 70 118 0 150 Q -70 118 -88 40 Q -104 -60 0 -150 Z"/></clipPath><path d="M 0 146 L 0 190" stroke="#4f7d3c" stroke-width="10" stroke-linecap="round"/><g clip-path="url(#lf${Math.round(k * 100)})"><rect x="-110" y="-160" width="220" height="320" fill="${a}"/><rect x="-110" y="-40" width="220" height="84" fill="${b}"/></g><path d="M 0 -150 Q 104 -60 88 40 Q 70 118 0 150 Q -70 118 -88 40 Q -104 -60 0 -150 Z" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M 0 -130 L 0 146 M 0 -80 L 46 -104 M 0 -80 L -46 -104 M 0 -10 L 74 -44 M 0 -10 L -74 -44 M 0 66 L 72 36 M 0 66 L -72 36" stroke="rgba(13,34,48,.35)" stroke-width="4" fill="none"/>${foil ? '<rect x="-112" y="-46" width="224" height="96" rx="8" fill="url(#baSteel)" stroke="#0d2230" stroke-width="4"/><path d="M -90 -30 L -50 30 M -30 -36 L 0 36 M 30 -30 L 60 34 M 80 -34 L 98 10" stroke="#fff" stroke-width="4" opacity=".7"/>' : ""}</g>`;
+  const FOIL = [150, 206];
+  const LEAF = [150, 200];
+  const JAR = [260, 92];
+  const SOAK = [140, 180];
+  const PIP = [452, 120];
+  const ALC = (s) => `rgba(${Math.round(225 - 150 * s.de)},${Math.round(240 - 60 * s.de)},${Math.round(248 - 150 * s.de)},.85)`;
+  const mixc = (k) => `rgb(${Math.round(70 + 166 * k)},${Math.round(160 + 68 * k)},${Math.round(90 + 110 * k)})`;
+  const boil = (s) => { if (s.foil && !s.soft) s.soft = 0.01; };
+  const heat = (s, i) => { if (i === 0) { s.warn = true; return; } s.warn = false; if (!s.de) s.de = 0.01; s.bath = true; };
+  const pot = (x, w, t, on) => A.water(x, w, 266, 366, "rgba(255,154,120,.5)") + (on ? A.bubbles(x + 10, w - 20, 272, 356, t, 9) : "") + A.glass(x, w, 226, 366);
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g7-1-exp-3-3",
     code: "CH3 · 3-3",
-    title: "探究實作｜光與光合作用（葉片脫色 × 碘液顯影）",
-    subtitle: "對應講義 P.74–75｜依序完成鋁箔遮光、沸水軟化、酒精隔水加熱、熱水漂洗與碘液檢測",
-
-    mount(container, api) {
-      const steps = ["1. 拆鋁箔與沸水軟化", "2. 酒精隔水加熱脫色", "3. 熱水漂洗與滴碘液", "4. 實驗紀錄與討論"];
-      const state = {
-        step: 0,
-        foilRemoved: false,
-        softened: false,
-        fireWarn: false,
-        decolored: false,
-        rinsed: false,
-        iodineTested: false,
-        // 講義 P.75 問題核對
-        qFoil: "",   // block_light
-        qIodine: "", // starch_light
-        qChecked: false,
-      };
-
-      function checkDone() {
-        const ok = state.qFoil === "block_light" && state.qIodine === "starch_light";
-        if (state.iodineTested && ok) {
-          api.markComplete();
-        }
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => {
-          if (
-            idx <= state.step ||
-            (idx === 1 && state.softened) ||
-            (idx === 2 && state.decolored) ||
-            (idx === 3 && state.iodineTested)
-          ) {
-            state.step = idx;
-            render();
-          }
-        });
-
-        // 葉片未遮光區與遮光區顏色狀態
-        let exposedCol = "#3d9b5f";
-        let coveredCol = "#5da874";
-        if (state.decolored && !state.iodineTested) {
-          exposedCol = "#ece5c8";
-          coveredCol = "#f2edd8";
-        } else if (state.iodineTested) {
-          exposedCol = "#1f2747"; // 藍黑色（有澱粉）
-          coveredCol = "#c28735"; // 黃褐色（無澱粉）
-        }
-
-        const alcCol = state.decolored ? "rgba(62, 168, 92, 0.72)" : "rgba(218, 238, 248, 0.35)";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 拆鋁箔 ＋ 沸水軟化葉片（講義 P.74）</div>
-              <h3>將照光一週的大花咸豐草／朱槿葉片拆開並軟化</h3>
-              <p class="panel-desc">先取下包裹葉片中央的鋁箔，再放入沸水中加熱，破壞角質層與細胞膜讓葉片軟化。</p>
-              <div class="choice-list">
-                <button type="button" class="tool-btn ${state.foilRemoved ? "teal-action" : "orange-action"}" id="btnFoil" ${state.foilRemoved ? "disabled" : ""}>
-                  ${state.foilRemoved ? "✓ 1. 已取下鋁箔（葉片仍呈綠色）" : "✂️ 1. 剪下葉片並取下鋁箔紙"}
-                </button>
-                <button type="button" class="tool-btn ${state.softened ? "teal-action" : "orange-action"}" id="btnSoft" ${!state.foilRemoved || state.softened ? "disabled" : ""}>
-                  ${state.softened ? "✓ 2. 已於沸水中加熱軟化葉片" : "♨️ 2. 將葉片放入沸水中軟化"}
-                </button>
-              </div>
-              ${state.softened ? `
-                <button type="button" class="tool-btn teal-action" id="btnGoAlc" style="width:100%;margin-top:10px;">
-                  前往步驟 2：用酒精溶出葉綠素 →
-                </button>
-              ` : ""}
-            </div>
-          `;
-        } else if (state.step === 1) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 安全關鍵！酒精如何加熱脫色？</div>
-              <h3>選擇正確的加熱方式洗掉葉綠素</h3>
-              <p class="panel-desc">如果不洗掉葉綠素，綠色會蓋住等一下的碘液顏色。請問裝酒精的小燒杯該怎麼加熱？</p>
-              <div class="choice-list">
-                <button type="button" class="tool-btn" id="btnDirectFire">🔥 酒精燒杯直接放在酒精燈火上烤</button>
-                <button type="button" class="tool-btn ${state.decolored ? "teal-action" : "orange-action"}" id="btnWaterBath" ${state.decolored ? "disabled" : ""}>
-                  ${state.decolored ? "✓ 已完成酒精「隔水加熱」脫色！" : "♨️ 將酒精小燒杯放入大熱水燒杯「隔水加熱」"}
-                </button>
-              </div>
-              ${state.fireWarn ? `<div class="insight-pill warn">🚨 危險警報！酒精易燃且沸點僅 78°C，嚴禁直接放在火上加熱！請改用「隔水加熱」（並備妥濕抹布）！</div>` : ""}
-              ${state.decolored ? `
-                <div class="insight-pill success">
-                  觀察紀錄：酒精由<strong>無色 → 綠色</strong>（溶出葉綠素）；葉片由<strong>綠色 → 黃白色</strong>！
-                </div>
-                <button type="button" class="tool-btn teal-action" id="btnGoIod" style="width:100%;margin-top:10px;">
-                  前往步驟 3：熱水漂洗與滴碘液顯影 →
-                </button>
-              ` : ""}
-            </div>
-          `;
-        } else if (state.step === 2) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 3 · 熱水漂洗 → 滴加碘液</div>
-              <h3>最後兩步，讓葉片澱粉「顯影」！</h3>
-              <div class="choice-list">
-                <button type="button" class="tool-btn ${state.rinsed ? "teal-action" : "orange-action"}" id="btnRinse" ${state.rinsed ? "disabled" : ""}>
-                  ${state.rinsed ? "✓ 1. 已於熱水中漂洗（洗掉酒精並軟化）" : "💧 1. 取出葉片放入熱水中漂洗"}
-                </button>
-                <button type="button" class="tool-btn ${state.iodineTested ? "teal-action" : "orange-action"}" id="btnDropIod" ${!state.rinsed || state.iodineTested ? "disabled" : ""}>
-                  ${state.iodineTested ? "✓ 2. 已平放玻璃片並滴上碘液！" : "🧪 2. 平放玻璃片，均勻滴上碘液"}
-                </button>
-              </div>
-              ${state.iodineTested ? `
-                <div class="insight-pill success">
-                  顯影成功！<strong>未包鋁箔（有照光）變藍黑色</strong>，<strong>包鋁箔（無照光）維持黃褐色</strong>！
-                </div>
-                <button type="button" class="tool-btn teal-action" id="btnGoQ33" style="width:100%;margin-top:10px;">
-                  前往步驟 4：完成講義 P.75 實驗討論 →
-                </button>
-              ` : ""}
-            </div>
-          `;
-        } else {
-          const ok = state.qFoil === "block_light" && state.qIodine === "starch_light";
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 4 · 講義 P.75 問題與討論核對</div>
-              <p class="panel-desc" style="margin-bottom:5px;"><strong>(1) 請問用鋁箔紙包裹葉片的目的是什麼？</strong></p>
-              <div class="choice-list" style="margin-bottom:10px;">
-                <button type="button" class="choice-btn ${state.qFoil === "warm" ? "selected" : ""}" data-qf="warm">幫葉片保暖，加速光合作用</button>
-                <button type="button" class="choice-btn ${state.qFoil === "block_light" ? "selected" : ""}" data-qf="block_light">阻擋和隔絕陽光，以對照觀察光照對葉片的影響</button>
-              </div>
-              <p class="panel-desc" style="margin-bottom:5px;"><strong>(2) 滴上碘液後，為何未包裹鋁箔的部位呈現藍黑色？</strong></p>
-              <div class="choice-list" style="margin-bottom:10px;">
-                <button type="button" class="choice-btn ${state.qIodine === "starch_light" ? "selected" : ""}" data-qi="starch_light">因為有光照進行光合作用產生澱粉，遇碘液呈藍黑色</button>
-                <button type="button" class="choice-btn ${state.qIodine === "alc" ? "selected" : ""}" data-qi="alc">因為殘留的酒精讓葉片變成藍黑色</button>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck33" style="width:100%;">核對討論答案</button>
-              ${state.qChecked ? (ok
-                ? `<div class="insight-pill success">★ 恭喜通關 3-3 光與光合作用！第 3 章三座實驗台全部探索完成！</div>`
-                : `<div class="insight-pill warn">再看一下左側顯影葉片：鋁箔是用來遮光對照，有照光的地方才能測出澱粉喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">${state.iodineTested ? "顯影完成：有光藍黑 vs. 遮光黃褐" : state.decolored ? "酒精隔水脫色完成" : "光與光合作用操作台"}</span>
-                  <span class="bench-premise">大花咸豐草／朱槿 · 95% 酒精隔水加熱</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 305" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 左側：葉片狀態特寫 -->
-                  <rect x="24" y="28" width="252" height="248" rx="14" fill="rgba(255,255,255,0.08)" stroke="#3d6175" stroke-width="1.5" />
-                  <text x="150" y="52" text-anchor="middle" fill="#e6f2f8" font-size="12" font-weight="800">葉片即時狀態（玻璃片俯視）</text>
-
-                  <!-- 葉片外型 -->
-                  <path d="M 150 76 C 215 96 232 184 150 232 C 68 184 85 96 150 76 Z" fill="${exposedCol}" stroke="#c8dce8" stroke-width="2" />
-                  <!-- 中央鋁箔遮光條區域 -->
-                  <rect x="92" y="132" width="116" height="44" rx="4" fill="${!state.foilRemoved ? "#bcc6cc" : coveredCol}" stroke="${!state.foilRemoved ? "#ffffff" : "rgba(255,255,255,0.35)"}" stroke-width="1.5" />
-                  <!-- 葉脈線 -->
-                  <line x1="150" y1="78" x2="150" y2="248" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" />
-
-                  <text x="150" y="158" text-anchor="middle" fill="${!state.foilRemoved ? "#1b2830" : state.iodineTested ? "#fff" : "#3a454d"}" font-size="11" font-weight="900">
-                    ${!state.foilRemoved ? "鋁箔遮光區" : state.iodineTested ? "遮光區：黃褐（無澱粉）" : "原包裹鋁箔區"}
-                  </text>
-                  <text x="150" y="114" text-anchor="middle" fill="${state.decolored && !state.iodineTested ? "#3a454d" : "#fff"}" font-size="10" font-weight="800">
-                    ${state.iodineTested ? "照光區：藍黑（有澱粉）" : "未包裹照光區"}
-                  </text>
-
-                  <!-- 右側：大小燒杯隔水加熱裝置 -->
-                  <rect x="296" y="28" width="200" height="248" rx="14" fill="rgba(10,22,30,0.55)" stroke="#3d6175" stroke-width="1.5" />
-                  <text x="396" y="52" text-anchor="middle" fill="#e6f2f8" font-size="12" font-weight="800">酒精隔水加熱裝置</text>
-                  <!-- 大燒杯（500 mL 熱水） -->
-                  <rect x="330" y="128" width="132" height="100" rx="6" fill="rgba(116,206,245,0.22)" />
-                  <path d="M 326 100 L 326 226 Q 326 232 334 232 L 458 232 Q 466 232 466 226 L 466 100" fill="none" stroke="#c8dce8" stroke-width="3" />
-                  <!-- 小燒杯（250 mL 酒精） -->
-                  <rect x="364" y="142" width="64" height="72" rx="5" fill="${alcCol}" />
-                  <path d="M 362 118 L 362 212 Q 362 216 368 216 L 424 216 Q 430 216 430 212 L 430 118" fill="none" stroke="#ffd84a" stroke-width="2.2" />
-                  <text x="396" y="182" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">${state.decolored ? "綠色酒精" : "無色酒精"}</text>
-                  <text x="396" y="256" text-anchor="middle" fill="#9bc0d6" font-size="10">外杯：熱水 ｜ 內杯：酒精</text>
-                </svg>
-              </div>
-
-              <div class="data-subcard">
-                <div class="subcard-title"><span>講義 P.75 顏色變化紀錄表</span><span>隔水加熱前後</span></div>
-                <table class="mini-table" style="margin-top:4px;">
-                  <thead><tr><th>觀察階段</th><th>酒精顏色</th><th>葉片（照光 / 遮光）</th></tr></thead>
-                  <tbody>
-                    <tr><td>隔水加熱前</td><td>無色</td><td>綠色 / 淡綠</td></tr>
-                    <tr><td>隔水加熱後</td><td><strong>${state.decolored ? "綠色" : "待測"}</strong></td><td><strong>${state.decolored ? "黃白色 / 黃白色" : "待測"}</strong></td></tr>
-                    <tr><td>加上碘液後</td><td>—</td><td><strong>${state.iodineTested ? "藍黑色 / 黃褐色" : "待測"}</strong></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        // 事件綁定
-        const bF = container.querySelector("#btnFoil");
-        if (bF) bF.addEventListener("click", () => { state.foilRemoved = true; render(); });
-        const bS = container.querySelector("#btnSoft");
-        if (bS) bS.addEventListener("click", () => { state.softened = true; render(); });
-        const bGA = container.querySelector("#btnGoAlc");
-        if (bGA) bGA.addEventListener("click", () => { state.step = 1; render(); });
-
-        const bDF = container.querySelector("#btnDirectFire");
-        if (bDF) bDF.addEventListener("click", () => { state.fireWarn = true; render(); });
-        const bWB = container.querySelector("#btnWaterBath");
-        if (bWB) bWB.addEventListener("click", () => { state.fireWarn = false; state.decolored = true; render(); });
-        const bGI = container.querySelector("#btnGoIod");
-        if (bGI) bGI.addEventListener("click", () => { state.step = 2; render(); });
-
-        const bR = container.querySelector("#btnRinse");
-        if (bR) bR.addEventListener("click", () => { state.rinsed = true; render(); });
-        const bDI = container.querySelector("#btnDropIod");
-        if (bDI) bDI.addEventListener("click", () => { state.iodineTested = true; render(); });
-        const bGQ = container.querySelector("#btnGoQ33");
-        if (bGQ) bGQ.addEventListener("click", () => { state.step = 3; render(); });
-
-        container.querySelectorAll("[data-qf]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.qFoil = btn.getAttribute("data-qf"); state.qChecked = false; render(); });
-        });
-        container.querySelectorAll("[data-qi]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.qIodine = btn.getAttribute("data-qi"); state.qChecked = false; render(); });
-        });
-        const bChk = container.querySelector("#btnCheck33");
-        if (bChk) bChk.addEventListener("click", () => { state.qChecked = true; render(); });
-      }
-
-      render();
+    title: "探究實作｜光與光合作用",
+    subtitle: "對應講義 P.74–75｜包住鋁箔的地方，也會有澱粉嗎？",
+    state: () => ({ foil: false, soft: 0, de: 0, bath: false, warn: false, wash: false, io: false }),
+    watch: ["boil", "heat", "io"],
+    steps: [
+      {
+        name: "煮軟葉片",
+        ask: "葉子中間包鋁箔，是為了什麼？",
+        guess: { opts: ["幫葉子保暖", "讓那裡照不到光", "防止蟲咬"], right: 1, why: "包住的地方照不到光，就能和有照光的地方比較。" },
+        say: (s) => (s.soft >= 1 ? "葉子<b>煮軟了</b>，還是綠色的" : s.soft ? "用沸水把葉子<b>煮軟</b>" : s.foil ? "把<b>葉子</b>拖進沸水裡" : "把<b>鋁箔</b>拉下來"),
+        svg: (s) => {
+          let g = A.defs + A.table(410) + pot(318, 176, s.t, true);
+          if (!s.foil) g += leafArt(150, 200, 0.98, "#46a05a", "#63b074", false) + A.item(s, "foil", FOIL, [214, 88], (x, y) => D.rect(x - 110, y - 44, 220, 92, "url(#baSteel)", { r: 8, s: C.ink, sw: 4 }) + D.path(`M ${D.n1(x - 86)} ${D.n1(y - 30)} l 36 60 M ${D.n1(x - 26)} ${D.n1(y - 34)} l 30 66 M ${D.n1(x + 38)} ${D.n1(y - 30)} l 28 62`, "#fff", 4, { extra: 'opacity=".7"' }) + A.text(x, y + 12, "鋁箔", { size: 28, fill: C.ink }));
+          else if (!s.soft) g += A.item(s, "leaf", LEAF, [180, 340], (x, y) => leafArt(x, y, 0.98, "#46a05a", "#63b074", false));
+          else g += `<g transform="rotate(${s.soft >= 1 ? 14 : 0} 406 300)">${leafArt(406, 290, 0.46, "#46a05a", "#63b074", false)}</g>` + A.water(318, 176, 300, 366, "rgba(255,154,120,.28)");
+          return g + A.text(406, 184, "沸水", { size: 27, fill: C.orange }) + (s.soft >= 1 ? A.tag(150, 200, "煮軟了", "teal", { size: 30 }) : "");
+        },
+        anim: (s) => s.foil && s.soft < 1,
+        hand: () => [190, 226, 130, -60],
+        drags: { foil: A.drop("foil", FOIL, [[0, 0, 80, 440], [240, 0, 280, 440], [0, 0, 520, 120], [0, 300, 520, 140]], (s) => { s.foil = true; }), leaf: A.drop("leaf", LEAF, [270, 60, 250, 370], boil) },
+        tasks: (s) => [["拆下鋁箔", s.foil], ["煮軟葉片", s.soft >= 1]],
+        panel: (s) => H.row(H.btn("拆下鋁箔", "foil", null, { kind: s.foil ? "" : "orange", disabled: s.foil }), H.btn("放進沸水", "boil", null, { kind: s.foil && !s.soft ? "orange" : "", disabled: !s.foil || Boolean(s.soft) })),
+      },
+      {
+        name: "洗掉綠色",
+        ask: "裝酒精的杯子，要怎麼加熱？",
+        guess: { opts: ["直接放在火上", "放進熱水裡，隔水加熱"], right: 1, why: "酒精很容易著火，一定要隔水加熱，不可以碰到火。" },
+        say: (s) => (s.warn ? "<b>危險！</b>酒精會著火，換另一邊" : s.de >= 1 ? "酒精<b>變綠</b>，葉子變<b>黃白色</b>" : s.de ? "葉綠素<b>溶進酒精</b>裡了" : "把<b>酒精杯</b>拖到要加熱的地方"),
+        svg: (s) => {
+          let g = A.defs + A.table(410);
+          g += A.stand(118, 268, 160, 410) + A.burner(118, 350, true, s.t) + A.text(118, 250, "直接用火", { size: 26, fill: C.orange });
+          const glass = (x, y) => D.rect(x - 38, y - 34, 76, 80, ALC(s), { r: 6 }) + leafArt(x, y + 6, 0.2, mixc(s.de), mixc(s.de), false) + D.path(`M ${D.n1(x - 42)} ${D.n1(y - 62)} L ${D.n1(x - 42)} ${D.n1(y + 50)} L ${D.n1(x + 42)} ${D.n1(y + 50)} L ${D.n1(x + 42)} ${D.n1(y - 62)}`, "#fff", 5);
+          if (s.bath) g += glass(390, 300);
+          g += pot(300, 180, s.t, s.bath) + A.text(390, 212, "熱水", { size: 26, fill: C.teal });
+          if (s.warn) g += [90, 118, 146].map((x, i) => A.flame(x, 262, s.t + i, 1.7)).join("") + A.tag(118, 150, "會著火！", "orange", { size: 28 });
+          if (!s.bath) g += A.item(s, "alc", JAR, [104, 124], glass) + A.text(400, 84, "酒精＋葉子", { size: 25 });
+          else if (s.de >= 1) g += A.tag(260, 60, "葉綠素溶到酒精裡", "teal", { size: 27 });
+          return g;
+        },
+        anim: (s) => s.de < 1,
+        hand: () => [264, 110, 110, 160],
+        drags: { alc: A.drop("alc", JAR, [[20, 140, 200, 280], [280, 170, 220, 260]], heat) },
+        sub: (s) => H.table(["", "酒精", "葉子"], [["加熱前", "無色", "綠色"], ["加熱後", s.de >= 1 ? "綠色" : "—", s.de >= 1 ? "黃白色" : "—"]]),
+        tasks: (s) => [["用安全的方法洗掉葉綠素", s.de >= 1]],
+        panel: (s) => H.row(H.btn("直接用火", "heat", 0, { disabled: s.bath }), H.btn("隔水加熱", "heat", 1, { disabled: s.bath })),
+      },
+      {
+        name: "滴碘液",
+        ask: "滴上碘液，哪裡會變藍黑色？",
+        guess: { opts: ["包過鋁箔的地方", "有照到光的地方", "整片葉子"], right: 1, why: "有光才能行光合作用、製造澱粉，澱粉遇到碘液變成藍黑色。" },
+        say: (s) => (s.io ? "照到光的地方<b>有澱粉</b>，遮住的沒有" : s.wash ? "把<b>碘液</b>拖到葉子上" : "先點<b>熱水</b>，把葉子漂洗乾淨"),
+        svg: (s) => {
+          let g = A.defs + D.rect(18, 12, 300, 416, "rgba(214,243,255,.16)", { r: 14, s: "#d6f3ff", sw: 4 }) + leafArt(168, 206, 1.14, s.io ? "#1f2747" : "#ece5c8", s.io ? "#c28735" : "#f2edd8", false);
+          if (s.io) g += A.tag(168, 108, "有照光", "teal", { size: 25 }) + A.tag(168, 208, "包鋁箔", "orange", { size: 25 });
+          g += `<g data-act="wash">${A.hit(350, 262, 160, 170)}${A.water(364, 132, 330, 400, "hot")}${A.glass(364, 132, 296, 400)}${A.text(430, 284, "熱水", { size: 26, fill: s.wash ? C.soft : C.orange })}${s.wash ? A.text(430, 378, "✓", { size: 34, fill: C.ink }) : A.text(430, 376, "漂洗", { size: 27, fill: C.ink })}</g>`;
+          return g + (s.wash && !s.io ? A.text(452, 28, "碘液", { size: 26, fill: "#f0b45a" }) + A.item(s, "pip", PIP, [80, 146], B.pip("#c98a35")) : "");
+        },
+        hand: (s) => (s.wash ? [456, 140, -240, 40] : [434, 380, 0, -12]),
+        drags: { pip: A.drop("pip", PIP, [20, 10, 310, 420], (s) => { s.io = true; }) },
+        tasks: (s) => [["用熱水漂洗", s.wash], ["滴碘液", s.io]],
+        panel: (s) => H.row(H.btn("用熱水漂洗", "wash", null, { kind: s.wash ? "" : "orange", disabled: s.wash }), H.btn("滴碘液", "io", null, { kind: s.wash && !s.io ? "orange" : "", disabled: !s.wash || s.io })),
+      },
+    ],
+    tick(s, dt) {
+      if (s.step === 0 && s.soft && s.soft < 1) { s.soft = Math.min(1, s.soft + dt / 2.5); return s.soft >= 1; }
+      if (s.step === 1 && s.de && s.de < 1) { s.de = Math.min(1, s.de + dt / 3.5); return s.de >= 1; }
+      return false;
     },
+    acts: { foil(s) { s.foil = true; }, boil, heat, wash(s) { s.wash = true; }, io(s) { if (s.wash) s.io = true; } },
+    quiz: [
+      { q: "用鋁箔包住葉片，目的是什麼？", opts: ["讓葉片保暖", "擋住陽光，和照光的地方比較", "讓葉片長得快"], a: 1, why: "只差「有沒有照光」，才能知道光的影響。", hint: "鋁箔不透光。" },
+      { q: "沒包鋁箔的地方，為什麼變藍黑色？", opts: ["有照光，製造了澱粉", "酒精把它染黑", "葉子燒焦了"], a: 0, why: "光合作用製造澱粉，遇到碘液變成藍黑色。", hint: "碘液碰到什麼會變藍黑色？" },
+      { q: "為什麼要先洗掉葉綠素？", opts: ["讓葉子變軟", "綠色會擋住碘液的顏色"], a: 1, why: "葉子變成黃白色，才看得清楚藍黑色。", hint: "綠色的葉子上滴碘液，看得清楚嗎？" },
+    ],
+    win: "葉子曬到太陽，才會製造養分。",
   });
 })(window);

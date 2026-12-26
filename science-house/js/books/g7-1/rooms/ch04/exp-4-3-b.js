@@ -1,181 +1,84 @@
 /**
- * exp-4-3-b.js｜4-3 探究活動：血液如何流動？（小魚尾鰭血流觀察，講義 P.110）
- * 學生親手操作：切換流速慢動作觀察小動脈→微血管→小靜脈、標示三種血管、並結合複式顯微鏡反像推斷小魚頭部方向
+ * exp-4-3-b.js｜4-3 探究活動：血液如何流動？（小魚尾鰭血流觀察，講義 P.110）｜看圖動手版
+ * 把名牌貼到三種血管 → 利用影像左右相反，找出小魚的頭在哪一邊
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const NM = [["art", "小動脈"], ["cap", "微血管"], ["vein", "小靜脈"]];
+  const HM = { art: [90, 392], cap: [260, 392], vein: [430, 392] };
+  const ZN = [[20, 20, 480, 84], [20, 104, 480, 126], [20, 230, 480, 90]];
+  const WHY = ["這條流得最快，再<b>分支</b>出去", "這裡最細，血球<b>一顆一顆</b>過", "細管子的血在這裡<b>匯合</b>"];
+  const put = (s, k, z) => { const ok = NM[z][0] === k; if (ok) { s.nm[k] = true; s.tip = `<b>對了！</b>${WHY[z].replace(/<\/?b>/g, "")}`; } else s.tip = WHY[z]; };
+  const CAPX = [130, 215, 300, 385];
+  const vessels = (t, k) => {
+    let g = D.path("M 0 66 L 520 66", "#f08a7a", 50) + D.path("M 0 270 L 520 270", "#b06a9a", 56) + CAPX.map((x) => D.path(`M ${x} 66 Q ${x + 16} 168 ${x} 270`, "#e0a0a0", 19)).join("");
+    const cell = (x, y, c) => `<ellipse cx="${D.n1(x)}" cy="${D.n1(y)}" rx="10" ry="7" fill="${c}" stroke="#7a1010" stroke-width="2"/>`;
+    for (let i = 0; i < 15; i += 1) g += cell(((D.rnd(i, 1) * 520 + t * 170) % 560) - 20, 52 + D.rnd(i, 2) * 28, "#e23b3b");
+    for (let i = 0; i < 13; i += 1) g += cell(540 - ((D.rnd(i, 3) * 520 + t * 90) % 560), 254 + D.rnd(i, 4) * 32, "#a8325a");
+    CAPX.forEach((x, c) => { for (let i = 0; i < 4; i += 1) { const p = (t * 0.16 + i / 4 + c * 0.07) % 1; g += `<ellipse cx="${D.n1(x + 32 * p * (1 - p))}" cy="${D.n1(92 + p * 152)}" rx="7" ry="9" fill="#d23a4a" stroke="#7a1010" stroke-width="2"/>`; } });
+    return k ? g : g + A.text(470, 76, "→", { size: 38, fill: "#fff" }) + A.text(50, 282, "←", { size: 38, fill: "#fff" });
+  };
+  const fish = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)"><path d="M 96 0 L 168 -50 Q 152 0 168 50 Z" fill="#ffc48a" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M -150 0 Q -90 -62 10 -46 Q 70 -34 106 0 Q 70 34 10 46 Q -90 62 -150 0 Z" fill="#ff9d4d" stroke="${C.ink}" stroke-width="5"/><circle cx="-108" cy="-12" r="9" fill="${C.ink}"/><path d="M -76 -40 Q -60 0 -76 40" fill="none" stroke="${C.ink}" stroke-width="4"/><path transform="translate(-48 6) scale(.8)" d="M 0 26 C -44 -4 -30 -34 -12 -28 Q -2 -26 0 -14 Q 2 -26 12 -28 C 30 -34 44 -4 0 26 Z" fill="#f0452f" stroke="${C.ink}" stroke-width="4"/></g>`;
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g7-1-exp-4-3-b",
-    code: "CH4 · 4-3(二)",
-    title: "探究活動｜血液如何流動？（小魚尾鰭顯微觀察）",
-    subtitle: "對應講義 P.110｜觀察不同粗細血管流速與流向，分辨小動脈、微血管、小靜脈與小魚頭部方向",
-
-    mount(container, api) {
-      const steps = ["1. 辨識小動脈／微血管／小靜脈", "2. 推斷小魚頭部擺放位置"];
-      const state = {
-        step: 0,
-        slowMo: false,
-        pickTop: "",   // artery (流出分支)
-        pickMid: "",   // capillary (紅血球單列通過)
-        pickBot: "",   // vein (匯聚流入)
-        s1Checked: false,
-        // 步驟 2：視野中上方小動脈流向「右」-> 複式顯微鏡上下左右相反 -> 實際小魚心臟（頭部）在「右」側！（對應講義 P.110 圖）
-        headPos: "", // right (心臟在右側、尾鰭在左側)
-        s2Checked: false,
-      };
-
-      function checkDone() {
-        const ok1 = state.pickTop === "artery" && state.pickMid === "capillary" && state.pickBot === "vein";
-        const ok2 = state.headPos === "right";
-        if (ok1 && ok2) {
-          api.markComplete();
-        }
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => {
-          state.step = idx;
-          render();
-        });
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          const ok1 = state.pickTop === "artery" && state.pickMid === "capillary" && state.pickBot === "vein";
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 依據血流方向判斷三種血管（講義 P.110）</div>
-              <h3>觀察視野中甲、乙、丙三條血管的箭頭與紅血球！</h3>
-              <button type="button" class="tool-btn ${state.slowMo ? "orange-action" : ""}" id="btnSlow" style="width:100%;margin-bottom:10px;">
-                ${state.slowMo ? "🐢 目前：慢動作放大（清楚看紅血球單排通過微血管）" : "🔍 切換慢動作看紅血球排隊方向"}
-              </button>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>血管甲（血流由粗管「分支流出」到細管）：
-                  <select id="selTop" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="artery" ${state.pickTop === "artery" ? "selected" : ""}>小動脈（流速最快）</option>
-                    <option value="capillary" ${state.pickTop === "capillary" ? "selected" : ""}>微血管（流速最慢）</option>
-                    <option value="vein" ${state.pickTop === "vein" ? "selected" : ""}>小靜脈（流速中等）</option>
-                  </select>
-                </label>
-                <label>血管乙（最細、紅血球只能一顆一顆單列通過）：
-                  <select id="selMid" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="artery" ${state.pickMid === "artery" ? "selected" : ""}>小動脈</option>
-                    <option value="capillary" ${state.pickMid === "capillary" ? "selected" : ""}>微血管（物質交換場所）</option>
-                    <option value="vein" ${state.pickMid === "vein" ? "selected" : ""}>小靜脈</option>
-                  </select>
-                </label>
-                <label>血管丙（各細管血流「匯聚流入」回主幹）：
-                  <select id="selBot" style="margin-top:3px;width:100%;padding:5px 7px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選</option>
-                    <option value="artery" ${state.pickBot === "artery" ? "selected" : ""}>小動脈</option>
-                    <option value="capillary" ${state.pickBot === "capillary" ? "selected" : ""}>微血管</option>
-                    <option value="vein" ${state.pickBot === "vein" ? "selected" : ""}>小靜脈（流回心臟）</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnChk43b1" style="width:100%;">核對血管標示</button>
-              ${state.s1Checked ? (ok1
-                ? `<div class="insight-pill success">完全正確！口訣：分支流出是「小動脈」、單列最細是「微血管」、匯聚流回是「小靜脈」！</div>
-                   <button type="button" class="tool-btn orange-action" id="btnGoHead" style="width:100%;margin-top:8px;">進入步驟 2：反推小魚頭部擺放位置 →</button>`
-                : `<div class="insight-pill warn">盯著左圖箭頭方向：血液永遠是 小動脈 → 微血管 → 小靜脈 喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        } else {
-          const ok2 = state.headPos === "right";
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 結合複式顯微鏡反像推論（講義 P.110 第 3 題）</div>
-              <h3>視野中小動脈由「左往右」流，小魚的頭（心臟）實際在培養皿哪一邊？</h3>
-              <p class="panel-desc">提示：① 動脈血是「離開心臟」往尾鰭流 → 視野中看似心臟在左邊；② <strong>複式顯微鏡上下左右相反</strong>！</p>
-              <div class="choice-list" style="margin-bottom:10px;">
-                <button type="button" class="choice-btn ${state.headPos === "left" ? "selected" : ""}" data-hp="left">🐟 小魚頭部（心臟）在左側、尾鰭在右側</button>
-                <button type="button" class="choice-btn ${state.headPos === "right" ? "selected" : ""}" data-hp="right">🐟 小魚頭部（心臟）在右側、尾鰭在左側</button>
-                <button type="button" class="choice-btn ${state.headPos === "top" ? "selected" : ""}" data-hp="top">🐟 小魚頭部（心臟）在正上方</button>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnChk43b2" style="width:100%;">核對小魚擺放方向</button>
-              ${state.s2Checked ? (ok2
-                ? `<div class="insight-pill success">${api.isComplete() ? "★ 恭喜通關 4-3 血液如何流動！第 4 章四座實驗台全部搞定！" : "答對了！複式顯微鏡左右相反，視野動脈向右流代表實物動脈向左流，所以心臟在右側！（記得確認步驟 1 完成即點亮星星）"}</div>`
-                : `<div class="insight-pill warn">小心陷阱！複式顯微鏡影像「左右相反」，視野中從左邊流出，實物其實是從右邊（心臟）流向左邊（尾鰭）喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">複式顯微鏡視野 · 小魚尾鰭血管</span>
-                  <span class="bench-premise">血流順序：小動脈 → 微血管 → 小靜脈</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
-                  <defs><clipPath id="clipFish"><circle cx="260" cy="150" r="122" /></clipPath></defs>
-                  <circle cx="260" cy="150" r="127" fill="#0d1b24" stroke="#3cc6a3" stroke-width="3" />
-                  <circle cx="260" cy="150" r="122" fill="#f7eedf" />
-
-                  <g clip-path="url(#clipFish)">
-                    <!-- 血管甲（上方主幹：小動脈，血流左→右並向下分支） -->
-                    <path d="M 120 96 L 400 96" stroke="#d94848" stroke-width="20" />
-                    <text x="195" y="100" fill="#fff" font-size="12" font-weight="900">甲 ➔ ➔ ➔</text>
-
-                    <!-- 血管乙（中間細支：微血管，向下流動，紅血球單顆排隊） -->
-                    <path d="M 200 104 L 200 202 M 260 104 L 260 202 M 320 104 L 320 202" stroke="#f09c9c" stroke-width="9" />
-                    ${[200, 260, 320].map((mx) => `
-                      <circle cx="${mx}" cy="${state.slowMo ? 132 : 126}" r="3.8" fill="#c92a2a" />
-                      <circle cx="${mx}" cy="${state.slowMo ? 154 : 152}" r="3.8" fill="#c92a2a" />
-                      <circle cx="${mx}" cy="${state.slowMo ? 176 : 180}" r="3.8" fill="#c92a2a" />
-                    `).join("")}
-                    <text x="272" y="156" fill="#7a1b1b" font-size="12" font-weight="900">乙 ↓</text>
-
-                    <!-- 血管丙（下方主幹：小靜脈，匯集右→左流回心臟） -->
-                    <path d="M 120 206 L 400 206" stroke="#4c78b8" stroke-width="20" />
-                    <text x="235" y="210" fill="#fff" font-size="12" font-weight="900">⬅ ⬅ ⬅ 丙</text>
-                  </g>
-
-                  <text x="260" y="294" text-anchor="middle" fill="#a8cadc" font-size="11" font-weight="700">複式顯微鏡視野（注意：與實際方向上下左右相反！）</text>
-                </svg>
-              </div>
-
-              <div class="data-subcard">
-                <div class="subcard-title"><span>三種血管流速比較</span><span>講義 P.109–110</span></div>
-                <div class="legend-row">
-                  <span><i class="dot orange"></i>小動脈：流速最快（由粗分支到細）</span>
-                  <span><i class="dot teal"></i>微血管：流速最慢（紅血球單列通過）</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        const bSlow = container.querySelector("#btnSlow");
-        if (bSlow) bSlow.addEventListener("click", () => { state.slowMo = !state.slowMo; render(); });
-        const st = container.querySelector("#selTop");
-        const sm = container.querySelector("#selMid");
-        const sb = container.querySelector("#selBot");
-        if (st) st.addEventListener("change", () => { state.pickTop = st.value; state.s1Checked = false; });
-        if (sm) sm.addEventListener("change", () => { state.pickMid = sm.value; state.s1Checked = false; });
-        if (sb) sb.addEventListener("change", () => { state.pickBot = sb.value; state.s1Checked = false; });
-
-        const b1 = container.querySelector("#btnChk43b1");
-        if (b1) b1.addEventListener("click", () => { state.s1Checked = true; render(); });
-        const bGH = container.querySelector("#btnGoHead");
-        if (bGH) bGH.addEventListener("click", () => { state.step = 1; render(); });
-
-        container.querySelectorAll("[data-hp]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.headPos = btn.getAttribute("data-hp"); state.s2Checked = false; render(); });
-        });
-        const b2 = container.querySelector("#btnChk43b2");
-        if (b2) b2.addEventListener("click", () => { state.s2Checked = true; render(); });
-      }
-
-      render();
+    code: "CH4 · 4-3B",
+    title: "探究活動｜血液如何流動？",
+    subtitle: "對應講義 P.110｜在小魚的尾鰭上，找出三種血管",
+    state: () => ({ nm: {}, sel: "art", tip: "", head: "left", ok: false }),
+    steps: [
+      {
+        name: "認血管",
+        ask: "血球排隊一顆顆過，是哪種血管？",
+        guess: { opts: ["小動脈", "微血管", "小靜脈"], right: 1, why: "微血管最細、流得最慢，血液在這裡和細胞交換物質。" },
+        say: (s) => (NM.every(([k]) => s.nm[k]) ? "順序：小動脈、<b>微血管</b>、小靜脈" : s.tip || "看血流方向，把<b>名牌</b>拖上去"),
+        svg: (s) => {
+          let g = A.defs + `<clipPath id="fin"><rect x="8" y="8" width="504" height="320" rx="20"/></clipPath><g clip-path="url(#fin)">${D.rect(8, 8, 504, 320, "#fbe9d2")}${vessels(s.t)}</g>` + D.rect(8, 8, 504, 320, "none", { r: 20, s: C.ink, sw: 6 });
+          if (s.nm.art) g += A.tag(260, 66, "小動脈", "teal", { size: 28 });
+          if (s.nm.cap) g += A.tag(260, 170, "微血管", "teal", { size: 28 });
+          if (s.nm.vein) g += A.tag(260, 270, "小靜脈", "teal", { size: 28 });
+          NM.forEach(([k, n]) => { if (!s.nm[k]) g += A.item(s, k, HM[k], [128, 48], (x, y) => D.rect(x - 64, y - 24, 128, 48, C.paper, { r: 12, s: C.ink, sw: 3 }) + A.text(x, y + 10, n, { size: 29, fill: C.ink })); });
+          return g;
+        },
+        anim: () => true,
+        hand: (s) => (s.nm.art ? [600, 600, 0, 0] : [94, 406, 100, -320]),
+        drags: Object.fromEntries(NM.map(([k]) => [k, Object.assign(A.drop(k, HM[k], ZN, (s, z) => put(s, k, z)), {})])),
+        tasks: (s) => [[`認出三種血管（${Object.keys(s.nm).length}/3）`, NM.every(([k]) => s.nm[k])]],
+        panel: (s) => H.desc("先選名字，再選它是哪一條血管。") + `<div class="kit-three">${NM.map(([k, n]) => H.btn(n, "sel", k, { active: s.sel === k, disabled: Boolean(s.nm[k]) })).join("")}</div><div class="kit-three">${["上面", "中間", "下面"].map((n, i) => H.btn(n, "place", i)).join("")}</div>`,
+      },
+      {
+        name: "找魚頭",
+        ask: "鏡頭裡的左右，和真的一樣嗎？",
+        guess: { opts: ["一樣", "左右相反"], right: 1, why: "複式顯微鏡看到的影像，上下和左右都相反。" },
+        say: (s) => (s.ok ? "<b>對了！</b>心臟在右邊，血往左流到尾鰭" : s.tip || "鏡頭裡血往右，<b>真的往左</b>。點魚轉方向"),
+        svg: (s) => {
+          let g = A.defs + `<clipPath id="eyep"><circle cx="132" cy="118" r="102"/></clipPath><g clip-path="url(#eyep)">${D.rect(20, 10, 224, 220, "#fbe9d2")}<g transform="translate(20 46) scale(.46)">${vessels(s.t, true)}</g></g>` + D.circle(132, 118, 102, "none", { s: C.ink, sw: 9 }) + D.circle(132, 118, 107, "none", { s: "#8aa3b0", sw: 3 });
+          g += A.text(376, 52, "鏡頭裡", { size: 26, fill: C.soft }) + A.text(376, 98, "動脈往右 →", { size: 28 }) + A.text(376, 160, "真的魚身上", { size: 26, fill: C.soft }) + A.text(376, 206, "動脈往左 ←", { size: 28, fill: C.orange });
+          g += D.rect(12, 252, 496, 172, "rgba(143,220,255,.18)", { r: 24, s: s.ok ? C.teal : "#8fdcff", sw: 5 }) + `<g data-act="flip">${A.hit(20, 256, 480, 164)}${fish(260, 338, s.head === "right")}</g>`;
+          const d = s.head === "right" ? 1 : -1;
+          return g + A.text(260 + d * 214, 408, "頭", { size: 28 }) + A.text(260 - d * 214, 408, "尾", { size: 28 });
+        },
+        anim: () => true,
+        hand: () => [300, 366, 0, -12],
+        tasks: (s) => [["魚頭轉到對的一邊", s.ok]],
+        panel: (s) => H.row(H.btn("頭在左邊", "head", "left", { active: s.head === "left" }), H.btn("頭在右邊", "head", "right", { active: s.head === "right" })),
+      },
+    ],
+    onStep(s) { s.tip = ""; },
+    acts: {
+      sel(s, k) { s.sel = k; },
+      place(s, z) { put(s, s.sel, z); const n = NM.find(([k]) => !s.nm[k]); if (s.nm[s.sel] && n) s.sel = n[0]; },
+      flip(s) { s.head = s.head === "right" ? "left" : "right"; s.ok = s.head === "right"; s.tip = "動脈從<b>心臟</b>流向尾鰭，再想想"; },
+      head(s, v) { s.head = v; s.ok = v === "right"; s.tip = "動脈從<b>心臟</b>流向尾鰭，再想想"; },
     },
+    quiz: [
+      { q: "血液流過血管的順序是？", opts: ["小靜脈、微血管、小動脈", "小動脈、微血管、小靜脈"], a: 1, why: "血從小動脈分出去，經過微血管，再匯合到小靜脈。", hint: "回步驟 1，看箭頭怎麼走。", at: 0 },
+      { q: "哪一種血管流得最慢，是交換物質的地方？", opts: ["小動脈", "微血管", "小靜脈"], a: 1, why: "流得慢又很薄，才來得及交換。", hint: "哪裡的血球要排隊？" },
+      { q: "鏡頭裡小動脈往右流，魚頭其實在哪一邊？", opts: ["左邊", "右邊"], a: 1, why: "影像相反，真的血是往左流，所以心臟和頭在右邊。", hint: "先把左右反過來，再想血從哪裡來。", at: 1 },
+    ],
+    win: "只看尾鰭的血流，你就知道魚頭在哪裡了。",
   });
 })(window);

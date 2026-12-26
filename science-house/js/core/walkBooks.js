@@ -7,7 +7,7 @@
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
   SH.WalkBooks = {
     "g7-1": {
-      name: "七上", house: "G7 上", live: true, lobby: { live: true }, lib: [],
+      name: "七上", house: "G7 上", live: true, lobby: { live: true }, lib: ["../g8-1/lab-kit.js", "../g8-1/bench-art.js", "bio-art.js"],
       titles: { ch01: "1 顯微鏡", ch02: "2 生物體的組成", ch03: "3 生物體的營養", ch04: "4 生物體的運輸作用", ch05: "5 生物體的協調作用", ch06: "6 生物體的恆定" },
       rooms: {
         ch01: ["exp-1-3-a", "exp-1-3-b", "exp-1-3-c"],
