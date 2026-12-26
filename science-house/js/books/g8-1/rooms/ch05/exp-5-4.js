@@ -1,58 +1,87 @@
 /**
- * exp-5-4.js｜5-4 探究實作一、二：尿尿小童、硫酸銅受熱的顏色變化（講義 P.20–21）
+ * exp-5-4.js｜5-4 探究實作一、二：尿尿小童、硫酸銅受熱的顏色變化（講義 P.20–21）｜看圖動手版
+ * 把小童拖進熱水、冷水，再淋熱水 → 加熱硫酸銅、滴水看顏色
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+  const BOY = [260, 262];
+  const POT = [90, 80];
+  const DROP = [92, 110];
+  const next = (s) => ["hot", "cold", "pour"][s.st];
+  const start = (s, k) => { if (!s.run && next(s) === k) { s.run = k; s.sec = 0; } };
 
   function boy(x, y, fill, out) {
-    return D.circle(x, y - 66, 26, "#e9c49a", { s: "#8a6a4a" }) + D.path(`M ${x - 26} ${y - 72} q 26 -36 52 0`, "#3a2a20", 8) + D.circle(x - 8, y - 66, 3, "#3a2a20") + D.circle(x + 8, y - 66, 3, "#3a2a20") + D.path(`M ${x - 24} ${y - 36} Q ${x - 34} ${y + 20} ${x - 20} ${y + 40} L ${x + 20} ${y + 40} Q ${x + 34} ${y + 20} ${x + 24} ${y - 36} Z`, "#8a6a4a", 2.5, { fill: "#e9c49a" }) + (fill > 0 ? D.rect(x - 22, y + 36 - fill * 50, 44, fill * 50, "rgba(70,160,225,.75)", { r: 6 }) : "") + (out ? D.path(`M ${x + 28} ${y + 6} q 60 -20 84 74`, "#8fdcff", 6, { extra: `stroke-dasharray="14 8" stroke-dashoffset="${D.n1(-out * 90)}"` }) : "");
+    const id = "boyClip";
+    return `<clipPath id="${id}"><path d="M ${x - 34} ${y - 24} Q ${x - 48} ${y + 40} ${x - 30} ${y + 74} L ${x + 30} ${y + 74} Q ${x + 48} ${y + 40} ${x + 34} ${y - 24} Z"/></clipPath>` +
+      D.circle(x, y - 62, 38, "#eccda3", { s: C.ink, sw: 4 }) + D.path(`M ${x - 36} ${y - 74} Q ${x} ${y - 124} ${x + 36} ${y - 74}`, "#3a2a20", 13) + D.circle(x - 12, y - 60, 5, C.ink) + D.circle(x + 12, y - 60, 5, C.ink) + D.path(`M ${x - 9} ${y - 42} q 9 8 18 0`, C.ink, 3.5) +
+      D.path(`M ${x - 34} ${y - 24} Q ${x - 48} ${y + 40} ${x - 30} ${y + 74} L ${x + 30} ${y + 74} Q ${x + 48} ${y + 40} ${x + 34} ${y - 24} Z`, C.ink, 4, { fill: "#eccda3" }) + (fill > 0 ? `<g clip-path="url(#${id})">${D.rect(x - 50, y + 74 - fill * 90, 100, fill * 90, "#4db9ee", { r: 0 })}</g>` : "") + D.circle(x + 30, y + 40, 6, C.ink) +
+      (out ? D.path(`M ${x + 34} ${y + 40} q 74 -22 100 104`, "#8fdcff", 10, { extra: `stroke-dasharray="22 12" stroke-dashoffset="${D.n1(-out * 130)}"` }) : "");
   }
 
   define({
+    show: true,
     id: "g8-1-exp-5-4",
     code: "CH5 · 5-4",
     title: "探究實作｜尿尿小童與硫酸銅變色",
     subtitle: "對應講義 P.20–21｜熱會讓體積改變，也會讓物質變色",
-    state: () => ({ st: 0, sec: 0, run: "", heat: 0, on: false, drop: false, cu: false }),
+    state: () => ({ st: 0, sec: 0, run: "", heat: 0, on: false, drop: false }),
+    watch: ["run", "fire", "drop"],
     steps: [
       {
-        name: "尿尿小童", kicker: "步驟 1 · 熱水 → 冷水 → 淋熱水", title: "怎麼讓空心的小童尿尿？",
-        round: (s) => ({ hot: "泡熱水中", cold: "泡冷水中", pour: "淋熱水" }[s.run] || "陶瓷空心娃娃，只有一個小洞"), premise: (s) => (s.run ? `${Math.floor(s.sec)} 秒` : "按順序做"),
+        name: "尿尿小童",
+        ask: "空心的小童，為什麼會尿尿？",
+        guess: { opts: ["肚子裡的空氣受熱脹大", "陶瓷融化了", "水自己流出來"], right: 0, why: "淋熱水時空氣膨脹，把肚子裡的水擠出來。這是氣體的熱脹冷縮。" },
+        say: (s) => (s.run ? { hot: "空氣受熱脹大，從小洞<b>跑出來</b>", cold: "空氣遇冷縮小，把<b>水吸進去</b>", pour: "空氣又脹大，把水<b>擠出來</b>！" }[s.run] : ["先把<b>小童</b>拖進左邊的熱水", "再把<b>小童</b>拖進右邊的冷水", "把<b>熱水壺</b>拖到小童頭上，淋下去", "熱脹冷縮，讓小童<b>尿尿了</b>"][s.st]),
         svg: (s) => {
           const inHot = s.run === "hot";
           const inCold = s.run === "cold";
-          let g = D.beaker(20, 120, 150, 150, 0.8, "rgba(255,120,80,.5)") + D.text(95, 292, "熱水") + D.beaker(350, 120, 150, 150, 0.8, "rgba(90,170,255,.5)") + D.text(425, 292, "冷水");
-          const x = inHot ? 95 : inCold ? 425 : 260;
-          const y = inHot || inCold ? 214 : 190;
+          let g = A.defs + A.table(414);
+          const x = inHot ? 92 : inCold ? 428 : BOY[0];
           const fill = inCold ? Math.min(1, s.sec / 30) * 0.8 : s.st >= 2 ? (s.run === "pour" ? 0.8 - Math.min(0.6, s.sec / 14) : s.st >= 3 ? 0.2 : 0.8) : 0;
-          if (!inHot && !inCold) g += D.rect(214, 232, 92, 12, "#a5814c");
-          g += boy(x, y, fill, s.run === "pour" ? s.t : 0);
-          if (inHot) g += [0, 1, 2, 3].map((i) => D.circle(128 + (i % 2) * 8, 210 - ((s.t * 50 + i * 22) % 76), 5, "none", { s: "#fff" })).join("") + D.text(260, 60, "小洞冒出氣泡！", { fill: "#ffd84a", size: 19 });
-          if (inCold) g += D.arrow(490, 218, 458, 218, "#fff", 3) + D.text(260, 60, "水被吸進小童肚子裡", { fill: "#ffd84a", size: 19 });
-          if (s.run === "pour") g += D.path("M 206 24 L 262 46", "#cfe6f0", 16) + [0, 1, 2].map((i) => D.line(252 + i * 9, 56, 252 + i * 9, 92, "#ff9a6a", 4)).join("") + D.text(410, 90, "尿尿了！", { fill: "#ffd84a", size: 22 });
-          return g;
+          const busy = s.run !== "" || s.st >= 2;
+          if (!inHot && !inCold) g += D.rect(210, 340, 100, 74, "url(#baWood)", { r: 8 });
+          g += busy ? boy(x, inHot || inCold ? 318 : BOY[1], fill, s.run === "pour" ? s.t : 0) : A.item(s, "boy", BOY, [96, 190], (a, b) => boy(a, b - 6, fill, 0));
+          g += A.water(8, 168, 236, 410, "rgba(255,130,92,.55)") + A.glass(8, 168, 206, 410) + A.water(344, 168, 236, 410, "rgba(77,185,238,.55)") + A.glass(344, 168, 206, 410) + A.text(92, 194, "熱水", { size: 27, fill: C.orange }) + A.text(428, 194, "冷水", { size: 27, fill: "#8fdcff" });
+          if (inHot) g += A.bubbles(118, 34, 244, 350, s.t, 9);
+          if (inCold) g += D.arrow(504, 358, 470, 358, "#fff", 6);
+          const kettle = (a, b) => D.rect(a - 42, b - 26, 84, 58, C.orange, { r: 16, s: C.ink, sw: 4 }) + D.path(`M ${a + 40} ${b} L ${a + 72} ${b - 26}`, C.ink, 13) + D.path(`M ${a + 40} ${b} L ${a + 72} ${b - 26}`, C.orange, 7) + D.path(`M ${a - 26} ${b - 28} Q ${a} ${b - 64} ${a + 26} ${b - 28}`, C.ink, 7) + A.text(a, b + 12, "熱水", { size: 25, fill: C.ink });
+          if (s.run === "pour") g += `<g transform="rotate(38 190 70)">${kettle(180, 60)}</g>` + [0, 1, 2].map((i) => D.line(246 + i * 14, 98 + ((s.t * 90 + i * 12) % 20), 246 + i * 14, 128 + ((s.t * 90 + i * 12) % 20), C.orange, 7)).join("");
+          else if (s.st === 2) g += A.item(s, "pot", POT, [130, 100], kettle);
+          return g + (s.run ? A.tag(400, 40, `${Math.floor(s.sec)} 秒`, "orange", { size: 28 }) : "");
         },
         anim: (s) => s.run !== "",
+        hand: () => [264, 290, -150, 30],
+        drags: {
+          boy: A.drop("boy", BOY, [[0, 130, 200, 300], [320, 130, 200, 300]], (s, i) => start(s, i ? "cold" : "hot")),
+          pot: A.drop("pot", POT, [140, 20, 240, 200], (s) => start(s, "pour")),
+        },
         tasks: (s) => [["泡熱水 15 秒", s.st >= 1], ["泡冷水 30 秒", s.st >= 2], ["淋熱水，看到尿尿", s.st >= 3]],
-        panel: (s) => H.btn("1. 泡進熱水", "run", "hot", { kind: s.st === 0 ? "orange" : "", disabled: s.run !== "" || s.st > 0 }) + H.btn("2. 泡進冷水", "run", "cold", { kind: s.st === 1 ? "orange" : "", disabled: s.run !== "" || s.st !== 1 }) + H.btn("3. 用熱水淋頭", "run", "pour", { kind: s.st === 2 ? "orange" : "", disabled: s.run !== "" || s.st !== 2 }) + H.pill(["肚子裡是空的，裝滿了空氣。", "空氣受熱膨脹，一部分從小洞跑出來。", "剩下的空氣遇冷收縮，把水吸進肚子。", "淋熱水後，肚子裡的空氣膨脹，把水擠出來！這是氣體的熱脹冷縮。"][s.st], s.st >= 3 ? "success" : ""),
+        panel: (s) => `<div class="kit-three">${[["hot", "泡熱水"], ["cold", "泡冷水"], ["pour", "淋熱水"]].map(([k, n]) => H.btn(n, "run", k, { kind: next(s) === k && !s.run ? "orange" : "", disabled: Boolean(s.run) || next(s) !== k })).join("")}</div>`,
       },
       {
-        name: "硫酸銅變色", kicker: "步驟 2 · 燃燒匙加熱藍色晶體", title: "加熱後會變什麼顏色？再滴水呢？",
-        round: "硫酸銅晶體", premise: (s) => (s.drop ? "滴水後：藍色" : s.heat >= 1 ? "無水硫酸銅：白色" : s.on ? "加熱中" : "含水硫酸銅：藍色"),
+        name: "硫酸銅變色",
+        ask: "藍色硫酸銅加熱，變什麼顏色？",
+        guess: { opts: ["白色", "黑色", "還是藍色"], right: 0, why: "加熱失去水，變成白色的無水硫酸銅。再碰到水，又變回藍色。" },
+        say: (s) => (s.drop ? "加水又<b>變藍</b>了，可以用來檢驗水" : s.heat >= 1 ? "變成<b>白色</b>了！再把<b>水</b>拖過去滴一滴" : s.on ? "水蒸氣跑出來，顏色<b>越來越淡</b>" : "點一下<b>酒精燈</b>，開始加熱"),
         svg: (s) => {
-          const k = s.drop ? 0.05 : s.heat;
-          const col = mix([40, 110, 230], [246, 247, 250], k);
-          let g = D.line(300, 150, 470, 90, "#9fb4c0", 7) + D.path("M 196 140 Q 246 200 306 146 Z", "#9fb4c0", 4, { fill: "#7d95a3" });
-          for (let i = 0; i < 16; i += 1) g += D.rect(208 + (i % 8) * 11, 126 + Math.floor(i / 8) * 11, 12, 11, col, { r: 2, s: mix([20, 60, 150], [190, 198, 208], k), sw: 1 });
-          g += D.rect(232, 236, 36, 50, "#f3ead2", { r: 4 }) + D.line(250, 236, 250, 226, "#333", 3) + (s.on ? D.flame(250, 226, s.t, 1.2) : "");
-          if (s.on) g += [0, 1, 2].map((i) => { const y = 108 - ((s.t * 26 + i * 24) % 70); return D.path(`M ${226 + i * 24} ${y} q 8 -8 0 -16 q -8 -8 0 -16`, "rgba(255,255,255,.55)", 3); }).join("") + D.text(110, 70, "跑出水蒸氣", { size: 17, fill: "#b7d3e3" });
-          if (s.drop) g += D.path("M 250 40 q -14 24 0 34 q 14 -10 0 -34 Z", "#8fdcff", 2, { fill: "#8fdcff" }) + D.text(110, 70, "加水又變藍了！", { size: 18, fill: "#ffd84a" });
-          return g;
+          const k = s.drop ? 0.03 : s.heat;
+          let g = A.defs + A.table(414) + D.path("M 356 206 L 506 140", C.ink, 17) + D.path("M 356 206 L 506 140", "#b3c4cd", 11) + D.path("M 150 190 Q 170 270 260 272 Q 350 270 370 190 Z", C.ink, 4, { fill: "url(#baSteel)" });
+          const [c1, c2] = [mix([40, 110, 230], [250, 250, 252], k), mix([16, 52, 140], [178, 190, 202], k)];
+          for (let r = 0; r < 3; r += 1) for (let i = 0; i < 10 - r * 2; i += 1) g += `<g transform="rotate(${(i * 37 + r * 20) % 40 - 20} ${172 + r * 19 + i * 19} ${186 - r * 17})">${D.rect(162 + r * 19 + i * 19, 176 - r * 17, 21, 20, c1, { r: 3, s: c2, sw: 2 })}</g>`;
+          if (s.on) g += A.steam(230, 126, s.t) + A.steam(296, 120, s.t + 0.5) + A.text(420, 80, "水蒸氣", { size: 26, fill: C.soft });
+          g += `<g data-act="fire">${A.hit(190, 280, 140, 134)}${A.burner(260, 356, s.on, s.t)}</g>`;
+          const water = (x, y) => D.path(`M ${x} ${y - 40} q -34 52 0 74 q 34 -22 0 -74 Z`, C.ink, 4, { fill: "#6fcbff" }) + A.text(x, y + 68, "水", { size: 27 });
+          if (s.heat >= 1 && !s.drop) g += A.item(s, "drop", DROP, [76, 126], (x, y) => water(x, y - 10));
+          return g + A.tag(90, 340, s.drop ? "又變藍了" : s.heat >= 1 ? "白色" : s.on ? "變淡中" : "藍色", s.heat >= 1 ? "orange" : null, { size: 27 });
         },
         anim: (s) => s.on,
-        tasks: (s) => [["加熱到顏色完全改變", s.heat >= 1], ["滴水，看顏色變化", s.drop]],
-        panel: (s) => H.row(H.btn(s.on ? "加熱中…" : "🔥 點燃蠟燭", "fire", null, { kind: "orange", disabled: s.on || s.heat >= 1 }), H.btn("💧 滴一滴水", "drop", null, { kind: "orange", disabled: s.heat < 1 || s.drop })) + H.pill(s.drop ? "白色的無水硫酸銅遇到水會變回藍色，所以可以用來檢驗水。" : s.heat >= 1 ? "藍色晶體吸熱、失去水，變成白色的無水硫酸銅。" : "藍色硫酸銅晶體裡含有水。"),
+        hand: () => [264, 386, 0, -12],
+        drags: { drop: A.drop("drop", DROP, [140, 30, 240, 240], (s) => { s.drop = true; }) },
+        tasks: (s) => [["加熱到完全變色", s.heat >= 1], ["滴水，看顏色變化", s.drop]],
+        panel: (s) => H.row(H.btn(s.on ? "加熱中…" : "點燃酒精燈", "fire", null, { kind: s.heat < 1 ? "orange" : "", disabled: s.on || s.heat >= 1 }), H.btn("滴一滴水", "drop", null, { kind: s.heat >= 1 && !s.drop ? "orange" : "", disabled: s.heat < 1 || s.drop })),
       },
     ],
     tick(s, dt) {
@@ -66,7 +95,7 @@
       return false;
     },
     onStep(s) { s.run = ""; s.sec = 0; s.on = false; },
-    acts: { run(s, k) { s.run = k; s.sec = 0; }, fire(s) { s.on = true; }, drop(s) { s.drop = true; } },
+    acts: { run: start, fire(s) { if (s.heat < 1) s.on = true; }, drop(s) { if (s.heat >= 1) s.drop = true; } },
     quiz: [
       { q: "尿尿小童會尿尿，主要是利用？", opts: ["氣體的熱脹冷縮", "陶瓷會溶化", "水會往高處流"], a: 0, why: "淋熱水後，肚子裡的空氣膨脹，把水擠出來。", hint: "淋熱水時，肚子裡的什麼變大了？" },
       { q: "一般情況下，受熱時體積變化最明顯的是？", opts: ["固體", "液體", "氣體"], a: 2, why: "氣體最明顯，液體其次，固體最不明顯。", hint: "空氣、水、陶瓷，誰造成了噴水？" },

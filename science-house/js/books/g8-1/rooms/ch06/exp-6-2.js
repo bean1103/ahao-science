@@ -1,9 +1,11 @@
 /**
- * exp-6-2.js｜6-2 探究實作：生活中常見元素的性質與分類（講義 P.40–41）
- * 鋁、鐵、銅、石墨、硫：砂紙磨、測導電、鐵鎚敲
+ * exp-6-2.js｜6-2 探究實作：生活中常見元素的性質與分類（講義 P.40–41）｜看圖動手版
+ * 把砂紙、電路、鐵鎚拖到五種元素上測試 → 用紀錄分出金屬與非金屬
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const E = {
     al: { n: "鋁棒", c: "#cfd8de", dull: "#97a3ab", shine: true, cond: true, hit: "變扁", col: "銀白色", g: "m" },
     fe: { n: "鐵棒", c: "#b9c2c8", dull: "#7d5b4a", shine: true, cond: true, hit: "變扁", col: "銀灰色", g: "m" },
@@ -13,58 +15,69 @@
   };
   const IDS = Object.keys(E);
   const cnt = (s) => Object.keys(s.rec).length;
+  const TOOL = { sand: ["砂紙", [92, 50]], cond: ["燈泡", [260, 50]], hit: ["鐵鎚", [428, 50]] };
+  const KS = Object.keys(TOOL);
+  const full = (s, k) => KS.every((t) => s.rec[k + t]);
+  const test = (s, k) => { s.act = k; s.rec[s.el + k] = true; };
+  const tool = {
+    sand: (x, y) => D.rect(x - 48, y - 24, 96, 48, "#c79a63", { r: 6, s: C.ink, sw: 4 }) + A.text(x, y + 9, "砂紙", { size: 25, fill: C.ink }),
+    cond: (x, y, on) => (on ? D.circle(x, y - 12, 44, "#ffe98a", { extra: 'opacity=".35"' }) : "") + D.circle(x, y - 12, 27, on ? "#ffe04a" : "#d5e3ea", { s: C.ink, sw: 4 }) + D.rect(x - 13, y + 13, 26, 20, "#8c9aa3", { r: 4, s: C.ink, sw: 3 }) + D.path(`M ${x - 9} ${y - 6} l 5 -11 l 5 11 l 5 -11 l 5 11`, C.ink, 3),
+    hit: (x, y) => D.rect(x - 44, y - 5, 92, 15, "#a5814c", { r: 6, s: C.ink, sw: 3 }) + D.rect(x - 58, y - 28, 38, 60, "#8fa4b0", { r: 7, s: C.ink, sw: 4 }),
+  };
+  const cfg = {
+    groups: [["m", "金屬"], ["n", "非金屬"]],
+    items: ["gr", "al", "su", "cu", "fe"].map((k) => ({ name: E[k].n, g: E[k].g, note: `${E[k].shine ? "有" : "無"}金屬光澤、${E[k].cond ? "會" : "不"}導電、敲了${E[k].hit}`, why: k === "gr" ? "能導電，但敲了會碎。" : E[k].g === "m" ? "有光澤、能導電、敲不碎。" : "不導電，敲了會碎。" })),
+  };
 
   define({
+    show: true,
     id: "g8-1-exp-6-2",
     code: "CH6 · 6-2",
     title: "探究實作｜常見元素的性質與分類",
     subtitle: "對應講義 P.40–41｜磨一磨、接上電路、敲一敲，分出金屬與非金屬",
-    state: () => ({ el: "al", act: "", rec: {}, cls: {}, tip: "", ok: false }),
+    state: () => ({ el: "al", act: "", rec: {} }),
+    sorters: { cls: cfg },
+    watch: ["test"],
     steps: [
       {
-        name: "三種測試", kicker: "步驟 1 · 五種元素 × 三種測試", title: "砂紙磨、測導電、鐵鎚敲",
-        round: (s) => E[s.el].n, premise: (s) => `已完成 ${cnt(s)} / 15`,
+        name: "三種測試",
+        ask: "哪一種能導電，卻不是金屬？",
+        guess: { opts: ["銅", "石墨", "硫"], right: 1, why: "石墨能導電，但沒有金屬光澤，敲了會碎，所以是非金屬。" },
+        say: (s) => {
+          const e = E[s.el];
+          const end = cnt(s) === 15 ? "全部測完了" : full(s, s.el) ? "點下面換一種" : "";
+          if (!s.act) return `把<b>工具</b>拖到${e.n}上面`;
+          return { sand: e.shine ? "磨亮後，有<b>金屬光澤</b>" : "<b>沒有</b>金屬光澤", cond: e.cond ? "燈泡亮了，<b>能導電</b>" : "燈泡不亮，<b>不能導電</b>", hit: e.hit === "變扁" ? "變扁沒有碎，<b>有延展性</b>" : "敲碎了，<b>沒有延展性</b>" }[s.act] + (end ? `。${end}` : "");
+        },
         svg: (s) => {
           const e = E[s.el];
-          const r = (k) => s.rec[s.el + k];
-          if (s.act === "cond") {
-            const on = e.cond;
-            const c = on ? "#ffd84a" : "#6f8c9b";
-            let g = D.path("M 110 210 L 60 210 L 60 70 L 200 70 M 320 70 L 460 70 L 460 210 L 400 210", c, 4) + D.rect(110, 190, 290, 40, e.c, { r: 8, s: "#fff" }) + D.text(255, 216, e.n, { size: 18, fill: s.el === "gr" ? "#fff" : "#172b3a" });
-            g += D.rect(200, 50, 120, 40, "#2c4a5c", { r: 6, s: "#fff" }) + D.text(260, 76, "1.5 V × 2", { size: 16 }) + D.circle(60, 140, 26, on ? "#ffe98a" : "#3a4d5c", { s: "#fff", extra: on ? 'style="filter:drop-shadow(0 0 14px #ffd84a)"' : "" }) + D.text(60, 146, "燈泡", { size: 14, fill: on ? "#4a2c08" : "#fff" });
-            return g + D.text(260, 276, on ? "燈泡亮了：能導電" : "燈泡不亮：不能導電", { size: 20, fill: on ? "#7ee3bd" : "#ffb494" });
-          }
+          const sanded = s.rec[`${s.el}sand`];
+          let g = A.defs + D.rect(70, 268, 380, 20, "url(#baSteel)", { r: 6 });
+          const T = e.c === "#3b4046" ? "#fff" : C.ink;
           if (s.act === "hit") {
-            const flat = e.hit === "變扁";
-            let g = D.rect(110, 220, 300, 24, "#6b7b85", { r: 4 });
-            g += flat ? D.path("M 150 218 L 150 196 L 226 196 Q 260 212 294 196 L 370 196 L 370 218 Z", "#fff", 2, { fill: e.c }) : [[150, 196, 60, -8], [218, 204, 34, 12], [262, 190, 26, 30], [296, 200, 40, -14], [350, 206, 24, 8]].map(([x, y, w, a]) => `<g transform="rotate(${a} ${x} ${y})">${D.rect(x, y, w, 16, e.c, { r: 2, s: "#fff", sw: 1 })}</g>`).join("");
-            return g + `<g transform="rotate(-24 260 150)">${D.rect(226, 130, 70, 38, "#9fb4c0", { r: 6, s: "#fff" })}${D.rect(292, 142, 130, 14, "#a5814c", { r: 5 })}</g>` + D.text(260, 280, flat ? "變扁，沒有碎：有延展性" : "碎掉了：沒有延展性", { size: 20, fill: flat ? "#7ee3bd" : "#ffb494" });
+            g += e.hit === "變扁" ? D.path("M 100 266 L 100 206 L 206 206 Q 260 244 314 206 L 420 206 L 420 266 Z", C.ink, 4, { fill: e.c }) : [[104, 214, 100, -8], [212, 232, 46, 14], [268, 210, 40, 32], [306, 224, 60, -14], [374, 236, 44, 8]].map(([x, y, w, a]) => `<g transform="rotate(${a} ${x + w / 2} ${y})">${D.rect(x, y, w, 30, e.c, { r: 4, s: C.ink, sw: 3 })}</g>`).join("");
+            g += `<g transform="rotate(-62 300 160)">${tool.hit(280, 170)}</g>`;
+          } else {
+            g += D.rect(100, 200, 320, 66, sanded ? e.c : e.dull, { r: 16, s: C.ink, sw: 4 });
+            if (sanded && e.shine) g += D.path("M 122 214 L 398 214", "rgba(255,255,255,.95)", 8) + D.path("M 392 170 l 8 20 l 20 8 l -20 8 l -8 20 l -8 -20 l -20 -8 l 20 -8 Z", "#fff", 1, { fill: "#fff" });
+            g += A.text(260, 246, e.n, { size: 28, fill: sanded ? T : "#fff" });
           }
-          const sanded = r("sand");
-          let g = D.rect(90, 120, 340, 60, sanded ? e.c : e.dull, { r: 12, s: "#fff" }) + D.text(260, 98, e.n, { size: 22 });
-          if (sanded && e.shine) g += D.path("M 120 134 L 400 134", "rgba(255,255,255,.9)", 6) + D.path("M 380 100 l 6 14 l 14 6 l -14 6 l -6 14 l -6 -14 l -14 -6 l 14 -6 Z", "#fff", 1, { fill: "#fff" });
-          if (s.act === "sand") g += D.rect(170, 172, 100, 26, "#c79a63", { r: 4 }) + D.text(220, 191, "砂紙", { fill: "#3a2a10", size: 14 }) + D.text(260, 250, e.shine ? "磨亮後有金屬光澤" : s.el === "gr" ? "表面黑亮，但不是金屬" : "沒有金屬光澤", { size: 20, fill: e.shine ? "#7ee3bd" : "#ffb494" });
-          else g += D.text(260, 250, "選一種測試", { size: 18, fill: "#b7d3e3" });
+          if (s.act === "sand") g += tool.sand(180, 186);
+          if (s.act === "cond") g += D.path("M 100 234 L 40 234 L 40 140 L 224 140 M 296 140 L 480 140 L 480 234 L 420 234", e.cond ? "#ffe04a" : "#7b93a0", 6) + D.rect(70, 122, 84, 36, "#2c4a5c", { r: 7, s: "#fff", sw: 3 }) + A.text(112, 149, "電池", { size: 23 }) + tool.cond(260, 128, e.cond);
+          KS.forEach((k) => { const [n, h] = TOOL[k]; if (s.act === k) return; g += A.item(s, k, h, [116, 64], (x, y) => tool[k](x, y), Boolean(s.rec[s.el + k])) + A.text(h[0], 115, s.rec[s.el + k] ? "✓" : k === "sand" ? "" : n, { size: 23, fill: s.rec[s.el + k] ? C.teal : C.soft }); });
+          const next = full(s, s.el) ? IDS.find((k) => !full(s, k)) : "";
+          IDS.forEach((k, i) => { const x = 6 + i * 102; const cur = s.el === k; g += `<g data-act="el" data-v="${k}">${D.rect(x, 330, 100, 84, cur ? C.paper : "rgba(255,255,255,.1)", { r: 14, s: k === next ? C.orange : cur ? "#fff" : "rgba(255,255,255,.35)", sw: k === next ? 6 : 3 })}${D.rect(x + 18, 344, 64, 20, E[k].c, { r: 6, s: C.ink, sw: 2 })}${A.text(x + 50, 398, E[k].n, { size: 23, fill: cur ? C.ink : "#fff" })}${full(s, k) ? D.circle(x + 88, 336, 14, C.teal, { s: C.ink, sw: 2 }) + A.text(x + 88, 344, "✓", { size: 21, fill: C.ink }) : ""}</g>`; });
           return g;
         },
-        sub: (s) => H.card("實驗紀錄", "講義 P.40 表格", H.table(["元素", "光澤", "導電", "敲擊", "顏色"], IDS.map((k) => [E[k].n, s.rec[`${k}sand`] ? (E[k].shine ? "金屬光澤" : "無金屬光澤") : "—", s.rec[`${k}cond`] ? (E[k].cond ? "會" : "不會") : "—", s.rec[`${k}hit`] ? E[k].hit : "—", s.rec[`${k}sand`] ? E[k].col : "—"]))),
+        hand: () => [98, 84, 80, 130],
+        drags: Object.fromEntries(KS.map((k) => [k, A.drop(k, TOOL[k][1], [50, 132, 420, 170], (s) => test(s, k))])),
+        sub: (s) => H.table(["元素", "光澤", "導電", "敲擊", "顏色"], IDS.map((k) => [E[k].n, s.rec[`${k}sand`] ? (E[k].shine ? "有" : "無") : "—", s.rec[`${k}cond`] ? (E[k].cond ? "會" : "不會") : "—", s.rec[`${k}hit`] ? E[k].hit : "—", s.rec[`${k}sand`] ? E[k].col : "—"])),
         tasks: (s) => [[`完成 15 項測試（${cnt(s)}/15）`, cnt(s) === 15]],
         panel: (s) => `<div class="kit-three">${IDS.map((k) => H.btn(E[k].n, "el", k, { active: s.el === k })).join("")}</div><div class="kit-three">${[["sand", "砂紙磨"], ["cond", "測導電"], ["hit", "鐵鎚敲"]].map(([k, n]) => H.btn(`${s.rec[s.el + k] ? "✓ " : ""}${n}`, "test", k, { kind: s.rec[s.el + k] ? "teal" : "orange" })).join("")}</div>`,
       },
-      {
-        name: "分類", kicker: "步驟 2 · 用紀錄表當證據", title: "哪些是金屬？哪些是非金屬？",
-        round: "金屬與非金屬", premise: "不能只看導電這一項",
-        svg: (s) => [["m", "金屬", 16, "#7ee3bd"], ["n", "非金屬", 268, "#ffb494"]].map(([g, n, x, c]) => D.rect(x, 24, 236, 256, "rgba(255,255,255,.07)", { r: 12, s: c }) + D.text(x + 118, 56, n, { size: 20, fill: c }) + IDS.filter((k) => s.cls[k] === g).map((k, i) => D.rect(x + 38, 72 + i * 40, 160, 32, E[k].c, { r: 8, s: "#fff" }) + D.text(x + 118, 94 + i * 40, E[k].n, { fill: k === "gr" ? "#fff" : "#172b3a", size: 17 })).join("")).join(""),
-        tasks: (s) => [["五種元素分類正確", s.ok]],
-        panel: (s) => IDS.map((k) => `<div class="kit-pair"><b>${E[k].n}</b>${H.btn("金屬", "cls", `${k}|m`, { active: s.cls[k] === "m" })}${H.btn("非金屬", "cls", `${k}|n`, { active: s.cls[k] === "n" })}</div>`).join("") + H.btn("核對分類", "chk", null, { kind: "teal", disabled: Object.keys(s.cls).length < 5 }) + (s.tip ? H.pill(s.tip, s.ok ? "success" : "warn") : ""),
-      },
+      A.sortStep("cls", cfg, { name: "分類", ask: "它是金屬，還是非金屬？", done: "要看<b>好幾項</b>，不能只看導電", lh: 42 }),
     ],
-    acts: {
-      el(s, k) { s.el = k; s.act = ""; },
-      test(s, k) { s.act = k; s.rec[s.el + k] = true; },
-      cls(s, v) { const [k, g] = v.split("|"); s.cls[k] = g; s.tip = ""; s.ok = false; },
-      chk(s) { const bad = IDS.filter((k) => s.cls[k] !== E[k].g); s.ok = !bad.length; s.tip = s.ok ? "正確！鋁、鐵、銅有金屬光澤、能導電、有延展性；石墨和硫敲了會碎。石墨是能導電的非金屬。" : bad.includes("gr") ? "再看石墨：它能導電，但有金屬光澤嗎？敲了會變扁還是碎裂？" : `再看看${bad.map((k) => E[k].n).join("、")}的紀錄。`; },
-    },
+    acts: { el(s, k) { s.el = k; s.act = ""; }, test },
     quiz: [
       { q: "哪一種元素能導電，卻不是金屬？", opts: ["硫", "石墨", "鋁"], a: 1, why: "石墨是能導電的非金屬。", hint: "看紀錄表，誰會導電但敲了會碎？" },
       { q: "金屬可以打成薄片、拉成細線，這種性質叫？", opts: ["延展性", "助燃性", "溶解度"], a: 0, why: "所以能做成鋁箔和銅線。", hint: "用鐵鎚敲金屬，它是變扁還是碎裂？" },
