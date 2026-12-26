@@ -19,7 +19,7 @@
       },
     },
     "g8-1": {
-      name: "八上", house: "G8 上", live: true, lobby: { live: true }, lib: ["lab-kit.js"],
+      name: "八上", house: "G8 上", live: true, lobby: { live: true }, lib: ["lab-kit.js", "bench-art.js"],
       titles: { ch01: "1 基本測量", ch02: "2 物質的世界", ch03: "3 波動與聲音", ch04: "4 光、影像與顏色", ch05: "5 溫度與熱", ch06: "6 物質的基本結構" },
       rooms: {
         ch01: ["exp-1-1-a", "exp-1-1-b", "exp-1-2", "exp-1-3-a", "exp-1-3-b", "exp-1-3-c"],

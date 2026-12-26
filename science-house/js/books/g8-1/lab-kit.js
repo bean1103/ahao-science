@@ -20,6 +20,14 @@
  *   quiz: [{ q, opts, a, why, hint }],
  *   win: "通關後的一句話",
  * })
+ *
+ * 看圖動手版（show: true）：大圖、一個問題、一句說明，直接在圖上拖拉。
+ * 工作台圖改為 520x440（元件在 bench-art.js），每個步驟多了這些欄位：
+ *   ask(s)     圖上方的一個問題
+ *   say(s)     圖下方的一句話，跟著操作改變
+ *   guess      { opts, right, why, say }：先猜才能動手（say 是還沒猜時圖下方那句話），任務完成後和結果對照
+ *   drags      { 名稱: { move(s, x, y), end(s) } }：圖裡加上 data-drag="名稱" 就能拖
+ * 核對題一次只出一題，點了馬上知道對不對；題目可加 at 指定要看哪一步的圖。
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -206,18 +214,23 @@
       title: def.title,
       subtitle: def.subtitle,
       mount(container, api) {
-        const s = Object.assign({ step: 0, t: 0, ans: {}, checked: false }, def.state ? def.state() : {});
+        const show = Boolean(def.show);
+        const s = Object.assign({ step: 0, t: 0, ans: {}, checked: false, qi: 0, guessed: {} }, def.state ? def.state() : {});
         const sorters = def.sorters || {};
         Object.keys(sorters).forEach((k) => {
           s[`sort_${k}`] = { queue: sorters[k].items.map((_, i) => i), done: {}, msg: "", ok: true };
         });
 
         const root = document.createElement("div");
-        root.className = "lab-grid kit-lab";
-        root.innerHTML = '<div><div class="bench-box"><div class="bench-meta"></div><svg class="bench-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="data-subcard"></div></div><div class="control-panel"></div>';
+        root.className = "lab-grid kit-lab" + (show ? " kit-show" : "");
+        root.innerHTML = show
+          ? '<div><h3 class="show-ask"></h3><div class="bench-box"><svg class="bench-svg" viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg"></svg><p class="show-say" role="status"></p></div><div class="data-subcard"></div></div><div class="control-panel"></div>'
+          : '<div><div class="bench-box"><div class="bench-meta"></div><svg class="bench-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="data-subcard"></div></div><div class="control-panel"></div>';
         container.innerHTML = "";
         container.appendChild(root);
         const metaEl = root.querySelector(".bench-meta");
+        const askEl = root.querySelector(".show-ask");
+        const sayEl = root.querySelector(".show-say");
         const svgBox = root.querySelector(".bench-svg");
         const subEl = root.querySelector(".data-subcard");
         const panelEl = root.querySelector(".control-panel");
@@ -226,8 +239,13 @@
         const quizIdx = def.steps.length;
         const tasksOf = (st) => (st.tasks ? st.tasks(s) : []);
         const stepDone = (st) => tasksOf(st).every((x) => x[1]);
-        const quizOk = () => s.checked && def.quiz.every((q, i) => s.ans[i] === q.a);
-        const benchStep = () => def.steps[Math.min(s.step, quizIdx - 1)];
+        const quizOk = () => (show || s.checked) && def.quiz.every((q, i) => s.ans[i] === q.a);
+        const benchStep = () => {
+          if (s.step < quizIdx) return def.steps[s.step];
+          const at = show ? def.quiz[s.qi].at : undefined;
+          return def.steps[at === undefined ? quizIdx - 1 : at];
+        };
+        const locked = (st) => Boolean(st.guess) && s.guessed[s.step] === undefined;
         let finished = false;
         let raf = 0;
         let last = 0;
@@ -260,10 +278,40 @@
             ${H.btn(ok ? `下一步：${nextName} →` : "完成上面的任務就能前往下一步", "next", null, { kind: ok ? "teal" : "", disabled: !ok })}</div>`;
         }
 
+        /* ----- 看圖動手版：先猜 → 動手 → 對照；核對題一次一題 ----- */
+        function showPanel(st) {
+          const g = st.guess;
+          if (locked(st)) {
+            return `<div class="panel-card"><div class="show-tag">先猜猜看</div><div class="choice-list">${g.opts.map((o, i) => `<button type="button" class="choice-btn" data-act="guess" data-v="${i}">${o}</button>`).join("")}</div></div>`;
+          }
+          const ok = stepDone(st);
+          const mine = s.guessed[s.step];
+          return `<div class="panel-card">${g ? `<div class="show-guess ${ok ? (mine === g.right ? "hit" : "miss") : ""}">你猜：<b>${g.opts[mine]}</b>${ok ? `<br>${mine === g.right ? "猜對了！" : "結果不一樣："}${g.why}` : ""}</div>` : ""}${st.panel(s)}
+            <ul class="show-tasks">${tasksOf(st).map(([label, done]) => `<li class="${done ? "done" : ""}">${done ? "✓" : "○"} ${label}</li>`).join("")}</ul>
+            ${ok ? H.btn(`下一步：${names[s.step + 1].replace(/^\d+\. /, "")} →`, "next", null, { kind: "teal" }) : ""}</div>`;
+        }
+
+        function showQuiz() {
+          const q = def.quiz[s.qi];
+          const mine = s.ans[s.qi];
+          const right = mine === q.a;
+          const left = def.steps.filter((x) => !stepDone(x)).map((x) => x.name);
+          const lastQ = s.qi === def.quiz.length - 1;
+          return `<div class="panel-card"><div class="show-tag">第 ${s.qi + 1} / ${def.quiz.length} 題</div><div class="kit-q-title">${q.q}</div>
+            <div class="choice-list">${q.opts.map((o, j) => `<button type="button" class="choice-btn ${mine === j ? (right ? "correct" : "wrong") : ""}" data-act="ans" data-k="${s.qi}" data-v="${j}" aria-pressed="${mine === j}">${o}</button>`).join("")}</div>
+            ${mine === undefined ? "" : `<div class="kit-why ${right ? "ok" : "no"}">${right ? "✔ " + q.why : "再想想：" + q.hint}</div>`}
+            ${right && !lastQ ? H.btn("下一題 →", "nextq", null, { kind: "teal" }) : ""}
+            ${quizOk() ? (left.length ? H.pill(`答案全對！還差這些步驟就能點亮星星：${left.join("、")}`) : H.pill("★ 恭喜通關！" + (def.win || ""), "success")) : ""}</div>`;
+        }
+
         function drawBench() {
           const st = benchStep();
           const val = (x) => (typeof x === "function" ? x(s) : x || "");
-          update(metaEl, `<span class="bench-round">${val(st.round)}</span><span class="bench-premise">${val(st.premise)}</span>`);
+          if (show) {
+            update(askEl, s.step === quizIdx ? "用剛才看到的，回答看看" : val(st.ask));
+            update(sayEl, `<span>${s.step < quizIdx && locked(st) ? st.guess.say || "先選一個答案，再動手試" : val(st.say)}</span>`);
+            root.classList.toggle("is-locked", s.step === quizIdx || locked(st));
+          } else update(metaEl, `<span class="bench-round">${val(st.round)}</span><span class="bench-premise">${val(st.premise)}</span>`);
           // 用同一個 svg 命名空間解析，才能正確更新圖形
           const tpl = document.createElement("template");
           tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${st.svg(s)}</svg>`;
@@ -287,7 +335,7 @@
           const sub = st.sub ? st.sub(s) : "";
           subEl.style.display = sub ? "" : "none";
           update(subEl, sub);
-          update(panelEl, s.step === quizIdx ? quizPanel() : stepPanel(st));
+          update(panelEl, s.step === quizIdx ? (show ? showQuiz() : quizPanel()) : show ? showPanel(st) : stepPanel(st));
           schedule();
         }
 
@@ -328,6 +376,8 @@
         const builtIn = {
           next() { go(Math.min(quizIdx, s.step + 1)); },
           set(v, k) { s[k] = v !== "" && !Number.isNaN(Number(v)) ? Number(v) : v; if (def.onInput) def.onInput(s, k); },
+          guess(v) { s.guessed[s.step] = Number(v); },
+          nextq() { s.qi = Math.min(def.quiz.length - 1, s.qi + 1); },
           ans(v, k) { s.ans[k] = Number(v); s.checked = false; },
           check() { s.checked = true; },
           sort(v, k) {
@@ -357,6 +407,45 @@
           else return;
           render();
         });
+        /* ----- 直接在圖上拖（滑鼠、手指共用） ----- */
+        if (show) {
+          let drag = null;
+          const lensTouch = (e) => e.pointerType !== "mouse" && Boolean(root.closest(".lens-on")); // 手指正在移動放大鏡
+          const point = (e) => {
+            const r = svgBox.getBoundingClientRect();
+            return [((e.clientX - r.left) / r.width) * 520, ((e.clientY - r.top) / r.height) * 440];
+          };
+          const handle = (e) => (root.classList.contains("is-locked") ? null : e.target.closest("[data-drag]"));
+          svgBox.addEventListener("touchstart", (e) => {
+            if (handle(e) && !root.closest(".lens-on")) e.preventDefault(); // 拖東西時頁面不要跟著捲
+          }, { passive: false });
+          svgBox.addEventListener("pointerdown", (e) => {
+            const el = handle(e);
+            if (!el || !e.isPrimary || lensTouch(e)) return;
+            const d = (benchStep().drags || {})[el.getAttribute("data-drag")];
+            if (!d) return;
+            drag = { d, id: e.pointerId };
+            svgBox.setPointerCapture(e.pointerId);
+            root.classList.add("is-dragging");
+            if (d.start) d.start(s, ...point(e));
+            render();
+          });
+          svgBox.addEventListener("pointermove", (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            drag.d.move(s, ...point(e));
+            render();
+          });
+          const drop = (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const d = drag.d;
+            drag = null;
+            root.classList.remove("is-dragging");
+            if (d.end) d.end(s);
+            render();
+          };
+          svgBox.addEventListener("pointerup", drop);
+          svgBox.addEventListener("pointercancel", drop);
+        }
         root.addEventListener("input", (e) => {
           const k = e.target.getAttribute("data-bind");
           if (!k) return;
