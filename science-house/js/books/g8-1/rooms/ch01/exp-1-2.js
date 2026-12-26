@@ -1,91 +1,104 @@
 /**
- * exp-1-2.js｜1-2 探究實作 1～3：測量與估計（講義 P.20–21）
- * 眼見不一定為憑 → A 尺（0.1 公分）與 B 尺（1 公分）量鐵釘 → 準確值＋一位估計值
+ * exp-1-2.js｜1-2 探究實作 1～3：測量與估計（講義 P.20–21）｜看圖動手版
+ * 眼睛看到的不一定準 → 拖鐵釘對齊 0，用 A 尺和 B 尺讀釘尖 → 準確值＋一位估計值
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const NAIL = 6.34;
-  const K = 44;
+  const K = 44; // 1 公分 = 44
+  const X0 = 40;
+  const ZM = { A: 430, B: 150 }; // 放大圖裡 1 公分的寬度
+  const READ = {
+    A: { main: [["6.2", 6.2], ["6.3", 6.3], ["6.4", 6.4]], est: [["0.04", 4], ["0.4", 40], ["0.08", 8]], ok: [6.3, 4], out: "6.34", why: "多估了一位" },
+    B: { main: [["5", 5], ["6", 6], ["7", 7]], est: [["0.03", 3], ["0.3", 30], ["0.8", 80]], ok: [6, 30], out: "6.3", why: "多估了一位" },
+  };
 
-  function ruler(x, y, fine) {
-    let g = D.rect(x - 14, y, 10 * K + 28, 62, "#f7e3a6", { r: 5, s: "#b8923e" });
-    const n = fine ? 100 : 10;
-    for (let i = 0; i <= n; i += 1) {
+  /** 尺：k 是 1 公分的寬度，畫 from~to 公分 */
+  function ruler(x, y, k, fine, from, to, h) {
+    let g = "";
+    for (let i = Math.ceil(from * (fine ? 10 : 1)); i <= to * (fine ? 10 : 1); i += 1) {
       const c = fine ? i / 10 : i;
-      const h = Number.isInteger(c) ? 24 : Number.isInteger(c * 2) ? 17 : 11;
-      g += D.line(x + c * K, y, x + c * K, y + h, "#4a3410", Number.isInteger(c) ? 1.8 : 0.9);
-      if (Number.isInteger(c)) g += D.text(x + c * K, y + 44, c, { size: 16, fill: "#4a3410" });
+      const big = Number.isInteger(c);
+      g += D.line(x + c * k, y, x + c * k, y + h * (big ? 1 : Number.isInteger(c * 2) ? 0.75 : 0.5), "#4a3410", big ? 3 : k > 100 ? 2.5 : 1.2);
+      if (big) g += A.text(x + c * k, y + h + 26, c, { size: 26, fill: "#4a3410" });
     }
     return g;
   }
-  const nail = (x, y) => D.rect(x, y - 13, 5, 26, "#aebdc7", { r: 1 }) + D.path(`M ${x + 4} ${y - 5} L ${x + NAIL * K - 16} ${y - 5} L ${x + NAIL * K} ${y} L ${x + NAIL * K - 16} ${y + 5} L ${x + 4} ${y + 5} Z`, "#7e909b", 1, { fill: "#c9d5dc" });
+  const nail = (x, y, k, w) => D.rect(x, y - 15 * w, 7, 30 * w, "url(#baSteel)", { r: 2, s: C.ink, sw: 1.5 }) + D.path(`M ${x + 7} ${y - 6 * w} L ${x + NAIL * k - 26 * w} ${y - 6 * w} L ${x + NAIL * k} ${y} L ${x + NAIL * k - 26 * w} ${y + 6 * w} L ${x + 7} ${y + 6 * w} Z`, C.ink, 1.5, { fill: "#c9d5dc" });
 
   function nailBench(s) {
-    const x0 = 40;
-    const x = x0 + s.shift * K;
-    const fine = s.ruler === "A";
-    const scene = nail(x, 34) + ruler(x0, 52, fine);
-    const tip = x + NAIL * K;
-    let g = scene + D.rect(tip - 14, 20, 28, 62, "none", { r: 4, s: "#ff8a5c", sw: 2 });
-    g += `<clipPath id="lens12"><rect x="150" y="136" width="220" height="150" rx="14"/></clipPath>`;
-    g += `<g clip-path="url(#lens12)">${D.rect(150, 136, 220, 150, "#0f2430")}<g transform="translate(${D.n1(260 - tip * 4)} ${-24}) scale(4)"><g transform="translate(0 20)">${scene.replace(/font-size="16"/g, 'font-size="9"')}</g></g></g>`;
-    g += D.rect(150, 136, 220, 150, "none", { r: 14, s: "#ff8a5c", sw: 3 }) + D.text(84, 214, "釘尖放大", { fill: "#ffb494", size: 16 });
-    return g;
+    const r = s.ruler;
+    const x = X0 + s.shift * K;
+    let g = A.defs + D.rect(X0 - 24, 72, 10 * K + 48, 66, "#f7e3a6", { r: 8, s: "#b8923e" }) + ruler(X0, 74, K, r === "A", 0, 10, 26);
+    g += `<g data-drag="nail">${A.hit(x - 30, 10, NAIL * K + 60, 62)}${nail(x, 48, K, 1)}</g>`;
+    if (s.shift !== 0) return g + D.line(X0, 20, X0, 150, C.orange, 4, 'stroke-dasharray="8 7"') + A.tag(76, 178, "對齊 0", "orange", { size: 24 }) + A.text(260, 300, "先把鐵釘往左拖", { size: 30, fill: C.soft });
+    // 放大圖：以釘尖為中心
+    const z = ZM[r];
+    const zx = 260 - NAIL * z;
+    const tip = X0 + NAIL * K;
+    g += D.rect(tip - 15, 30, 30, 76, "none", { r: 6, s: C.orange, sw: 3 }) + D.line(tip - 15, 106, 20, 182, C.orange, 2.5) + D.line(tip + 15, 106, 500, 182, C.orange, 2.5);
+    g += `<clipPath id="ln12"><rect x="16" y="182" width="488" height="244" rx="18"/></clipPath><g clip-path="url(#ln12)">${D.rect(16, 182, 488, 244, "#234c5c", { r: 0 })}${D.rect(16, 298, 488, 130, "#f7e3a6", { r: 0 })}${ruler(zx, 298, z, r === "A", NAIL - 260 / z, NAIL + 260 / z, 62)}${nail(zx, 262, z, 2.6)}</g>` + D.rect(16, 182, 488, 244, "none", { r: 18, s: C.orange, sw: 4 });
+    return g + D.line(260, 262, 260, 352, C.orange, 4, 'stroke-dasharray="8 7"') + (s.rec[r] ? A.tag(400, 218, `${s.rec[r]} 公分`, "teal", { size: 27 }) : A.tag(82, 212, "放大", null, { size: 22 }));
   }
-  const reading = (s) => (s.ruler === "A" ? s.main + s.est * 0.01 : Math.floor(s.main) + s.est * 0.1);
 
   define({
+    show: true,
     id: "g8-1-exp-1-2",
     code: "CH1 · 1-2",
     title: "探究實作｜測量與估計（A 尺與 B 尺）",
     subtitle: "對應講義 P.20–21｜測量值 ＝ 準確值 ＋ 一位估計值 ＋ 單位",
-    state: () => ({ show: false, guess: "", shift: 0.6, ruler: "A", main: 5, est: 0, rec: {}, tip: "" }),
+    state: () => ({ meas: false, shift: 1, ruler: "A", main: { A: "", B: "" }, est: { A: "", B: "" }, rec: {}, tip: "" }),
+    watch: ["measure"],
     steps: [
       {
-        name: "超級比一比", kicker: "步驟 1 · 眼睛看到的準嗎？", title: "甲、乙兩條線段一樣長嗎？",
-        round: "目測比長短", premise: (s) => (s.show ? "尺量結果：都是 5.0 公分" : "先用眼睛看"),
+        name: "超級比一比",
+        ask: "哪一條橫線比較長？",
+        guess: { opts: ["甲比較長", "乙比較長", "一樣長"], right: 2, why: "都是 5.0 公分。眼睛會被箭頭騙，所以要用工具測量。" },
+        say: (s) => (s.meas ? "尺量出來，兩條都是 <b>5.0 公分</b>" : "把<b>尺</b>拖到線上量量看"),
         svg: (s) => {
-          const wing = (x, y, d) => D.path(`M ${x + d * 26} ${y - 20} L ${x} ${y} L ${x + d * 26} ${y + 20}`, "#ffd84a", 4);
-          let g = D.text(70, 96, "甲", { size: 20 }) + D.line(150, 90, 370, 90, "#ffd84a", 5) + wing(150, 90, 1) + wing(370, 90, -1);
-          g += D.text(70, 206, "乙", { size: 20 }) + D.line(150, 200, 370, 200, "#ffd84a", 5) + wing(150, 200, -1) + wing(370, 200, 1);
-          if (s.show) {
-            g += D.line(150, 60, 150, 240, "#7ee3bd", 2, 'stroke-dasharray="6 5"') + D.line(370, 60, 370, 240, "#7ee3bd", 2, 'stroke-dasharray="6 5"');
-            g += D.text(260, 130, "5.0 公分", { fill: "#7ee3bd", size: 18 }) + D.text(260, 178, "5.0 公分", { fill: "#7ee3bd", size: 18 });
-          }
+          const wing = (x, y, d) => D.path(`M ${x + d * 34} ${y - 26} L ${x} ${y} L ${x + d * 34} ${y + 26}`, C.paper, 7);
+          let g = A.defs + A.text(48, 88, "甲", { size: 34 }) + A.text(48, 238, "乙", { size: 34 }) + D.line(130, 76, 390, 76, C.orange, 8) + D.line(130, 226, 390, 226, C.orange, 8) + wing(130, 76, 1) + wing(390, 76, -1) + wing(130, 226, -1) + wing(390, 226, 1);
+          const rul = (x, y) => { let r = D.rect(x - 152, y - 34, 304, 68, "#f7e3a6", { r: 8, s: "#b8923e", sw: 3 }); for (let i = 0; i <= 5; i += 1) r += D.line(x - 130 + i * 52, y - 32, x - 130 + i * 52, y - 8, "#4a3410", 3) + A.text(x - 130 + i * 52, y + 20, i, { size: 24, fill: "#4a3410" }); return r; };
+          if (s.meas) g += D.line(130, 30, 130, 330, C.teal, 4, 'stroke-dasharray="9 8"') + D.line(390, 30, 390, 330, C.teal, 4, 'stroke-dasharray="9 8"') + rul(260, 150) + A.tag(260, 350, "都是 5.0 公分", "teal", { size: 30 });
+          else g += A.item(s, "ruler", [260, 370], [304, 68], rul);
           return g;
         },
-        tasks: (s) => [["先用眼睛猜", s.guess !== ""], ["再用尺量一次", s.show]],
-        panel: (s) => H.pick(s, "guess", [["甲", "甲比較長"], ["乙", "乙比較長"], ["同", "一樣長"]]) + H.btn("📏 用尺量量看", "measure", null, { kind: "orange", disabled: s.guess === "" }) +
-          (s.show ? H.pill(s.guess === "同" ? "猜對了！中間的線段一樣長，只是箭頭方向不同。" : "其實一樣長！眼睛會被箭頭騙，所以要用工具測量。", "success") : ""),
+        hand: () => [330, 380, 0, -200],
+        drags: { ruler: A.drop("ruler", [260, 370], [80, 10, 360, 290], (s) => { s.meas = true; }) },
+        tasks: (s) => [["用尺量一次", s.meas]],
+        panel: (s) => H.btn("用尺量量看", "measure", null, { kind: "orange", disabled: s.meas }),
       },
       {
-        name: "量鐵釘", kicker: "步驟 2 · 用兩把尺量同一根鐵釘", title: "釘頭對齊 0，再讀釘尖的刻度",
-        round: (s) => `${s.ruler} 尺`, premise: (s) => `最小刻度 ${s.ruler === "A" ? "0.1" : "1"} 公分`, svg: nailBench,
-        sub: (s) => H.card("測量紀錄", "準確值＋一位估計值", H.table(["", "A 尺", "B 尺"], [["鐵釘長度", s.rec.A ? `${s.rec.A} 公分` : "—", s.rec.B ? `${s.rec.B} 公分` : "—"]])),
+        name: "量鐵釘",
+        ask: (s) => (s.shift !== 0 ? "把釘頭對齊刻度 0" : "釘尖指在幾公分？"),
+        say: (s) => (s.shift !== 0 ? "左右拖<b>鐵釘</b>，讓左邊的釘頭對齊 0" : s.rec[s.ruler] ? `${s.ruler} 尺讀到 <b>${s.rec[s.ruler]} 公分</b>，${READ[s.ruler].why}` : s.tip || "看放大圖，釘尖<b>超過了</b>哪一條線？"),
+        svg: nailBench,
+        hand: (s) => (s.shift ? [X0 + s.shift * K + 60, 54, -44, 0] : [600, 600, 0, 0]),
+        drags: { nail: { start(s, x) { s.gx = x - s.shift * K; }, move(s, x) { s.shift = Math.max(0, Math.min(2, Math.round((x - s.gx) / K * 10) / 10)); if (s.shift < 0.15) s.shift = 0; } } },
+        sub: (s) => H.table(["", "A 尺（最小 0.1）", "B 尺（最小 1）"], [["鐵釘長度", s.rec.A ? `${s.rec.A} 公分` : "—", s.rec.B ? `${s.rec.B} 公分` : "—"]]),
         tasks: (s) => [["用 A 尺量出長度", Boolean(s.rec.A)], ["用 B 尺量出長度", Boolean(s.rec.B)]],
-        panel: (s) => H.pick(s, "ruler", [["A", "A 尺"], ["B", "B 尺"]]) +
-          H.slider(s, "shift", "移動鐵釘（釘頭對齊 0）", 0, 1, 0.1, " 公分") +
-          (s.ruler === "A" ? H.slider(s, "main", "準確值（讀到最小刻度）", 5, 8, 0.1, " 公分") : H.slider(s, "main", "準確值（讀到最小刻度）", 5, 8, 1, " 公分")) +
-          H.slider(s, "est", "估計值（最小刻度的十分之幾）", 0, 9, 1, "") +
-          H.pill(`你的讀數：${reading(s).toFixed(s.ruler === "A" ? 2 : 1)} 公分`) + H.btn("記錄讀數", "rec", null, { kind: "teal" }) + (s.tip ? H.pill(s.tip, s.ok ? "success" : "warn") : ""),
+        panel: (s) => {
+          const r = s.ruler;
+          const q = READ[r];
+          const row = (key, list) => `<div class="kit-three">${list.map(([t, v]) => H.btn(t, "read", `${key}|${v}`, { active: s[key][r] === v })).join("")}</div>`;
+          return H.pick(s, "ruler", [["A", `${s.rec.A ? "✓ " : ""}A 尺`], ["B", `${s.rec.B ? "✓ " : ""}B 尺`]]) + (s.shift !== 0 ? H.btn("對齊 0", "zero", null, { kind: "orange" }) : `<div class="kit-q-title">準確值：超過哪條線？</div>${row("main", q.main)}<div class="kit-q-title">估計值：再多一點點</div>${row("est", q.est)}`);
+        },
       },
     ],
-    onInput(s, k) {
-      s.main = Math.round(s.main * 10) / 10;
-      if (k === "ruler") { s.main = 5; s.est = 0; }
-      s.tip = "";
-    },
+    onInput(s) { s.tip = ""; },
     acts: {
-      measure(s) { s.show = true; },
-      rec(s) {
-        const r = reading(s);
-        s.ok = false;
-        if (s.shift !== 0) { s.tip = "釘頭還沒有對齊刻度 0，先移動鐵釘。"; return; }
-        const good = s.ruler === "A" ? s.main === 6.3 && s.est >= 2 && s.est <= 6 : s.main === 6 && s.est >= 2 && s.est <= 5;
-        if (!good) { s.tip = (s.ruler === "A" ? s.main !== 6.3 : s.main !== 6) ? "準確值不對：看放大圖，釘尖已經超過哪一條刻度線？" : "估計值差太多：把一小格想成 10 等分，釘尖大約在第幾等分？"; return; }
-        s.ok = true;
-        s.rec[s.ruler] = r.toFixed(s.ruler === "A" ? 2 : 1);
-        s.tip = "記錄完成！估計值每個人會差一點點，這是正常的。";
+      measure(s) { s.meas = true; },
+      zero(s) { s.shift = 0; },
+      read(s, v) {
+        const [key, n] = v.split("|");
+        const r = s.ruler;
+        const q = READ[r];
+        s[key][r] = Number(n);
+        const [m, e] = [s.main[r], s.est[r]];
+        s.tip = m !== "" && m !== q.ok[0] ? "<b>準確值</b>不對，看釘尖左邊最近的那條線" : e !== "" && e !== q.ok[1] ? "<b>估計值</b>不對，把一小格想成 10 等分" : m === "" ? "再選<b>準確值</b>" : "接著選<b>估計值</b>";
+        if (m === q.ok[0] && e === q.ok[1]) { s.rec[r] = q.out; s.tip = ""; }
       },
     },
     quiz: [

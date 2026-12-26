@@ -1,59 +1,56 @@
 /**
- * exp-3-2-a.js｜3-2 探究實作一：聲音的產生方式（講義 P.7–8）
- * 音叉放入水中、彈尺、喉嚨發聲：找出共同點「振動」
+ * exp-3-2-a.js｜3-2 探究實作一：聲音的產生方式（講義 P.7–8）｜看圖動手版
+ * 三種發聲體並排，點一下就發聲，找出共同點「振動」
  */
 (function (global) {
   const { define, H, D, tone } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const SRC = {
-    fork: { n: "音叉", act: "🔨 敲音叉再放進水裡", see: "水花濺起", feel: "手麻麻的，在振動" },
-    ruler: { n: "直尺", act: "📏 用手彈直尺", see: "尺快速上下擺動", feel: "桌邊感覺到振動" },
-    throat: { n: "喉嚨", act: "🗣️ 輕輕發出「啊…」", see: "看不太出來", feel: "手指感覺到振動" },
+    fork: { n: "音叉", x: 90, see: "水花濺起", feel: "手麻麻的" },
+    ruler: { n: "直尺", x: 260, see: "上下快速擺動", feel: "桌邊在振動" },
+    throat: { n: "喉嚨", x: 430, see: "看不太出來", feel: "手指感覺到振動" },
   };
+  const waves = (x, y, t, a) => [0, 1, 2].map((i) => { const p = (t * 0.9 + i / 3) % 1; const r = 20 + p * 60; return D.path(`M ${D.n1(x - r * 0.8)} ${D.n1(y - r * 0.6)} A ${D.n1(r)} ${D.n1(r)} 0 0 1 ${D.n1(x + r * 0.8)} ${D.n1(y - r * 0.6)}`, C.orange, 5, { extra: `opacity="${D.n1((1 - p) * a)}"` }); }).join("");
 
   define({
+    show: true,
     id: "g8-1-exp-3-2-a",
     code: "CH3 · 3-2A",
     title: "探究實作｜聲音的產生方式",
     subtitle: "對應講義 P.7–8｜敲音叉、彈直尺、摸喉嚨，會發聲的物體有什麼共同點？",
-    state: () => ({ src: "fork", live: 0, seen: {}, common: "" }),
+    state: () => ({ live: { fork: 0, ruler: 0, throat: 0 }, last: "", seen: {} }),
+    watch: ["make"],
     steps: [
       {
-        name: "三種發聲體", kicker: "步驟 1 · 用看的、用摸的、用聽的", title: "讓三種物體發出聲音",
-        round: (s) => SRC[s.src].n, premise: (s) => (s.live > 0 ? "發聲中（動作放慢給你看）" : "靜止，沒有聲音"),
+        name: "三種發聲體",
+        ask: "會發聲的東西，有什麼共同點？",
+        guess: { opts: ["都是金屬", "都在振動", "體積都很大"], right: 1, why: "音叉、直尺、喉嚨材料都不同，但發聲時都在振動。" },
+        say: (s) => (s.last ? `${SRC[s.last].n}：${SRC[s.last].see}，<b>${SRC[s.last].feel}</b>` : "一個一個<b>點點看</b>，看它怎麼動"),
         svg: (s) => {
-          const on = s.live > 0;
-          const a = on ? Math.min(1, s.live / 1.5) : 0;
-          const w = Math.sin(s.t * 22) * a;
-          const waves = (x, y) => (on ? [0, 1, 2].map((i) => { const r = 30 + ((s.t * 70 + i * 34) % 102); return D.path(`M ${D.n1(x + r * 0.8)} ${D.n1(y - r * 0.6)} A ${D.n1(r)} ${D.n1(r)} 0 0 1 ${D.n1(x + r * 0.8)} ${D.n1(y + r * 0.6)}`, `rgba(255,216,74,${D.n1(1 - r / 150)})`, 4); }).join("") : "");
-          if (s.src === "fork") {
-            let g = D.path("M 120 186 Q 260 " + (186 + w * 4) + " 400 186 L 400 270 L 120 270 Z", "none", 0, { fill: "rgba(80,170,225,.5)" }) + D.path("M 114 140 L 120 272 L 400 272 L 406 140", "#cfe6f0", 4);
-            const d = w * 7;
-            g += D.path(`M ${232 - d} 204 L ${240 - d / 2} 100 Q 260 70 ${280 + d / 2} 100 L ${288 + d} 204`, "#c9d5dc", 11) + D.line(260, 82, 260, 26, "#c9d5dc", 11);
-            if (on) g += [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const p = (s.t * 1.6 + i * 0.13) % 1; const dir = i % 2 ? 1 : -1; return D.circle(260 + dir * (30 + p * (30 + i * 9)), 186 - Math.sin(p * Math.PI) * (26 + i * 5), 4, "#c8efff"); }).join("");
-            return g + waves(300, 110);
-          }
-          if (s.src === "ruler") {
-            const y = 120 + w * 46;
-            return D.rect(20, 124, 220, 26, "#a5814c", { r: 3 }) + D.rect(40, 150, 24, 130, "#7b5a34") + D.path(`M 130 118 L 240 118 Q 340 ${118 + (y - 118) * 0.35} 440 ${y}`, "#ffe08a", 11) + D.path("M 150 78 q 26 -14 52 6 l 0 30 l -52 0 Z", "#c99", 2, { fill: "#f5d2b3" }) + waves(420, 120);
-          }
-          return D.path("M 190 40 Q 270 10 318 60 L 334 108 L 316 116 L 318 146 L 280 150 L 284 200 L 384 262 L 130 262 L 196 196 Q 150 110 190 40 Z", "#8a6a4a", 3, { fill: "#f5d2b3" }) + D.circle(290, 82, 5, "#3a2a20") + D.path(on ? "M 302 124 q 14 -9 16 3 q -4 11 -16 5 Z" : "M 300 126 l 17 0", "#8a3a2a", 3, { fill: "#8a3a2a" }) + D.rect(244 + w * 4, 176, 38, 14, "#e8b893", { r: 7, s: "#8a6a4a" }) + (on ? D.path(`M 236 ${166} q -8 16 0 32 M 290 166 q 8 16 0 32`, "#ff8a5c", 4) : "") + D.text(150, 156, "手指放喉嚨", { size: 15 }) + waves(330, 126);
+          const on = (k) => Math.min(1, s.live[k] / 1.2);
+          const w = Math.sin(s.t * 22);
+          let g = A.defs;
+          Object.keys(SRC).forEach((k) => { const { x, n } = SRC[k]; g += `<g data-act="make" data-v="${k}">${D.rect(x - 80, 10, 160, 366, s.live[k] ? "rgba(255,157,77,.16)" : "rgba(255,255,255,.06)", { r: 18, s: s.live[k] ? C.orange : "rgba(255,255,255,.2)", sw: 3 })}`; g += part[k](x, w * on(k), s, on(k)) + (on(k) ? waves(x + (k === "ruler" ? 30 : 0), 88, s.t, on(k)) : "") + "</g>" + A.tag(x, 408, `${s.seen[k] ? "✓ " : ""}${n}`, s.seen[k] ? "teal" : "orange", { size: 27 }); });
+          return g;
         },
-        anim: (s) => s.live > 0,
-        sub: (s) => H.card("觀察紀錄", "發聲前都是靜止的", H.table(["", "看到", "摸到"], Object.keys(SRC).map((k) => [SRC[k].n, s.seen[k] ? SRC[k].see : "—", s.seen[k] ? SRC[k].feel : "—"]))),
-        tasks: (s) => [[`三種都試過（${Object.keys(s.seen).length}/3）`, Object.keys(s.seen).length === 3], ["找出共同點", s.common === "v"]],
-        panel: (s) => `<div class="kit-three">${Object.keys(SRC).map((k) => H.btn(SRC[k].n, "set", k, { k: "src", active: s.src === k })).join("")}</div>` + H.btn(SRC[s.src].act, "make", null, { kind: "orange" }) + `<div class="kit-q-title" style="margin-top:12px">發出聲音的物體，共同點是？</div>` + H.pick(s, "common", [["m", "都是金屬"], ["v", "都在振動"], ["b", "體積都很大"], ["h", "溫度都升高"]]) + (s.common ? H.pill(s.common === "v" ? "對！聲源快速振動，才會產生聲音。" : "喉嚨、音叉、直尺都符合嗎？再摸摸看。", s.common === "v" ? "success" : "warn") : ""),
+        anim: (s) => Object.values(s.live).some((v) => v > 0),
+        hand: () => [94, 200, 0, -14],
+        sub: (s) => H.table(["", "看到", "摸到"], Object.keys(SRC).map((k) => [SRC[k].n, s.seen[k] ? SRC[k].see : "—", s.seen[k] ? SRC[k].feel : "—"])),
+        tasks: (s) => [[`三種都試過（${Object.keys(s.seen).length}/3）`, Object.keys(s.seen).length === 3]],
+        panel: () => `<div class="kit-three">${[["fork", "敲音叉"], ["ruler", "彈直尺"], ["throat", "說「啊」"]].map(([k, n]) => H.btn(n, "make", k)).join("")}</div>`,
       },
     ],
-    onInput(s, k) { if (k === "src") s.live = 0; },
     tick(s, dt) {
-      if (s.live > 0) { s.live -= dt; if (s.live <= 0) { s.live = 0; return true; } }
-      return false;
+      let full = false;
+      Object.keys(s.live).forEach((k) => { if (s.live[k] > 0) { s.live[k] = Math.max(0, s.live[k] - dt); if (!s.live[k]) full = true; } });
+      return full;
     },
     acts: {
-      make(s) {
-        s.live = 2.6; s.seen[s.src] = true;
-        if (s.src === "fork") tone({ f: 440, vol: 0.25, dur: 2.4 });
-        else if (s.src === "ruler") tone({ f: 95, vol: 0.3, dur: 1.3, type: "triangle" });
+      make(s, k) {
+        s.live[k] = 2.6; s.seen[k] = true; s.last = k;
+        if (k === "fork") tone({ f: 440, vol: 0.25, dur: 2.4 });
+        else if (k === "ruler") tone({ f: 95, vol: 0.3, dur: 1.3, type: "triangle" });
         else { tone({ f: 200, vol: 0.12, dur: 2, type: "sawtooth", decay: false }); tone({ f: 800, vol: 0.05, dur: 2, decay: false }); }
       },
     },
@@ -64,4 +61,21 @@
     ],
     win: "有聲音，就一定有東西在振動。",
   });
+
+  /* ---------- 三個東西的畫法：w 為 -1~1 的擺動 ---------- */
+  const part = {
+    fork(x, w, s, on) {
+      const d = w * 8;
+      let g = A.water(x - 62, 124, 286, 362) + D.path(`M ${x - 24 - d} 318 L ${x - 20 - d / 2} 190 Q ${x} 150 ${x + 20 + d / 2} 190 L ${x + 24 + d} 318`, C.ink, 19) + D.line(x, 168, x, 112, C.ink, 19) + D.path(`M ${x - 24 - d} 318 L ${x - 20 - d / 2} 190 Q ${x} 150 ${x + 20 + d / 2} 190 L ${x + 24 + d} 318`, "#c9d5dc", 13) + D.line(x, 168, x, 112, "#c9d5dc", 13);
+      if (on) g += Array.from({ length: 10 }, (_, i) => { const p = (s.t * 1.5 + i * 0.13) % 1; const dir = i % 2 ? 1 : -1; return D.circle(x + dir * (18 + p * (14 + i * 3)), 284 - Math.sin(p * Math.PI) * (24 + i * 6), 6, "#c8efff"); }).join("");
+      return g + A.glass(x - 62, 124, 236, 362);
+    },
+    ruler(x, w) {
+      const y = 246 + w * 60;
+      return D.rect(x - 78, 254, 70, 20, "url(#baWood)", { r: 4 }) + D.rect(x - 66, 274, 16, 90, "#7b5a34") + D.path(`M ${x - 66} 246 L ${x - 10} 246 Q ${x + 34} ${246 + w * 20} ${x + 70} ${D.n1(y)}`, C.ink, 19) + D.path(`M ${x - 66} 246 L ${x - 10} 246 Q ${x + 34} ${246 + w * 20} ${x + 70} ${D.n1(y)}`, "#ffe08a", 13) + D.rect(x - 68, 206, 48, 34, "#ffe3c2", { r: 14, s: C.ink, sw: 3.5 });
+    },
+    throat(x, w, s, on) {
+      return D.path(`M ${x - 40} 366 L ${x - 34} 290 Q ${x - 70} 240 ${x - 60} 176 Q ${x - 40} 118 ${x + 14} 124 Q ${x + 52} 134 ${x + 48} 186 L ${x + 62} 214 L ${x + 48} 222 L ${x + 48} 250 Q ${x + 46} 268 ${x + 14} 264 L ${x + 16} 300 L ${x + 36} 366 Z`, C.ink, 4, { fill: "#ffe3c2" }) + D.circle(x + 26, 180, 6, C.ink) + (on ? D.circle(x + 40, 240, 9, "#8a3a2a", { s: C.ink }) : D.line(x + 32, 240, x + 48, 240, C.ink, 4)) + D.rect(x - 4 + w * 6, 288, 72, 22, "#f3c9a0", { r: 11, s: C.ink, sw: 3.5 }) + (on ? D.path(`M ${x - 18} 280 q -10 18 0 36 M ${x - 30} 274 q -14 24 0 48`, C.orange, 5) : "");
+    },
+  };
 })(window);

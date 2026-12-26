@@ -1,54 +1,61 @@
 /**
- * exp-1-1-b.js｜1-1 探究實作 5：時間感覺都一樣嗎？（講義 P.17）
+ * exp-1-1-b.js｜1-1 探究實作 5：時間感覺都一樣嗎？（講義 P.17）｜看圖動手版
  * 心裡默數 30 秒 → 看單擺數 30 秒，比較誤差，理解「週期性現象」可以測時間
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const now = () => global.performance.now();
-
-  function stage(pendulum) {
-    return (s) => {
-      let g = "";
-      const running = s.run !== null;
-      if (pendulum) {
-        const el = running ? (now() - s.run) / 1000 : 0;
-        const a = 0.32 * Math.cos(Math.PI * el);
-        const x = 260 + Math.sin(a) * 190;
-        const y = 30 + Math.cos(a) * 190;
-        g += D.rect(200, 20, 120, 12, "#a5814c") + D.path("M 190 212 Q 260 238 330 212", "rgba(255,255,255,.25)", 2, { extra: 'stroke-dasharray="4 6"' }) + D.line(260, 32, x, y, "#dcebf5", 2.5) + D.circle(x, y, 18, "#ffd84a", { s: "#fff" });
-        g += D.text(260, 272, "這個單擺來回一次剛好 2 秒", { size: 17, fill: "#b7d3e3" });
-      } else {
-        g += D.circle(260, 140, 86, "#f5e3cf", { s: "#8a6a4a", sw: 3 }) + D.path("M 176 120 Q 190 44 260 48 Q 330 44 344 120 Q 300 84 260 88 Q 220 84 176 120 Z", "#3a2a20", 2, { fill: "#3a2a20" });
-        g += running ? D.path("M 214 146 q 14 10 28 0 M 278 146 q 14 10 28 0", "#3a2a20", 4) : D.circle(228, 146, 7, "#3a2a20") + D.circle(292, 146, 7, "#3a2a20");
-        g += D.path("M 240 186 q 20 12 40 0", "#b0563f", 4);
-        g += D.text(260, 268, running ? "默數中…覺得滿 30 秒就按停止" : "準備好就按開始，數的時候不要看時鐘", { size: 18, fill: running ? "#ffd84a" : "#b7d3e3" });
-      }
-      return g;
-    };
-  }
-  const res = (list) => (list.length ? H.table(["次數", "你按下的時間", "和 30 秒差"], list.map((x, i) => [i + 1, `${x.toFixed(1)} 秒`, `${Math.abs(x - 30).toFixed(1)} 秒`])) : "");
-  const ctrl = (s, key) => H.btn(s.run === null ? "▶ 開始" : "■ 我覺得 30 秒到了", s.run === null ? "start" : "stop", key, { kind: s.run === null ? "teal" : "orange" });
   const best = (l) => Math.min(...l.map((x) => Math.abs(x - 30)));
 
+  /** 圖裡的大按鈕 */
+  const knob = (s, key, x, y) => { const on = s.run !== null; return `<g data-act="${on ? "stop" : "start"}" data-v="${key}">${D.circle(x, y + 5, 56, "rgba(0,0,0,.35)")}${D.circle(x, y, 56, on ? C.orange : C.teal, { s: "#fff", sw: 5 })}${A.text(x, y + 10, on ? "停！" : "開始", { size: 30, fill: C.ink })}</g>`; };
+  const last = (s, key) => { const l = s[key]; return l.length && s.run === null ? A.tag(400, 60, `${l[l.length - 1].toFixed(1)} 秒`, "orange", { size: 34 }) + A.text(400, 116, `和 30 秒差 ${Math.abs(l[l.length - 1] - 30).toFixed(1)}`, { size: 22 }) : ""; };
+  const res = (list) => (list.length ? H.table(["次數", "你按下的時間", "和 30 秒差"], list.map((x, i) => [i + 1, `${x.toFixed(1)} 秒`, `${Math.abs(x - 30).toFixed(1)} 秒`])) : "");
+  const ctrl = (s, key) => H.btn(s.run === null ? (s[key].length ? "再數一次" : "開始數") : "30 秒到了！", s.run === null ? "start" : "stop", key, { kind: s.run === null ? "teal" : "orange" });
+
   define({
+    show: true,
     id: "g8-1-exp-1-1-b",
     code: "CH1 · 1-1B",
     title: "探究實作｜時間感覺都一樣嗎？",
     subtitle: "對應講義 P.17｜先靠感覺數 30 秒，再靠單擺數 30 秒，看哪一種準",
     state: () => ({ run: null, a: [], b: [], tip: "" }),
     onStep(s) { s.run = null; s.tip = ""; },
+    watch: ["start"],
     steps: [
       {
-        name: "靠感覺數", kicker: "步驟 1 · 閉上眼睛默數", title: "你心裡的 30 秒有多長？",
-        round: "心裡默數", premise: "目標 30 秒", svg: stage(false),
+        name: "靠感覺數",
+        ask: "不看時鐘，你能數準 30 秒嗎？",
+        say: (s) => (s.run !== null ? "心裡默數，覺得滿 <b>30 秒</b>就按停" : s.tip || "按<b>開始</b>，數的時候不要看時鐘"),
+        svg: (s) => {
+          const on = s.run !== null;
+          let g = A.defs + D.path("M 60 440 Q 66 330 170 326 Q 274 330 280 440 Z", C.ink, 4, { fill: "#3f8f9f" }) + D.circle(170, 210, 112, "#ffe3c2", { s: C.ink, sw: 4 }) + D.path("M 58 200 Q 62 84 170 86 Q 278 84 282 200 Q 236 138 170 146 Q 104 138 58 200 Z", C.ink, 3, { fill: "#3a2a20" });
+          g += on ? D.path("M 108 218 q 18 14 36 0 M 196 218 q 18 14 36 0", C.ink, 6) : D.circle(126, 216, 10, C.ink) + D.circle(214, 216, 10, C.ink);
+          g += D.path("M 142 268 q 28 18 56 0", "#b0563f", 6);
+          if (on) g += D.circle(300, 120, 8, "#fff") + D.circle(322, 98, 12, "#fff") + D.rect(330, 26, 176, 74, "#fff", { r: 37 }) + A.text(418, 74, "1、2、3…", { size: 32, fill: C.ink });
+          return g + last(s, "a") + knob(s, "a", 410, 330);
+        },
+        hand: () => [410, 336, 0, -12],
         tasks: (s) => [["靠感覺數一次 30 秒", s.a.length > 0]],
-        panel: (s) => ctrl(s, "a") + (s.tip ? H.pill(s.tip) : "") + res(s.a),
+        panel: (s) => ctrl(s, "a") + res(s.a),
       },
       {
-        name: "靠單擺數", kicker: "步驟 2 · 找會規律重複的現象幫忙", title: "看單擺來回，再數一次 30 秒",
-        round: "單擺計時", premise: "來回一次 2 秒", svg: stage(true), anim: (s) => s.run !== null,
+        name: "靠單擺數",
+        ask: "看著單擺數，會比較準嗎？",
+        guess: { opts: ["會比較準", "會比較不準", "差不多"], right: 0, why: "單擺每次來回都是 2 秒，規律重複的現象可以幫我們測時間。", say: "這個單擺來回一次剛好 <b>2 秒</b>" },
+        say: (s) => (s.run !== null ? "來回一次 2 秒，數到 <b>30 秒</b>就按停" : s.tip || "先想好要來回<b>幾次</b>，再按開始"),
+        svg: (s) => {
+          const a = 0.4 * Math.cos(Math.PI * (s.run !== null ? (now() - s.run) / 1000 : 0));
+          const x = 190 + Math.sin(a) * 300;
+          const y = 34 + Math.cos(a) * 300;
+          return A.defs + D.rect(80, 18, 220, 18, "url(#baWood)", { r: 6 }) + D.path("M 70 312 Q 190 356 310 312", "rgba(255,255,255,.35)", 4, { extra: 'stroke-dasharray="6 9"' }) + D.line(190, 34, x, y, C.line, 4) + D.circle(x, y, 30, "url(#baBall)", { s: "#7a3a10", sw: 3 }) + A.text(190, 410, "來回一次 2 秒", { size: 26, fill: C.teal }) + last(s, "b") + knob(s, "b", 424, 330);
+        },
+        anim: (s) => s.run !== null,
+        hand: () => [424, 336, 0, -12],
         tasks: (s) => [["看著單擺數一次 30 秒", s.b.length > 0]],
-        panel: (s) => H.desc("30 秒等於單擺來回幾次？先算好再開始。") + ctrl(s, "b") + (s.tip ? H.pill(s.tip) : "") + res(s.b),
+        panel: (s) => ctrl(s, "b") + res(s.b),
       },
     ],
     acts: {
@@ -56,10 +63,10 @@
       stop(s, key) {
         const t = (now() - s.run) / 1000;
         s.run = null;
-        if (t < 5) { s.tip = "太快了，這次不算，請認真數一次。"; return; }
+        if (t < 5) { s.tip = "太快了，這次<b>不算</b>，再認真數一次"; return; }
         s[key].push(Math.round(t * 10) / 10);
         s[key] = s[key].slice(-3);
-        s.tip = key === "b" && s.a.length ? `靠感覺最接近時差 ${best(s.a).toFixed(1)} 秒，看單擺差 ${best(s.b).toFixed(1)} 秒。` : `你按在 ${t.toFixed(1)} 秒！可以再試一次，也可以和同學比一比。`;
+        s.tip = key === "b" && s.a.length ? `靠感覺差 <b>${best(s.a).toFixed(1)} 秒</b>，看單擺差 <b>${best(s.b).toFixed(1)} 秒</b>` : `你按在 <b>${t.toFixed(1)} 秒</b>，和同學比一比`;
       },
     },
     quiz: [

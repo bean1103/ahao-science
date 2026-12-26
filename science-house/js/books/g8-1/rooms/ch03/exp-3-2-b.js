@@ -1,76 +1,100 @@
 /**
- * exp-3-2-b.js｜3-2 聲音的傳播（講義 P.8–9）
- * 抽掉玻璃罩的空氣 → 水中的鬧鐘、貼在桌面的耳朵 → 固液氣音速賽跑
+ * exp-3-2-b.js｜3-2 聲音的傳播（講義 P.8–9）｜看圖動手版
+ * 按幫浦抽掉玻璃罩的空氣 → 鬧鐘放水裡、敲桌面 → 固液氣音速賽跑
  */
 (function (global) {
   const { define, H, D, tone } = global.ScienceHouse.G8Lab;
-  const M = [["空氣（氣體）", 340, "#9fd0ff"], ["水（液體）", 1500, "#5bb8f0"], ["鋼鐵（固體）", 5000, "#ffd84a"]];
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const M = [["空氣", 340, C.soft], ["水", 1500, "#5bb8f0"], ["鋼鐵", 5000, C.orange]];
   const LEN = 1500;
-  const clock = (x, y, t, on) => `<g transform="rotate(${on ? D.n1(Math.sin(t * 40) * 5) : 0} ${x} ${y})">${D.circle(x, y, 32, "#fff", { s: "#e07a5f", sw: 6 })}${D.circle(x - 22, y - 32, 10, "#e07a5f")}${D.circle(x + 22, y - 32, 10, "#e07a5f")}${D.line(x, y, x, y - 18, "#172b3a", 4)}${D.line(x, y, x + 13, y + 5, "#172b3a", 4)}</g>`;
-  const loud = (x, y, v) => Array.from({ length: 8 }, (_, i) => D.rect(x + i * 15, y - 8 - i * 5, 10, 8 + i * 5, i < Math.round(v * 8) ? "#7ee3bd" : "rgba(255,255,255,.15)", { r: 2 })).join("");
+  const clock = (x, y, t, on) => `<g transform="rotate(${on ? D.n1(Math.sin(t * 40) * 5) : 0} ${D.n1(x)} ${D.n1(y)})">${D.circle(x - 30, y - 42, 15, C.orange, { s: C.ink, sw: 3 })}${D.circle(x + 30, y - 42, 15, C.orange, { s: C.ink, sw: 3 })}${D.line(x - 26, y + 34, x - 36, y + 50, C.ink, 7)}${D.line(x + 26, y + 34, x + 36, y + 50, C.ink, 7)}${D.circle(x, y, 44, "#fff", { s: C.orange, sw: 9 })}${D.line(x, y, x, y - 26, C.ink, 5)}${D.line(x, y, x + 18, y + 8, C.ink, 5)}</g>`;
+  const loud = (x, y, v) => Array.from({ length: 6 }, (_, i) => D.rect(x + i * 20, y - 14 - i * 11, 14, 14 + i * 11, i < Math.round(v * 6) ? C.teal : "rgba(255,255,255,.15)", { r: 3 })).join("");
+  const CK = [96, 96];
+  const ring = (s) => tone({ f: 1050, vol: Math.max(0.0002, 0.18 * (s.air / 100) ** 2), dur: 1.2, type: "square" });
+  const intoWater = (s) => { s.where = "water"; s.seen.water = true; tone({ f: 520, vol: 0.1, dur: 1.4 }); };
 
   define({
+    show: true,
     id: "g8-1-exp-3-2-b",
     code: "CH3 · 3-2B",
     title: "探究實作｜聲音要靠什麼傳播？",
     subtitle: "對應講義 P.8–9｜抽掉空氣、泡進水裡、耳朵貼桌面，聽聽看",
-    state: () => ({ air: 100, ring: true, low: false, back: false, where: "", seen: {}, race: -1, done: false }),
+    state: () => ({ air: 100, low: false, back: false, where: "", seen: {}, race: -1, done: false }),
     onStep(s) { s.where = ""; if (s.race >= 0 && !s.done) s.race = -1; },
+    watch: ["pump", "refill", "med", "race"],
     steps: [
       {
-        name: "抽掉空氣", kicker: "步驟 1 · 玻璃罩裡的鬧鐘", title: "慢慢抽氣，鈴聲會怎麼變？",
-        round: "抽氣玻璃罩", premise: (s) => `罩內空氣 ${s.air}%`,
+        name: "抽掉空氣",
+        ask: "把空氣抽光，還聽得到鬧鐘嗎？",
+        guess: { opts: ["一樣大聲", "越來越小聲，最後聽不到", "變更大聲"], right: 1, why: "聲音要靠介質傳播。沒有空氣，鬧鐘還在振動，聲音卻傳不出來。" },
+        say: (s) => (s.back ? "空氣回來，<b>聲音也回來了</b>" : s.low ? "鬧鐘還在振動，可是<b>聽不到了</b>。把空氣放回去" : s.air < 100 ? "藍點變少，<b>聲音變小</b>，繼續抽" : "一直點右邊的<b>幫浦</b>，把空氣抽出來"),
         svg: (s) => {
-          let g = D.path("M 130 250 L 130 130 Q 130 40 230 40 Q 330 40 330 130 L 330 250", "#cfe6f0", 5, { fill: "rgba(255,255,255,.05)" }) + D.rect(110, 250, 240, 16, "#7d95a3") + D.path("M 350 258 L 410 258 L 410 216", "#7d95a3", 8) + D.rect(386, 178, 48, 40, "#5d7684") + D.text(410, 204, "幫浦", { size: 14 });
-          g += Array.from({ length: Math.round(s.air * 0.6) }, (_, i) => D.circle(144 + D.rnd(i, 0) * 172, 78 + D.rnd(i, 1) * 164, 2.6, "#9fd0ff")).join("");
-          g += clock(230, 206, s.t, true) + D.text(440, 60, "聽到的音量") + loud(382, 130, s.air / 100);
-          return g + D.text(230, 290, "藍點代表空氣粒子", { fill: "#9fd0ff", size: 14 });
+          let g = A.defs + A.table(410) + D.path("M 40 392 L 40 190 Q 40 40 180 40 Q 320 40 320 190 L 320 392", C.line, 7, { fill: "rgba(255,255,255,.06)" }) + D.rect(22, 392, 316, 20, "url(#baSteel)", { r: 7 });
+          g += Array.from({ length: Math.round(s.air * 0.7) }, (_, i) => D.circle(60 + D.rnd(i, 0) * 240 + Math.sin(s.t * 2 + i) * 4, 96 + D.rnd(i, 1) * 280 + Math.cos(s.t * 2 + i * 2) * 4, 5, "#9fd0ff")).join("");
+          g += clock(180, 320, s.t, true) + A.text(430, 42, "聽到的音量", { size: 24 }) + loud(372, 140, s.air / 100);
+          const p = s.pumpT > 0 ? 40 * Math.sin((s.pumpT / 0.5) * Math.PI) : 0;
+          g += D.path("M 338 402 L 430 402 L 430 390", "#8aa3b0", 12) + `<g data-act="pump">${A.hit(370, 180, 130, 220)}${D.rect(424, 226 + p, 12, 90, "#dbe6ec", { r: 3, s: C.ink })}${D.rect(386, 206 + p, 88, 24, C.orange, { r: 9, s: C.ink, sw: 3.5 })}${D.rect(398, 290, 64, 104, "url(#baSteel)", { r: 8, s: C.ink, sw: 3.5 })}${A.text(430, 352, "幫浦", { size: 24, fill: C.ink })}</g>`;
+          return g + A.tag(180, 104, `空氣 ${s.air}%`, s.air ? null : "orange", { size: 24 });
         },
         anim: true,
-        tasks: (s) => [["抽到幾乎沒有空氣", s.low], ["再把空氣放回去", s.back]],
-        panel: (s) => H.slider(s, "air", "罩內的空氣", 0, 100, 5, "%") + H.btn("🔔 聽聽現在的鈴聲", "bell", null, { kind: "orange" }) + H.pill(s.air <= 5 ? "鬧鐘還在振動，可是幾乎聽不到了！沒有介質，聲音傳不出來。" : s.air < 60 ? "空氣變少，鈴聲越來越小。" : "空氣充足，鈴聲很清楚。"),
+        hand: () => [434, 222, 0, 26],
+        tasks: (s) => [["把空氣抽光", s.low], ["再把空氣放回去", s.back]],
+        panel: (s) => H.row(H.btn("抽一下", "pump", null, { kind: s.low ? "" : "orange", disabled: s.air === 0 }), H.btn("放空氣回去", "refill", null, { kind: s.low && !s.back ? "orange" : "", disabled: s.air === 100 })),
       },
       {
-        name: "水和桌面", kicker: "步驟 2 · 液體和固體呢？", title: "把鬧鐘泡進水裡、把耳朵貼在桌上",
-        round: "液體與固體", premise: "鬧鐘先用夾鏈袋密封",
+        name: "水和桌面",
+        ask: "聲音可以在水裡、桌子裡傳嗎？",
+        guess: { opts: ["都可以", "只有水可以", "都不行，只能靠空氣"], right: 0, why: "水和桌子也是介質。固體、液體、氣體都能傳遞聲音。" },
+        say: (s) => (s.where === "water" ? "還是<b>聽得到</b>，只是比較悶" : s.where === "table" ? "敲桌聲<b>更清楚</b>了" : "把<b>鬧鐘</b>拖進水裡，再點右邊的<b>拳頭</b>敲桌面"),
         svg: (s) => {
-          let g = D.line(260, 20, 260, 280, "rgba(255,255,255,.2)", 2);
-          g += D.beaker(40, 60, 180, 200, s.where === "water" || s.seen.water ? 0.8 : 0.8, "rgba(80,170,225,.5)") + clock(130, 186, s.t, s.where === "water");
-          if (s.where === "water") g += [0, 1, 2].map((i) => D.circle(130, 186, 44 + ((s.t * 50 + i * 28) % 84), "none", { s: "rgba(255,216,74,.55)", sw: 3 })).join("");
-          g += D.rect(280, 190, 224, 18, "#a5814c", { r: 3 }) + D.rect(296, 208, 14, 72, "#7b5a34") + D.rect(474, 208, 14, 72, "#7b5a34") + D.circle(330, 160, 30, "#f5d2b3", { s: "#8a6a4a" }) + D.path("M 300 156 Q 304 122 336 128 Q 362 134 360 160 Q 340 142 300 156 Z", "#3a2a20", 1, { fill: "#3a2a20" }) + D.path("M 336 180 q 10 -10 14 2", "#8a6a4a", 3);
-          const k = s.where === "table" ? Math.abs(Math.sin(s.t * 8)) * 16 : 16;
-          g += D.path(`M 440 ${166 - k} q 22 -8 30 8 l -8 ${10} l -22 2 Z`, "#8a6a4a", 2, { fill: "#f5d2b3" });
-          if (s.where === "table") g += [0, 1, 2].map((i) => D.circle(440 - ((s.t * 120 + i * 32) % 96), 199, 5, "#ffd84a")).join("");
-          return g + D.text(130, 288, "水中的鬧鐘", { size: 16 }) + D.text(392, 288, "敲桌面、貼著聽", { size: 16 });
+          const inn = Boolean(s.seen.water);
+          let g = A.defs + A.water(20, 200, 200, 408) + (inn ? clock(120, 322, s.t, s.where === "water") : "") + (s.where === "water" ? [0, 1, 2].map((i) => { const p = (s.t * 0.7 + i / 3) % 1; return D.circle(120, 312, 56 + p * 40, "none", { s: C.orange, sw: 5, extra: `opacity="${D.n1(1 - p)}"` }); }).join("") : "") + A.glass(20, 200, 176, 408);
+          if (!inn) g += A.item(s, "clock", CK, [104, 116], (x, y) => clock(x, y, s.t, true));
+          g += D.rect(262, 280, 250, 24, "url(#baWood)", { r: 5 }) + D.rect(280, 304, 20, 106, "#7b5a34") + D.rect(478, 304, 20, 106, "#7b5a34");
+          g += D.circle(322, 236, 44, "#ffe3c2", { s: C.ink, sw: 4 }) + D.path("M 278 236 Q 276 186 324 188 Q 368 192 366 234 Q 340 208 278 236 Z", C.ink, 3, { fill: "#3a2a20" }) + D.path("M 324 262 q 12 -14 20 0", C.ink, 5) + D.circle(346, 232, 5, C.ink);
+          const k = s.where === "table" ? Math.abs(Math.sin(s.t * 8)) * 26 : 30;
+          g += `<g data-act="med" data-v="table">${A.hit(410, 180, 100, 120)}${D.rect(436, 226 - k, 58, 46, "#ffe3c2", { r: 15, s: C.ink, sw: 4 })}${[448, 462, 476].map((x) => D.line(x, 250 - k, x, 266 - k, C.ink, 2.5)).join("")}</g>`;
+          if (s.where === "table") g += [0, 1, 2].map((i) => D.circle(450 - ((s.t * 130 + i * 36) % 110), 292, 7, C.orange)).join("");
+          return g + A.text(120, 398, "液體", { size: 25, fill: "#fff" }) + A.text(388, 350, "固體", { size: 25, fill: s.seen.table ? C.teal : C.soft });
         },
         anim: (s) => s.where !== "",
-        tasks: (s) => [["聽水中的鬧鐘", Boolean(s.seen.water)], ["聽敲桌面的聲音", Boolean(s.seen.table)]],
-        panel: (s) => H.row(H.btn("💧 鬧鐘放水裡", "med", "water", { active: s.where === "water" }), H.btn("👂 耳朵貼桌面", "med", "table", { active: s.where === "table" })) + (s.where ? H.pill(s.where === "water" ? "還是聽得到，只是聲音比較悶：液體能傳遞聲音。" : "敲桌聲比在空氣中聽更清楚：固體能傳遞聲音。", "success") : ""),
+        hand: () => [102, 110, 20, 180],
+        drags: { clock: A.drop("clock", CK, [10, 170, 240, 260], intoWater) },
+        tasks: (s) => [["聽水裡的鬧鐘", Boolean(s.seen.water)], ["聽敲桌面的聲音", Boolean(s.seen.table)]],
+        panel: (s) => H.row(H.btn("鬧鐘放水裡", "med", "water", { active: s.where === "water" }), H.btn("敲桌面", "med", "table", { active: s.where === "table" })),
       },
       {
-        name: "音速賽跑", kicker: `步驟 3 · 同樣跑 ${LEN} 公尺`, title: "聲音在哪一種介質跑最快？",
-        round: "固體、液體、氣體", premise: "放慢 2 倍播放",
+        name: "音速賽跑",
+        ask: "聲音在哪裡跑最快？",
+        guess: { opts: ["空氣", "水", "鋼鐵"], right: 2, why: "一般來說，固體 ＞ 液體 ＞ 氣體。" },
+        say: (s) => (s.done ? "同樣 1500 公尺，<b>鋼鐵</b>只要 0.3 秒" : s.race >= 0 ? "看誰先到終點" : "點<b>開始</b>，同樣跑 1500 公尺（放慢 2 倍）"),
         svg: (s) => {
           const t = Math.max(0, s.race);
-          return M.map(([n, v, c], i) => {
-            const y = 70 + i * 82;
+          let g = A.defs + D.line(462, 24, 462, 336, "#fff", 5, 'stroke-dasharray="10 9"') + A.text(488, 186, "終", { size: 25 }) + A.text(488, 216, "點", { size: 25 });
+          M.forEach(([n, v, c], i) => {
+            const y = 88 + i * 104;
             const p = Math.min(1, (v * t) / LEN);
-            return D.text(30, y - 18, `${n}　約 ${v} m/s`, { a: "start", size: 16 }) + D.rect(30, y - 6, 440, 14, "rgba(255,255,255,.14)", { r: 7 }) + D.rect(30, y - 6, 440 * p, 14, c, { r: 7 }) + D.circle(30 + 440 * p, y + 1, 12, c, { s: "#fff" }) + (p >= 1 ? D.text(470, y - 18, `${(LEN / v).toFixed(1)} 秒`, { a: "end", size: 16, fill: "#ffd84a" }) : "");
-          }).join("");
+            g += A.text(22, y - 32, `${n}`, { a: "start", size: 27, fill: c }) + A.text(110, y - 32, `每秒 ${v} 公尺`, { a: "start", size: 23, fill: C.soft }) + D.rect(22, y - 12, 440, 26, "rgba(255,255,255,.13)", { r: 13 }) + D.rect(22, y - 12, 26 + 414 * p, 26, c, { r: 13 }) + D.circle(40 + 414 * p, y + 1, 20, c, { s: "#fff", sw: 4 });
+            if (p >= 1) g += A.tag(388, y - 42, `${(LEN / v).toFixed(1)} 秒`, i === 2 ? "orange" : "teal", { size: 24 });
+          });
+          return g + (s.race < 0 || s.done ? `<g data-act="race">${D.rect(170, 366, 180, 60, C.orange, { r: 30, s: "#fff", sw: 4 })}${A.text(260, 407, s.done ? "再跑一次" : "開始", { size: 28, fill: C.ink })}</g>` : "");
         },
         anim: (s) => s.race >= 0 && !s.done,
+        hand: () => [264, 398, 0, -10],
         tasks: (s) => [["跑完一次比賽", s.done]],
-        panel: (s) => H.btn(s.race >= 0 && !s.done ? "比賽中…" : "🏁 開始賽跑", "race", null, { kind: "orange", disabled: s.race >= 0 && !s.done }) + (s.done ? H.pill("一般來說：固體 ＞ 液體 ＞ 氣體。", "success") : ""),
+        panel: (s) => H.btn(s.race >= 0 && !s.done ? "比賽中…" : "開始賽跑", "race", null, { kind: "orange", disabled: s.race >= 0 && !s.done }),
       },
     ],
-    onInput(s) { if (s.air <= 5) s.low = true; if (s.low && s.air >= 80) s.back = true; },
     tick(s, dt) {
+      if (s.step === 0 && s.pumpT > 0) { s.pumpT = Math.max(0, s.pumpT - dt); return false; }
       if (s.step === 2) { s.race += dt / 2; if (s.race >= LEN / 340) { s.done = true; return true; } }
       return false;
     },
     acts: {
-      bell(s) { tone({ f: 1050, vol: 0.18 * (s.air / 100) ** 2, dur: 1.2, type: "square" }); },
-      med(s, v) { s.where = v; s.seen[v] = true; if (v === "water") tone({ f: 520, vol: 0.1, dur: 1.4 }); else tone({ f: 140, vol: 0.3, dur: 0.25, type: "triangle" }); },
+      pump(s) { s.air = Math.max(0, s.air - 20); s.pumpT = 0.5; if (s.air === 0) s.low = true; ring(s); },
+      refill(s) { s.air = 100; if (s.low) s.back = true; ring(s); },
+      med(s, v) { if (v === "water") { intoWater(s); return; } s.where = v; s.seen[v] = true; tone({ f: 140, vol: 0.3, dur: 0.25, type: "triangle" }); },
       race(s) { s.race = 0; s.done = false; },
     },
     quiz: [

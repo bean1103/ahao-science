@@ -1,48 +1,78 @@
 /**
- * exp-2-2-a.js｜2-2 探究實作一、二：認識與調配濃度（講義 P.52–53）
- * 比較營養標示 → 自己調兩杯不同濃度的糖水，算重量百分濃度
+ * exp-2-2-a.js｜2-2 探究實作一、二：認識與調配濃度（講義 P.52–53）｜看圖動手版
+ * 兩種飲料各倒 100 mL 比甜度 → 把糖和水拖進杯子，調出指定濃度
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const pct = (g, w) => (g + w ? (g / (g + w)) * 100 : 0);
-  const dots = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => D.circle(x + D.rnd(i, 0) * w, y + D.rnd(i, 1) * h, 4, "#fff", { s: "#f28c38", sw: 1.5 })).join("");
+  const DR = { A: ["A 牌", 330, 35, "#e0694c", [84, 226]], B: ["B 牌", 600, 48, "#4a8fb8", [436, 206]] };
+  const per = (k) => (DR[k][2] / DR[k][1]) * 100;
+  const CUP = { a: ["甲杯", 10, 36], b: ["乙杯", 20, 304] };
+  const ok = (s, k) => Math.abs(pct(s.g[k], s.w[k]) - CUP[k][1]) < 0.05;
+  const cube = (x, y, k) => D.rect(x - 11 * k, y - 11 * k, 22 * k, 22 * k, "#fff", { r: 4, s: "#9fb4c0", sw: 2 });
+  const SUGAR = [186, 396];
+  const JUG = [334, 396];
+  const add = (s, k, what) => { if (what === "g") s.g[k] = Math.min(50, s.g[k] + 10); else s.w[k] = Math.min(200, s.w[k] + 10); s.cup = k; };
 
   define({
+    show: true,
     id: "g8-1-exp-2-2-a",
     code: "CH2 · 2-2A",
     title: "探究實作｜調配濃度",
     subtitle: "對應講義 P.52–53｜哪一杯比較甜？用重量百分濃度說清楚",
-    state: () => ({ pickd: "", per: false, sa: 10, wa: 190, sb: 10, wb: 100, cup: "a", ok: {} }),
+    state: () => ({ per: {}, g: { a: 0, b: 0 }, w: { a: 80, b: 80 }, cup: "" }),
+    watch: ["per", "add"],
     steps: [
       {
-        name: "比較飲料", kicker: "步驟 1 · 看營養標示", title: "哪一種飲料比較甜？",
-        round: "營養標示（模擬）", premise: "糖比較多就比較甜嗎？",
-        svg: (s) => [["A 牌", 330, 35, "#e07a5f"], ["B 牌", 600, 48, "#4a8fb8"]].map(([n, v, g, c], i) => {
-          const x = 40 + i * 240;
-          const hh = v / 4.6;
-          return D.rect(x, 200 - hh, 66, hh, c, { r: 8, s: "#fff" }) + D.text(x + 33, 224, n, { size: 17 }) + D.rect(x + 80, 60, 122, 140, "#fff", { r: 4 }) + D.text(x + 141, 84, "營養標示", { fill: "#172b3a" }) + D.line(x + 88, 94, x + 194, 94, "#172b3a", 2) + D.text(x + 141, 122, `容量 ${v} mL`, { fill: "#172b3a" }) + D.text(x + 141, 150, `糖 ${g} g`, { fill: "#a03232", size: 18 }) + (s.per ? D.text(x + 141, 184, `每 100 mL：${(g / v * 100).toFixed(1)} g`, { fill: "#172b3a", size: 12 }) + D.text(x + 120, 250, `每 100 mL 有 ${(g / v * 100).toFixed(1)} g 糖`, { fill: "#ffd84a", size: 17 }) : "");
-        }).join(""),
-        tasks: (s) => [["先猜哪一種比較甜", s.pickd !== ""], ["換算成每 100 mL 再比一次", s.per]],
-        panel: (s) => H.pick(s, "pickd", [["A", "A 牌比較甜"], ["B", "B 牌比較甜"]]) + H.btn("換算成每 100 mL", "per", null, { kind: "orange", disabled: !s.pickd }) + (s.per ? H.pill("B 牌整瓶的糖比較多，但水也比較多。每 100 mL 的糖是 A 牌比較多，所以 A 牌比較甜。比甜度要看「比例」。", "success") : ""),
+        name: "比較飲料",
+        ask: "哪一種飲料比較甜？",
+        guess: { opts: ["A 牌：糖 35 g", "B 牌：糖 48 g", "一樣甜"], right: 0, why: "B 牌的糖比較多，但水更多。同樣 100 mL，A 牌的糖比較多。比甜度要看比例。" },
+        say: (s) => (s.per.A && s.per.B ? "一樣多的飲料，<b>A 牌</b>的糖比較多" : "各倒 <b>100 mL</b> 到杯子，才公平"),
+        svg: (s) => {
+          let g = A.defs + A.table(410);
+          Object.keys(DR).forEach((k, i) => {
+            const [n, v, q, c, h] = DR[k];
+            const hh = v / 4;
+            const cx = 200 + i * 120;
+            g += s.per[k] ? "" : A.item(s, k, h, [92, hh + 20], (x, y) => D.rect(x - 40, y - hh / 2, 80, hh, c, { r: 10, s: C.ink, sw: 3 }) + D.rect(x - 24, y - hh / 2 - 12, 48, 14, "url(#baSteel)", { r: 5, s: C.ink, sw: 2 }) + A.text(x, y + 9, n, { size: 26, fill: "#fff" }));
+            g += A.text(h[0], 60, `${v} mL`, { size: 27 }) + A.text(h[0], 96, `糖 ${q} g`, { size: 27, fill: C.orange });
+            g += s.per[k] ? A.water(cx - 46, 92, 262, 406, c) + Array.from({ length: Math.round(per(k)) }, (_, j) => cube(cx - 30 + (j % 4) * 20, 392 - Math.floor(j / 4) * 24, 0.85)).join("") : "";
+            g += A.glass(cx - 46, 92, 230, 406) + D.line(cx - 46, 262, cx - 20, 262, "#fff", 3);
+            if (s.per[k]) g += A.tag(cx, 196, `${per(k).toFixed(1)} g`, k === "A" ? "orange" : "teal", { size: 25 }) + A.text(h[0], 270, n, { size: 28, fill: C.soft });
+          });
+          return g + A.text(260, 40, "100 mL", { size: 25, fill: C.teal }) + A.text(260, 72, "的杯子", { size: 25, fill: C.teal });
+        },
+        hand: () => [94, 240, 110, 70],
+        drags: { A: A.drop("A", DR.A[4], [140, 110, 240, 300], (s) => { s.per.A = true; }), B: A.drop("B", DR.B[4], [140, 110, 240, 300], (s) => { s.per.B = true; }) },
+        tasks: (s) => [["兩種都倒出 100 mL 來比", Boolean(s.per.A && s.per.B)]],
+        panel: (s) => H.row(H.btn("倒 A 牌", "per", "A", { active: Boolean(s.per.A) }), H.btn("倒 B 牌", "per", "B", { active: Boolean(s.per.B) })),
       },
       {
-        name: "調配糖水", kicker: "步驟 2 · 糖＋水＝糖水", title: "調出甲杯 10%、乙杯 20%",
-        round: "電子秤", premise: "濃度 ＝ 糖 ÷ 糖水 × 100%",
-        svg: (s) => [["a", "甲杯", 10], ["b", "乙杯", 20]].map(([k, n, goal], i) => {
-          const g = s[`s${k}`];
-          const w = s[`w${k}`];
-          const x = 60 + i * 240;
-          const lv = (g + w) / 300;
-          const on = s.cup === k;
-          const p = pct(g, w);
-          return D.beaker(x, 60, 150, 170, lv, "rgba(130,205,240,.5)") + dots(x + 14, 232 - lv * 160, 122, Math.max(6, lv * 150), Math.round(g * 0.8)) + D.rect(x - 14, 234, 178, 14, on ? "#ffd84a" : "#9fb4c0", { r: 6 }) + D.text(x + 75, 34, `${n}　目標 ${goal}%`, { size: 17, fill: on ? "#ffd84a" : "#eaf4f9" }) + D.text(x + 75, 280, `${p.toFixed(1)}%${Math.abs(p - goal) < 0.05 ? " ✔" : ""}`, { size: 24, fill: Math.abs(p - goal) < 0.05 ? "#7ee3bd" : "#fff" });
-        }).join(""),
-        sub: (s) => H.card("計算", "白點代表糖分子", H.table(["", "糖 (g)", "水 (g)", "糖水 (g)", "濃度"], [["甲杯", s.sa, s.wa, s.sa + s.wa, `${pct(s.sa, s.wa).toFixed(1)}%`], ["乙杯", s.sb, s.wb, s.sb + s.wb, `${pct(s.sb, s.wb).toFixed(1)}%`]])),
-        tasks: (s) => [["甲杯調成 10%", Math.abs(pct(s.sa, s.wa) - 10) < 0.05], ["乙杯調成 20%", Math.abs(pct(s.sb, s.wb) - 20) < 0.05]],
-        panel: (s) => H.pick(s, "cup", [["a", "調甲杯"], ["b", "調乙杯"]]) + (s.cup === "a" ? H.slider(s, "sa", "糖", 0, 50, 5, " g") + H.slider(s, "wa", "水", 50, 200, 5, " g") : H.slider(s, "sb", "糖", 0, 50, 5, " g") + H.slider(s, "wb", "水", 50, 200, 5, " g")) + H.desc("小心：分母是「糖＋水」的總質量，不是只有水。答案不只一種。"),
+        name: "調配糖水",
+        ask: (s) => (s.guessed[1] === undefined ? "10 g 糖加 100 g 水，是 10% 嗎？" : "調出 10% 和 20% 的糖水"),
+        guess: { opts: ["是，剛好 10%", "不是，比 10% 淡一點"], right: 1, why: "分母是「糖＋水」的 110 g，10 ÷ 110 只有 9.1%。" },
+        say: (s) => { const k = s.cup; return ok(s, "a") && ok(s, "b") ? "兩杯都<b>調好了</b>" : k ? `${CUP[k][0]}：${s.g[k]} ÷ (${s.g[k]} ＋ ${s.w[k]}) ＝ <b>${pct(s.g[k], s.w[k]).toFixed(1)}%</b>` : "把<b>糖</b>和<b>水</b>拖進杯子，每次 10 g"; },
+        svg: (s) => {
+          let g = A.defs + A.table(346);
+          Object.keys(CUP).forEach((k) => {
+            const [n, goal, x] = CUP[k];
+            const top = 340 - (s.g[k] + s.w[k]) * 0.82;
+            const good = ok(s, k);
+            g += A.water(x, 180, top, 340) + Array.from({ length: s.g[k] }, (_, i) => D.circle(x + 12 + D.rnd(i, 0) * 156, top + 12 + D.rnd(i, 1) * (318 - top), 6, "#fff", { s: C.orange, sw: 2.5 })).join("") + A.glass(x, 180, 128, 340);
+            g += A.text(x + 90, 34, `${n}要 ${goal}%`, { size: 27, fill: C.soft }) + A.tag(x + 90, 82, `${pct(s.g[k], s.w[k]).toFixed(1)}%${good ? " ✓" : ""}`, good ? "teal" : "orange", { size: 34 });
+          });
+          return g + A.item(s, "g", SUGAR, [110, 56], (x, y) => D.rect(x - 55, y - 28, 110, 56, "#fff", { r: 12, s: C.ink, sw: 3 }) + cube(x - 30, y, 1) + A.text(x + 18, y + 9, "糖", { size: 28, fill: C.ink })) + A.item(s, "w", JUG, [110, 56], (x, y) => D.rect(x - 55, y - 28, 110, 56, "#4db9ee", { r: 12, s: C.ink, sw: 3 }) + A.text(x, y + 10, "水", { size: 28, fill: C.ink }));
+        },
+        hand: () => [190, 404, -60, -180],
+        drags: Object.fromEntries([["g", SUGAR], ["w", JUG]].map(([n, h]) => [n, A.drop(n, h, [[10, 60, 240, 290], [270, 60, 240, 290]], (s, i) => add(s, "ab"[i], n))])),
+        sub: (s) => H.table(["", "糖", "水", "糖水", "濃度"], Object.keys(CUP).map((k) => [CUP[k][0], `${s.g[k]} g`, `${s.w[k]} g`, `${s.g[k] + s.w[k]} g`, `${pct(s.g[k], s.w[k]).toFixed(1)}%`])),
+        tasks: (s) => [["甲杯調成 10%", ok(s, "a")], ["乙杯調成 20%", ok(s, "b")]],
+        panel: () => ["a", "b"].map((k) => `<div class="kit-three">${H.btn(`${CUP[k][0]}加糖`, "add", `${k}|g`)}${H.btn(`${CUP[k][0]}加水`, "add", `${k}|w`)}${H.btn("倒掉重來", "reset", k)}</div>`).join(""),
       },
     ],
-    acts: { per(s) { s.per = true; } },
+    acts: { per(s, k) { s.per[k] = true; }, add(s, v) { add(s, ...v.split("|")); }, reset(s, k) { s.g[k] = 0; s.w[k] = 80; s.cup = ""; } },
     quiz: [
       { q: "20 g 糖溶在 80 g 水中，重量百分濃度是？", opts: ["20%", "25%", "80%"], a: 0, why: "20 ÷ (20 + 80) × 100% = 20%。", hint: "分母是糖水的總質量。" },
       { q: "糖溶解在水裡，屬於哪一種變化？", opts: ["化學變化，糖不見了", "物理變化，糖還在水中"], a: 1, why: "沒有產生新物質，蒸乾以後還能得到糖。", hint: "喝起來還是甜的嗎？" },

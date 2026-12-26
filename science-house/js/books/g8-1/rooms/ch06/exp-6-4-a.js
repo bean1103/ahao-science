@@ -1,9 +1,11 @@
 /**
- * exp-6-4-a.js｜6-4 探究實作：元素卡牌（講義 P.52–54）
- * 依性質分成四族 → 依原子序排進週期表
+ * exp-6-4-a.js｜6-4 探究實作：元素卡牌（講義 P.52–54）｜看圖動手版
+ * 依性質把 12 張元素卡拖進四個家族 → 依原子序拖進週期表
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
   const G = { 1: ["第 1 族", "鹼金屬族", "#e07a5f"], 2: ["第 2 族", "鹼土金屬族", "#e6b84a"], 17: ["第 17 族", "鹵素", "#4d9480"], 18: ["第 18 族", "惰性氣體", "#7968a6"] };
   const E = [
     ["Li", "鋰", 3, 1, 2, "柔軟的金屬，會和水反應"], ["Na", "鈉", 11, 1, 3, "要泡在礦物油裡保存"], ["K", "鉀", 19, 1, 4, "和水反應非常劇烈"],
@@ -17,55 +19,61 @@
     items: [1, 9, 4, 7, 10, 0, 8, 3, 11, 2, 6, 5].map((i) => ({ name: `${E[i][1]} ${E[i][0]}`, note: E[i][5], g: `g${E[i][3]}`, why: HINT[E[i][3]] + "。" })),
   };
   const COLS = [1, 2, 17, 18];
+  const DECK = [1, 8, 4, 9, 0, 7, 11, 5, 2, 6, 10, 3]; // 發牌順序
+  const INK = (g) => (g === 2 ? C.ink : C.paper);
+  const CX = [130, 234, 354, 458];
+  const RY = (p) => 42 + (p - 1) * 74;
+  const HOME = [260, 390];
+  const at = (c, p) => E.findIndex((k) => k[3] === c && k[4] === p);
+  const cur = (s) => { const i = DECK.find((k) => !s.put[k]); return i === undefined ? -1 : i; };
+  function slot(s, v) {
+    const i = cur(s);
+    if (i < 0) return;
+    const [c, p] = v.split("|").map(Number);
+    const e = E[i];
+    s.ok = e[3] === c && e[4] === p;
+    if (s.ok) { s.put[i] = true; s.tip = `<b>${e[1]}放對了！</b>${G[c][1]}，第 ${p} 週期`; } else s.tip = e[3] !== c ? `<b>${e[1]}</b>是${G[e[3]][1]}，在<b>第 ${e[3]} 族</b>` : "族對了。數字越大，位置<b>越下面</b>";
+  }
 
   define({
+    show: true,
     id: "g8-1-exp-6-4-a",
     code: "CH6 · 6-4A",
     title: "探究實作｜元素卡牌與週期表",
     subtitle: "對應講義 P.52–54｜把性質相似的元素放在一起，再依原子序排排看",
-    state: () => ({ cur: -1, put: {}, tip: "", ok: true }),
+    state: () => ({ put: {}, tip: "", ok: true }),
     sorters: { fam: cfg },
     steps: [
+      A.sortStep("fam", cfg, { name: "依性質分類", ask: "它和誰是同一家族？", first: "看卡片上的<b>性質</b>，拖到對的家族", done: "性質相似的，就是<b>同一族</b>", lh: 44, sub: () => H.table(["家族", "特徵"], COLS.map((g) => [G[g][1], HINT[g]])) }),
       {
-        name: "依性質分類", kicker: "步驟 1 · 12 張元素卡", title: "看卡片上的性質，分成四個家族",
-        round: "元素卡", premise: (s) => `已完成 ${Object.keys(s.sort_fam.done).length} / 12`,
-        svg: (s) => COLS.map((g, c) => { const x = 8 + c * 128; return D.rect(x, 16, 120, 270, "rgba(255,255,255,.06)", { r: 10, s: G[g][2] }) + D.text(x + 60, 42, G[g][1], { size: 17, fill: "#ffd84a" }) + cfg.items.map((it, i) => [it, i]).filter(([it, i]) => it.g === `g${g}` && s.sort_fam.done[i]).map(([it], r) => D.rect(x + 14, 56 + r * 74, 92, 64, G[g][2], { r: 8 }) + D.text(x + 60, 96 + r * 74, it.name, { size: 19, fill: "#fff" })).join(""); }).join(""),
-        tasks: (s) => [["12 張卡片全部分對", H.sorted(s, "fam")]],
-        panel: (s) => H.table(["家族", "特徵"], COLS.map((g) => [G[g][1], HINT[g]])) + "<div style='height:10px'></div>" + H.sorter(s, "fam", cfg),
-      },
-      {
-        name: "排進週期表", kicker: "步驟 2 · 依原子序由小到大", title: "選一張卡，再點它的位置",
-        round: "簡化週期表", premise: "橫列是週期，縱行是族",
+        name: "排進週期表",
+        ask: "這個元素，該放在哪一格？",
+        say: (s) => (cur(s) < 0 ? "同一直行，<b>性質相似</b>" : s.tip || "拖到<b>同顏色</b>的格子，數字大的在下面"),
         svg: (s) => {
-          let g = COLS.map((c, i) => D.text([110, 200, 330, 420][i], 24, `${c} 族`, { size: 16, fill: "#ffd84a" })).join("") + D.text(265, 160, "…", { size: 30 });
-          for (let p = 1; p <= 4; p += 1) {
-            const y = 34 + (p - 1) * 64;
-            g += D.text(34, y + 36, `週期 ${p}`, { size: 14, fill: "#b7d3e3" });
-            COLS.forEach((c, i) => {
-              const x = [110, 200, 330, 420][i] - 42;
-              const e = E.findIndex((k) => k[3] === c && k[4] === p);
-              const skip = e < 0;
-              const on = !skip && s.put[e];
-              g += `<g ${skip ? "" : `data-act="slot" data-v="${c}|${p}"`}>${D.rect(x, y, 84, 58, on ? G[c][2] : skip ? "rgba(255,255,255,.03)" : "rgba(255,255,255,.12)", { r: 7, s: on ? "#fff" : skip ? "none" : "#9fd0ff" })}${on ? D.text(x + 42, y + 34, E[e][0], { size: 22, fill: "#fff" }) + D.text(x + 42, y + 52, `${E[e][2]} ${E[e][1]}`, { size: 14, fill: "#fff" }) : skip ? "" : D.text(x + 42, y + 37, "？", { size: 20, fill: "#9fd0ff" })}</g>`;
-            });
-          }
-          return g;
+          let g = A.defs;
+          const n = cur(s);
+          COLS.forEach((c, i) => {
+            g += A.text(CX[i], 32, `${c} 族`, { size: 25, fill: G[c][2] === "#7968a6" ? "#c3b4f0" : G[c][2] === "#4d9480" ? "#8fdcc4" : G[c][2] });
+            for (let p = 1; p <= 4; p += 1) {
+              const e = at(c, p);
+              if (e < 0) continue;
+              const [x, y, on] = [CX[i] - 48, RY(p), s.put[e]];
+              const over = s.mv && s.mv.go && Math.abs(s.mv.x - CX[i]) < 48 && Math.abs(s.mv.y - y - 34) < 36;
+              g += `<g data-act="slot" data-v="${c}|${p}">${D.rect(x, y, 96, 68, on ? G[c][2] : over ? "rgba(255,157,77,.4)" : "rgba(255,255,255,.08)", { r: 11, s: on ? "#fff" : over ? C.orange : G[c][2], sw: 4 })}${on ? A.text(x + 48, y + 32, `${E[e][2]} ${E[e][0]}`, { size: 26, fill: INK(c) }) + A.text(x + 48, y + 59, E[e][1], { size: 23, fill: INK(c) }) : A.text(x + 48, y + 45, "？", { size: 28, fill: C.soft })}</g>`;
+            }
+          });
+          for (let p = 1; p <= 4; p += 1) g += A.text(38, RY(p) + 43, `週期${p}`, { size: 22, fill: C.soft });
+          if (n < 0) return g + A.tag(260, 390, "12 張都排好了", "teal", { size: 28 });
+          const e = E[n];
+          return g + A.item(s, "card", HOME, [170, 84], (x, y) => D.rect(x - 85, y - 42, 170, 84, G[e[3]][2], { r: 14, s: "#fff", sw: 5 }) + A.text(x, y - 4, `${e[2]} ${e[0]}`, { size: 34, fill: INK(e[3]) }) + A.text(x, y + 30, e[1], { size: 25, fill: INK(e[3]) })) + A.text(506, 420, `${Object.keys(s.put).length + 1}/12`, { a: "end", size: 23, fill: C.soft });
         },
-        tasks: (s) => [[`12 張卡片放到正確位置（${Object.keys(s.put).length}/12）`, Object.keys(s.put).length === 12]],
-        panel: (s) => H.desc("卡片上的數字是原子序。選好卡片後，點工作台上的「？」格子。") + `<div class="kit-weights">${E.map((e, i) => H.btn(`${e[2]} ${e[0]}`, "card", i, { active: s.cur === i, disabled: Boolean(s.put[i]) })).join("")}</div>` + (s.cur >= 0 ? `<div class="kit-q-title" style="margin-top:10px">${E[s.cur][1]} ${E[s.cur][0]}：放到哪一族、哪一週期？</div>` + `<div class="kit-weights">${COLS.map((c) => [1, 2, 3, 4].filter((p) => E.some((k) => k[3] === c && k[4] === p) && !s.put[E.findIndex((k) => k[3] === c && k[4] === p)]).map((p) => H.btn(`${c} 族<br>週期 ${p}`, "slot", `${c}|${p}`)).join("")).join("")}</div>` : "") + (s.tip ? H.pill(s.tip, s.ok ? "success" : "warn") : ""),
+        hand: () => [290, 400, -140, -150],
+        drags: { card: Object.assign(A.drop("card", HOME, [0, 0, 0, 0], () => {}), { end(s) { const m = s.mv; s.mv = null; if (!m || !m.go || m.y > 344) return; const i = CX.reduce((b, x, k) => (Math.abs(x - m.x) < Math.abs(CX[b] - m.x) ? k : b), 0); slot(s, `${COLS[i]}|${Math.max(1, Math.min(4, Math.floor((m.y - 42) / 74) + 1))}`); } }) },
+        tasks: (s) => [[`12 張卡片放到正確位置（${Object.keys(s.put).length}/12）`, cur(s) < 0]],
+        panel: (s) => (cur(s) < 0 ? "" : `<div class="kit-q-title">${E[cur(s)][1]} ${E[cur(s)][0]}，原子序 ${E[cur(s)][2]}</div><div class="kit-weights">${COLS.map((c) => [1, 2, 3, 4].filter((p) => at(c, p) >= 0 && !s.put[at(c, p)]).map((p) => H.btn(`${c} 族<br>週期 ${p}`, "slot", `${c}|${p}`)).join("")).join("")}</div>`),
       },
     ],
-    acts: {
-      card(s, i) { s.cur = i; s.tip = ""; },
-      slot(s, v) {
-        if (s.cur < 0) { s.ok = false; s.tip = "先選一張元素卡。"; return; }
-        const [c, p] = v.split("|").map(Number);
-        const e = E[s.cur];
-        if (e[3] === c && e[4] === p) { s.put[s.cur] = true; s.ok = true; s.tip = `${e[1]}放對了！`; s.cur = -1; return; }
-        s.ok = false;
-        s.tip = e[3] !== c ? `${e[1]}是${G[e[3]][1]}，應該在第 ${e[3]} 族。` : `族對了，週期不對。原子序越大，位置越下面。`;
-      },
-    },
+    acts: { slot },
     quiz: [
       { q: "現在的週期表，元素是依照什麼排列？", opts: ["發現的先後", "原子序由小到大", "名字的筆畫"], a: 1, why: "莫斯利之後改成依原子序排列。", hint: "步驟 2 卡片上的數字是什麼？" },
       { q: "同一族（縱行）的元素，通常有什麼特色？", opts: ["顏色都一樣", "化學性質相似", "質量都一樣"], a: 1, why: "所以才會把它們放在同一縱行。", hint: "步驟 1 是根據什麼把元素分成同一家族？" },

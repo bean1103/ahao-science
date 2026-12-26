@@ -387,21 +387,7 @@
           nextq() { s.qi = Math.min(def.quiz.length - 1, s.qi + 1); },
           ans(v, k) { s.ans[k] = Number(v); s.checked = false; },
           check() { s.checked = true; },
-          sort(v, k) {
-            const st = s[`sort_${k}`];
-            const cfg = sorters[k];
-            const i = st.queue.shift();
-            const it = cfg.items[i];
-            const label = cfg.groups.find((g) => g[0] === it.g)[1];
-            st.ok = it.g === v;
-            if (st.ok) {
-              st.done[i] = true;
-              st.msg = `✔ ${it.name}：${label}。${it.why || ""}`;
-            } else {
-              st.queue.push(i);
-              st.msg = `${it.name} 不是這一類。${it.why || "再想一次"}（這張卡稍後會再出現）`;
-            }
-          },
+          sort(v, k) { H.sortTo(s, k, sorters[k], v); },
         };
         root.addEventListener("click", (e) => {
           const el = e.target.closest("[data-act]");
@@ -486,6 +472,23 @@
     return `<div class="kit-sort"><div class="kit-sort-card">${cur ? `<small>第 ${n + 1} / ${total} 張</small>${cur.name}${cur.note ? `<small class="kit-note">${cur.note}</small>` : ""}` : `<small>${total} / ${total}</small>全部分類完成！`}</div>
       <div class="tool-btn-grid">${cfg.groups.map(([g, label]) => H.btn(label, "sort", g, { k: key, disabled: !cur })).join("")}</div>
       ${st.msg ? H.pill(st.msg, st.ok ? "success" : "warn") : ""}</div>`;
+  };
+  /** 把目前這張卡放進 g 這一類 */
+  H.sortTo = function (s, key, cfg, g) {
+    const st = s[`sort_${key}`];
+    if (!st.queue.length) return;
+    const i = st.queue.shift();
+    const it = cfg.items[i];
+    const label = cfg.groups.find((x) => x[0] === it.g)[1];
+    st.ok = it.g === g;
+    st.last = it;
+    if (st.ok) {
+      st.done[i] = true;
+      st.msg = `✔ ${it.name}：${label}。${it.why || ""}`;
+    } else {
+      st.queue.push(i);
+      st.msg = `${it.name} 不是這一類。${it.why || "再想一次"}（這張卡稍後會再出現）`;
+    }
   };
   H.sorted = (s, key) => s[`sort_${key}`].queue.length === 0;
 
