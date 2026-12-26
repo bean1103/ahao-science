@@ -1,155 +1,68 @@
 /**
- * exp-4-1-a.js｜4-1 探究實作：神奇的電荷（講義 P.106）
- * L 型文件夾與布料摩擦起電 → 靠近衛生紙屑與長頭髮觀察靜電吸引現象
+ * exp-4-1-a.js｜4-1 探究實作：神奇的電荷（講義 P.106）｜看圖動手版
+ * 用布摩擦 L 夾 → 拿 L 夾靠近紙屑和頭髮
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const CLOTH = [120, 330];
+  const FOLD = [260, 74];
+  const folder = (x, y, n) => D.path(`M ${D.n1(x - 120)} ${D.n1(y - 42)} L ${D.n1(x + 120)} ${D.n1(y - 42)} L ${D.n1(x + 120)} ${D.n1(y + 42)} L ${D.n1(x - 120)} ${D.n1(y + 42)} Z`, C.ink, 4, { fill: "#7fc4ee" }) + D.rect(x - 112, y - 34, 224, 60, "rgba(255,255,255,.35)", { r: 4 }) + Array.from({ length: n }, (_, i) => A.text(x - 90 + (i % 5) * 45, y + (i > 4 ? 32 : 2), "−", { size: 34, fill: "#17324d" })).join("");
+  const near = (s, zx) => { if (!s.mv || !s.mv.go || !s.neg) return 0; const d = Math.hypot(s.mv.x - zx, (s.mv.y - 250) * 1.2); return Math.max(0, Math.min(1, (190 - d) / 110)); };
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-4-1-a",
     code: "CH4 · 4-1A",
-    title: "探究實作｜神奇的電荷（L 夾摩擦起電）",
-    subtitle: "對應講義 P.106｜用布料摩擦 L 型文件夾，觀察電子轉移與吸引衛生紙屑、長頭髮的現象",
-
-    mount(container, api) {
-      const steps = ["1. 摩擦起電與吸引測試", "2. 靜電原理核對"];
-      const state = {
-        step: 0,
-        rubbed: false,
-        target: "paper", // paper | hair
-        testedPaper: false,
-        testedHair: false,
-        qMove: "",   // electron
-        qAttract: "", // induction
-        checked: false,
-      };
-
-      function checkDone() {
-        const expOk = state.testedPaper && state.testedHair;
-        const qOk = state.qMove === "electron" && state.qAttract === "induction";
-        if (state.checked && expOk && qOk) api.markComplete();
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const qOk = state.qMove === "electron" && state.qAttract === "induction";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 操作 L 型文件夾摩擦並靠近兩種物體</div>
-              <h3>先比對「未摩擦」與「布料摩擦後」的差別</h3>
-              <div class="tool-btn-grid" style="margin-bottom:8px;">
-                <button type="button" class="tool-btn ${state.target === "paper" ? "active" : ""}" id="btnTgtPaper">${state.testedPaper ? "✓ " : ""}🧻 靠近衛生紙屑</button>
-                <button type="button" class="tool-btn ${state.target === "hair" ? "active" : ""}" id="btnTgtHair">${state.testedHair ? "✓ " : ""}💇 靠近長頭髮</button>
-              </div>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                <button type="button" class="tool-btn orange-action" id="btnRub41a">🧣 用布料來回摩擦 L 夾</button>
-                <button type="button" class="tool-btn" id="btnDischarge41a">↺ 恢復電中性</button>
-              </div>
-              <div class="insight-pill ${state.rubbed ? "success" : ""}">
-                ${state.rubbed
-                  ? state.target === "paper"
-                    ? "⚡ 摩擦後 L 夾獲得多餘電子帶負電（−），讓原本電中性的小紙屑產生靜電感應（近端帶正電）而被吸起！"
-                    : "⚡ 帶負電的 L 夾靠近長頭髮，頭髮立刻被靜電吸引向上飄起來！"
-                  : "目前 L 夾呈現「電中性」（正負電荷一樣多），靠近衛生紙屑或頭髮都不會產生吸引喔！"}
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnNext41a" style="width:100%;margin-top:10px;" ${state.testedPaper && state.testedHair ? "" : "disabled"}>
-                ${state.testedPaper && state.testedHair ? "前往靜電原理核對 →" : "請在摩擦狀態下分別測試「紙屑」與「頭髮」"}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.106 摩擦起電原理解密</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 布料與塑膠 L 夾摩擦起電時，實際發生轉移的是哪種粒子？
-                  <select id="q41a1" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="proton" ${state.qMove === "proton" ? "selected" : ""}>原子核內的質子（帶正電）</option>
-                    <option value="electron" ${state.qMove === "electron" ? "selected" : ""}>原子外圍的電子（帶負電）</option>
-                  </select>
-                </label>
-                <label>(2) 衛生紙屑原本是電中性的，為什麼會被帶負電的 L 夾吸起來？
-                  <select id="q41a2" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="induction" ${state.qAttract === "induction" ? "selected" : ""}>靜電感應使紙屑近端帶異性電（＋），異性電相吸且距離更近</option>
-                    <option value="magnet" ${state.qAttract === "magnet" ? "selected" : ""}>塑膠夾具有磁鐵的磁力</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck41a" style="width:100%;">核對答案</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 4-1 神奇的電荷！摩擦起電是「電子」轉移，不是質子移動喔！</div>`
-                : `<div class="insight-pill warn">小提醒：原子核的質子動不了，摩擦起電一定是「電子」在轉移！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        const targetSvg = state.target === "paper"
-          ? [140, 195, 250, 305, 360].map((px, i) => {
-              const py = state.rubbed ? 140 + (i % 2) * 14 : 232 + (i % 2) * 6;
-              return `<rect x="${px - 14}" y="${py}" width="28" height="14" rx="2" fill="#fbf9f3" stroke="#b8b0a0" transform="rotate(${state.rubbed ? (i - 2) * 14 : 0} ${px} ${py + 7})" />
-                      ${state.rubbed ? `<text x="${px}" y="${py + 10}" text-anchor="middle" fill="#e16259" font-size="10" font-weight="900">+</text>` : ""}`;
-            }).join("")
-          : `<circle cx="260" cy="252" r="46" fill="#ffe0c2" stroke="#c99768" stroke-width="2" />
-             ${[-42, -24, -8, 8, 24, 42].map((dx) => {
-               const endY = state.rubbed ? 128 + Math.abs(dx) * 0.45 : 228;
-               const ctrlX = 260 + dx * 1.1;
-               return `<path d="M ${260 + dx} 214 Q ${ctrlX} ${(214 + endY) / 2} ${260 + dx * 0.85} ${endY}" fill="none" stroke="#2c221e" stroke-width="4" stroke-linecap="round" />`;
-             }).join("")}
-             <text x="260" y="264" text-anchor="middle" fill="#4a2c12" font-size="11" font-weight="900">同學頭髮</text>`;
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">靜電摩擦實驗台</span>
-                  <span class="bench-premise">L 夾狀態：${state.rubbed ? "⚡ 帶負電（−）" : "電中性（0）"}</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 285" xmlns="http://www.w3.org/2000/svg">
-                  <!-- L 型透明文件夾 -->
-                  <rect x="92" y="54" width="336" height="54" rx="8" fill="${state.rubbed ? "rgba(94,196,232,0.38)" : "rgba(215,232,242,0.22)"}" stroke="${state.rubbed ? "#ffd84a" : "#9dc0d4"}" stroke-width="2.5" />
-                  <text x="260" y="76" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">塑膠 L 型文件夾</text>
-                  ${state.rubbed
-                    ? [130, 182, 234, 286, 338, 390].map((cx) => `<text x="${cx}" y="99" text-anchor="middle" fill="#3cc6a3" font-size="14" font-weight="900">−</text>`).join("")
-                    : `<text x="260" y="99" text-anchor="middle" fill="#b8d0de" font-size="11">＋ − ＋ −（正負相等，電中性）</text>`}
-
-                  <!-- 桌面 -->
-                  <rect x="34" y="252" width="452" height="18" rx="4" fill="#2c4454" />
-                  ${targetSvg}
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        const bindClick = (id, fn) => { const el = container.querySelector(id); if (el) el.addEventListener("click", fn); };
-        bindClick("#btnTgtPaper", () => { state.target = "paper"; if (state.rubbed) state.testedPaper = true; render(); });
-        bindClick("#btnTgtHair", () => { state.target = "hair"; if (state.rubbed) state.testedHair = true; render(); });
-        bindClick("#btnRub41a", () => {
-          state.rubbed = true;
-          if (state.target === "paper") state.testedPaper = true;
-          else state.testedHair = true;
-          render();
-        });
-        bindClick("#btnDischarge41a", () => { state.rubbed = false; render(); });
-        bindClick("#btnNext41a", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q41a1");
-        const q2 = container.querySelector("#q41a2");
-        if (q1) q1.addEventListener("change", () => { state.qMove = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qAttract = q2.value; state.checked = false; });
-        bindClick("#btnCheck41a", () => { state.checked = true; render(); });
-      }
-
-      render();
-    },
+    title: "探究實作｜神奇的電荷",
+    subtitle: "對應講義 P.106｜摩擦過的 L 夾，為什麼會吸東西？",
+    state: () => ({ rub: 0, neg: false, pap: false, hair: false }),
+    steps: [
+      {
+        name: "用布摩擦",
+        ask: "摩擦以後，什麼跑到 L 夾上？",
+        guess: { opts: ["電子", "質子", "灰塵"], right: 0, why: "只有電子會跑來跑去。L 夾得到電子，就帶負電。" },
+        say: (s) => (s.neg ? "L 夾多了電子，<b>帶負電</b>" : s.rub ? "繼續<b>來回摩擦</b>……" : "按住<b>布</b>，在 L 夾上來回擦"),
+        svg: (s) => {
+          const [x, y] = s.cl || CLOTH;
+          let g = A.defs + A.table(384) + `<g transform="translate(260 180) scale(1.55) translate(-260 -180)">${folder(260, 180, Math.min(10, Math.floor(s.rub * 10)))}</g>` + A.text(260, 90, "L 夾", { size: 29 });
+          g += `<g data-drag="cloth">${A.hit(x - 70, y - 50, 140, 100)}${D.path(`M ${D.n1(x - 58)} ${D.n1(y - 26)} Q ${D.n1(x - 20)} ${D.n1(y - 44)} ${D.n1(x + 14)} ${D.n1(y - 30)} Q ${D.n1(x + 54)} ${D.n1(y - 34)} ${D.n1(x + 58)} ${D.n1(y + 8)} Q ${D.n1(x + 30)} ${D.n1(y + 36)} ${D.n1(x - 10)} ${D.n1(y + 28)} Q ${D.n1(x - 60)} ${D.n1(y + 34)} ${D.n1(x - 58)} ${D.n1(y - 26)} Z`, C.ink, 4, { fill: C.orange })}${A.text(x, y + 8, "布", { size: 30, fill: C.ink })}</g>`;
+          return g + (s.neg ? A.tag(370, 340, "帶負電", "teal", { size: 29 }) : "");
+        },
+        hand: (s) => (s.rub ? [600, 600, 0, 0] : [130, 350, 200, -130]),
+        drags: { cloth: { start(s, x, y) { const c = s.cl || CLOTH; s.off = [c[0] - x, c[1] - y]; s.lx = x; }, move(s, x, y) { s.cl = [Math.max(60, Math.min(460, x + s.off[0])), Math.max(50, Math.min(390, y + s.off[1]))]; if (s.cl[1] < 262 && s.cl[1] > 90) { s.rub = Math.min(1, s.rub + Math.abs(x - s.lx) / 900); if (s.rub >= 1) s.neg = true; } s.lx = x; }, end(s) { if (s.neg) s.cl = null; } } },
+        tasks: (s) => [["摩擦到帶負電", s.neg]],
+        panel: (s) => H.btn("來回摩擦", "rubit", null, { kind: s.neg ? "" : "orange", disabled: s.neg }),
+      },
+      {
+        name: "靠近看看",
+        ask: "L 夾靠近紙屑，紙屑會怎樣？",
+        guess: { opts: ["跳起來黏上去", "被吹走", "沒有反應"], right: 0, why: "紙屑靠近 L 夾的那一面出現正電，正負相吸，就被吸起來。" },
+        say: (s) => (!s.neg ? "L 夾還沒帶電，<b>先回去摩擦</b>" : s.pap && s.hair ? "正電和負電<b>互相吸引</b>" : s.pap ? "再把 <b>L 夾</b>拖到頭髮上面" : "把 <b>L 夾</b>拖到紙屑上面"),
+        svg: (s) => {
+          const [pa, ha] = [near(s, 130), near(s, 386)];
+          const fy = s.mv ? s.mv.y + 42 : 0;
+          let g = A.defs + A.table(410);
+          for (let i = 0; i < 9; i += 1) { const x = 54 + i * 18; const up = Math.max(0, 392 - (i % 3) * 7 - (fy + 12)); g += `<g transform="translate(${x} ${D.n1(392 - (i % 3) * 7 - up * pa * (0.7 + D.rnd(i, 2) * 0.3))}) rotate(${i * 37 + pa * 90})">${D.rect(-10, -6, 20, 12, "#fff", { r: 2, s: "#8aa3b0", sw: 1.5 })}</g>`; }
+          g += D.circle(386, 372, 50, "#f6c9a0", { s: C.ink, sw: 4 }) + D.circle(370, 380, 5, C.ink) + D.circle(402, 380, 5, C.ink);
+          for (let i = -5; i <= 5; i += 1) { const bx = 386 + i * 9; const by = 330 + Math.abs(i) * 3.4; g += D.path(`M ${bx} ${by} Q ${D.n1(bx + i * 7 * (1 - ha))} ${D.n1(by - 8 - 40 * ha)} ${D.n1(386 + i * (15 - ha * 2))} ${D.n1(by + 44 * (1 - ha) - 74 * ha)}`, "#33424d", 5); }
+          g += A.text(130, 350, pa ? "" : "紙屑", { size: 26, fill: C.soft }) + A.text(386, 270, ha ? "" : "長頭髮", { size: 26, fill: C.soft });
+          return g + A.item(s, "fold", FOLD, [250, 96], (x, y) => folder(x, y, s.neg ? 10 : 0), !s.neg) + (s.pap ? A.tag(130, 210, "✓ 吸起來", "teal", { size: 25 }) : "") + (s.hair ? A.tag(386, 210, "✓ 飄起來", "teal", { size: 25 }) : "");
+        },
+        hand: (s) => (s.pap || s.hair ? [600, 600, 0, 0] : [270, 100, -130, 150]),
+        drags: { fold: (() => { const d = A.drop("fold", FOLD, [0, 0, 0, 0], () => {}); return { start: d.start, move(s, x, y) { d.move(s, x, y); if (s.mv.y > 300) s.mv.y = 300; if (near(s, 130) > 0.6) s.pap = true; if (near(s, 386) > 0.6) s.hair = true; }, end(s) { s.mv = null; } }; })() },
+        tasks: (s) => [["靠近紙屑", s.pap], ["靠近長頭髮", s.hair]],
+        panel: (s) => (s.neg ? H.row(H.btn("靠近紙屑", "to", "pap", { active: s.pap }), H.btn("靠近頭髮", "to", "hair", { active: s.hair })) : H.btn("先摩擦 L 夾", "rubit", null, { kind: "orange" })),
+      },
+    ],
+    acts: { rubit(s) { s.rub = 1; s.neg = true; s.cl = null; }, to(s, k) { if (s.neg) s[k] = true; } },
+    quiz: [
+      { q: "摩擦起電的時候，是什麼在移動？", opts: ["質子", "電子"], a: 1, why: "質子在原子核裡，跑不出來。", hint: "回步驟 1，L 夾上多了什麼符號？", at: 0 },
+      { q: "紙屑沒有帶電，為什麼會被吸起來？", opts: ["靠近的那一面出現相反的電", "L 夾有磁鐵"], a: 0, why: "這叫靜電感應，相反的電會互相吸引。", hint: "正電和負電會互相吸還是推？", at: 1 },
+      { q: "L 夾沒有摩擦過，靠近紙屑會怎樣？", opts: ["一樣會吸起來", "沒有反應"], a: 1, why: "正電和負電一樣多，就不會吸東西。", hint: "沒摩擦的 L 夾有多出來的電子嗎？" },
+    ],
+    win: "冬天脫毛衣會啪啪響，也是摩擦起電。",
   });
 })(window);

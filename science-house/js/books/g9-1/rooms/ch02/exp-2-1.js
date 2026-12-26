@@ -1,190 +1,84 @@
 /**
- * exp-2-1.js｜2-1 探究實作：慣性定律（講義 P.32–33）
- * 實驗一（鐵尺橫切疊象棋：慢推 vs 快切）＋ 實驗二（粗吸管＋迴紋針水平右移驟停）
+ * exp-2-1.js｜2-1 探究實作：慣性定律（講義 P.32–33）｜看圖動手版
+ * 鐵尺慢推和快打象棋 → 吸管突然停住，看迴紋針
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const WORD = "將士象車馬";
+  const disc = (x, y, i, r) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) rotate(${D.n1(r || 0)})">${D.rect(-56, -17, 112, 34, i ? "#f4d8a8" : C.orange, { r: 9, s: C.ink, sw: 4 })}${A.text(0, 10, WORD[i], { size: 26, fill: i ? "#a8321e" : C.ink })}</g>`;
+  const E = (v) => Math.max(0, Math.min(1, v));
 
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-2-1",
     code: "CH2 · 2-1",
-    title: "探究實作｜慣性定律（象棋彈尺 × 吸管迴紋針）",
-    subtitle: "對應講義 P.32–33｜操作靜止慣性與運動慣性兩組實驗，驗證牛頓第一運動定律",
-
-    mount(container, api) {
-      const steps = ["1. 實驗一：象棋與鐵尺", "2. 實驗二：吸管迴紋針與結論"];
-      const state = {
-        step: 0,
-        chessMode: "idle", // idle | slow | fast
-        testedSlow: false,
-        testedFast: false,
-        strawMode: "idle", // idle | moving | stopped
-        testedStop: false,
-        q1: "", // still
-        q2: "", // moving
-        checked: false,
-      };
-
-      function checkDone() {
-        const expOk = state.testedSlow && state.testedFast && state.testedStop;
-        const qOk = state.q1 === "still" && state.q2 === "moving";
-        if (state.checked && expOk && qOk) api.markComplete();
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => {
-          state.step = idx;
-          render();
-        });
-
-        const qOk = state.q1 === "still" && state.q2 === "moving";
-        let benchSvg = "";
-        let rightHtml = "";
-
-        if (state.step === 0) {
-          // 象棋堆疊 SVG
-          const stackHtml =
-            state.chessMode === "idle"
-              ? [0, 1, 2, 3, 4].map((i) => `<rect x="210" y="${214 - i * 26}" width="100" height="22" rx="6" fill="${i === 0 ? "#e67d28" : "#f4d8a8"}" stroke="#7c5025" stroke-width="2" /><text x="260" y="${229 - i * 26}" text-anchor="middle" fill="#3a2310" font-size="11" font-weight="900">${i === 0 ? "最底層棋子" : "象棋"}</text>`).join("")
-              : state.chessMode === "slow"
-                ? [0, 1, 2, 3, 4].map((i) => `<rect x="${240 + i * 16}" y="${214 - i * 24}" width="100" height="22" rx="6" fill="${i === 0 ? "#e67d28" : "#f4d8a8"}" stroke="#7c5025" stroke-width="2" transform="rotate(${i * 8} ${290 + i * 16} ${225 - i * 24})" />`).join("")
-                : `<rect x="372" y="214" width="100" height="22" rx="6" fill="#e67d28" stroke="#fff" stroke-width="2" />
-                   <text x="422" y="229" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">飛出！</text>
-                   ${[1, 2, 3, 4].map((i) => `<rect x="210" y="${214 - (i - 1) * 26}" width="100" height="22" rx="6" fill="#f4d8a8" stroke="#3cc6a3" stroke-width="2" /><text x="260" y="${229 - (i - 1) * 26}" text-anchor="middle" fill="#3a2310" font-size="11" font-weight="900">原地落下</text>`).join("")}`;
-
-          const rulerX = state.chessMode === "idle" ? 42 : state.chessMode === "slow" ? 132 : 246;
-          benchSvg = `
-            <svg class="bench-svg" viewBox="0 0 520 296" xmlns="http://www.w3.org/2000/svg">
-              <rect x="20" y="240" width="480" height="36" rx="6" fill="#7c5c3e" />
-              <text x="260" y="262" text-anchor="middle" fill="#f5ead8" font-size="11" font-weight="800">平滑實驗桌面</text>
-              ${stackHtml}
-              <!-- 鐵尺 -->
-              <rect x="${rulerX}" y="220" width="142" height="12" rx="3" fill="#b8c9d6" stroke="#455d6e" stroke-width="2" />
-              <text x="${rulerX + 71}" y="213" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="800">鐵尺 →</text>
-              ${state.chessMode === "fast" ? `<path d="M 322 225 L 366 225" stroke="#ffd84a" stroke-width="3" stroke-dasharray="5 3" />` : ""}
-              <text x="260" y="34" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">
-                ${state.chessMode === "idle" ? "準備就緒：5 顆象棋垂直疊放在桌上" : state.chessMode === "slow" ? "慢慢推：摩擦力帶動整疊一起歪斜倒塌！" : "快速橫切彈開：底層飛出，上方棋子因「靜者恆靜」原地落下！"}
-              </text>
-            </svg>
-          `;
-
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 實驗一：象棋與鐵尺（講義 P.32）</div>
-              <h3>比較「慢慢推」與「快速橫切彈開」的差別</h3>
-              <p class="panel-desc">請依序測試兩種施力方式，觀察上方 4 顆象棋的運動情形。</p>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                <button type="button" class="tool-btn ${state.chessMode === "slow" ? "active" : ""}" id="btnChessSlow">${state.testedSlow ? "✓ " : ""}🐢 用鐵尺慢慢推</button>
-                <button type="button" class="tool-btn orange-action" id="btnChessFast">${state.testedFast ? "✓ " : ""}⚡ 快速橫切彈開</button>
-              </div>
-              <button type="button" class="tool-btn" id="btnChessReset" style="width:100%;margin-bottom:10px;">↺ 重新疊好象棋</button>
-              <div class="insight-pill">
-                ${state.chessMode === "fast"
-                  ? "✔ 快速橫切時，作用時間極短，上方象棋水平方向幾乎不受力，因「慣性（靜者恆靜）」直接垂直掉回原位！"
-                  : state.chessMode === "slow"
-                    ? "慢慢推時，底層與上層之間有充分時間透過靜摩擦力傳遞力量，整疊會跟著移動傾倒。"
-                    : "請點擊上方按鈕，比較慢推與快切！"}
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnNext21" style="width:100%;margin-top:10px;" ${state.testedSlow && state.testedFast ? "" : "disabled"}>
-                ${state.testedSlow && state.testedFast ? "前往實驗二：吸管與迴紋針 →" : "請先完成「慢推」與「快切」兩種測試"}
-              </button>
-            </div>
-          `;
-        } else {
-          const strawX = state.strawMode === "idle" ? 70 : 210;
-          const clipX = state.strawMode === "idle" ? 130 : state.strawMode === "moving" ? 270 : 420;
-          benchSvg = `
-            <svg class="bench-svg" viewBox="0 0 520 296" xmlns="http://www.w3.org/2000/svg">
-              <text x="260" y="32" text-anchor="middle" fill="#ffd84a" font-size="13" font-weight="800">
-                ${state.strawMode === "idle" ? "粗吸管尖端用釘書針封口，管身套上迴紋針" : state.strawMode === "moving" ? "吸管與迴紋針一起水平向右移動 →" : "手猛然停住吸管！迴紋針因「動者恆動」繼續向右飛出！"}
-              </text>
-              <!-- 方向箭頭 -->
-              <line x1="70" y1="86" x2="440" y2="86" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="6 4" />
-              <!-- 粗吸管 -->
-              <g transform="translate(${strawX}, 148)">
-                <rect x="0" y="-12" width="180" height="24" rx="5" fill="#7ec8e3" stroke="#ffffff" stroke-width="2" />
-                <polygon points="180,-12 204,0 180,12" fill="#59a8c9" stroke="#fff" stroke-width="1.5" />
-                <line x1="184" y1="-6" x2="184" y2="6" stroke="#172b3a" stroke-width="3" />
-                <text x="90" y="4" text-anchor="middle" fill="#172b3a" font-size="11" font-weight="900">水平粗吸管（右端封口）</text>
-              </g>
-              <!-- 迴紋針 -->
-              <g transform="translate(${clipX}, 148)">
-                <rect x="-14" y="-20" width="28" height="40" rx="10" fill="none" stroke="#f28c38" stroke-width="5" />
-                <text x="0" y="42" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="900">迴紋針</text>
-              </g>
-              ${state.strawMode === "stopped" ? `<path d="M 380 148 L 402 148" stroke="#3cc6a3" stroke-width="4" />` : ""}
-              <rect x="34" y="226" width="452" height="50" rx="10" fill="rgba(12,26,38,0.75)" stroke="#3e6478" />
-              <text x="260" y="255" text-anchor="middle" fill="#e6f4fa" font-size="12" font-weight="800">
-                ${state.strawMode === "stopped" ? "觀察現象：吸管停住了，但迴紋針仍維持原本向右的運動狀態繼續前進！" : "點按鈕依序執行「向右加速移動」→「突然停住手」"}
-              </text>
-            </svg>
-          `;
-
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 實驗二：吸管與迴紋針（講義 P.33）</div>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                <button type="button" class="tool-btn" id="btnStrawMove">➡️ 水平向右移動</button>
-                <button type="button" class="tool-btn orange-action" id="btnStrawStop">${state.testedStop ? "✓ " : ""}🛑 突然停住吸管！</button>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin:10px 0;">
-                <label>(1) 象棋快速彈開底層、上層原地落下，展現了哪種慣性？
-                  <select id="q21a" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="still" ${state.q1 === "still" ? "selected" : ""}>靜止的物體保持靜止（靜者恆靜）</option>
-                    <option value="moving" ${state.q1 === "moving" ? "selected" : ""}>運動的物體保持等速直線運動（動者恆動）</option>
-                  </select>
-                </label>
-                <label>(2) 吸管右移驟停、迴紋針繼續向右衝出，展現了哪種慣性？
-                  <select id="q21b" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="still" ${state.q2 === "still" ? "selected" : ""}>靜止的物體保持靜止（靜者恆靜）</option>
-                    <option value="moving" ${state.q2 === "moving" ? "selected" : ""}>運動的物體保持原本向右運動（動者恆動）</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck21" style="width:100%;" ${state.testedStop ? "" : "disabled"}>
-                ${state.testedStop ? "核對慣性定律結論" : "請先執行「突然停住吸管」觀察現象"}
-              </button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 2-1 慣性定律！這就像公車急煞車時，乘客會向前傾一樣！</div>`
-                : `<div class="insight-pill warn">再想一想：象棋原本靜止（靜者恆靜），迴紋針原本在向右動（動者恆動）喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">牛頓第一運動定律工作台</span>
-                  <span class="bench-premise">不受外力（合力＝0）時維持原運動狀態</span>
-                </div>
-                ${benchSvg}
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        const bindClick = (id, fn) => { const el = container.querySelector(id); if (el) el.addEventListener("click", fn); };
-        bindClick("#btnChessSlow", () => { state.chessMode = "slow"; state.testedSlow = true; render(); });
-        bindClick("#btnChessFast", () => { state.chessMode = "fast"; state.testedFast = true; render(); });
-        bindClick("#btnChessReset", () => { state.chessMode = "idle"; render(); });
-        bindClick("#btnNext21", () => { state.step = 1; render(); });
-        bindClick("#btnStrawMove", () => { state.strawMode = "moving"; render(); });
-        bindClick("#btnStrawStop", () => { state.strawMode = "stopped"; state.testedStop = true; render(); });
-        const q1 = container.querySelector("#q21a");
-        const q2 = container.querySelector("#q21b");
-        if (q1) q1.addEventListener("change", () => { state.q1 = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.q2 = q2.value; state.checked = false; });
-        bindClick("#btnCheck21", () => { state.checked = true; render(); });
-      }
-
-      render();
+    title: "探究實作｜慣性定律",
+    subtitle: "對應講義 P.32–33｜象棋和迴紋針，都不想改變",
+    state: () => ({ m: "", p: 0, on: false, seen: {}, sp: 0, son: false, sok: false }),
+    watch: ["hit", "stop"],
+    steps: [
+      {
+        name: "打象棋",
+        ask: "很快打掉最下面一顆，上面會？",
+        guess: { opts: ["跟著飛出去", "直直掉下來", "整疊倒掉"], right: 1, why: "上面的象棋原本不動，就想繼續不動，所以直直掉下來。" },
+        say: (s) => (s.on ? "看上面的象棋……" : s.m === "fast" ? "上面的<b>直直掉下來</b>，靜者恆靜" : s.m === "slow" ? "慢慢推，整疊<b>跟著動</b>就倒了" : "點<b>很快打</b>和<b>慢慢推</b>，比比看"),
+        svg: (s) => {
+          const p = s.p;
+          let g = A.defs + A.table(330);
+          let ruler = 40;
+          if (s.m === "fast") {
+            ruler = 40 + E(p * 5) * 96;
+            for (let i = 4; i >= 1; i -= 1) g += disc(250, 312 - i * 36 + E((p - 0.25) * 4) ** 2 * 36, i);
+            g += disc(250 + E((p - 0.16) * 2.4) * 210, 312, 0);
+          } else if (s.m === "slow") {
+            const d = E(p * 1.6) * 100;
+            const f = E((p - 0.55) * 2.4);
+            ruler = 40 + d;
+            for (let i = 4; i >= 0; i -= 1) g += disc(250 + d * (1 - i * 0.06) - f * i * 34, 312 - i * 36 + f * i * (i > 1 ? 30 : 8), i, -f * i * 17);
+          } else for (let i = 4; i >= 0; i -= 1) g += disc(250, 312 - i * 36, i);
+          g += D.rect(ruler - 30, 304, 180 - 22, 16, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 }) + A.text(ruler + 40, 292, "鐵尺", { size: 25, fill: C.soft });
+          return g + P.chips("hit", [["slow", "慢慢推"], ["fast", "很快打"]], s.m, s.seen, 358, { size: 32, h: 72 });
+        },
+        anim: (s) => s.on,
+        hand: (s) => (s.m ? [600, 600, 0, 0] : [386, 404, 0, -10]),
+        tasks: (s) => [["很快打", Boolean(s.seen.fast)], ["慢慢推", Boolean(s.seen.slow)]],
+        panel: (s) => H.row(H.btn("慢慢推", "hit", "slow", { disabled: s.on }), H.btn("很快打", "hit", "fast", { kind: "orange", disabled: s.on })),
+      },
+      {
+        name: "吸管停住",
+        ask: "吸管突然停住，迴紋針會怎樣？",
+        guess: { opts: ["跟著停住", "繼續往前飛", "往後退"], right: 1, why: "迴紋針原本在往右跑，就想繼續往右跑。" },
+        say: (s) => (s.son ? (s.sp < 0.45 ? "吸管和迴紋針<b>一起往右</b>" : "吸管<b>停住了</b>！") : s.sok ? "迴紋針<b>繼續往前</b>，動者恆動" : "點<b>往右再停</b>，看迴紋針"),
+        svg: (s) => {
+          const a = E(s.sp / 0.45) ** 2 * 150;
+          const b = E((s.sp - 0.45) / 0.55);
+          const cx = 130 + a + b * 250;
+          const cy = 186 + (b > 0.42 ? ((b - 0.42) / 0.58) ** 2 * 86 : 0);
+          let g = A.defs + A.table(330) + D.rect(20 + a, 172, 250, 28, "#7ee08f", { r: 6, s: C.ink, sw: 4 }) + D.rect(14 + a, 160, 44, 54, "#f6c9a0", { r: 16, s: C.ink, sw: 4 }) + A.text(150 + a, 246, "吸管", { size: 25, fill: C.soft });
+          g += `<g transform="translate(${D.n1(cx)} ${D.n1(cy)})"><path d="M -22 -26 L -22 22 Q -22 32 -8 32 Q 8 32 8 22 L 8 -20 Q 8 -30 -4 -30 Q -14 -30 -14 -20 L -14 14" fill="none" stroke="#dcebf5" stroke-width="6" stroke-linecap="round"/></g>` + A.text(Math.min(440, cx), Math.max(130, cy - 50), "迴紋針", { size: 25, fill: C.orange });
+          if (b > 0) g += A.tag(150, 110, "手停住！", "orange", { size: 28 });
+          return g + `<g data-act="stop">${D.rect(130, 356, 260, 74, s.son ? "#3a4d5a" : C.orange, { r: 20, s: "#fff", sw: 4 })}${A.text(260, 404, s.son ? "移動中…" : s.sok ? "再看一次" : "往右再停", { size: 33, fill: s.son ? C.soft : C.ink })}</g>`;
+        },
+        anim: (s) => s.son,
+        hand: () => [330, 408, 0, -10],
+        tasks: (s) => [["讓吸管突然停住", s.sok]],
+        panel: (s) => H.btn(s.sok ? "再看一次" : "往右再停", "stop", null, { kind: s.sok ? "" : "orange", disabled: s.son }),
+      },
+    ],
+    tick(s, dt) {
+      if (s.on) { s.p = Math.min(1, s.p + dt / 1.6); if (s.p >= 1) { s.on = false; s.seen[s.m] = true; return true; } }
+      if (s.son) { s.sp = Math.min(1, s.sp + dt / 2.2); if (s.sp >= 1) { s.son = false; s.sok = true; return true; } }
+      return false;
     },
+    acts: { hit(s, m) { if (s.on) return; s.m = m; s.p = 0; s.on = true; }, stop(s) { if (!s.son) { s.son = true; s.sp = 0; } } },
+    quiz: [
+      { q: "上面的象棋直直掉下來，表示？", opts: ["靜止的東西想繼續靜止", "運動的東西想繼續運動"], a: 0, why: "這叫靜者恆靜。", hint: "被打之前，上面的象棋在動嗎？", at: 0 },
+      { q: "迴紋針繼續往前飛，表示？", opts: ["靜止的東西想繼續靜止", "運動的東西想繼續運動"], a: 1, why: "這叫動者恆動。", hint: "吸管停住之前，迴紋針在動嗎？", at: 1 },
+      { q: "公車突然煞車，乘客會怎樣？", opts: ["往前傾", "往後倒"], a: 0, why: "身體原本往前跑，就想繼續往前。", hint: "公車像吸管，乘客像迴紋針。" },
+    ],
+    win: "坐車要繫安全帶，就是因為慣性。",
   });
 })(window);

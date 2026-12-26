@@ -1,171 +1,56 @@
 /**
- * exp-2-5-b.js｜2-5 探究實作：槓桿原理（講義 P.65，對應 PhET 平衡動作）
- * 實測講義 4 組磚頭質量 × 刻度位置配對，驗證順時針力矩 ＝ 逆時針力矩達到水平平衡
+ * exp-2-5-b.js｜2-5 探究實作：槓桿原理（講義 P.65）｜看圖動手版
+ * 把左邊的磚頭拖到對的格子，讓槓桿水平
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const Q = [[5, 8, 10], [5, 8, 20], [5, 6, 15], [10, 3, 5]]; // 右邊公斤、右邊格數、左邊公斤
+  const G = 28; // 一格的寬度
+  const L = (s) => Q[s.c][2] * s.x;
+  const R = (s) => Q[s.c][0] * Q[s.c][1];
+  const brick = (x, y, kg, col) => { const h = 30 + kg * 1.5; return D.rect(x - 32, y - h, 64, h, col, { r: 7, s: C.ink, sw: 4 }) + A.text(x, y - h / 2 + 9, kg, { size: 27, fill: C.ink }); };
+  const settle = (s) => { if (L(s) === R(s)) s.ok[s.c] = true; };
+  const set = (s, v) => { s.x = Math.max(1, Math.min(8, v)); settle(s); };
 
-  const CHALLENGES = [
-    { id: 0, rightM: 5, rightPos: 8, leftM: 10, ansPos: 4, label: "題 1：右 5kg @ 8格 → 左放 10kg" },
-    { id: 1, rightM: 5, rightPos: 8, leftM: 20, ansPos: 2, label: "題 2：右 5kg @ 8格 → 左放 20kg" },
-    { id: 2, rightM: 5, rightPos: 6, leftM: 15, ansPos: 2, label: "題 3：右 5kg @ 6格 → 左放 15kg" },
-    { id: 3, rightM: 10, rightPos: 3, leftM: 5, ansPos: 6, label: "題 4：右 10kg @ 3格 → 左放 5kg" },
-  ];
-
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-2-5-b",
     code: "CH2 · 2-5B",
-    title: "探究實作｜槓桿原理（磚頭力矩平衡台）",
-    subtitle: "對應講義 P.65｜實測左右磚頭質量與支點距離，找到使槓桿水平平衡的刻度位置",
-
-    mount(container, api) {
-      const steps = ["1. 實測 4 組講義平衡任務", "2. 歸納槓桿平衡公式"];
-      const state = {
-        step: 0,
-        cid: 0,
-        leftPos: 1, // 1..8
-        solved: {},
-        qFormula: "", // mul
-        checked: false,
-      };
-
-      function checkDone() {
-        const solvedAll = Object.keys(state.solved).length >= 4;
-        if (state.checked && solvedAll && state.qFormula === "mul") api.markComplete();
-      }
-
-      function render() {
-        const ch = CHALLENGES[state.cid];
-        const cwTorque = ch.rightM * ch.rightPos;
-        const ccwTorque = ch.leftM * state.leftPos;
-        const balanced = cwTorque === ccwTorque;
-        if (balanced) state.solved[ch.id] = true;
-
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const tiltDeg = balanced ? 0 : Math.max(-14, Math.min(14, (cwTorque - ccwTorque) * 0.45));
-        const solvedCount = Object.keys(state.solved).length;
-        const qOk = state.qFormula === "mul";
-
-        const tickToX = (side, pos) => 260 + side * pos * 26;
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 講義 P.65 平衡實測（完成全部 4 題）</div>
-              <h3>${ch.label}</h3>
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;">
-                ${CHALLENGES.map((item) => `
-                  <button type="button" class="tool-btn ${state.cid === item.id ? "active" : ""}" data-cid="${item.id}" style="font-size:12px;">
-                    ${state.solved[item.id] ? "★ " : ""}第 ${item.id + 1} 題
-                  </button>
-                `).join("")}
-              </div>
-              <div style="font-size:12px;font-weight:800;margin-bottom:6px;">
-                把左側 <strong>${ch.leftM} kg</strong> 磚頭放到第幾格？（目前：第 ${state.leftPos} 格）
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
-                ${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `
-                  <button type="button" class="tool-btn ${state.leftPos === p ? "active" : ""}" data-pos="${p}" style="padding:7px 4px;">左 ${p}</button>
-                `).join("")}
-              </div>
-              <div class="insight-pill ${balanced ? "success" : ""}">
-                ${balanced
-                  ? `✔ 水平平衡！左側逆時針力矩 ${ch.leftM}×${state.leftPos} = ${ccwTorque}，等於右側順時針力矩 ${ch.rightM}×${ch.rightPos} = ${cwTorque}！`
-                  : cwTorque > ccwTorque
-                    ? `右側較重（順時針 ${cwTorque} > 逆時針 ${ccwTorque}），試著把左側磚頭往「更外格」移！`
-                    : `左側較重（逆時針 ${ccwTorque} > 順時針 ${cwTorque}），試著把左側磚頭往「支點方向」移！`}
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnNext25b" style="width:100%;margin-top:10px;" ${solvedCount >= 4 ? "" : "disabled"}>
-                ${solvedCount >= 4 ? "前往槓桿結論核對 →" : `請解開 4 組平衡任務（目前 ${solvedCount}/4）`}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.65 平衡規律歸納</div>
-              <label style="display:block;font-size:12px;font-weight:800;margin-bottom:10px;">
-                綜合四組實測數據，槓桿保持水平靜止平衡的數學條件為何？
-                <select id="q25b" style="margin-top:5px;width:100%;padding:6px;border-radius:7px;border:1.5px solid #172b3a;">
-                  <option value="">請選擇</option>
-                  <option value="add" ${state.qFormula === "add" ? "selected" : ""}>左質量 ＋ 左格數 ＝ 右質量 ＋ 右格數</option>
-                  <option value="mul" ${state.qFormula === "mul" ? "selected" : ""}>左質量 × 左格數（逆時針力矩）＝ 右質量 × 右格數（順時針力矩）</option>
-                  <option value="same" ${state.qFormula === "same" ? "selected" : ""}>左右質量一定要完全相等才會平衡</option>
-                </select>
-              </label>
-              <button type="button" class="tool-btn teal-action" id="btnCheck25b" style="width:100%;">核對結論</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 2-5 槓桿原理！質量變 2 倍時，距離只要一半即可平衡！</div>`
-                : `<div class="insight-pill warn">看看 5×8 = 40 與 10×4 = 40、20×2 = 40，是「相乘」相等喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">槓桿平衡實驗台（左右各 8 格）</span>
-                  <span class="bench-premise">${balanced ? "⚖️ 完美平衡！" : "傾斜中"}</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 285" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 水平參考虛線 -->
-                  <line x1="36" y1="168" x2="484" y2="168" stroke="rgba(60,198,163,0.35)" stroke-width="1.5" stroke-dasharray="5 5" />
-                  <!-- 旋轉橫桿與磚頭 -->
-                  <g transform="rotate(${tiltDeg.toFixed(1)} 260 168)">
-                    <rect x="42" y="162" width="436" height="12" rx="4" fill="#d9c095" stroke="#825f31" stroke-width="2" />
-                    ${[1, 2, 3, 4, 5, 6, 7, 8].map((p) => `
-                      <line x1="${tickToX(-1, p)}" y1="162" x2="${tickToX(-1, p)}" y2="174" stroke="#5e411d" stroke-width="1.5" />
-                      <text x="${tickToX(-1, p)}" y="188" text-anchor="middle" fill="#cde3ef" font-size="9" font-weight="800">${p}</text>
-                      <line x1="${tickToX(1, p)}" y1="162" x2="${tickToX(1, p)}" y2="174" stroke="#5e411d" stroke-width="1.5" />
-                      <text x="${tickToX(1, p)}" y="188" text-anchor="middle" fill="#cde3ef" font-size="9" font-weight="800">${p}</text>
-                    `).join("")}
-
-                    <!-- 左側可移磚頭 -->
-                    <g transform="translate(${tickToX(-1, state.leftPos)}, 162)">
-                      <rect x="-18" y="-34" width="36" height="34" rx="4" fill="#3cc6a3" stroke="#fff" stroke-width="2" />
-                      <text x="0" y="-13" text-anchor="middle" fill="#0d2b24" font-size="11" font-weight="900">${ch.leftM}kg</text>
-                    </g>
-
-                    <!-- 右側固定題目磚頭 -->
-                    <g transform="translate(${tickToX(1, ch.rightPos)}, 162)">
-                      <rect x="-18" y="-34" width="36" height="34" rx="4" fill="#f28c38" stroke="#fff" stroke-width="2" />
-                      <text x="0" y="-13" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">${ch.rightM}kg</text>
-                    </g>
-                  </g>
-
-                  <!-- 三角支點 -->
-                  <polygon points="260,174 236,244 284,244" fill="#5d7db8" stroke="#cde3ef" stroke-width="2" />
-                  <rect x="20" y="244" width="480" height="22" rx="4" fill="#2c4454" />
-                  <text x="135" y="42" text-anchor="middle" fill="#3cc6a3" font-size="12" font-weight="900">逆時針力矩：${ch.leftM} × ${state.leftPos} = ${ccwTorque}</text>
-                  <text x="385" y="42" text-anchor="middle" fill="#f28c38" font-size="12" font-weight="900">順時針力矩：${ch.rightM} × ${ch.rightPos} = ${cwTorque}</text>
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-cid]").forEach((b) => {
-          b.addEventListener("click", () => { state.cid = Number(b.dataset.cid); state.leftPos = 1; render(); });
-        });
-        container.querySelectorAll("[data-pos]").forEach((b) => {
-          b.addEventListener("click", () => { state.leftPos = Number(b.dataset.pos); render(); });
-        });
-        const bn = container.querySelector("#btnNext25b");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q = container.querySelector("#q25b");
-        if (q) q.addEventListener("change", () => { state.qFormula = q.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck25b");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
-    },
+    title: "探究實作｜槓桿原理",
+    subtitle: "對應講義 P.65｜重的磚頭要放近一點，還是遠一點？",
+    state: () => ({ c: 0, x: 8, ok: {}, tilt: -14 }),
+    steps: [
+      {
+        name: "平衡槓桿",
+        ask: "左邊的磚頭，放哪裡才會平？",
+        guess: { opts: ["離中間越遠越好", "比較重的，要靠近中間", "放哪裡都一樣"], right: 1, why: "重的靠近中間，輕的離遠一點，兩邊的「公斤 × 格數」一樣就平了。" },
+        say: (s) => (L(s) === R(s) ? (Object.keys(s.ok).length === 4 ? "四題都<b>平衡了</b>" : "<b>平衡了！</b>點下面做下一題") : L(s) > R(s) ? "左邊太重，把橘色磚頭往<b>中間</b>拖" : "右邊太重，把橘色磚頭往<b>外面</b>拖"),
+        svg: (s) => {
+          const [rk, rp, lk] = Q[s.c];
+          const even = L(s) === R(s);
+          let g = A.defs + A.table(322) + D.path("M 260 196 L 312 320 L 208 320 Z", C.ink, 4, { fill: "#8fa7b4" });
+          g += `<g transform="rotate(${D.n1(s.tilt)} 260 194)">${D.rect(8, 186, 504, 16, "url(#baWood)", { r: 6, s: C.ink, sw: 3 })}${[-1, 1].map((d) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => D.line(260 + d * i * G, 187, 260 + d * i * G, 201, C.ink, 3) + A.text(260 + d * i * G, 226, i, { size: 21, fill: (d < 0 ? s.x : rp) === i ? C.orange : C.soft })).join("")).join("")}${brick(260 + rp * G, 186, rk, C.teal)}<g data-drag="br">${A.hit(260 - s.x * G - 44, 90, 88, 130)}${brick(260 - s.x * G, 186, lk, C.orange)}</g></g>`;
+          g += A.tag(134, 36, `${lk}×${s.x}＝${L(s)}`, even ? "teal" : "orange", { size: 29 }) + A.tag(386, 36, `${rk}×${rp}＝${R(s)}`, "teal", { size: 29 }) + A.text(260, 46, L(s) > R(s) ? "＞" : even ? "＝" : "＜", { size: 34 });
+          return g + P.chips("q", [0, 1, 2, 3].map((i) => [i, `${s.ok[i] ? "✓ " : ""}第${i + 1}題`]), s.c, s.ok, 356, { size: 27, h: 70 });
+        },
+        anim: (s) => Math.abs(s.tilt - s.goal) > 0.1,
+        hand: (s) => (Object.keys(s.ok).length ? [600, 600, 0, 0] : [270 - s.x * G, 200, 70, 0]),
+        drags: { br: { start(s, x) { s.gx = x; s.v0 = s.x; }, move(s, x) { s.x = Math.max(1, Math.min(8, Math.round(s.v0 - (x - s.gx) / G))); }, end(s) { settle(s); } } },
+        sub: (s) => H.table(["", "左邊", "右邊"], Q.map(([rk, rp, lk], i) => [`第 ${i + 1} 題`, s.ok[i] ? `${lk}×${(rk * rp) / lk}＝${rk * rp}` : `${lk}×？`, `${rk}×${rp}＝${rk * rp}`])),
+        tasks: (s) => [[`平衡 4 題（${Object.keys(s.ok).length}/4）`, Object.keys(s.ok).length === 4]],
+        panel: (s) => H.row(H.btn("← 往外一格", "mv", 1), H.btn("往中間一格 →", "mv", -1)) + (s.ok[s.c] && s.c < 3 ? H.btn("下一題", "q", s.c + 1, { kind: "orange" }) : ""),
+      },
+    ],
+    tick(s, dt) { const d = R(s) - L(s); s.goal = d ? Math.max(-14, Math.min(14, d * 0.45)) : 0; s.tilt += (s.goal - s.tilt) * Math.min(1, dt * 7); return false; },
+    acts: { mv(s, v) { set(s, s.x + v); }, q(s, i) { s.c = Number(i); s.x = i % 2 ? 7 : 1; if (s.ok[i]) s.x = R(s) / Q[s.c][2]; } },
+    quiz: [
+      { q: "槓桿平衡的時候，兩邊的什麼一樣？", opts: ["公斤＋格數", "公斤×格數", "公斤"], a: 1, why: "這就是左右兩邊的力矩相等。", hint: "看上面兩個算式的答案。" },
+      { q: "磚頭變成 2 倍重，要放在？", opts: ["原本一半的距離", "原本兩倍的距離"], a: 0, why: "5×8 和 10×4 都是 40。", hint: "比較第 1 題的左右兩邊。" },
+      { q: "大人和小孩玩蹺蹺板，大人要坐哪裡？", opts: ["靠近中間", "最外面"], a: 0, why: "大人比較重，坐近一點才會平衡。", hint: "重的磚頭要放近還是放遠？" },
+    ],
+    win: "阿基米德說，給我一個支點，我就能舉起地球。",
   });
 })(window);
