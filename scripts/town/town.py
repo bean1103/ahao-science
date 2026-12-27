@@ -218,26 +218,36 @@ def build_bio():
     s.box('wood', (0, .08, .1), (1.3, .5, .2), '#8f5f36'); s.pop()
     sawhorse(-1.7, -1.5, .15); person(s, -1.6, -.75, 0, F, shirt='#4e79a6', pants='#5b5045', hat='helmet', arms=((1.0, .4), (.8, .5)), bend=.4); logs(1.9, -2.6, 4, 2.6, .08)
     person(s, 2.0, -.7, 1.2, F, shirt='#d08a3a', pants='#3f4a52', hat='helmet', arms=((2.2, .4), (.5, .5))); crate(s, -2.8, -3.1, .7, .6, .55, F, .12); person(s, .2, 2.6, .3, F, coat=True, arms=((.5, 1.4), (.4, .3))); barrel(s, 3, 1.6, .3, .55, F)
-def build_chem():
-    x, y = W / 2, D / 2
-    wall(-x, y, x, y, HB, 'brick', -1); wall(x, .6, x, y, HB, 'brick', 1); wall(x, -y, x, .6, .9, 'brick', 1); wall(-x, -.5, -x, y, HF, 'brick', 1); wall(-x, -y, -x, -.5, .6, 'brick', 1); wall(-x, -y, -1.1, -y, .75, 'brick', 1); wall(1.1, -y, x, -y, HF, 'brick', 1)
-    for a, b, h in ((-x, -y, .9), (-x, y, HB), (x, -y, HF + .2), (x, y, HB + .2)): s.box('stone', (a, b, h / 2), (.42, .42, h), '#b7a893', ch=.04)
-    scaffold(x + .45, -3.6, x + .45, 3.6, 3.0); window(1.2)
-    # 冶煉爐
+def chem():
+    window(-2.55, .9); window(2.1); chart(.75, 1.95, .95, .95, '#c8722f'); chart(-2.6, 1.95, 1, .95, '#3f7a8c', True, 1); window(.9, 1.3, True)
+    # 冶煉爐：氧化還原
     s.push(-1.7, 2.4, F); s.lathe('stone', (0, 0, 0), [(1, 0), (.98, .5), (.8, 1.2), (.5, 1.9), (.42, 2.9), (.5, 2.95), (.5, 3.1), (.34, 3.1), (.3, 2.9)], '#a65a3c', 28)
-    for zz in (.12, .62, 1.25, 2.0): s.ring('iron', (0, 0, zz), {.12: 1.0, .62: .97, 1.25: .8, 2.0: .5}[zz], .035, '#4a4542', n=32)
+    for zz, r in ((.12, 1.0), (.62, .97), (1.25, .8), (2.0, .5)): s.ring('iron', (0, 0, zz), r, .035, '#4a4542', n=32)
     s.box('dirt', (0, -.95, .5), (.66, .2, .6), '#1a1210'); s.box('fire', (0, -1.05, .32), (.46, .06, .1), '#ff3c08', j=0)
     for i in range(9): s.ball('fire', (R.uniform(-.22, .22), -1.05, .42 + R.uniform(0, .2)), (.055, .04, R.uniform(.08, .15)), R.choice(['#ff4a08', '#ff7410', '#ffa21c']), 8)
     FIRES.append(s.pt((0, -1.05, .52))); s.pop()
     person(s, -.55, 1.05, 1.0, F, shirt='#8c5a3a', pants='#3b3d42', apron='#6b4a34', hat='band', arms=((1.1, .4), (.9, .5)), bend=.1); s.tube('iron', (-.75, .85, F + .95), (-1.65, 1.35, F + .6), .018, .018, '#3a3a3e', 6)
-    # 砌磚
-    for k in range(5):
-        for i in range(6): 
-            for j in range(2): s.box('stone', (1.4 + i * .32, -2.6 + j * .18, F + .08 + k * .15), (.3, .165, .14), R.choice(['#b4583a', '#a34a31', '#c46a46']), ch=.012)
-    person(s, 2.1, -.9, .2, F, shirt='#4f8a8b', pants='#4a4038', hat='helmet', arms=((.9, .9), (.9, .8)), bend=.35); s.box('wood', (.6, -1.4, F + .12), (.9, .6, .18), '#93602f'); s.box('dirt', (.6, -1.4, F + .2), (.8, .5, .08), '#b7b0a4')
-    table(s, 1.9, 2.6, 2, .75, z=F)
-    for i, (k, c) in enumerate((('beaker', '#d9478c'), ('erl', '#3cb371'), ('round', '#e8b52c'), ('tube', '#8a5ad0'), ('erl', '#3a8ed8'))): flask(s, 1.15 + i * .38, 2.6, F + .76, c, k, 1.25)
-    barrel(s, -2.75, -1.1, .36, .66, F, '#4d9fb5'); logs(-2, -2.7, 3, 2.1, .1); person(s, -.1, -2.0, .4, F, shirt='#d8b04a', pants='#3f4a52', hat='helmet', arms=((.4, 1.6), (.3, .4)))
+    # 酸鹼長桌：一排由紅到紫的試管
+    table(s, 1.55, 2.3, 2.9, .85, z=F, col='#8f5f36')
+    s.box('wood', (1.2, 2.2, F + .92), (1.75, .2, .05), '#b98a55'); s.box('wood', (1.2, 2.2, F + .8), (1.75, .24, .06), '#b98a55')
+    for sd in (-1, 1): s.box('wood', (1.2 + sd * .86, 2.2, F + .88), (.05, .24, .24), '#8a5a32')
+    for i, c in enumerate(('#d8402c', '#e8842c', '#f0c22e', '#5cae4a', '#3a8fc8', '#4a5cc0', '#7a4ab0')): flask(s, .5 + i * .235, 2.2, F + .82, c, 'tube', 1.35)
+    flask(s, 2.35, 2.3, F + .76, '#e35f8c', 'erl', 1.35); flask(s, 2.75, 2.2, F + .76, '#e8a02c', 'round', 1.1)
+    person(s, 1.35, 3.05, 0, F, coat=True, hair='#4a3a30', arms=((1.0, .8), (1.0, .7)), bend=.15)
+    # 浮力水槽：彈簧秤吊著銅塊
+    s.push(1.75, -1.25, F); table(s, 0, 0, 2.3, .85, .6); s.box('water', (-.35, 0, .87), (1.1, .62, .5), '#4d9fb5', j=0); s.box('glass', (-.35, 0, .92), (1.16, .68, .64), '#dff3f5', j=0)
+    s.tube('metal', (.5, 0, .6), (.5, 0, 1.95), .03, .03, '#c9b16a'); s.tube('metal', (.5, 0, 1.92), (-.35, 0, 1.92), .025, .025, '#c9b16a'); s.box('ceramic', (-.35, 0, 1.68), (.13, .1, .34), '#f4eee0', j=0); s.box('metal', (-.35, -.055, 1.62), (.08, .01, .03), '#d2503a', j=0)
+    s.tube('metal', (-.35, 0, 1.5), (-.35, 0, 1.08), .01, .01, '#d8d2c0', 6); s.box('metal', (-.35, 0, .96), (.24, .24, .24), '#d07a3a')
+    flask(s, .85, 0, .64, '#34b3c9', 'beaker', 1.4); s.pop()
+    person(s, 1.35, -.35, 0, F, shirt='#f3f0e6', pants='#2f3d5c', arms=((1.2, .6), (.8, .8)), bend=.15); person(s, 2.75, -2.35, 2.6, F, skirt=True, pants='#2c4a6e', arms=((1.1, .5), (.5, .6)))
+    # 做肥皂和酯的小桌
+    s.push(-2.5, -.55, F, math.pi / 2); table(s, 0, 0, 2.2, .8)
+    s.lathe('iron', (-.55, 0, .76), [(.12, 0), (.27, .1), (.32, .24), (.27, .22), (.001, .2)], '#4a4542', 20); s.ball('cloth', (-.55, 0, .96), (.24, .24, .05), '#f3e2b8', 14)
+    for i in range(3): s.box('cloth', (.05 + i * .24, -.1 + (i % 2) * .16, .8), (.2, .15, .09), ('#f0d9a0', '#d9e4b8', '#f2c9c0')[i], ch=.02)
+    flask(s, .85, .08, .76, '#e8b52c', 'erl', 1.2); s.pop()
+    person(s, -1.6, -.75, 1.45, F, coat=True, arms=((1.2, .5), (.9, .8)), bend=.12); person(s, .2, -2.2, 2.4, F, shirt='#f3f0e6', bag='#d2643c', arms=((.3, 1.6), (.2, .3)))
+    barrel(s, -2.8, -3.1, .34, .62, F, '#4d9fb5'); crate(s, -1.95, -3.25, .6, .6, .5, F, .15)
+    for i in range(7): s.ball('dirt', (-1.95 + R.uniform(-.2, .2), -3.25 + R.uniform(-.2, .2), F + .54), (.11, .1, .09), '#2a2624', 8)
 def build_elec():
     frame([(-1.2, D / 2, W / 2, D / 2, 1.35), (W / 2, -2.8, W / 2, .4, 2.6), (-W / 2, 0, -W / 2, D / 2, 1.4)]); scaffold(-3.2, 3.55, 3.1, 3.55, 3.2)
     # 風車
@@ -257,7 +267,7 @@ def build_elec():
     s.pop(); person(s, 1.9, 2.45, 0, F, coat=True, arms=((1, .6), (1, .7)), bend=.15)
     logs(-1.9, -2.4, 4, 2.5, -.06); sawhorse(1.6, -1.6, -.1); person(s, 1.5, -.85, .1, F, shirt='#b85c44', pants='#4a4038', hat='helmet', arms=((1, .4), (.8, .5)), bend=.4); person(s, -.6, -.6, .9, F, shirt='#5b7fa8', pants='#3f4a52', hat='helmet', arms=((2.3, .3), (.4, .4))); crate(s, 2.9, -3.1, .65, .6, .5, F, .2); barrel(s, 3, 0, .3, .55, F)
 
-INNER = {'g7-1': bio, 'g7-2': build_bio, 'g8-1': physics, 'g8-2': build_chem, 'g9-1': sky_, 'g9-2': build_elec}
+INNER = {'g7-1': bio, 'g7-2': build_bio, 'g8-1': physics, 'g8-2': chem, 'g9-1': sky_, 'g9-2': build_elec}
 
 def roof(w, d, h, rise, col='#565e68', ov=.55):
     """雙坡筒瓦屋頂，屋脊沿 x"""
@@ -320,8 +330,8 @@ def town(cols, rows):
     org = lambda c, r: (c * CS[0] + r * RS[0], c * CS[1] + r * RS[1])
     hs = []
     for i, (bid, col, st) in enumerate(BOOKS):
-        c, r = i % cols, i // cols; x, y = org(c, r); s.push(x, y); nl, nf = len(LAMPS), len(FIRES); shell(st if st == 'build' or bid != 'g8-2' else 'build', col) if bid != 'g8-2' else floor_brick()
-        gate('build' if bid == 'g8-2' else st, col); INNER[bid]()
+        c, r = i % cols, i // cols; x, y = org(c, r); s.push(x, y); nl, nf = len(LAMPS), len(FIRES); shell(st, col)
+        gate(st, col); INNER[bid]()
         q = lambda a, b, z=0: [round(v, 4) for v in proj(s.pt((a, b, z)))]
         X, Y = W / 2 + .3, D / 2 + .3
         hs.append(dict(bookId=bid, col=c, row=r, stand=q(0, -Y - 1.55), poly=[q(-X, -Y), q(X, -Y), q(X, Y), q(X, Y, HB), q(-X, Y, HB), q(-X, Y), ], sign=q(0, D / 2, HB), front=q(0, -Y, 0), lane=q(5.15, -Y - 1.55), laneTop=q(5.15, 4.4), left=q(-4.75, -Y - 1.55), leftTop=q(-4.75, 4.6), lamps=LAMPS[nl:], fires=FIRES[nf:]))
@@ -346,11 +356,6 @@ def town(cols, rows):
     for (c, r, dx, dy, k) in ((-1, 0, 1, -7.2, 0), (cols, 0, -1.5, -7.5, 1), (cols, 1, 0, -6.8, 2), (-1, 1, 2, -7, 3), (0, -1, 0, -6, 0), (1, -1, 1.5, -6, 2), (2, -1, 0, -6.2, 1)):
         x, y = org(c, r); (stall(x + dx, y + dy, .05, ('#c94f3a', '#3f7fae', '#5a9a5a')[k % 3]) if k != 3 else well(x + dx, y + dy))
     return hs, org
-
-def floor_brick():
-    x, y = W / 2, D / 2; s.box('stone', (0, 0, .03), (W + .5, D + .5, .16), '#9c9588')
-    for i in range(12):
-        for j in range(14): s.box('stone', (-x + W * (i + .5) / 12, -y + D * (j + .5) / 14, .12), (W / 12 - .02, D / 14 - .02, .08), R.choice(['#b98d6b', '#a98161', '#c39a78', '#b5876a']), ch=.015, j=.08)
 
 def ground(cx, cy, w, h):
     """石板路：一排一排寬度不一的石板，縫隙長青苔。只鋪鏡頭看得到的範圍"""
