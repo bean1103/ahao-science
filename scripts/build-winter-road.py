@@ -78,16 +78,15 @@ sub("開車去海邊，學完八上！", "開車去雪山，學完八下！")
 sub("🚗 出發去海邊", "🚗 出發去雪山")
 sub("夏日主幹道", "冬日主幹道", 6)
 sub("☀️ 冬日主幹道", "❄️ 冬日主幹道", 2)
-sub("Ch.1～6 → 🏖️", "Ch.1～6 → 🏔️")
+sub("Ch.1～6 → ❄️", "Ch.1～6 → 🍁")
 sub("'☀️ 八上 ' + activeCh.code", "'❄️ 八下 ' + activeCh.code")
 sub("const l1 = '☀️ ' + fk.code;", "const l1 = '❄️ ' + fk.code;")
-sub("☀️ 回到公路起點", "❄️ 回到公路起點")
+sub("☀️ 八上夏：Ch.1～6", "❄️ 八下冬：Ch.1～6")
+sub("'g8-1'", "'g8-2'", 2)
 sub("☀️ 點車前的路就會前進！", "❄️ 點車前的路就會前進！")
 sub("const gr = '八上 ';", "const gr = '八下 ';")
 sub("'2 上課本 '", "'2 下課本 '")
 sub("./maps/g8-1-ch1.jpg", "./maps/g8-2-ch1.jpg")
-sub('<a class="st-btn season-g8" href="../winter-road/"><span>❄️ 八下</span></a><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>',
-    '<a class="st-btn season-g8" href="../summer-road/"><span>☀️ 八上</span></a><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>')
 
 # ---------- 2. 章節資料 ----------
 sub("const STORAGE_KEY = 'ahao-summer-road';", "const STORAGE_KEY = 'ahao-winter-road';")
@@ -98,7 +97,7 @@ for i, (n, emoji, title, short, side, f, m, arch, roof, _) in enumerate(CHAPTERS
         nx = CHAPTERS[i + 1]
         hint = f"下一章：Ch.{nx[0]} {nx[2]}"
     else:
-        hint = "🎉 前面就是雪山小鎮！"
+        hint = "🍁 直走就接到九上！"
     rows.append(f"    'g8-ch{n}': {{ id:'g8-ch{n}', grade:'g8', subjectLabel:'八下理化 ', code:'Ch.{n}', emoji:'{emoji}', "
                 f"title:'第 {n} 章 {title}', short:'{short}', side:{side}, forkT:{f}/15, mergeT:{m}/15, "
                 f"archColor:{arch}, archRoof:{roof}, nextHint:'{hint}', stations:WINTER_STATIONS['g8-ch{n}'] }}")
