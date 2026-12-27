@@ -25,12 +25,12 @@
  * 工作台圖改為 520x440（元件在 bench-art.js），每個步驟多了這些欄位：
  *   ask(s)     圖上方的一個問題
  *   say(s)     圖下方的一句話，跟著操作改變
- *   guess      { opts, right, why, say }：先猜才能動手（say 是還沒猜時圖下方那句話），任務完成後和結果對照
+ *   guess      { opts, right, why, say }：先猜才能動手，選項放在問題和圖的中間（say 是還沒猜時圖下方那句話），任務完成後和結果對照
  *   drags      { 名稱: { move(s, x, y), end(s) } }：圖裡加上 data-drag="名稱" 就能拖
  *   hand(s)    [x, y, 位移x, 位移y]：手指提示，學生一動手就消失
  *   watch      （寫在最外層）[動作名稱]：按了以後要看圖的動作，矮手機會自動把圖捲回來
  * 圖裡也能放 data-act，點圖就等於按按鈕。
- * 核對題一次只出一題，點了馬上知道對不對；題目可加 at 指定要看哪一步的圖。
+ * 核對題也放在圖的上方，一次只出一題，點了馬上知道對不對；題目可加 at 指定要看哪一步的圖。
  */
 (function (global) {
   const SH = (global.ScienceHouse = global.ScienceHouse || {});
@@ -231,12 +231,13 @@
         const root = document.createElement("div");
         root.className = "lab-grid kit-lab" + (show ? " kit-show" : "");
         root.innerHTML = show
-          ? '<div><h3 class="show-ask"></h3><div class="bench-box"><svg class="bench-svg" viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg"></svg><p class="show-say" role="status"></p></div><div class="data-subcard"></div></div><div class="control-panel"></div>'
+          ? '<div><h3 class="show-ask"></h3><div class="show-top"></div><div class="bench-box"><svg class="bench-svg" viewBox="0 0 520 440" xmlns="http://www.w3.org/2000/svg"></svg><p class="show-say" role="status"></p></div><div class="data-subcard"></div></div><div class="control-panel"></div>'
           : '<div><div class="bench-box"><div class="bench-meta"></div><svg class="bench-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="data-subcard"></div></div><div class="control-panel"></div>';
         container.innerHTML = "";
         container.appendChild(root);
         const metaEl = root.querySelector(".bench-meta");
         const askEl = root.querySelector(".show-ask");
+        const topEl = root.querySelector(".show-top");
         const sayEl = root.querySelector(".show-say");
         const svgBox = root.querySelector(".bench-svg");
         const subEl = root.querySelector(".data-subcard");
@@ -285,12 +286,34 @@
             ${H.btn(ok ? `下一步：${nextName} →` : "完成上面的任務就能前往下一步", "next", null, { kind: ok ? "teal" : "", disabled: !ok })}</div>`;
         }
 
-        /* ----- 看圖動手版：先猜 → 動手 → 對照；核對題一次一題 ----- */
-        function showPanel(st) {
-          const g = st.guess;
-          if (locked(st)) {
-            return `<div class="panel-card"><div class="show-tag">先猜猜看</div><div class="choice-list">${g.opts.map((o, i) => `<button type="button" class="choice-btn" data-act="guess" data-v="${i}">${o}</button>`).join("")}</div></div>`;
+        /* ----- 看圖動手版：先選答案 → 動手 → 對照；核對題一次一題 ----- */
+        const pickBtn = (label, act, v, o) => `<button type="button" class="choice-btn ${o.mark || ""}" data-act="${act}"${o.k === undefined ? "" : ` data-k="${o.k}"`} data-v="${v}"${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}>${label}</button>`;
+
+        /** 圖的上方：還沒猜時放選項，核對題放選項和對錯說明 */
+        function showTop(st) {
+          if (s.step < quizIdx) {
+            if (!locked(st)) return "";
+            return `<div class="show-tag">先選一個答案</div><div class="show-opts">${st.guess.opts.map((o, i) => pickBtn(o, "guess", i, {})).join("")}</div>`;
           }
+          const q = def.quiz[s.qi];
+          const mine = s.ans[s.qi];
+          const right = mine === q.a;
+          const left = def.steps.filter((x) => !stepDone(x)).map((x) => x.name);
+          const lastQ = s.qi === def.quiz.length - 1;
+          return `<div class="show-tag">第 ${s.qi + 1} / ${def.quiz.length} 題</div>
+            <div class="show-opts">${q.opts.map((o, j) => pickBtn(o, "ans", j, { k: s.qi, on: mine === j, mark: mine === j ? (right ? "correct" : "wrong") : "" })).join("")}</div>
+            ${mine === undefined ? "" : `<div class="kit-why ${right ? "ok" : "no"}">${right ? "✔ " + q.why : "再想想：" + q.hint}</div>`}
+            ${right && !lastQ ? H.btn("下一題 →", "nextq", null, { kind: "teal" }) : ""}
+            ${quizOk() ? (left.length ? H.pill(`答案全對！還差這些步驟就能點亮星星：${left.join("、")}`) : H.pill("★ 恭喜通關！" + (def.win || ""), "success")) : ""}`;
+        }
+
+        /** 操作面板：還不能動手時只留一句話（手機上整塊收起來） */
+        function showPanel(st) {
+          if (s.step === quizIdx) {
+            return `<div class="panel-card"><div class="show-tag">核對結論</div><ul class="show-tasks">${def.quiz.map((q, i) => `<li class="${s.ans[i] === q.a ? "done" : ""}">${s.ans[i] === q.a ? "✓" : "○"} 第 ${i + 1} 題</li>`).join("")}</ul></div>`;
+          }
+          const g = st.guess;
+          if (locked(st)) return '<div class="panel-card"><p class="panel-desc">選好答案，這裡就會出現操作按鈕。</p></div>';
           const ok = stepDone(st);
           const mine = s.guessed[s.step];
           return `<div class="panel-card">${g ? `<div class="show-guess ${ok ? (mine === g.right ? "hit" : "miss") : ""}">你猜：<b>${g.opts[mine]}</b>${ok ? `<br>${mine === g.right ? "猜對了！" : "結果不一樣："}${g.why}` : ""}</div>` : ""}${st.panel(s)}
@@ -298,25 +321,12 @@
             ${ok ? H.btn(`下一步：${names[s.step + 1].replace(/^\d+\. /, "")} →`, "next", null, { kind: "teal" }) : ""}</div>`;
         }
 
-        function showQuiz() {
-          const q = def.quiz[s.qi];
-          const mine = s.ans[s.qi];
-          const right = mine === q.a;
-          const left = def.steps.filter((x) => !stepDone(x)).map((x) => x.name);
-          const lastQ = s.qi === def.quiz.length - 1;
-          return `<div class="panel-card"><div class="show-tag">第 ${s.qi + 1} / ${def.quiz.length} 題</div><div class="kit-q-title">${q.q}</div>
-            <div class="choice-list">${q.opts.map((o, j) => `<button type="button" class="choice-btn ${mine === j ? (right ? "correct" : "wrong") : ""}" data-act="ans" data-k="${s.qi}" data-v="${j}" aria-pressed="${mine === j}">${o}</button>`).join("")}</div>
-            ${mine === undefined ? "" : `<div class="kit-why ${right ? "ok" : "no"}">${right ? "✔ " + q.why : "再想想：" + q.hint}</div>`}
-            ${right && !lastQ ? H.btn("下一題 →", "nextq", null, { kind: "teal" }) : ""}
-            ${quizOk() ? (left.length ? H.pill(`答案全對！還差這些步驟就能點亮星星：${left.join("、")}`) : H.pill("★ 恭喜通關！" + (def.win || ""), "success")) : ""}</div>`;
-        }
-
         function drawBench() {
           const st = benchStep();
           const val = (x) => (typeof x === "function" ? x(s) : x || "");
           if (show) {
-            update(askEl, s.step === quizIdx ? "用剛才看到的，回答看看" : val(st.ask));
-            update(sayEl, `<span>${s.step < quizIdx && locked(st) ? st.guess.say || "先選一個答案，再動手試" : val(st.say)}</span>`);
+            update(askEl, s.step === quizIdx ? def.quiz[s.qi].q : val(st.ask));
+            update(sayEl, `<span>${s.step < quizIdx && locked(st) ? st.guess.say || "先選上面的答案，再動手試" : val(st.say)}</span>`);
             root.classList.toggle("is-locked", s.step === quizIdx || locked(st));
           } else update(metaEl, `<span class="bench-round">${val(st.round)}</span><span class="bench-premise">${val(st.premise)}</span>`);
           // 用同一個 svg 命名空間解析，才能正確更新圖形
@@ -335,6 +345,7 @@
             shownStep = s.step;
             svgBox.textContent = "";
             panelEl.textContent = "";
+            if (show) topEl.textContent = "";
             api.setSteps(names, s.step, (idx) => go(idx));
           }
           const st = benchStep();
@@ -342,7 +353,12 @@
           const sub = st.sub ? st.sub(s) : "";
           subEl.style.display = sub ? "" : "none";
           update(subEl, sub);
-          update(panelEl, s.step === quizIdx ? (show ? showQuiz() : quizPanel()) : show ? showPanel(st) : stepPanel(st));
+          update(panelEl, show ? showPanel(st) : s.step === quizIdx ? quizPanel() : stepPanel(st));
+          if (show) {
+            const top = showTop(st);
+            topEl.style.display = top ? "" : "none";
+            update(topEl, top);
+          }
           schedule();
         }
 
@@ -402,7 +418,7 @@
           else return;
           render();
           // 要看圖的動作：矮螢幕上把圖捲回來，不然只看得到按鈕
-          if (show && (act === "guess" || (def.watch || []).includes(act))) container.scrollTo({ top: 0, behavior: "smooth" });
+          if (show && (act === "guess" || act === "nextq" || act === "next" || (def.watch || []).includes(act))) container.scrollTo({ top: 0, behavior: "smooth" });
         });
         /* ----- 直接在圖上拖（滑鼠、手指共用） ----- */
         if (show) {

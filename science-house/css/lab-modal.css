@@ -780,6 +780,14 @@
    看圖動手版（lab-kit.js 的 show: true）：一個問題、一張大圖、一句話
    ========================================================================== */
 .kit-show .show-ask { margin: 0 0 10px; font-size: 24px; font-weight: 900; line-height: 1.35; text-align: center; color: #172b3a; }
+/* 選項放在問題和圖的中間：先選答案，再往下動手 */
+.kit-show .show-top { margin: 0 0 12px; text-align: center; }
+.kit-show .show-top .show-tag { margin-bottom: 8px; }
+.kit-show .show-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-show .show-opts .choice-btn { flex: 1 1 auto; width: auto; margin: 0; padding: 10px 14px; text-align: center; font-size: 18px; font-weight: 800; }
+.kit-show .show-opts .choice-btn:not(.correct):not(.wrong) { border: 2px solid #e67d28; }
+.kit-show .show-top .kit-why, .kit-show .show-top .insight-pill { margin-top: 8px; text-align: left; }
+.kit-show .show-top .tool-btn { width: 100%; margin-top: 8px; }
 .kit-show .bench-box { padding: 0; background: linear-gradient(170deg, #1c4a59 0%, #14323f 60%, #0f2733 100%); }
 .kit-show .bench-svg { border-radius: 0; user-select: none; -webkit-user-select: none; }
 .kit-show .show-say { margin: 0; min-height: 52px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; background: #0d2230; color: #fff6e4; font-size: 18px; font-weight: 800; line-height: 1.4; text-align: center; }
@@ -802,7 +810,10 @@
 @media (max-width: 820px) {
   .kit-show { gap: 8px; }
   .kit-show .show-ask { order: 0; margin: 2px 0 0; font-size: 22px; }
-  .lab-content .kit-show .choice-btn { font-size: 16px; }
+  .kit-show .show-top { order: 0; margin: 0; }
+  .kit-show .show-top .show-tag { margin-bottom: 6px; }
+  .kit-show.is-locked .control-panel { display: none; }
+  .lab-content .kit-show .choice-btn { font-size: 17px; }
   .lab-content .kit-show .tool-btn { font-size: 15px; }
   .lab-content .kit-show .show-five .tool-btn { font-size: 13px; }
   .lab-grid.kit-show .bench-box { padding: 0; }
@@ -838,6 +849,7 @@
 @media (min-width: 821px) {
   /* 圖跟著視窗高度縮，不會把操作區或說明擠出畫面 */
   .bench-svg { max-height: calc(100vh - 270px); min-height: 260px; }
+  .kit-show.is-locked .bench-svg { max-height: calc(100vh - 410px); }
   .kit-show .bench-svg { max-height: calc(100vh - 330px); }
 }
 @media (max-width: 820px) {
