@@ -65,8 +65,8 @@ def cut(start, end, new=""):
 # ---------- 1. 頁面文字 ----------
 sub("<title>阿豪自然 · 四季紙藝公路（七上春 × 九上秋）</title>", "<title>阿豪自然 · 夏季紙藝公路（八上）</title>\n<!-- 由 scripts/build-summer-road.py 產生，請改 data.js、landmarks.js 或產生程式，不要直接改這個檔 -->")
 sub("阿豪自然四季紙藝公路 3D 互動場景（七上春季與九上秋季連續公路）", "阿豪自然夏季紙藝公路 3D 互動場景（八上理化）")
-sub("🌸 七上春 × 🍁 九上秋</div>", "☀️ 八上夏</div>")
-sub("七上 Ch.1～6 ⇄ 九上 Ch.1～7</div>", "基本測量 → 物質的基本結構</div>")
+sub('brand-title">🌸 七上春</div>', 'brand-title">☀️ 八上夏</div>')
+sub("生命世界 → 生物體的恆定</div>", "基本測量 → 物質的基本結構</div>")
 sub('id="hud-prog">0/114<', 'id="hud-prog">0/70<')
 sub(">🌸 七上主幹道<", ">☀️ 夏日主幹道<")
 sub("七上生物 Ch.1 · 站點 1-1</div>", "八上理化 Ch.1 · 站點 1-1</div>")
@@ -86,8 +86,8 @@ cut('<div class="w-kicker">', '<div class="w-actions">', """<div class="w-kicker
     """)
 sub("🚗 啟動四季紙藝小車", "🚗 出發去海邊")
 sub('src="./maps/g7-1-ch1.jpg"', 'src="./maps/g8-1-ch1.jpg"')
-sub("🌸 點小車前方的路面前進、後方倒車，到叉路點左右轉入；也可按住 ▲ 或點上方「🍁 九上秋」！", "☀️ 點車前的路就會前進！")
-sub(".st-btn.season-g7.active{", ".st-btn.season-g8{border-color:rgba(255,216,74,.55);color:#ffe9a0;text-decoration:none}\n.st-btn.season-g7.active{")
+sub("🌸 點車前的路就會前進！", "☀️ 點車前的路就會前進！")
+
 
 # ---------- 2. 章節資料 ----------
 sub('<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>',
@@ -99,7 +99,7 @@ for i, (n, emoji, title, short, side, f, m, arch, roof, _) in enumerate(CHAPTERS
         nx = CHAPTERS[i + 1]
         hint = f"下一章：Ch.{nx[0]} {nx[2]}"
     else:
-        hint = "🎉 前面就是大海！"
+        hint = "❄️ 直走就接到八下！"
     rows.append(f"    'g8-ch{n}': {{ id:'g8-ch{n}', grade:'g8', subjectLabel:'八上理化 ', code:'Ch.{n}', emoji:'{emoji}', "
                 f"title:'第 {n} 章 {title}', short:'{short}', side:{side}, forkT:{f}/15, mergeT:{m}/15, "
                 f"archColor:{arch}, archRoof:{roof}, nextHint:'{hint}', stations:SUMMER_STATIONS['g8-ch{n}'] }}")
@@ -107,7 +107,9 @@ cut("  const G7_CH1_STATIONS = [", "  const CHAPTER_FORKS = ",
     "  const SUMMER_STATIONS = window.SUMMER_STATIONS; // data.js\n  const CHAPTERS = {\n" + ",\n".join(rows)
     + "\n  };\n  const UNLOCKED_CH_IDS = Object.keys(CHAPTERS);\n\n")
 sub("const gr = ch.grade === 'g7' ? '七上 ' : '九上 ';", "const gr = '八上 ';")
-cut("  const SEASON_BOUNDARY_Z = ", "\n\n", "  const BRIDGE_T = 7/15, BRIDGE_Z = -102.5; // 第 3、4 章之間的小溪木橋\n  const END_Z = -275;                       // 公路終點，再過去是沙灘和海")
+cut("  const SEASON_BOUNDARY_Z = ", "\n\n", "  const BRIDGE_T = 7/15, BRIDGE_Z = -102.5; // 第 3、4 章之間的小溪木橋\n  const END_Z = -275;                       // 公路終點，再過去是沙灘和海\n"
+    "  const ROAD_SPANS = { 'g8-1': { lo:0.008, hi:0.985, start:0.012, end:0.955, near:0.045, gate:0.978 } }; // 公路接龍，順序在 ../roads.js\n"
+    "  function roadId(){ return 'g8-1'; }")
 cut("      // Import any prior progress from standalone G7 / G9 pages", "      const raw = localStorage.getItem(STORAGE_KEY);")
 sub("(Seamless migration from old G7 & G9 keys!)", "")
 words = {f"g8-ch{c[0]}": c[9] for c in CHAPTERS}
@@ -218,7 +220,7 @@ sub("""        if(springPetalsMesh.visible) springPetalsMesh.setMatrixAt(i, dumm
     """        driftMesh.setMatrixAt(i, dummyObj.matrix);
       }
       driftMesh.instanceMatrix.needsUpdate = true;""")
-cut("    // Seamless Spring -> Autumn Atmosphere", "    const navKey = ", """    if(sunLight){
+cut("    // 天色、地面和立體布景跟著目前這一段換", "    const navKey = ", """    if(sunLight){
       sunLight.target.position.set(carGroup.position.x, 0, carGroup.position.z);
       sunLight.position.set(carGroup.position.x + 24, 30, carGroup.position.z + 22);
     }
@@ -253,27 +255,39 @@ sub("mergeT) < 0.022", "mergeT) < 0.04")
 
 # ---------- 6. 導覽、學習面板、搜尋 ----------
 sub("let activeSeason = 'g7'; // 'g7' (Spring) or 'g9' (Autumn)", "let activeSeason = 'g8';")
-sub("  let lastSeasonSign = 'g7';\n", "")
+sub("  let lookSeason = null, paintGround = null;\n", "")
 sub("let activeChId = 'g7-ch1';", "let activeChId = 'g8-ch1';")
-cut("  function jumpToSeason(grade){", "  function updateLoop(", """  function jumpToStart(){
+cut("  function jumpToSeason(grade, atEnd){", "  let snapCamera = false;", """  function jumpToStart(atEnd){
     closeDrawer();
     drive.autoQueue = [];
     drive.road = 'main';
-    drive.t = 0.012;
+    drive.t = ROAD_SPANS[roadId()][atEnd ? 'end' : 'start'];
     drive.lateral = 0;
     drive.speed = 0;
-    showToast('☀️ 回到公路起點');
+    showToast('☀️ 八上夏：Ch.1～6');
     renderTopNav();
+  }
+
+  // 目的地就是這條公路時直接移動車子；別條公路回傳 false，由 roads.js 換頁
+  function jumpWithinPage(id, atEnd){
+    if(!ROAD_SPANS[id]) return false;
+    welcomeCard.classList.add('hidden');
+    jumpToStart(atEnd);
+    snapCamera = true;
+    return true;
   }
 
 """)
 sub("      jumpToSeason(activeSeason);", "      jumpToStart();")
-sub("    activeSeason = ch.grade;\n    lastSeasonSign = ch.grade;\n", "")
-sub("        activeSeason = CHAPTERS[chId].grade; lastSeasonSign = activeSeason; lastNavKey = null;", "        lastNavKey = null;")
+sub("    const otherSeason = activeSeason !== ch.grade; // 另一段公路的章節：直接跳過去，不經過木橋\n    activeSeason = ch.grade;\n", "")
+sub("if(otherSeason || ", "if(")
+sub(" || CHAPTERS[item.chId || CHAPTER_FORKS[item.forkIdx].id].grade !== activeSeason", "")
+sub(" && (!pr.season || pr.season === activeSeason)", "")
+sub("        activeSeason = CHAPTERS[chId].grade; lastNavKey = null;", "        lastNavKey = null;")
 cut("      if(activeSeason === 'g7'){", "    } else if(activeCh){", """      const pct = drive.t * 100;
       document.getElementById('road-fill').style.width = pct.toFixed(1) + '%';
       document.getElementById('road-zone').textContent = newFork >= 0 ? CHAPTER_FORKS[newFork].code : '☀️ 夏日主幹道';
-      document.getElementById('road-dist').textContent = 'Ch.1～6 → 🏖️';
+      document.getElementById('road-dist').textContent = 'Ch.1～6 → ❄️';
       rdots.forEach((dot, i)=>{
         const fk = CHAPTER_FORKS[i];
         if(!fk){ dot.style.display = 'none'; return; }
@@ -284,15 +298,8 @@ cut("      if(activeSeason === 'g7'){", "    } else if(activeCh){", """      con
       });
 """)
 sub("(activeCh.grade === 'g7' ? '🌸 七上 ' : '🍁 九上 ') + activeCh.code", "'☀️ 八上 ' + activeCh.code")
-cut("""      html += '<button class="st-btn season-g7' + (""", "      ids.forEach(chId=>{", """      UNLOCKED_CH_IDS.forEach(chId=>{""")
-sub("UNLOCKED_CH_IDS.forEach(chId=>{      ids.forEach(chId=>{", "UNLOCKED_CH_IDS.forEach(chId=>{")
-cut("      const otherGrade = ch.grade", "    }\n\n    nav.innerHTML = html;", "")
-sub("    }\n\n    nav.innerHTML = html;", """    }
-    if(drive.road === 'main') html += '<span class="season-sep" aria-hidden="true"></span><a class="st-btn season-g8" href="../winter-road/"><span>❄️ 八下</span></a><a class="st-btn season-g8" href="../seasons-road/"><span>🌸🍁 七上．九上</span></a>';
-
-    nav.innerHTML = html;""")
-sub("        if(btn.dataset.season){ jumpToSeason(btn.dataset.season); return; }\n", "")
-sub("nav.querySelectorAll('.st-btn').forEach(btn=>{", "nav.querySelectorAll('button.st-btn').forEach(btn=>{")
+sub("      const ids = activeSeason === 'g7' ? G7_CH_IDS : G9_CH_IDS;\n      ids.forEach(chId=>{", "      UNLOCKED_CH_IDS.forEach(chId=>{")
+cut("    document.getElementById('brand-title').textContent = ", "    nav.innerHTML = html;")
 sub("🗺️ 原版課本統整", "🗺️ 章節統整")
 sub("ch.grade === 'g7' ? 'G7 自然講義' : 'G9 自然講義'", "'G8 自然講義'")
 sub("ch.grade === 'g7' ? '1 上課本 ' : '3 上課本 '", "'2 上課本 '")
@@ -306,7 +313,7 @@ cut("  // Support Direct URL Parameters:", "    if(paramCh &&", """  // 網址�
   try{
     const paramCh = new URLSearchParams(window.location.search).get('ch');
 """)
-cut("    } else if(paramSeason === 'g9'", "  }catch(e){}\n\n  renderTopNav();", "    }\n")
+cut("    } else if(paramSeason === 'g9'", "  }catch(e){}\n\n  snapCamera = true;", "    } else if(arriving){\n      jumpToStart(arriving === 'end');\n    }\n")
 
 # 手機直拿時畫面窄，鏡頭往站點那側多偏一點，模型才不會被切掉
 sub("(activeCh.stations[closestStationIdx].side || 0) * 1.15;", "(activeCh.stations[closestStationIdx].side || 0) * (camera.aspect < 0.8 ? 3.4 : 1.15);")
@@ -326,12 +333,11 @@ sub("🎯 已勾選學習目標！（進度自動儲存）", "🎯 完成一個�
 sub("答對了！可以順手把這條學習目標打勾喔 ✓", "答對了！把目標打勾吧 ✓")
 
 # ---------- 7. 最後檢查：不能留下七上、九上或已刪掉的東西 ----------
-allowed = html.replace("🌸🍁 七上．九上", "")
 for bad in ["七上", "九上", "四季主", "'g7", "'g9", "G7_", "G9_", "SEASON_BOUNDARY", "SPRING_", "AUTUMN_", "jumpToSeason",
-            "lastSeasonSign", "autumnLeavesMesh", "springPetalsMesh", "sakuraTex", "createLampPost", "createWarmGlowSprite", "13 章"]:
-    if bad in allowed:
-        i = allowed.index(bad)
-        fail(f"產生的頁面還留著「{bad}」：…{allowed[max(0, i - 60):i + 60]!r}…")
+            "paintGround", "autumnLeavesMesh", "springPetalsMesh", "sakuraTex", "createLampPost", "createWarmGlowSprite", "13 章"]:
+    if bad in html:
+        i = html.index(bad)
+        fail(f"產生的頁面還留著「{bad}」：…{html[max(0, i - 60):i + 60]!r}…")
 
 OUT.write_text(html, encoding="utf-8")
 print(f"✓ {OUT.relative_to(ROOT)}（{len(html.encode()) // 1024} KB）")
