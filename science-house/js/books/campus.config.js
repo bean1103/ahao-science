@@ -88,11 +88,6 @@
       name: "G7 上探究實作屋",
       subtitle: "七年級上學期 · 生物",
       roofColor: "#4c9a7b",
-      doorColor: "#a76c3d",
-      x: 96,
-      y: 92,
-      w: 224,
-      h: 142,
       wallColor: "#f5ebd8",
       rugColor: "#f6e6c8",
       rugBorder: "#c79a63",
@@ -112,11 +107,6 @@
       name: "G7 下探究實作屋",
       subtitle: "七年級下學期 · 生物",
       roofColor: "#5fa35b",
-      doorColor: "#9a6c3b",
-      x: 408,
-      y: 92,
-      w: 224,
-      h: 142,
       wallColor: "#f0f4e6",
       rugColor: "#dfeed9",
       rugBorder: "#6fa368",
@@ -136,11 +126,6 @@
       name: "G8 上探究實作屋",
       subtitle: "八年級上學期 · 理化",
       roofColor: "#4a8fb8",
-      doorColor: "#8f6340",
-      x: 720,
-      y: 92,
-      w: 224,
-      h: 142,
       wallColor: "#edf3f7",
       rugColor: "#dce9f2",
       rugBorder: "#5d96ba",
@@ -160,11 +145,6 @@
       name: "G8 下探究實作屋",
       subtitle: "八年級下學期 · 理化",
       roofColor: "#d28443",
-      doorColor: "#855836",
-      x: 96,
-      y: 378,
-      w: 224,
-      h: 142,
       wallColor: "#f7efe4",
       rugColor: "#f2e1cb",
       rugBorder: "#c98549",
@@ -184,11 +164,6 @@
       name: "G9 上探究實作屋",
       subtitle: "九年級上學期 · 7 章",
       roofColor: "#8368b0",
-      doorColor: "#6f4e37",
-      x: 408,
-      y: 378,
-      w: 224,
-      h: 142,
       wallColor: "#f2eef7",
       rugColor: "#e4dcf2",
       rugBorder: "#8368b0",
@@ -209,11 +184,6 @@
       name: "G9 下探究實作屋",
       subtitle: "九年級下學期 · 4 章",
       roofColor: "#c45d5d",
-      doorColor: "#7c5032",
-      x: 720,
-      y: 378,
-      w: 224,
-      h: 142,
       wallColor: "#f7eeed",
       rugColor: "#f2dedd",
       rugBorder: "#c45d5d",
@@ -422,119 +392,23 @@
       }
     });
 
-    // ── 45 度斜角微縮街區：六棟街屋橫排在後方，前面是人行道、馬路與廣場 ──
-    // 地塊座標 (u, v)：u 沿著街道（往右下），v 從後排房子往前（往左下）
-    const ISO = { tx: 303, ty: 100, L: 760, D: 260, c: 0.866, s: 0.5, thick: 22 };
-    const P = (u, v) => ({ x: ISO.tx + (u - v) * ISO.c, y: ISO.ty + (u + v) * ISO.s });
-    ISO.P = P;
-    // 區帶：房子 v 10~90、人行道 92~112、馬路 112~164、廣場與草地 164~260
-    ISO.zones = { houseV0: 10, houseV1: 90, walkV0: 92, roadV0: 112, roadV1: 164 };
-    const WALK = { u0: 10, u1: 750, v0: 100, v1: 248 };
-    ISO.walk = WALK;
-
-    const BW = 108;
-    const GAP = 14;
-    const U_START = 21;
-    const heights = [104, 120, 128, 110, 124, 106];
-
-    const houses = SH.BookCatalog.map((meta, i) => {
-      const u0 = U_START + i * (BW + GAP);
-      const u1 = u0 + BW;
-      const v0 = ISO.zones.houseV0;
-      const v1 = ISO.zones.houseV1;
-      const H = heights[i % heights.length];
-      const a = P(u0, v1);
-      const b = P(u1, v1);
-      const c = P(u1, v0);
-      const d = P(u0, v0);
-      const top = P((u0 + u1) / 2, (v0 + v1) / 2);
-      const signW = 178;
-      const signH = 46;
-      const sign = { x: top.x - signW / 2, y: top.y - H - 38, w: signW, h: signH };
-      const hitPoly = [
-        { x: a.x, y: a.y },
-        { x: b.x, y: b.y },
-        { x: c.x, y: c.y },
-        { x: c.x, y: c.y - H },
-        { x: d.x, y: d.y - H },
-        { x: a.x, y: a.y - H },
-      ];
-      const stand = P((u0 + u1) / 2, 106);
-      const xs = hitPoly.map((p) => p.x).concat([sign.x, sign.x + sign.w]);
-      const ys = hitPoly.map((p) => p.y).concat([sign.y]);
-      const minX = Math.min.apply(null, xs);
-      const minY = Math.min.apply(null, ys);
-      return {
+    // 最外層街町：房子的位置、街道和底圖都由 town.js 依載具決定，這裡只列出六棟房子
+    SH.CampusRoom = {
+      id: "campus",
+      theme: "campus",
+      pill: "六棟園區",
+      title: "探究實作屋（G7上～G9下）",
+      desc: "一冊一棟房子！沿著街道走，推開 G7上～G9下 任一棟探究實作屋的大門開始探究。",
+      houses: SH.BookCatalog.map((meta) => ({
         id: `house-${meta.id}`,
         bookId: meta.id,
         shortTitle: meta.shortTitle,
         title: meta.title,
         subtitle: meta.subtitle,
         roofColor: meta.roofColor,
-        doorColor: meta.doorColor,
         roomCount: meta.chapters.length,
-        iso: { u0, u1, v0, v1, H, idx: i },
-        sign,
-        hitPoly,
-        standX: stand.x,
-        standY: stand.y,
-        x: minX,
-        y: minY,
-        w: Math.max.apply(null, xs) - minX,
-        h: Math.max.apply(null, ys) - minY,
-        sortY: -1000 + i,
-      };
-    });
-
-    // 前方廣場裝飾（樹、長椅、公布欄、郵筒、公車亭、電線桿）
-    const at = (u, v, w, h, extra) => {
-      const p = P(u, v);
-      return Object.assign({ x: p.x - w / 2, y: p.y - h, w, h, solid: false }, extra || {});
-    };
-    const furniture = [
-      // 馬路前緣的電線桿兼路燈
-      at(70, 118, 16, 96, { type: "pole", order: 0 }),
-      at(320, 118, 16, 96, { type: "pole", order: 1 }),
-      at(570, 118, 16, 96, { type: "pole", order: 2 }),
-      // 左側草地樹叢
-      at(30, 190, 46, 62, { type: "tree" }),
-      at(60, 226, 46, 62, { type: "tree" }),
-      at(22, 238, 40, 54, { type: "tree" }),
-      at(110, 236, 46, 62, { type: "tree" }),
-      // 右側草地
-      at(700, 196, 46, 62, { type: "tree" }),
-      at(736, 236, 40, 54, { type: "tree" }),
-      // 公布欄、長椅、郵筒、公車亭
-      at(150, 182, 70, 46, { type: "board" }),
-      at(640, 236, 40, 22, { type: "bench" }),
-      at(626, 178, 16, 26, { type: "mailbox" }),
-      at(520, 182, 76, 50, { type: "busstop" }),
-    ];
-
-    // 最外層戶外園區：6 棟探究實作屋（G7上～G9下）
-    const plaza = P(360, 210);
-    SH.CampusRoom = {
-      id: "campus",
-      theme: "campus",
-      iso: ISO,
-      pill: "六棟園區",
-      title: "探究實作屋（G7上～G9下）",
-      desc: "一冊一棟房子！自由走動並推開 G7上～G9下 任一棟探究實作屋的大門開始探究。",
-      spawn: { x: plaza.x, y: plaza.y },
-      plaza: { u: 360, v: 210 },
-      walkPoly: [P(WALK.u0, WALK.v0), P(WALK.u1, WALK.v0), P(WALK.u1, WALK.v1), P(WALK.u0, WALK.v1)],
-
-      banner: {
-        x: 636,
-        y: 14,
-        w: 392,
-        h: 66,
-        title: "探究實作屋｜國中三學年六棟房子",
-        subtitle: "走到房子門口或點一下房子，推門進去做實驗！",
-      },
-
-      houses,
-      furniture,
+      })),
+      furniture: [],
       npcs: [],
     };
 

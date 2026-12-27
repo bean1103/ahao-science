@@ -157,6 +157,14 @@
       const nextX = this.x + dx * this.speed * dt;
       const nextY = this.y + dy * this.speed * dt;
 
+      // 街町：留在街道上，碰到房子就沿著街滑過去
+      if (bounds.clamp) {
+        const q = bounds.clamp(nextX, nextY);
+        this.x = q.x;
+        this.y = q.y;
+        return;
+      }
+
       // 分軸滑牆碰撞偵測
       const ox = this.x;
       const oy = this.y;

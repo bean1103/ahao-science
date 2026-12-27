@@ -239,7 +239,7 @@
         hideNpcDialog();
         return;
       }
-      if (labModal.isOpen() || !quickNavOverlay.classList.contains("hidden") || !helpOverlay.classList.contains("hidden")) {
+      if (document.querySelector(".overlay:not(.hidden)")) {
         return;
       }
 
@@ -264,7 +264,7 @@
       if (dir) player.keys[dir] = false;
     });
 
-    // 滑鼠／觸控點擊畫布：在戶外園區會沿石板路自動繞行到門口，室內則直走到目標點
+    // 滑鼠／觸控點擊畫布：在街町會沿石板路自動繞行到門口，室內則直走到目標點
     canvas.addEventListener("pointerdown", (e) => {
       if (labModal.isOpen()) return;
       hideNpcDialog();
@@ -276,7 +276,7 @@
         engine.tapped = hit;
         const destX = Math.max(bounds.left + 16, Math.min(bounds.right - 16, hit.standX));
         const destY = Math.max(bounds.top + 16, Math.min(bounds.bottom - 16, hit.standY));
-        const path = roomManager.computeCampusPath(destX, destY);
+        const path = roomManager.computePath(destX, destY);
         player.movePath(path, () => {
           triggerInteract(hit);
         });
@@ -284,7 +284,7 @@
         engine.tapped = null;
         const clampedX = Math.max(bounds.left + 18, Math.min(bounds.right - 18, pos.x));
         const clampedY = Math.max(bounds.top + 18, Math.min(bounds.bottom - 18, pos.y));
-        const path = roomManager.computeCampusPath(clampedX, clampedY);
+        const path = roomManager.computePath(clampedX, clampedY);
         player.movePath(path);
       }
     });
@@ -368,9 +368,9 @@
       campusBtn.type = "button";
       campusBtn.className = "qnav-card" + (roomManager.isInCampus() ? " active" : "");
       campusBtn.innerHTML = `
-        <div class="qnav-top"><span>🌳 戶外園區</span><span class="qnav-tag">6 棟探究實作屋</span></div>
-        <div class="qnav-title">探究實作屋園區廣場</div>
-        <div class="qnav-desc">回到最外層草地廣場，一次瀏覽 G7上～G9下 六棟房子。</div>
+        <div class="qnav-top"><span>🏮 戶外街町</span><span class="qnav-tag">6 棟探究實作屋</span></div>
+        <div class="qnav-title">探究實作屋街町</div>
+        <div class="qnav-desc">回到最外層街町，一次看完 G7上～G9下 六棟房子。</div>
       `;
       campusBtn.addEventListener("click", () => {
         roomManager.enterCampus();
