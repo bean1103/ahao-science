@@ -64,7 +64,7 @@
     onStep(s) { s.f = 0; s.go = false; s.mvd = 0; if (s.step > 2) s.go = true; },
     tick(s, dt) { if (s.go) s.mvd = Math.min(34, s.mvd + dt * 60); return false; },
     acts: {
-      pick(s, k) { s.pick[SET[s.step].key] = k; s.f = 0; s.go = false; s.mvd = 0; },
+      pick(s, k) { s.pick[SET[s.step].key] = String(k); s.f = 0; s.go = false; s.mvd = 0; },
       more(s) { setF(s, s.f + 10); },
     },
     quiz: [

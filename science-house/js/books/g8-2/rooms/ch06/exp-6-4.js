@@ -38,9 +38,9 @@
         svg: (s) => {
           const u = stoneUp(s);
           const f = Math.round(800 - 300 * u);
-          let g = A.defs + A.table(410) + D.line(170, 0, 170, s.sy - 90, "#d9a565", 5) + `<g data-drag="stone">${A.hit(80, s.sy - 110, 180, 130)}<g transform="translate(170 ${D.n1(s.sy)}) scale(1.8)">${A.stone(0, 0)}</g></g>` + A.water(30, 290, 220, 402).replace('opacity=".88"', 'opacity=".55" pointer-events="none"') + A.glass(30, 290, 180, 404);
+          let g = A.defs + A.table(410) + D.line(170, 0, 170, s.sy - 90, "#d9a565", 5) + `<g data-drag="stone">${A.hit(80, s.sy - 110, 180, 130)}<g transform="translate(170 ${D.n1(s.sy)}) scale(1.8)">${A.stone(0, 0)}</g></g>` + `<g pointer-events="none" opacity=".6">${A.water(30, 290, 220, 402)}</g>` + A.glass(30, 290, 180, 404);
           g += A.text(416, 84, "手的拉力", { size: 25, fill: C.soft }) + A.text(416, 132, `${f}`, { size: 46, fill: C.orange }) + A.text(416, 162, "gw", { size: 24 }) + A.text(416, 226, "水的浮力", { size: 25, fill: C.soft }) + A.text(416, 274, `${800 - f}`, { size: 46, fill: C.teal }) + A.text(416, 304, "gw", { size: 24 });
-          if (u > 0.05) g += D.arrow(170, s.sy + 10, 170, s.sy - 36 - 24 * u, C.teal, 9);
+          if (u > 0.05) g += `<g pointer-events="none">${D.arrow(170, s.sy + 10, 170, s.sy - 36 - 24 * u, C.teal, 9)}</g>`;
           return g + A.text(416, 372, "石頭重 800 gw", { size: 23, fill: C.soft });
         },
         hand: () => [174, 320, 0, -180],
@@ -56,7 +56,7 @@
         svg: (s) => {
           const k = Math.max(0, Math.min(1, (s.by - 170) / 80));
           let g = A.defs + A.table(410) + A.water(30, 290, 200, 402) + `<g data-drag="ball">${A.hit(90, s.by - 110, 160, 190)}<g transform="translate(170 ${D.n1(s.by)}) scale(1.95)">${A.ball(0, 0)}</g>${s.rel ? "" : K.finger(170, s.by - 52)}</g>` + D.rect(30, 206, 290, 194, "rgba(60,150,200,.28)", { r: 0, extra: 'pointer-events="none"' }) + A.glass(30, 290, 150, 404);
-          if (k > 0.05) g += D.arrow(170, s.by + 100, 170, s.by + 100 - 26 - 40 * k, C.teal, 11);
+          if (k > 0.05) g += `<g pointer-events="none">${D.arrow(170, s.by + 100, 170, s.by + 100 - 26 - 40 * k, C.teal, 11)}</g>`;
           return g + A.text(416, 100, "手往下壓", { size: 25, fill: C.soft }) + A.text(416, 150, `${s.rel ? 0 : Math.round(k * 60)} gw`, { size: 42, fill: C.orange }) + (s.max && !s.rel ? K.btn("rel", 416, 240, 150, "放手") : s.rel ? A.tag(416, 240, "往上衝", "orange", { size: 30 }) : "") + A.text(416, 340, "沒入越多", { size: 25 }) + A.text(416, 374, "浮力越大", { size: 25, fill: C.teal });
         },
         anim: (s) => s.rel && (Math.abs(s.vy) > 2 || s.by > 172),

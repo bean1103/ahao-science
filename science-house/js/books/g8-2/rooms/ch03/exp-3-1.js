@@ -42,7 +42,7 @@
           const l = s.liq ? L[s.liq] : ["", 0, ""];
           let g = A.defs + K.chips("liq", KS.slice(0, 4).map((k) => [k, L[k][0]]), s.liq, s.seen, 6, { h: 46, size: 24 }) + K.chips("liq", KS.slice(4).map((k) => [k, L[k][0]]), s.liq, s.seen, 58, { h: 46, size: 24 }) + A.table(414);
           g += D.path("M 212 280 L 212 160 L 306 160 M 366 160 L 460 160 L 460 226 M 460 262 L 460 340 M 308 280 L 308 214 L 400 214 L 400 340 L 460 340", "#eaf4f9", 5);
-          g += D.rect(426, 226, 68, 38, "#d8604a", { r: 7, s: C.ink, sw: 3 }) + A.text(460, 253, "電池", { size: 23 }) + bulb(336, 152, l[1]);
+          g += D.rect(426, 226, 68, 38, "#d8604a", { r: 7, s: C.ink, sw: 3 }) + A.text(460, 253, "電池", { size: 23 }) + `<g pointer-events="none">${bulb(336, 152, l[1])}</g>`;
           if (s.liq === "salt0") g += K.pile(260, 404, 150, "#fff", 34, 8) + A.glass(170, 180, 250, 408);
           else g += K.beaker(260, 408, 180, 158, l[2] || "#2b4a59", s.liq ? 0.72 : 0);
           g += D.rect(202, 262, 20, 120, "#23272b", { r: 5, s: "#6d828e" }) + D.rect(298, 262, 20, 120, "#23272b", { r: 5, s: "#6d828e" });
