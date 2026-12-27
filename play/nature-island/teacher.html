@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>探索島老師後台</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--ink:#12333d;--mut:#4d666d;--sea:#0f7f8c;--deep:#0d3a45;--bg:#fffdf3;--soft:#e3f2ee;--bar:#d5482f;--sun:#ffcf33}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:var(--sea);color:#fff;padding:26px max(18px,calc(50vw - 580px))}h1{margin:0;font-size:36px;font-weight:400;line-height:1.15}header p{margin:4px 0 0}
+main{max-width:1196px;margin:auto;padding:18px}h2{font-weight:400;font-size:24px;margin:34px 0 4px}p{margin:4px 0 12px}.mut{color:var(--mut);font-size:15px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:2px solid #a9cfca;background:#fff;padding:6px 14px}input[type=file]{max-width:100%}button{background:var(--sun);border-color:var(--sun);cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ctl label{font-size:14px}.ctl label>*{display:block}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 0;background:var(--soft);border-radius:20px;padding:14px 6px}.kpi div{padding:4px 18px}.kpi b{display:block;font-size:38px;line-height:1.15;font-weight:400}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;font-size:14px;color:var(--mut);border-bottom:2px solid var(--deep);padding:6px 10px 6px 0;white-space:nowrap}td{border-bottom:1px solid #d5e3dd;padding:10px 12px 10px 0;vertical-align:top}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.b{width:200px}.b i{display:block;height:12px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}.b span{font-size:14px}
+.err{background:#ffe3da;border-radius:14px;padding:10px 16px}.okk{background:#d9f3dd;border-radius:14px;padding:10px 16px}
+@media(max-width:700px){.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:30px}.b{width:84px}.s thead{display:none}.s tr{display:grid;padding:10px 0;border-bottom:1px solid #d5e3dd}.s td{border:0;padding:2px 0}.s td[data-l]::before{content:attr(data-l)"　";color:var(--mut);font-size:14px}.s .b{width:100%}h1{font-size:30px}}
+</style></head><body>
+<header><h1>探索島老師後台</h1><p id="src"></p></header>
+<main>
+<form class="ctl" id="login" hidden><label>老師密碼<input type="password" id="code" autocomplete="off"></label><button>讀取全班資料</button><span id="lmsg" class="mut" role="status"></span></form>
+<div id="data" hidden>
+ <div class="ctl"><label>班級<select id="fc"></select></label><label>模式<select id="fm"><option value="">全部模式</option><option value="7">七年級</option><option value="8">八年級</option><option value="9">九年級</option></select></label><button id="csv" type="button">下載作答紀錄</button><button id="re" type="button" hidden>重新整理</button></div>
+ <div class="kpi" id="kpi"></div>
+ <h2>最多人答錯的題目</h2><p class="mut">依「答錯過的學生人數」排序，同人數再比錯誤率。</p><div id="qs"></div>
+ <h2>需要複習的講義單元</h2><p class="mut">依整體錯誤率排序，至少有 3 次作答才列入。</p><div id="us"></div>
+ <h2>學生狀況</h2><div id="st"></div>
+</div>
+<h2>題庫檢查</h2><p>改完題庫後，選擇匯出的 CSV 檔，先檢查格式有沒有問題。檔案只在這個網頁裡讀取，不會上傳。</p>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="選擇題庫 CSV"><div id="chk" role="status" style="margin-top:12px"></div>
+</main>
+<script src="js/config.js"></script><script src="js/bank.js"></script><script src="js/questions.js"></script><script src="js/data.js"></script><script src="js/save.js"></script>
+<script>
+{const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),API=CONFIG.API,pct=v=>Math.round(v*100)+'%';
+let D={students:[],answers:[]},Q={};
+const place={npc:'快問快答',stone:'墊腳石橋'};for(const k in POINTS)place[k]=POINTS[k].name;
+const parse=(k)=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+function local(){const st=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('island1:save:'))continue;const d=parse(k);if(d)st.push({cls:d.cls,name:d.name,mode:d.grade,coins:d.coins,done:Object.fromEntries([7,8,9].map(g=>[g,Object.keys(d.done?.[g]||{}).length])),updated:d.updated});}}catch{}
+ return{students:st,answers:(parse('island1:log')||[]).map(a=>({...a,t:Date.parse(a.t)}))};}
+const table=(h,rows,empty)=>rows.length?`<table class="s"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>c.b!=null?`<td class="b" title="${pct(c.b)}"><i style="width:${Math.max(1,c.b*100)}%"></i><span>${pct(c.b)}</span></td>`:`<td class="${c.n?'num':''}" ${i?`data-l="${h[i]}"`:''}>${c.h??esc(c.n??c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<p class="mut">${empty}</p>`;
+function draw(){const c=$('#fc').value,m=$('#fm').value,A=D.answers.filter(a=>(!c||a.cls===c)&&(!m||a.mode==m)),S=D.students.filter(s=>(!c||s.cls===c)&&(!m||s.done[m]>0||s.mode==m));
+ const ok=A.filter(a=>a.ok).length,act=new Set(A.map(a=>a.cls+'|'+a.name)).size;
+ $('#kpi').innerHTML=[[S.length,'位學生'],[act,'位有作答'],[A.length,'次作答'],[A.length?pct(ok/A.length):'—','答對率']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ const by={},un={};A.forEach(a=>{const q=Q[a.qid];const r=by[a.qid]??={n:0,w:0,who:new Set(),ch:{}};r.n++;if(!a.ok){r.w++;r.who.add(a.cls+'|'+a.name);if(a.choice)r.ch[a.choice]=(r.ch[a.choice]||0)+1;}if(q){const u=un[q.v+' '+q.u]??={n:0,w:0};u.n++;if(!a.ok)u.w++;}});
+ $('#qs').innerHTML=table(['題目','答錯人數','錯誤率','最常選錯','講義單元'],Object.entries(by).filter(x=>x[1].w).sort((a,b)=>b[1].who.size-a[1].who.size||b[1].w/b[1].n-a[1].w/a[1].n).slice(0,15).map(([id,r])=>{const q=Q[id],t=Object.entries(r.ch).sort((a,b)=>b[1]-a[1])[0];return[{h:`<b style="font-weight:400">${esc(q?q.q:'（題庫已刪除此題）')}</b><br><span class="mut">${esc(id)}　正解：${esc(q?q.o[q.a]:'')}</span>`},{n:r.who.size+' 人'},{b:r.w/r.n},t&&q?q.o['ABCD'.indexOf(t[0])]:'—',q?q.v+' '+q.u:''];}),'目前沒有答錯的紀錄。');
+ $('#us').innerHTML=table(['單元','作答次數','錯誤率'],Object.entries(un).filter(x=>x[1].n>=3&&x[1].w).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n).slice(0,12).map(([u,r])=>[u,{n:r.n+' 次'},{b:r.w/r.n}]),'作答次數還不夠。');
+ const ps={};A.forEach(a=>{const r=ps[a.cls+'|'+a.name]??={n:0,ok:0};r.n++;r.ok+=a.ok?1:0;});
+ $('#st').innerHTML=table(['學生','任務進度（七／八／九年級）','作答','答對率','金幣','最近上線'],S.sort((a,b)=>a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name,'zh-Hant')).map(s=>{const p=ps[s.cls+'|'+s.name]||{n:0,ok:0};return[s.cls+'　'+s.name,{n:[7,8,9].map(g=>(s.done[g]||0)+'/8').join('　')},{n:p.n+' 題'},{n:p.n?pct(p.ok/p.n):'—'},{n:String(s.coins||0)},{n:s.updated?new Date(s.updated).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}];}),'還沒有學生資料。');}
+function show(d){D=d;const v=$('#fc').value,cs=[...new Set(d.students.map(s=>s.cls))].sort();$('#fc').innerHTML='<option value="">全部班級</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');if(cs.includes(v))$('#fc').value=v;$('#data').hidden=false;draw();}
+async function cloud(){const m=$('#lmsg');m.textContent='讀取中…';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report',code:$('#code').value})}),j=await r.json();if(!j.ok)throw Error(j.error);m.textContent='';$('#login').hidden=true;$('#re').hidden=false;show(j);}catch(e){m.textContent='讀取失敗：'+e.message;$('#login').hidden=false;}}
+$('#login').onsubmit=e=>{e.preventDefault();cloud();};$('#re').onclick=cloud;$('#fc').onchange=$('#fm').onchange=draw;
+$('#csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';},c=$('#fc').value,m=$('#fm').value;const t='\ufeff'+[['時間','班級','名字','模式','題號','題目','選擇','答對','地點'],...D.answers.filter(a=>(!c||a.cls===c)&&(!m||a.mode==m)).map(a=>[new Date(a.t).toLocaleString('zh-TW'),a.cls,a.name,a.mode,a.qid,Q[a.qid]?.q,a.choice||'逾時',a.ok?'是':'否',place[a.where]||a.where])].map(r=>r.map(q).join(',')).join('\r\n');
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='探索島作答紀錄.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const{list,errors}=Bank.fromCSV(await f.text()),n=g=>list.filter(q=>q.g===g).length;
+ $('#chk').innerHTML=`<p class="${errors.length?'err':'okk'}">可用 ${list.length} 題（七年級 ${n(7)}、八年級 ${n(8)}、九年級 ${n(9)}）${errors.length?'，有 '+errors.length+' 列需要修正，修正前遊戲會跳過這些題目：<br>'+errors.slice(0,30).map(esc).join('<br>'):'，格式都正確。'}</p>`;};
+Save.questions().then(l=>{Q=Object.fromEntries(l.map(q=>[q.id,q]));if(API){$('#src').textContent='全班資料來自 Google 試算表';$('#login').hidden=false;}else{$('#src').textContent='目前顯示這台裝置的紀錄。設定 Google 試算表後，就能看到全班資料。';show(local());}});}
+</script></body></html>
