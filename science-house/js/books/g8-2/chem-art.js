@@ -57,7 +57,7 @@
     /** 分子：list 是 [符號, dx, dy] */
     mol: (x, y, list, k) => { const s = k || 1; return list.map(([a, dx, dy]) => K.atom(x + dx * s, y + dy * s, a, s)).join(""); },
     /** 顆粒堆：x 中心、y 底部 */
-    pile: (x, y, w, col, n, r) => Array.from({ length: n || 14 }, (_, i) => { const row = i % 3; const t = D.rnd(i, 3); return D.circle(x + (t - 0.5) * w * (1 - row * 0.28), y - (r || 6) - row * (r || 6) * 1.2, r || 6, col, { s: "rgba(0,0,0,.35)", sw: 1.5 }); }).join(""),
+    pile: (x, y, w, col, n, r) => Array.from({ length: n === undefined ? 14 : n }, (_, i) => { const row = i % 3; const t = D.rnd(i, 3); return D.circle(x + (t - 0.5) * w * (1 - row * 0.28), y - (r || 6) - row * (r || 6) * 1.2, r || 6, col, { s: "rgba(0,0,0,.35)", sw: 1.5 }); }).join(""),
     /** 往上飄的煙：n 團 */
     smoke: (x, y, t, col, n) => Array.from({ length: n || 5 }, (_, i) => { const p = ((t || 0) * 0.35 + i / (n || 5)) % 1; return D.circle(x + Math.sin(i * 2.3 + p * 4) * 14, y - p * 88, 9 + p * 13, col || "#dfe6ea", { extra: `opacity="${n1(0.75 * (1 - p))}"` }); }).join(""),
     /** 蒸發皿 */
