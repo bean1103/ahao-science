@@ -1,192 +1,100 @@
 /**
- * exp-6-2.js｜6-2 探究實作：褶皺與斷層（紙黏土模擬岩層受力，講義 P.179–180）
- * 未乾紙黏土擠壓 → 褶皺（背斜／向斜）；吹乾硬脆紙黏土受張裂／擠壓／剪切 → 正斷層／逆斷層／平移斷層
+ * exp-6-2.js｜6-2 探究實作：褶皺與斷層（紙黏土模擬岩層受力，講義 P.179–180）｜看圖動手版
+ * 推擠軟黏土變成褶皺 → 把硬黏土拉、擠、錯開，看三種斷層
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const LAY = ["#f0c98c", "#d9825b", "#8fb7a5", "#6d7f94"];
+  const fold = (p) => {
+    const w = 210 - p * 56;
+    const a = p * 36;
+    const y = (x, i) => 144 + i * 40 - Math.cos((x / w) * Math.PI * 1.5) * a * 1 + (p * 2);
+    const pts = Array.from({ length: 41 }, (_, j) => -w + (j * w) / 20);
+    const row = (i, rev) => (rev ? pts.slice().reverse() : pts).map((x) => `${D.n1(260 + x)} ${D.n1(y(x, i))}`).join(" L ");
+    return LAY.map((c, i) => `<path d="M ${row(i)} L ${row(i + 1, true)} Z" fill="${c}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`).join("");
+  };
+  const wall = (x, d) => D.rect(x - 22, 96, 44, 240, "#c98a4d", { r: 8, s: C.ink, sw: 4 }) + D.arrow(x - d * 8, 216, x + d * 14, 216, "#fff", 8);
+  /* 斷層面從左上往右下斜，右邊那塊壓在斷層面上面，所以右邊是上盤 */
+  const FX = (y) => 214 + (y - 130) * 0.45;
+  const DY = { nor: 46, rev: -46 };
+  const NM = { nor: "正斷層", rev: "逆斷層", str: "平移斷層" };
+  const blocks = (k, p) => {
+    const dy = (DY[k] || 0) * p;
+    const row = (i, right) => { const [a, b] = [130 + i * 42, 172 + i * 42]; return right ? `M ${D.n1(FX(a))} ${a} L 436 ${a} L 436 ${b} L ${D.n1(FX(b))} ${b} Z` : `M 84 ${a} L ${D.n1(FX(a))} ${a} L ${D.n1(FX(b))} ${b} L 84 ${b} Z`; };
+    const one = (right) => LAY.map((c, i) => `<path d="${row(i, right)}" fill="${c}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`).join("");
+    return `<g>${one(false)}</g><g transform="translate(${D.n1(dy * 0.45)} ${D.n1(dy)})">${one(true)}</g>` + A.text(146, 202, "下盤", { size: 28, fill: C.ink }) + `<g transform="translate(${D.n1(dy * 0.45)} ${D.n1(dy)})">${A.text(376, 202, "上盤", { size: 28, fill: C.ink })}</g>`;
+  };
+  const slip = (p) => {
+    const half = (d) => `<g transform="translate(0 ${D.n1(d * p * 30)})">${D.rect(d < 0 ? 100 : 260, 92, 160, 200, "#8dbb7a", { r: 0, s: C.ink, sw: 4 })}${D.rect(d < 0 ? 102 : 262, 172, 156, 36, "#5a646c", { r: 0 })}${[0, 1, 2].map((i) => D.rect((d < 0 ? 112 : 272) + i * 52, 187, 30, 6, "#fff", { r: 0 })).join("")}</g>`;
+    return half(-1) + half(1) + A.text(260, 355, "從天上往下看，路斷成兩截", { size: 25, fill: C.soft });
+  };
+  const SAY = { nor: "往兩邊拉，<b>上盤往下滑</b>：正斷層", rev: "往中間擠，<b>上盤往上衝</b>：逆斷層", str: "前後錯開，高度沒變：<b>平移斷層</b>" };
 
-  const CASES = [
-    { id: "fold", clay: "wet", label: "① 未乾黏土 × 左右擠壓", result: "褶皺（彎曲不斷裂）", tip: "未乾紙黏土柔軟有塑性（模擬地底高溫高壓），受左右擠壓後彎曲成波浪狀的「褶皺」（凸起＝背斜、凹下＝向斜）！" },
-    { id: "normal", clay: "dry", label: "② 吹乾黏土 × 左右拉張", result: "正斷層（上盤相對下滑）", tip: "吹乾紙黏土變硬變脆（模擬淺層岩石），受「張裂力」拉開斷裂，斷層面上方的「上盤」順坡下滑 → 正斷層！" },
-    { id: "reverse", clay: "dry", label: "③ 吹乾黏土 × 左右擠壓", result: "逆斷層（上盤相對上衝）", tip: "硬脆岩層受「擠壓力」壓斷，斷層面上方的「上盤」被迫向上推擠爬升 → 逆斷層（台灣造山與 921 地震常見）！" },
-    { id: "strike", clay: "dry", label: "④ 吹乾黏土 × 前後剪力", result: "平移斷層（水平錯移）", tip: "硬脆岩層受平行斷層面的「剪切力」作用，左右岩塊沿水平方向互相錯動 → 平移斷層！" },
-  ];
-
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-6-2",
     code: "CH6 · 6-2",
-    title: "探究實作｜褶皺與斷層（紙黏土模擬岩層受力）",
-    subtitle: "對應講義 P.179–180｜操作未乾與吹乾的彩色分層紙黏土，比較褶皺與正、逆、平移斷層的形成條件",
-
-    mount(container, api) {
-      const steps = ["1. 模擬 4 種地質受力變形", "2. 講義斷層與褶皺核對"];
-      const state = {
-        step: 0,
-        caseId: "fold",
-        tested: { fold: true },
-        qFold: "",   // ductile
-        qRev: "",    // up
-        checked: false,
-      };
-
-      function checkDone() {
-        const expOk = Object.keys(state.tested).length >= 4;
-        const qOk = state.qFold === "ductile" && state.qRev === "up";
-        if (state.checked && expOk && qOk) api.markComplete();
-      }
-
-      function renderClaySvg(cid) {
-        if (cid === "fold") {
-          return `
-            <text x="68" y="148" fill="#ffd84a" font-size="14" font-weight="900">擠壓 →</text>
-            <text x="452" y="148" text-anchor="end" fill="#ffd84a" font-size="14" font-weight="900">← 擠壓</text>
-            <path d="M 116 140 Q 188 76 260 140 T 404 140 L 404 168 Q 332 232 260 168 T 116 168 Z" fill="#e67d28" stroke="#fff" stroke-width="1.5" />
-            <path d="M 116 168 Q 188 104 260 168 T 404 168 L 404 196 Q 332 260 260 196 T 116 196 Z" fill="#3cc6a3" stroke="#fff" stroke-width="1.5" />
-            <path d="M 116 196 Q 188 132 260 196 T 404 196 L 404 222 Q 332 286 260 222 T 116 222 Z" fill="#5d7db8" stroke="#fff" stroke-width="1.5" />
-            <text x="188" y="90" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="900">背斜（凸起）</text>
-            <text x="332" y="252" text-anchor="middle" fill="#7ee3bd" font-size="11" font-weight="900">向斜（凹陷）</text>
-          `;
-        }
-        if (cid === "normal") {
-          // 斷層面從左上往右下傾：左＝下盤，右＝上盤（下滑）
-          return `
-            <text x="58" y="150" fill="#3cc6a3" font-size="13" font-weight="900">← 拉張</text>
-            <text x="462" y="150" text-anchor="end" fill="#3cc6a3" font-size="13" font-weight="900">拉張 →</text>
-            <!-- 左側下盤（相對高） -->
-            <polygon points="104,104 226,104 246,132 104,132" fill="#e67d28" stroke="#fff" stroke-width="1.5" />
-            <polygon points="104,132 246,132 266,160 104,160" fill="#3cc6a3" stroke="#fff" stroke-width="1.5" />
-            <polygon points="104,160 266,160 286,188 104,188" fill="#5d7db8" stroke="#fff" stroke-width="1.5" />
-            <text x="160" y="92" text-anchor="middle" fill="#b8d0de" font-size="11" font-weight="900">下盤</text>
-            <!-- 右側上盤（下滑） -->
-            <polygon points="262,144 416,144 416,172 282,172" fill="#e67d28" stroke="#fff" stroke-width="1.5" />
-            <polygon points="282,172 416,172 416,200 302,200" fill="#3cc6a3" stroke="#fff" stroke-width="1.5" />
-            <polygon points="302,200 416,200 416,228 322,228" fill="#5d7db8" stroke="#fff" stroke-width="1.5" />
-            <text x="352" y="130" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="900">上盤（相對下滑 ↘）</text>
-            <line x1="216" y1="84" x2="328" y2="244" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="6 4" />
-          `;
-        }
-        if (cid === "reverse") {
-          // 斷層面左上往右下傾：右＝上盤（向上推擠）
-          return `
-            <text x="58" y="160" fill="#f28c38" font-size="13" font-weight="900">擠壓 →</text>
-            <text x="462" y="160" text-anchor="end" fill="#f28c38" font-size="13" font-weight="900">← 擠壓</text>
-            <!-- 左側下盤（較低） -->
-            <polygon points="104,144 246,144 266,172 104,172" fill="#e67d28" stroke="#fff" stroke-width="1.5" />
-            <polygon points="104,172 266,172 286,200 104,200" fill="#3cc6a3" stroke="#fff" stroke-width="1.5" />
-            <polygon points="104,200 286,200 306,228 104,228" fill="#5d7db8" stroke="#fff" stroke-width="1.5" />
-            <text x="160" y="132" text-anchor="middle" fill="#b8d0de" font-size="11" font-weight="900">下盤</text>
-            <!-- 右側上盤（上衝） -->
-            <polygon points="222,98 416,98 416,126 242,126" fill="#e67d28" stroke="#fff" stroke-width="1.5" />
-            <polygon points="242,126 416,126 416,154 262,154" fill="#3cc6a3" stroke="#fff" stroke-width="1.5" />
-            <polygon points="262,154 416,154 416,182 282,182" fill="#5d7db8" stroke="#fff" stroke-width="1.5" />
-            <text x="342" y="86" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="900">上盤（相對上衝 ↖）</text>
-            <line x1="210" y1="78" x2="318" y2="240" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="6 4" />
-          `;
-        }
-        // 平移斷層（俯視圖）
-        return `
-          <text x="260" y="42" text-anchor="middle" fill="#ffd84a" font-size="12" font-weight="900">【俯視視角】兩側岩塊沿斷層線水平錯動！</text>
-          <!-- 上塊往左移 -->
-          <rect x="108" y="76" width="248" height="62" rx="6" fill="#3cc6a3" stroke="#fff" stroke-width="2" />
-          <rect x="218" y="76" width="24" height="62" fill="#e67d28" />
-          <text x="158" y="112" fill="#0d2b24" font-size="12" font-weight="900">← 往左水平滑移</text>
-          <!-- 斷層線 -->
-          <line x1="56" y1="146" x2="464" y2="146" stroke="#ff6b6b" stroke-width="4" stroke-dasharray="8 4" />
-          <!-- 下塊往右移 -->
-          <rect x="164" y="154" width="248" height="62" rx="6" fill="#5d7db8" stroke="#fff" stroke-width="2" />
-          <rect x="274" y="154" width="24" height="62" fill="#e67d28" />
-          <text x="358" y="190" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">往右水平滑移 →</text>
-          <text x="260" y="246" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="800">原本相連的橘色道路／河流被水平錯開！</text>
-        `;
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const c = CASES.find((x) => x.id === state.caseId) || CASES[0];
-        const testedCount = Object.keys(state.tested).length;
-        const qOk = state.qFold === "ductile" && state.qRev === "up";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 切換未乾 / 吹乾紙黏土與不同施力方向</div>
-              <h3>目前變形結果：${c.result}</h3>
-              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
-                ${CASES.map((item) => `
-                  <button type="button" class="tool-btn ${state.caseId === item.id ? "active" : ""}" data-cid="${item.id}" style="font-size:12px;">
-                    ${state.tested[item.id] ? "✓ " : ""}${item.label}
-                  </button>
-                `).join("")}
-              </div>
-              <div class="insight-pill success">${c.tip}</div>
-              <button type="button" class="tool-btn teal-action" id="btnNext62" style="width:100%;margin-top:10px;" ${testedCount >= 4 ? "" : "disabled"}>
-                ${testedCount >= 4 ? "前往褶皺與斷層核對 →" : `請操作完 4 種受力變形（目前 ${testedCount}/4）`}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.180 褶皺與斷層結論核對</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 為什麼未乾的紙黏土擠壓會形成「褶皺」，而吹乾後擠壓卻變成「斷層」？
-                  <select id="q62a" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="ductile" ${state.qFold === "ductile" ? "selected" : ""}>地底高溫高壓下岩層具塑性易彎曲成褶皺；淺層低溫低壓岩層硬脆受力易斷裂成斷層</option>
-                    <option value="color" ${state.qFold === "color" ? "selected" : ""}>因為紙黏土顏色不同</option>
-                  </select>
-                </label>
-                <label>(2) 受到兩側「擠壓力」形成的「逆斷層」，上盤相對於下盤如何移動？
-                  <select id="q62b" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="down" ${state.qRev === "down" ? "selected" : ""}>上盤相對向下滑動</option>
-                    <option value="up" ${state.qRev === "up" ? "selected" : ""}>上盤相對向上推升（逆著重力往上爬！）</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck62" style="width:100%;">核對答案</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 6-2 褶皺與斷層！口訣：「拉張正下滑、擠壓逆上衝」！</div>`
-                : `<div class="insight-pill warn">小提醒：拉張→正斷層（上盤順坡下滑）；擠壓→逆斷層（上盤逆坡上衝）！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">三色分層紙黏土岩層模擬台</span>
-                  <span class="bench-premise">${c.clay === "wet" ? "狀態：未乾柔軟" : "狀態：吹乾硬脆"}</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 278" xmlns="http://www.w3.org/2000/svg">
-                  ${renderClaySvg(state.caseId)}
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-cid]").forEach((b) => {
-          b.addEventListener("click", () => { state.caseId = b.dataset.cid; state.tested[state.caseId] = true; render(); });
-        });
-        const bn = container.querySelector("#btnNext62");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q62a");
-        const q2 = container.querySelector("#q62b");
-        if (q1) q1.addEventListener("change", () => { state.qFold = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qRev = q2.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck62");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
-    },
+    title: "探究實作｜褶皺與斷層",
+    subtitle: "對應講義 P.179–180｜軟的會彎，硬的會斷",
+    state: () => ({ sq: 0, k: "", p: 0, on: false, seen: {} }),
+    watch: ["squeeze", "force"],
+    steps: [
+      {
+        name: "擠軟黏土",
+        ask: "軟的岩層被擠，會怎樣？",
+        guess: { opts: ["彎起來", "斷成兩塊", "沒有變化"], right: 0, why: "地底深處又熱、壓力又大，岩層像軟黏土，會彎曲變成褶皺。" },
+        say: (s) => (s.sq >= 1 ? "凸起來是<b>背斜</b>，凹下去是<b>向斜</b>" : s.sq ? "再往中間<b>推</b>" : "按住<b>木板</b>，往中間推"),
+        svg: (s) => {
+          const x = 210 - s.sq * 56 + 24;
+          let g = A.defs + A.table(338) + fold(s.sq);
+          g += [1, -1].map((d) => { const bx = 260 + d * x; return `<g data-drag="${d > 0 ? "wr" : "wl"}">${A.hit(bx - 36, 86, 72, 260)}${wall(bx, -d)}</g>`; }).join("");
+          if (s.sq >= 1) g += A.tag(260, 62, "背斜", "orange", { size: 30 }) + A.tag(157, 386, "向斜", "teal", { size: 30 }) + A.tag(363, 386, "向斜", "teal", { size: 30 });
+          else if (!s.sq) g += A.text(260, 76, "軟軟的岩層", { size: 28, fill: C.soft });
+          return g;
+        },
+        hand: (s) => (s.sq ? [600, 600, 0, 0] : [494, 250, -70, 0]),
+        drags: {
+          wr: { start(s, x) { s.g0 = x + s.sq * 56; }, move(s, x) { s.sq = Math.max(0, Math.min(1, (s.g0 - x) / 56)); } },
+          wl: { start(s, x) { s.g0 = x - s.sq * 56; }, move(s, x) { s.sq = Math.max(0, Math.min(1, (x - s.g0) / 56)); } },
+        },
+        tasks: (s) => [["擠到岩層彎起來", s.sq >= 1]],
+        panel: (s) => H.row(H.btn("往中間擠", "squeeze", null, { kind: s.sq < 1 ? "orange" : "", disabled: s.sq >= 1 }), H.btn("重來", "flat", null, { disabled: !s.sq })),
+      },
+      {
+        name: "硬黏土斷掉",
+        ask: "硬的岩層被擠，哪塊會往上？",
+        guess: { opts: ["上盤", "下盤", "都不動"], right: 0, why: "被擠的時候，壓在斷層面上的上盤會往上衝，叫逆斷層。" },
+        say: (s) => (s.on ? "看岩層往哪裡動……" : s.k ? SAY[s.k] : "點下面，用<b>三種方法</b>出力"),
+        svg: (s) => {
+          const e = s.p * s.p * (3 - 2 * s.p);
+          let g = A.defs;
+          if (s.k === "str") g += slip(e) + D.arrow(64, 226, 64, 150, C.orange, 12) + D.arrow(456, 150, 456, 226, C.orange, 12);
+          else {
+            g += blocks(s.k, e);
+            if (s.k === "nor") g += D.arrow(66, 216, 22, 216, C.orange, 12) + D.arrow(466, 216, 508, 216, C.orange, 12);
+            if (s.k === "rev") g += D.arrow(22, 216, 68, 216, C.orange, 12) + D.arrow(508, 216, 452, 216, C.orange, 12);
+          }
+          if (s.k && s.p >= 1) g += A.tag(260, 40, NM[s.k], "teal", { size: 32 });
+          else if (!s.k) g += A.text(260, 76, "乾掉、變硬的岩層", { size: 28, fill: C.soft });
+          return g + P.chips("force", [["nor", "往外拉"], ["rev", "往內擠"], ["str", "前後錯開"]], s.k, s.seen, 366, { size: 30, h: 66 });
+        },
+        anim: (s) => s.on,
+        hand: (s) => (s.k ? [600, 600, 0, 0] : [268, 410, 0, -10]),
+        tasks: (s) => [[`三種方法都試（${Object.keys(s.seen).length}/3）`, Object.keys(s.seen).length === 3]],
+        panel: (s) => `<div class="kit-three">${[["nor", "往外拉"], ["rev", "往內擠"], ["str", "前後錯開"]].map(([k, n]) => H.btn(`${s.seen[k] ? "✓ " : ""}${n}`, "force", k, { active: s.k === k })).join("")}</div>`,
+      },
+    ],
+    onStep(s) { s.on = false; },
+    tick(s, dt) { if (s.on) { s.p = Math.min(1, s.p + dt / 1.3); if (s.p >= 1) { s.on = false; s.seen[s.k] = true; return true; } } return false; },
+    acts: { squeeze(s) { s.sq = Math.min(1, s.sq + 0.5); }, flat(s) { s.sq = 0; }, force(s, k) { s.k = k; s.p = 0; s.on = true; } },
+    quiz: [
+      { q: "褶皺比較容易出現在哪裡？", opts: ["又熱、壓力又大的深處", "又冷又硬的淺處"], a: 0, why: "深處的岩層像軟黏土，會彎不會斷。", hint: "軟黏土和硬黏土，哪一種會彎？", at: 0 },
+      { q: "上盤往上衝，是哪一種斷層？", opts: ["正斷層", "逆斷層"], a: 1, why: "岩層被擠壓，就形成逆斷層。", hint: "回步驟 2，點「往內擠」。", at: 1 },
+      { q: "把岩層往兩邊拉，會變成？", opts: ["正斷層", "逆斷層"], a: 0, why: "拉開以後，上盤往下滑。", hint: "回步驟 2，點「往外拉」。", at: 1 },
+    ],
+    win: "九二一地震的車籠埔斷層，就是逆斷層。",
   });
 })(window);

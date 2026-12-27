@@ -49,10 +49,10 @@
           g += D.circle(386, 372, 50, "#f6c9a0", { s: C.ink, sw: 4 }) + D.circle(370, 380, 5, C.ink) + D.circle(402, 380, 5, C.ink);
           for (let i = -5; i <= 5; i += 1) { const bx = 386 + i * 9; const by = 330 + Math.abs(i) * 3.4; g += D.path(`M ${bx} ${by} Q ${D.n1(bx + i * 7 * (1 - ha))} ${D.n1(by - 8 - 40 * ha)} ${D.n1(386 + i * (15 - ha * 2))} ${D.n1(by + 44 * (1 - ha) - 74 * ha)}`, "#33424d", 5); }
           g += A.text(130, 350, pa ? "" : "紙屑", { size: 26, fill: C.soft }) + A.text(386, 270, ha ? "" : "長頭髮", { size: 26, fill: C.soft });
-          return g + A.item(s, "fold", FOLD, [250, 96], (x, y) => folder(x, y, s.neg ? 10 : 0), !s.neg) + (s.pap ? A.tag(130, 210, "✓ 吸起來", "teal", { size: 25 }) : "") + (s.hair ? A.tag(386, 210, "✓ 飄起來", "teal", { size: 25 }) : "");
+          return g + A.item(s, "fold", FOLD, [250, 96], (x, y) => folder(x, y, s.neg ? 10 : 0), !s.neg) + (s.pap ? A.tag(130, 210, "✓ 吸起來", "teal", { size: 25 }) : "") + (s.hair ? A.tag(386, 164, "✓ 飄起來", "teal", { size: 25 }) : "");
         },
         hand: (s) => (s.pap || s.hair ? [600, 600, 0, 0] : [270, 100, -130, 150]),
-        drags: { fold: (() => { const d = A.drop("fold", FOLD, [0, 0, 0, 0], () => {}); return { start: d.start, move(s, x, y) { d.move(s, x, y); if (s.mv.y > 300) s.mv.y = 300; if (near(s, 130) > 0.6) s.pap = true; if (near(s, 386) > 0.6) s.hair = true; }, end(s) { s.mv = null; } }; })() },
+        drags: { fold: (() => { const d = A.drop("fold", FOLD, [0, 0, 0, 0], () => {}); return { start: d.start, move(s, x, y) { d.move(s, x, y); s.mv.y = Math.min(s.mv.y, s.mv.x > 250 ? 236 : 300); if (near(s, 130) > 0.6) s.pap = true; if (near(s, 386) > 0.6) s.hair = true; }, end(s) { s.mv = null; } }; })() },
         tasks: (s) => [["靠近紙屑", s.pap], ["靠近長頭髮", s.hair]],
         panel: (s) => (s.neg ? H.row(H.btn("靠近紙屑", "to", "pap", { active: s.pap }), H.btn("靠近頭髮", "to", "hair", { active: s.hair })) : H.btn("先摩擦 L 夾", "rubit", null, { kind: "orange" })),
       },

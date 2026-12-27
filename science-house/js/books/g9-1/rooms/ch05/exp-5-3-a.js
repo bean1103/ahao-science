@@ -1,185 +1,73 @@
 /**
- * exp-5-3-a.js｜5-3 探究實作：辨別岩石（講義 P.162，彈性進行）
- * 透過放大鏡觀察 6 顆代表性岩石的紋理特徵（結晶嵌合、顆粒層理、變質條紋），分類至火成岩、沉積岩、變質岩
+ * exp-5-3-a.js｜5-3 探究實作：辨別岩石（講義 P.162）｜看圖動手版
+ * 點開六種岩石看花紋 → 分到火成岩、沉積岩、變質岩
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const R = {
+    gra: ["花崗岩", "看得到<b>大大的結晶</b>，岩漿慢慢冷卻"],
+    bas: ["玄武岩", "黑黑的，有<b>氣孔</b>，岩漿很快冷卻"],
+    san: ["砂岩", "一粒一粒的砂，<b>一層一層</b>疊起來"],
+    lim: ["石灰岩", "裡面有<b>化石</b>，滴鹽酸會冒泡"],
+    mar: ["大理岩", "有<b>波浪花紋</b>，石灰岩受熱變成的"],
+    sla: ["板岩", "可以剝成<b>一片一片</b>，頁岩受壓變成的"],
+  };
+  const SHAPE = "M 84 196 Q 66 122 128 72 Q 196 26 292 38 Q 398 44 432 112 Q 456 178 408 224 Q 330 248 238 240 Q 118 244 84 196 Z";
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i, 80 + D.rnd(i, 1) * 360, 36 + D.rnd(i, 2) * 204)).join("");
+  const LOOK = {
+    gra: () => ["#e9e4dc", many(95, (i, x, y) => { const r = 9 + D.rnd(i, 3) * 13; return `<path d="M ${D.n1(x - r)} ${D.n1(y)} L ${D.n1(x - r * 0.3)} ${D.n1(y - r)} L ${D.n1(x + r)} ${D.n1(y - r * 0.4)} L ${D.n1(x + r * 0.6)} ${D.n1(y + r * 0.8)} Z" fill="${["#e59a86", "#3a3f45", "#f8f5ee", "#b9b3a8"][i % 4]}"/>`; })],
+    bas: () => ["#3f454c", many(46, (i, x, y) => `<ellipse cx="${D.n1(x)}" cy="${D.n1(y)}" rx="${D.n1(4 + D.rnd(i, 3) * 11)}" ry="${D.n1(3 + D.rnd(i, 4) * 7)}" fill="#14181c" stroke="#69727b" stroke-width="2"/>`)],
+    san: () => ["#dcb27a", [0, 1, 2, 3, 4, 5].map((i) => D.rect(60, 34 + i * 36, 400, 17, i % 2 ? "#c88f55" : "#ecca98", { r: 0 })).join("") + many(170, (i, x, y) => D.circle(x, y, 2.6, i % 2 ? "#8f6235" : "#fff0d2"))],
+    lim: () => ["#cfccbf", many(60, (i, x, y) => D.circle(x, y, 2.4, "#a29e8e")) + [[180, 120, 1.25], [330, 168, 1], [300, 78, 0.7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><circle r="31" fill="#a68c66" stroke="#5e4a30" stroke-width="4"/><path d="M 0 0 q 7 -9 13 1 q 2 15 -13 15 q -20 -3 -19 -20 q 5 -21 24 -19" fill="none" stroke="#5e4a30" stroke-width="4" stroke-linecap="round"/></g>`).join("")],
+    mar: () => ["#f1f0ec", [0, 1, 2, 3, 4, 5, 6].map((i) => D.path(`M 60 ${40 + i * 34} q 50 ${-30 + i * 3} 100 2 t 100 0 t 100 4 t 110 -2`, i % 2 ? "#8b979d" : "#c3cacc", i % 2 ? 5 : 11)).join("")],
+    sla: () => ["#5d6c78", [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => D.path(`M 60 ${50 + i * 25} L 200 ${43 + i * 25} L 330 ${47 + i * 25} L 460 ${37 + i * 25}`, i % 2 ? "#33404a" : "#8c9ca8", i % 2 ? 5 : 3)).join("")],
+  };
+  const big = (k) => { const [base, tex] = LOOK[k](); return `<clipPath id="rk${k}"><path d="${SHAPE}"/></clipPath><path d="${SHAPE}" fill="${base}"/><g clip-path="url(#rk${k})">${tex}</g><path d="${SHAPE}" fill="none" stroke="${C.ink}" stroke-width="6"/>`; };
+  const K = Object.keys(R);
+  const chip = (s, k, i) => P.chips("look", [[k, R[k][0]]], s.k, s.seen, 268 + (i > 2 ? 84 : 0), { x: 8 + (i % 3) * 172, w: 160, h: 74, size: 30 });
+  const cfg = {
+    groups: [["ig", "火成岩"], ["se", "沉積岩"], ["me", "變質岩"]],
+    items: [
+      { name: "花崗岩", g: "ig", why: "有大結晶，岩漿冷卻變成的" },
+      { name: "石灰岩", g: "se", why: "裡面有化石" },
+      { name: "大理岩", g: "me", why: "石灰岩受熱、受壓變成的" },
+      { name: "玄武岩", g: "ig", why: "有氣孔，岩漿冷卻變成的" },
+      { name: "板岩", g: "me", why: "受壓後變成一片一片" },
+      { name: "砂岩", g: "se", why: "砂子一層一層疊起來" },
+    ],
+  };
 
-  const ROCKS = [
-    { id: "granite", name: "花崗岩", type: "igneous", color: "#d6c8be", pattern: "speckle", clue: "岩漿在地下深處緩慢冷卻，可見黑白肉紅粗大礦物結晶緊密嵌合！" },
-    { id: "basalt", name: "玄武岩", type: "igneous", color: "#3b4248", pattern: "pores", clue: "岩漿噴出地表快速冷卻，顏色深黑、質地細緻，常有火山氣孔（澎湖常見）！" },
-    { id: "sandstone", name: "砂岩", type: "sedimentary", color: "#cfa876", pattern: "layers", clue: "由沙粒經沉積、壓密、膠結形成，摸起來有明顯顆粒感與層狀紋理！" },
-    { id: "limestone", name: "石灰岩", type: "sedimentary", color: "#b7c0be", pattern: "fossil", clue: "常含珊瑚或貝類碎屑化石，主要成分為碳酸鈣（遇稀鹽酸會冒泡）！" },
-    { id: "marble", name: "大理岩", type: "metamorphic", color: "#e5e3de", pattern: "wavy", clue: "石灰岩經高溫高壓「變質」再結晶形成，具波浪紋理與晶亮光澤（花蓮太魯閣常見）！" },
-    { id: "slate", name: "板岩", type: "metamorphic", color: "#5c6670", pattern: "foliated", clue: "頁岩受高溫高壓變質形成，礦物重新平行排列呈片狀葉理，敲擊聲清脆（原住民石板屋建材）！" },
-  ];
-
-  const TYPES = [
-    { id: "igneous", label: "火成岩", color: "#e67d28" },
-    { id: "sedimentary", label: "沉積岩", color: "#3cc6a3" },
-    { id: "metamorphic", label: "變質岩", color: "#9c7ee8" },
-  ];
-
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-5-3-a",
     code: "CH5 · 5-3A",
-    title: "探究實作｜辨別岩石（三大岩類放大鏡鑑定）",
-    subtitle: "對應講義 P.162｜用放大鏡觀察 6 顆標本特徵，將它們正確分類至火成岩、沉積岩與變質岩",
-
-    mount(container, api) {
-      const steps = ["1. 放大鏡觀察並分類 6 顆岩石", "2. 三大岩類成因核對"];
-      const state = {
-        step: 0,
-        rockIdx: 0,
-        placed: {},
-        feedback: "觀察放大鏡裡的岩石紋理與線索，點擊下方對應的岩類分類！",
-        qFossil: "", // sed
-        qMeta: "",   // marble
-        checked: false,
-      };
-
-      function correctCount() {
-        return ROCKS.filter((r) => state.placed[r.id] === r.type).length;
-      }
-
-      function checkDone() {
-        const qOk = state.qFossil === "sed" && state.qMeta === "marble";
-        if (state.checked && correctCount() >= 6 && qOk) api.markComplete();
-      }
-
-      function renderRockTexture(r) {
-        if (r.pattern === "speckle") {
-          return `<circle cx="130" cy="116" r="6" fill="#2b2b2b" /><circle cx="152" cy="130" r="7" fill="#e8b8a8" /><circle cx="176" cy="112" r="5" fill="#fff" /><circle cx="144" cy="150" r="6" fill="#3a3a3a" /><circle cx="170" cy="146" r="7" fill="#f0c8ba" /><circle cx="122" cy="138" r="5" fill="#fff" />`;
-        }
-        if (r.pattern === "pores") {
-          return `<circle cx="132" cy="122" r="5" fill="#181c20" /><circle cx="164" cy="116" r="4" fill="#181c20" /><circle cx="150" cy="144" r="6" fill="#181c20" /><circle cx="176" cy="138" r="4" fill="#181c20" />`;
-        }
-        if (r.pattern === "layers") {
-          return `<line x1="106" y1="115" x2="194" y2="115" stroke="#8a6234" stroke-width="4" /><line x1="102" y1="133" x2="198" y2="133" stroke="#a67a44" stroke-width="5" /><line x1="108" y1="151" x2="192" y2="151" stroke="#8a6234" stroke-width="4" />`;
-        }
-        if (r.pattern === "fossil") {
-          return `<path d="M 138 142 C 138 118, 168 118, 168 136 C 168 148, 150 148, 150 136 C 150 129, 159 129, 159 135" fill="none" stroke="#5b6663" stroke-width="3.5" />`;
-        }
-        if (r.pattern === "wavy") {
-          return `<path d="M 106 118 Q 135 104 156 120 T 194 118" fill="none" stroke="#8c949c" stroke-width="4" /><path d="M 104 140 Q 136 126 156 142 T 196 140" fill="none" stroke="#7c858e" stroke-width="4" />`;
-        }
-        return `<line x1="105" y1="114" x2="195" y2="122" stroke="#99a8b5" stroke-width="2.5" /><line x1="104" y1="130" x2="196" y2="138" stroke="#99a8b5" stroke-width="2.5" /><line x1="106" y1="146" x2="194" y2="154" stroke="#99a8b5" stroke-width="2.5" />`;
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const doneCount = correctCount();
-        const curRock = ROCKS[state.rockIdx] || ROCKS[0];
-        const qOk = state.qFossil === "sed" && state.qMeta === "marble";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 岩石標本鑑定分類（已完成 ${doneCount}/6）</div>
-              <h3>${doneCount >= 6 ? "🎉 6 顆岩石全數辨別完成！" : `目前標本：🪨 ${curRock.name}`}</h3>
-              <p class="panel-desc">${doneCount >= 6 ? "請前往下一步核對三大岩類關鍵特徵！" : curRock.clue}</p>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
-                ${TYPES.map((t) => `
-                  <button type="button" class="tool-btn" data-type="${t.id}" ${doneCount >= 6 ? "disabled" : ""}>${t.label}</button>
-                `).join("")}
-              </div>
-              <div class="insight-pill ${state.feedback.startsWith("✔") ? "success" : state.feedback.startsWith("✖") ? "warn" : ""}">${state.feedback}</div>
-              <button type="button" class="tool-btn teal-action" id="btnNext53a" style="width:100%;margin-top:10px;" ${doneCount >= 6 ? "" : "disabled"}>
-                ${doneCount >= 6 ? "前往三大岩類核對 →" : `還差 ${6 - doneCount} 顆岩石`}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.162 三大岩類成因核對</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 哪一類岩石最容易保存「古生物化石」與明顯的層理構造？
-                  <select id="q53a1" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="ign" ${state.qFossil === "ign" ? "selected" : ""}>火成岩（高溫岩漿冷卻）</option>
-                    <option value="sed" ${state.qFossil === "sed" ? "selected" : ""}>沉積岩（泥沙與遺骸經沉積膠結）</option>
-                  </select>
-                </label>
-                <label>(2) 花蓮太魯閣著名的「大理岩」是由石灰岩經高溫高壓變質而成，屬於哪類岩石？
-                  <select id="q53a2" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="marble" ${state.qMeta === "marble" ? "selected" : ""}>變質岩</option>
-                    <option value="igneous" ${state.qMeta === "igneous" ? "selected" : ""}>火成岩</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck53a" style="width:100%;">核對答案</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 5-3 辨別岩石！火成看結晶氣孔、沉積看顆粒化石、變質看葉理波紋！</div>`
-                : `<div class="insight-pill warn">小提醒：化石只容易保存在沉積岩中（高溫岩漿會把生物燒毀），大理岩是變質岩喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">岩石放大鏡鑑定台</span>
-                  <span class="bench-premise">進度：${doneCount} / 6 顆</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 285" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 左側放大鏡特寫 -->
-                  <circle cx="150" cy="134" r="78" fill="rgba(10,24,34,0.8)" stroke="#ffd84a" stroke-width="5" />
-                  <ellipse cx="150" cy="134" rx="54" ry="42" fill="${curRock.color}" stroke="#ffffff" stroke-width="2" />
-                  ${renderRockTexture(curRock)}
-                  <text x="150" y="238" text-anchor="middle" fill="#ffd84a" font-size="14" font-weight="900">🔎 ${curRock.name}</text>
-
-                  <!-- 右側三岩類標本盒 -->
-                  ${TYPES.map((t, idx) => {
-                    const y = 26 + idx * 82;
-                    const items = ROCKS.filter((r) => state.placed[r.id] === t.id);
-                    return `
-                      <rect x="266" y="${y}" width="232" height="70" rx="10" fill="rgba(10,24,34,0.75)" stroke="${t.color}" stroke-width="2.5" />
-                      <rect x="266" y="${y}" width="78" height="70" rx="9" fill="${t.color}" />
-                      <text x="305" y="${y + 40}" text-anchor="middle" fill="#0f2430" font-size="13" font-weight="900">${t.label}</text>
-                      <text x="358" y="${y + 40}" fill="#fff" font-size="13" font-weight="800">${items.length ? items.map((x) => "🪨" + x.name).join("  ") : "待分類放入..."}</text>
-                    `;
-                  }).join("")}
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-type]").forEach((b) => {
-          b.addEventListener("click", () => {
-            const r = ROCKS[state.rockIdx];
-            if (!r) return;
-            if (b.dataset.type === r.type) {
-              state.placed[r.id] = r.type;
-              state.feedback = `✔ 正確！「${r.name}」屬於【${TYPES.find((t) => t.id === r.type).label}」！`;
-              const next = ROCKS.findIndex((x) => state.placed[x.id] !== x.type);
-              if (next >= 0) state.rockIdx = next;
-            } else {
-              state.feedback = `✖ 再看看線索：${r.clue}`;
-            }
-            render();
-          });
-        });
-        const bn = container.querySelector("#btnNext53a");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q53a1");
-        const q2 = container.querySelector("#q53a2");
-        if (q1) q1.addEventListener("change", () => { state.qFossil = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qMeta = q2.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck53a");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
-    },
+    title: "探究實作｜辨別岩石",
+    subtitle: "對應講義 P.162｜看花紋，猜猜岩石怎麼來的",
+    sorters: { rock: cfg },
+    state: () => ({ k: "", seen: {} }),
+    watch: ["look"],
+    steps: [
+      {
+        name: "看花紋",
+        ask: "哪一類岩石，找得到化石？",
+        guess: { opts: ["火成岩", "沉積岩", "變質岩"], right: 1, why: "生物被泥沙一層一層埋起來，就變成沉積岩裡的化石。" },
+        say: (s) => (s.k ? R[s.k][1] : "點<b>岩石的名字</b>，看它的花紋"),
+        svg: (s) => A.defs + (s.k ? big(s.k) : `<path d="${SHAPE}" fill="rgba(255,255,255,.07)" stroke="#8aa3b0" stroke-width="4" stroke-dasharray="12 10"/>` + A.text(260, 152, "？", { size: 80, fill: C.soft })) + K.map((k, i) => chip(s, k, i)).join(""),
+        hand: (s) => (s.k ? [600, 600, 0, 0] : [100, 318, 0, -10]),
+        tasks: (s) => [[`六種都看過（${Object.keys(s.seen).length}/6）`, Object.keys(s.seen).length === 6]],
+        panel: (s) => `<div class="kit-three">${K.map((k) => H.btn(`${s.seen[k] ? "✓ " : ""}${R[k][0]}`, "look", k, { active: s.k === k })).join("")}</div>`,
+      },
+      A.sortStep("rock", cfg, { name: "分成三類", ask: "它是怎麼來的岩石？", first: "想想剛才的花紋，把卡片<b>拖到</b>箱子" }),
+    ],
+    acts: { look(s, k) { s.k = k; s.seen[k] = true; } },
+    quiz: [
+      { q: "岩石裡面有化石，它是哪一類？", opts: ["火成岩", "沉積岩", "變質岩"], a: 1, why: "岩漿太燙，不會留下化石。", hint: "回步驟 1，看看石灰岩。", at: 0 },
+      { q: "太魯閣的大理岩，是哪一類？", opts: ["沉積岩", "變質岩"], a: 1, why: "石灰岩受到高溫高壓，就變成大理岩。", hint: "回步驟 2，看大理岩在哪個箱子。", at: 1 },
+      { q: "花崗岩的結晶為什麼比較大？", opts: ["岩漿慢慢冷卻", "岩漿很快冷卻"], a: 0, why: "在地底深處慢慢冷，結晶有時間長大。", hint: "玄武岩很快冷卻，看得到大結晶嗎？", at: 0 },
+    ],
+    win: "下次在路邊看到石頭，先找花紋。",
   });
 })(window);

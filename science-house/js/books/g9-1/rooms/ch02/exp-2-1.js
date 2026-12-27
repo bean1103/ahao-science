@@ -39,7 +39,7 @@
             ruler = 40 + d;
             for (let i = 4; i >= 0; i -= 1) g += disc(250 + d * (1 - i * 0.06) - f * i * 34, 312 - i * 36 + f * i * (i > 1 ? 30 : 8), i, -f * i * 17);
           } else for (let i = 4; i >= 0; i -= 1) g += disc(250, 312 - i * 36, i);
-          g += D.rect(ruler - 30, 304, 180 - 22, 16, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 }) + A.text(ruler + 40, 292, "鐵尺", { size: 25, fill: C.soft });
+          g += D.rect(ruler - 30, 304, 180 - 22, 16, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 }) + A.text(ruler + 4, 292, "鐵尺", { size: 25, fill: C.soft });
           return g + P.chips("hit", [["slow", "慢慢推"], ["fast", "很快打"]], s.m, s.seen, 358, { size: 32, h: 72 });
         },
         anim: (s) => s.on,
@@ -55,7 +55,7 @@
         svg: (s) => {
           const a = E(s.sp / 0.45) ** 2 * 150;
           const b = E((s.sp - 0.45) / 0.55);
-          const cx = 130 + a + b * 250;
+          const cx = 130 + a + b * 190;
           const cy = 186 + (b > 0.42 ? ((b - 0.42) / 0.58) ** 2 * 86 : 0);
           let g = A.defs + A.table(330) + D.rect(20 + a, 172, 250, 28, "#7ee08f", { r: 6, s: C.ink, sw: 4 }) + D.rect(14 + a, 160, 44, 54, "#f6c9a0", { r: 16, s: C.ink, sw: 4 }) + A.text(150 + a, 246, "吸管", { size: 25, fill: C.soft });
           g += `<g transform="translate(${D.n1(cx)} ${D.n1(cy)})"><path d="M -22 -26 L -22 22 Q -22 32 -8 32 Q 8 32 8 22 L 8 -20 Q 8 -30 -4 -30 Q -14 -30 -14 -20 L -14 14" fill="none" stroke="#dcebf5" stroke-width="6" stroke-linecap="round"/></g>` + A.text(Math.min(440, cx), Math.max(130, cy - 50), "迴紋針", { size: 25, fill: C.orange });

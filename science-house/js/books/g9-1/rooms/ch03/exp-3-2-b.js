@@ -57,7 +57,7 @@
             const y = fly ? Y(cur(s)) : s[k] ? 330 + d : Y(90) + 26;
             g += clay(x, 112, d) + `<g data-act="num" data-v="${n}">${A.hit(x - 110, 20, 220, 310)}${books(x, y, n)}</g>` + (s[k] && !fly ? A.tag(x, 200, `${d} 毫米`, n > 1 ? "orange" : "teal", { size: 31 }) : fly ? "" : `<g data-act="num" data-v="${n}">${D.rect(x - 78, 196, 156, 62, C.orange, { r: 18, s: "#fff", sw: 4 })}${A.text(x, 238, `放 ${n} 本`, { size: 31, fill: C.ink })}</g>`);
           });
-          return g + A.text(134, 392, "0.5 公斤", { size: 26, fill: C.ink }) + A.text(386, 400, "1.5 公斤", { size: 26, fill: C.ink });
+          return g + A.text(134, 434, "0.5 公斤", { size: 24, fill: C.soft }) + A.text(386, 434, "1.5 公斤", { size: 24, fill: C.soft });
         },
         anim: (s) => Boolean(s.f),
         hand: (s) => (s.one || s.three ? [600, 600, 0, 0] : [160, 246, 0, -10]),

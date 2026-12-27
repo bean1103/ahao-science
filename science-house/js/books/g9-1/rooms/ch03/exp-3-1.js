@@ -39,9 +39,9 @@
         svg: (s) => {
           const x = X(s.f ? S(s.f) * s.p * s.p : 0);
           let g = A.defs + A.table(216) + [0, 2, 4, 6, 8].map((m) => D.line(X(m), 216, X(m), 238, "#fff", 3) + A.text(X(m), 262, m ? `${m}` : "0 公尺", { size: 23, fill: C.soft, a: m ? "middle" : "middle" })).join("");
-          F.forEach((f, i) => { if (s.seen[f]) g += D.line(X(S(f)), 74 + i * 26, X(S(f)), 214, C.teal, 3, 'stroke-dasharray="7 6"') + A.tag(X(S(f)), 52 + i * 34, `${f} 牛頓`, f === s.f ? "orange" : "teal", { size: 23 }); });
+          F.forEach((f, i) => { if (s.seen[f]) g += D.line(X(S(f)), 46 + i * 40, X(S(f)), 214, C.teal, 3, 'stroke-dasharray="7 6"') + A.tag(X(S(f)), 26 + i * 34, `${f} 牛頓`, f === s.f ? "orange" : "teal", { size: 23 }); });
           if (s.on || !s.f) g += D.arrow(x - 42 - (s.f || 5) * 1.6 - 10, 176, x - 40, 176, C.orange, 8 + (s.f || 5) * 0.4);
-          g += D.path(`M ${x - 34} 146 L ${x - 22} 188 L ${x + 30} 188 L ${x + 38} 152 L ${x - 30} 152`, "#dcebf5", 6) + D.path(`M ${x - 12} 154 L ${x - 6} 186 M ${x + 14} 154 L ${x + 12} 186`, "#dcebf5", 3) + D.circle(x - 16, 206, 9, "#33424d", { s: "#fff", sw: 3 }) + D.circle(x + 24, 206, 9, "#33424d", { s: "#fff", sw: 3 }) + A.text(x + 2, 140, "1 公斤", { size: 22 });
+          g += D.path(`M ${x - 34} 146 L ${x - 22} 188 L ${x + 30} 188 L ${x + 38} 152 L ${x - 30} 152`, "#dcebf5", 6) + D.path(`M ${x - 12} 154 L ${x - 6} 186 M ${x + 14} 154 L ${x + 12} 186`, "#dcebf5", 3) + D.circle(x - 16, 206, 9, "#33424d", { s: "#fff", sw: 3 }) + D.circle(x + 24, 206, 9, "#33424d", { s: "#fff", sw: 3 }) + A.text(x + 2, 138, "1 公斤", { size: 22 });
           return g + A.text(260, 324, "推力有多大？", { size: 26, fill: C.soft }) + P.chips("push", F.map((f) => [f, `${f} 牛頓`]), s.f, s.seen, 346, { size: 30, h: 76 });
         },
         anim: (s) => s.on,

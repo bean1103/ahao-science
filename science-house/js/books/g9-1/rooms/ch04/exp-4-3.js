@@ -20,7 +20,7 @@
       const b = k === "ser" ? 0.45 : 0.95;
       g += P.bulb(...SP[k][0], b, "") + P.bulb(...SP[k][1], b, "") + P.cell(SP[k][2][0] - 38, SP[k][2][1]) + P.cell(SP[k][2][0] + 38, SP[k][2][1]);
       SP[k].forEach(([x, y], i) => { g += `<g data-act="mea" data-v="${k}|${i}">${A.hit(x - 78, y - 58, 156, 108)}</g>` + (s.got[k][i] ? A.tag(k === "ser" || i === 2 ? x : x + 86, k === "ser" && i < 2 ? y - 72 : i === 2 ? y + 50 : y - 30, `${V[k][i].toFixed(1)} 伏特`, i === 2 ? "orange" : "teal", { size: 27 }) : ""); });
-      return g + (n(s, k) < 3 ? A.item(s, `vm${k}`, HM[k], [92, 92], (x, y) => D.path(`M ${x - 30} ${y + 34} Q ${x - 50} ${y + 60} ${x - 36} ${y + 72} M ${x + 30} ${y + 34} Q ${x + 50} ${y + 60} ${x + 36} ${y + 72}`, "#ff7b6b", 5) + P.meter(x, y, "？", "伏特", "#ff7b6b"), false) : A.tag(...(k === "ser" ? [260, 228] : [392, 214]), k === "ser" ? "1.5＋1.5＝3" : "都是 3 伏特", "teal", { size: 29 }));
+      return g + (n(s, k) < 3 ? A.item(s, `vm${k}`, HM[k], [92, 92], (x, y) => D.path(`M ${x - 30} ${y + 34} Q ${x - 50} ${y + 60} ${x - 36} ${y + 72} M ${x + 30} ${y + 34} Q ${x + 50} ${y + 60} ${x + 36} ${y + 72}`, "#ff7b6b", 5) + P.meter(x, y, "？", "伏特", "#ff7b6b"), false) : A.tag(...(k === "ser" ? [260, 228] : [400, 292]), k === "ser" ? "1.5＋1.5＝3" : "都是 3 伏特", "teal", { size: 29 }));
     },
     anim: () => true,
     hand: (s) => (n(s, k) ? [600, 600, 0, 0] : [HM[k][0] + 6, HM[k][1] + 16, (SP[k][0][0] - HM[k][0]) * 0.75, (SP[k][0][1] - HM[k][1]) * 0.75]),

@@ -12,6 +12,7 @@
   const L = (s) => Q[s.c][2] * s.x;
   const R = (s) => Q[s.c][0] * Q[s.c][1];
   const brick = (x, y, kg, col) => { const h = 30 + kg * 1.5; return D.rect(x - 32, y - h, 64, h, col, { r: 7, s: C.ink, sw: 4 }) + A.text(x, y - h / 2 + 9, kg, { size: 27, fill: C.ink }); };
+  const goal = (s) => { const d = R(s) - L(s); return d ? Math.max(-14, Math.min(14, d * 0.45)) : 0; };
   const settle = (s) => { if (L(s) === R(s)) s.ok[s.c] = true; };
   const set = (s, v) => { s.x = Math.max(1, Math.min(8, v)); settle(s); };
 
@@ -36,7 +37,7 @@
           g += A.tag(134, 36, `${lk}×${s.x}＝${L(s)}`, even ? "teal" : "orange", { size: 29 }) + A.tag(386, 36, `${rk}×${rp}＝${R(s)}`, "teal", { size: 29 }) + A.text(260, 46, L(s) > R(s) ? "＞" : even ? "＝" : "＜", { size: 34 });
           return g + P.chips("q", [0, 1, 2, 3].map((i) => [i, `${s.ok[i] ? "✓ " : ""}第${i + 1}題`]), s.c, s.ok, 356, { size: 27, h: 70 });
         },
-        anim: (s) => Math.abs(s.tilt - s.goal) > 0.1,
+        anim: (s) => Math.abs(s.tilt - goal(s)) > 0.1,
         hand: (s) => (Object.keys(s.ok).length ? [600, 600, 0, 0] : [270 - s.x * G, 200, 70, 0]),
         drags: { br: { start(s, x) { s.gx = x; s.v0 = s.x; }, move(s, x) { s.x = Math.max(1, Math.min(8, Math.round(s.v0 - (x - s.gx) / G))); }, end(s) { settle(s); } } },
         sub: (s) => H.table(["", "左邊", "右邊"], Q.map(([rk, rp, lk], i) => [`第 ${i + 1} 題`, s.ok[i] ? `${lk}×${(rk * rp) / lk}＝${rk * rp}` : `${lk}×？`, `${rk}×${rp}＝${rk * rp}`])),
@@ -44,7 +45,7 @@
         panel: (s) => H.row(H.btn("← 往外一格", "mv", 1), H.btn("往中間一格 →", "mv", -1)) + (s.ok[s.c] && s.c < 3 ? H.btn("下一題", "q", s.c + 1, { kind: "orange" }) : ""),
       },
     ],
-    tick(s, dt) { const d = R(s) - L(s); s.goal = d ? Math.max(-14, Math.min(14, d * 0.45)) : 0; s.tilt += (s.goal - s.tilt) * Math.min(1, dt * 7); return false; },
+    tick(s, dt) { s.tilt += (goal(s) - s.tilt) * Math.min(1, dt * 7); return false; },
     acts: { mv(s, v) { set(s, s.x + v); }, q(s, i) { s.c = Number(i); s.x = i % 2 ? 7 : 1; if (s.ok[i]) s.x = R(s) / Q[s.c][2]; } },
     quiz: [
       { q: "槓桿平衡的時候，兩邊的什麼一樣？", opts: ["公斤＋格數", "公斤×格數", "公斤"], a: 1, why: "這就是左右兩邊的力矩相等。", hint: "看上面兩個算式的答案。" },

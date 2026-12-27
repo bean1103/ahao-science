@@ -17,7 +17,7 @@
       const w = "M 62 106 L 458 106 L 458 330 L 62 330 Z";
       return A.defs + P.wire(w, a * 8, s.t) + (off ? D.rect(142, 98, 56, 16, "#16394a") : "") + lamp(170, 106, a * 3, "燈泡 1", true) + lamp(350, 106, b * 3, "燈泡 2") + P.meter(62, 220, f2(a), "安培") + P.meter(458, 220, f2(b), "安培") + P.cell(140, 330) + P.cell(214, 330) + P.meter(356, 330, f2(t), "安培", C.orange) + A.text(356, 402, "總電流", { size: 25, fill: C.orange });
     }
-    return A.defs + P.wire("M 60 86 L 460 86 M 60 86 L 60 208 M 460 86 L 460 208", a * 8, s.t) + P.wire("M 60 208 L 460 208 L 460 344 L 60 344 L 60 208", b * 8, s.t) + (off ? D.rect(142, 78, 56, 16, "#16394a") : "") + lamp(170, 86, a * 3, "燈泡 1", true) + lamp(170, 216, b * 3, "燈泡 2") + P.meter(350, 86, f2(a), "安培") + P.meter(350, 208, f2(b), "安培") + P.cell(140, 344) + P.cell(214, 344) + P.meter(356, 344, f2(t), "安培", C.orange) + A.text(356, 416, "總電流", { size: 25, fill: C.orange });
+    return A.defs + P.wire("M 60 86 L 460 86 M 60 86 L 60 208 M 460 86 L 460 208", a * 8, s.t) + P.wire("M 60 208 L 460 208 L 460 344 L 60 344 L 60 208", b * 8, s.t) + (off ? D.rect(142, 78, 56, 16, "#16394a") : "") + lamp(170, 86, a * 3, "", true) + lamp(170, 208, b * 3, "") + A.text(262, 74, "燈泡 1", { size: 24, fill: C.soft }) + A.text(262, 196, "燈泡 2", { size: 24, fill: C.soft }) + P.meter(350, 86, f2(a), "安培") + P.meter(350, 208, f2(b), "安培") + P.cell(140, 344) + P.cell(214, 344) + P.meter(356, 344, f2(t), "安培", C.orange) + A.text(356, 416, "總電流", { size: 25, fill: C.orange });
   };
   const step = (kind, o) => ({
     name: o.name, ask: o.ask, guess: o.guess,

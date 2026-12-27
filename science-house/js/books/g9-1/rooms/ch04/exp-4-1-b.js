@@ -22,7 +22,7 @@
     const [x, y] = pos(s);
     let g = A.defs + A.table(410) + D.path("M 282 176 L 282 210 Q 218 226 218 278 L 218 390 Q 218 406 234 406 L 426 406 Q 442 406 442 390 L 442 278 Q 442 226 378 210 L 378 176 Z", C.line, 5, { fill: "rgba(214,243,255,.12)" }) + D.rect(276, 152, 108, 30, "#c98f4e", { r: 6, s: C.ink, sw: 4 });
     g += D.line(330, 112, 330, 292, C.ink, 12) + D.line(330, 112, 330, 292, "#c9d5dc", 7) + D.circle(330, 108, 15, "none", { s: "#c9d5dc", sw: 7 });
-    g += [-1, 1].map((d) => `<g transform="rotate(${D.n1(-d * a)} 330 290)">${D.rect(330 + (d < 0 ? -20 : 2), 290, 18, 84, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 })}${a > 9 ? A.text(330 + d * 11, 350, "−", { size: 32, fill: "#17324d" }) : ""}</g>`).join("");
+    g += [-1, 1].map((d) => `<g transform="rotate(${D.n1(-d * a)} 330 290)">${D.rect(330 + (d < 0 ? -20 : 2), 290, 18, 84, "url(#baSteel)", { r: 3, s: C.ink, sw: 3 })}${a > 9 ? A.text(330 + d * 36, 352, "−", { size: 44, fill: "#8fdcff" }) : ""}</g>`).join("");
     if (s.step === 0 && a > 9) g += A.text(372, 118, "＋＋", { size: 31, a: "start", fill: "#ff9a8c" });
     if (s.step === 1 && s.got) g += A.text(372, 118, "−−", { size: 34, a: "start", fill: "#8fdcff" });
     g += `<g data-drag="rod">${A.hit(x - 88, y - 38, 180, 76)}${D.rect(x - 74, y - 17, 148, 34, neg(s) ? "#7fc4ee" : "#c9d5dc", { r: 6, s: C.ink, sw: 4 })}${neg(s) ? [-48, -10, 28].map((d) => A.text(x + d + 8, y + 11, "−", { size: 32, fill: "#17324d" })).join("") : A.text(x, y + 9, "塑膠尺", { size: 25, fill: C.ink })}</g>`;

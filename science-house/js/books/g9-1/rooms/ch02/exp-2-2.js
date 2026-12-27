@@ -19,8 +19,9 @@
       const x = X(F, m, t);
       const f = F * 0.9 + 18;
       g += D.line(20, y + 6, 500, y + 6, "rgba(255,255,255,.35)", 4) + D.rect(x - 34, y - 14, 68, 9, "#c98f4e", { r: 4, s: C.ink, sw: 2.5 }) + D.circle(x - 22, y - 1, 6, "#dcebf5") + D.circle(x + 22, y - 1, 6, "#dcebf5") + P.man(x, y - 13, big ? (m > 40 ? 0.96 : 0.68) : 0.62, { col: m > 40 ? "#b07ad8" : "#4fa8d8" });
-      g += D.arrow(x - 26 - f, y - 40, x - 24, y - 40, C.orange, F * 0.16 + 5) + A.text(big ? 492 : 492, y - 24, t >= need(F, m) ? `${need(F, m).toFixed(1)}秒` : "", { size: 23, a: "end", fill: C.teal });
-      if (t === 0 || big) g += A.text(t ? 130 : x + 34, y - 40 + (big && t ? 70 : 0), big ? `${m} 公斤` : `推力 ${F}`, { size: 25, a: "start", fill: big ? C.paper : C.orange });
+      g += D.arrow(x - 26 - f, y - 40, x - 24, y - 40, C.orange, F * 0.16 + 5);
+      if (t >= need(F, m)) g += A.text(36, y - 30, `${big ? `${m} 公斤` : `推力 ${F}`}：${need(F, m).toFixed(1)} 秒`, { size: 27, a: "start", fill: C.teal });
+      else if (t === 0 || big) g += A.text(t ? 130 : x + 34, y - 40 + (big && t ? 70 : 0), big ? `${m} 公斤` : `推力 ${F}`, { size: 25, a: "start", fill: big ? C.paper : C.orange });
     });
     return g;
   };
