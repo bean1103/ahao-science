@@ -1,5 +1,5 @@
 /**
- * pixelFx.js｜平面街區與大廳的像素燈光：招牌跑馬燈泡、路燈。全部用程式畫，沒有外部素材。
+ * pixelFx.js｜平面大廳的像素燈光：招牌跑馬燈泡。全部用程式畫，沒有外部素材。
  * 只畫在 2D 畫布上，不影響點擊。裝置設定「減少動態效果」時，燈直接亮著不閃。
  * （通關煙火用的是 ../play/battle-fx/fx.js，由 labModal.js 呼叫）
  */
@@ -51,25 +51,5 @@
     }
   }
 
-  /** 路燈亮起：燈頭 (x, y)、地面高度 groundY。光暈、光束和地上的光圈都是一格一格的 */
-  function lamp(ctx, x, y, groundY, t) {
-    const on = power(t);
-    if (!on) return;
-    ctx.save();
-    ctx.globalAlpha = 0.13 * on;
-    const rows = Math.max(1, Math.floor((groundY - y) / (U * 3)));
-    for (let i = 0; i < rows; i++) {
-      block(ctx, "#ffe36b", x, y + (i + 0.5) * U * 3, 4 + Math.floor((i / rows) * 9) * 2, 3);
-    }
-    ctx.globalAlpha = 0.32 * on;
-    [[14, 0], [26, 1], [32, 2], [26, 3], [14, 4]].forEach(([w, i]) => block(ctx, "#ffe36b", x, groundY + (i - 2) * U * 2, w, 2));
-    ctx.globalAlpha = 0.3 * on;
-    [[6, 14], [10, 12], [14, 6]].forEach(([w, h]) => block(ctx, "#ffd84a", x, y, w, h));
-    ctx.globalAlpha = on;
-    block(ctx, "#ffc23d", x, y, 6, 4);
-    block(ctx, "#fff7c2", x, y, 4, 4);
-    ctx.restore();
-  }
-
-  SH.PixelFx = { marquee, lamp };
+  SH.PixelFx = { marquee };
 })(window);
