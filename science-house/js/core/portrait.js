@@ -1,7 +1,6 @@
 /**
  * portrait.js｜直式版面（手機、平板直拿時自動套用）
- * 把橫式房間設定（room.js / house.config.js / campus.config.js）自動重排成一頁看得完的直式場景：
- *   園區：三條街（七、八、九年級），每條街兩棟房子
+ * 把橫式房間設定（room.js / house.config.js）自動重排成一頁看得完的直式場景：
  *   大廳與教室：門／實驗台排成卡片，最下方是出口門
  * 新增章節或實驗台時不用另外設定座標，這裡會依數量自動排版。
  */
@@ -31,112 +30,6 @@
       H = minH;
     }
     return { W, H, scale: availW / W };
-  }
-
-  /* ---------------------------------------------------------------- 園區 */
-
-  function layoutCampus(room, availW, availH) {
-    const { W, H, scale } = worldSize(availW, availH, 600);
-    const C = 0.866;
-    const S = 0.5;
-    const BW = 100;
-    const GAP = 14;
-    const zones = { houseV1: 70, walkV0: 72, roadV0: 90, roadV1: 122 };
-    const walkV = 81;
-    const rowCount = Math.ceil(room.houses.length / 2);
-    const topPad = 94;
-    const step = (H - topPad - 156) / Math.max(1, rowCount - 1);
-    const tx = W / 2 - 50;
-    const laneX = Math.max(24, tx - 118);
-    const streets = [];
-    const houses = [];
-
-    for (let r = 0; r < rowCount; r++) {
-      const ty = topPad + r * step;
-      const P = (u, v) => ({ x: tx + (u - v) * C, y: ty + (u + v) * S });
-      // 人行道中線在 x 位置的 y 座標
-      const walkY = (x) => ty + (walkV + walkV + (x - tx) / C) * S;
-      streets.push({ P, tx, ty, zones, walkY });
-
-      room.houses.slice(r * 2, r * 2 + 2).forEach((h, i) => {
-        const u0 = i * (BW + GAP);
-        const u1 = u0 + BW;
-        const v1 = zones.houseV1;
-        const Hh = [78, 84, 80][(r + i) % 3];
-        const top = P((u0 + u1) / 2, v1 / 2);
-        const signW = 142;
-        const signH = 44;
-        const signX = Math.max(8, Math.min(W - signW - 8, top.x - signW / 2 + (i ? 34 : -44)));
-        const sign = { x: signX, y: top.y - Hh - signH - 8, w: signW, h: signH };
-        const a = P(u0, v1);
-        const b = P(u1, v1);
-        const c = P(u1, 0);
-        const d = P(u0, 0);
-        const stand = P((u0 + u1) / 2, walkV);
-        houses.push(
-          Object.assign({}, h, {
-            P,
-            street: r,
-            iso: { u0, u1, v0: 0, v1, H: Hh, idx: i, floors: 1 },
-            sign,
-            hitPoly: [a, b, c, { x: c.x, y: c.y - Hh }, { x: d.x, y: d.y - Hh }, { x: a.x, y: a.y - Hh }],
-            standX: stand.x,
-            standY: stand.y,
-            sortY: ty + i - 1000,
-          })
-        );
-      });
-    }
-
-    // 樹種在房子右側與最下方的草地，不擋招牌
-    const furniture = [];
-    const tree = (x, y, w) => furniture.push({ type: "tree", x: x - w / 2, y: y - w * 1.35, w, h: w * 1.35, solid: false });
-    streets.forEach((st) => {
-      tree(W - 24, st.ty + 82, 38);
-      tree(W - 34, st.ty + 122, 32);
-    });
-    // 每條街兩盞路燈，立在馬路前緣
-    streets.forEach((st, r) => {
-      [60, 230].forEach((u, i) => {
-        const p = st.P(u, zones.roadV1);
-        furniture.push({ type: "pole", x: p.x - 8, y: p.y - 66, w: 16, h: 66, order: r * 2 + i, solid: false });
-      });
-    });
-    const low = streets[streets.length - 1];
-    tree(laneX + 10, low.walkY(laneX) + 84, 40);
-    tree(laneX + 54, low.walkY(laneX) + 104, 34);
-
-    const last = streets[streets.length - 1];
-    const spawnX = tx + 6;
-    return Object.assign({}, room, {
-      portrait: true,
-      worldW: W,
-      worldH: H,
-      scale,
-      streets,
-      laneX,
-      houses,
-      furniture,
-      banner: null,
-      walkPoly: null,
-      spawn: { x: spawnX, y: last.walkY(spawnX) },
-    });
-  }
-
-  /** 園區走路：沿人行道走，跨街時走左側連通步道，不會穿過房子 */
-  function campusPath(room, from, to) {
-    const nearest = (p) => {
-      let best = room.streets[0];
-      room.streets.forEach((st) => {
-        if (Math.abs(p.y - st.walkY(p.x)) < Math.abs(p.y - best.walkY(p.x))) best = st;
-      });
-      return best;
-    };
-    const a = nearest(from);
-    const b = nearest(to);
-    const end = { x: to.x, y: b.walkY(to.x) };
-    if (a === b) return [end];
-    return [{ x: room.laneX, y: a.walkY(room.laneX) }, { x: room.laneX, y: b.walkY(room.laneX) }, end];
   }
 
   /* ---------------------------------------------------------- 大廳與教室 */
@@ -223,14 +116,6 @@
 
   /* ---------------------------------------------------------------- 共用 */
 
-  function layout(room, availW, availH) {
-    return room.theme === "campus" ? layoutCampus(room, availW, availH) : layoutIndoor(room, availW, availH);
-  }
-
-  function path(room, from, to) {
-    return room.streets ? campusPath(room, from, to) : indoorPath(room, from, to);
-  }
-
   function hitTest(room, wx, wy) {
     const inRect = (r, m) => wx >= r.x - m && wx <= r.x + r.w + m && wy >= r.y - m && wy <= r.y + r.h + m;
     const found = (kind, item) => ({ kind, item, standX: item.standX, standY: item.standY });
@@ -262,81 +147,6 @@
     while (cut > 1 && ctx.measureText(text.slice(0, cut)).width > maxW) cut--;
     ctx.fillText(text.slice(0, cut), cx, cy - s * 0.6);
     ctx.fillText(text.slice(cut), cx, cy + s * 0.65);
-  }
-
-  function drawCampusGround(engine, ctx, room) {
-    const W = room.worldW;
-    const H = room.worldH;
-    const grass = ctx.createLinearGradient(0, 0, 0, H);
-    grass.addColorStop(0, "#a9d98a");
-    grass.addColorStop(1, "#8cc866");
-    ctx.fillStyle = grass;
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(70, 130, 50, 0.22)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 110; i++) {
-      const x = (i * 137) % W;
-      const y = (i * 89) % H;
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - 2, y - 4);
-      ctx.moveTo(x + 3, y);
-      ctx.lineTo(x + 4, y - 4);
-    }
-    ctx.stroke();
-
-    // 左側連通步道
-    const first = room.streets[0];
-    const last = room.streets[room.streets.length - 1];
-    const y0 = first.walkY(room.laneX);
-    const y1 = last.walkY(room.laneX);
-    ctx.fillStyle = "#e8e5dd";
-    ctx.fillRect(room.laneX - 11, y0, 22, y1 - y0);
-    ctx.strokeStyle = "rgba(150, 144, 132, 0.4)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let y = y0; y < y1; y += 16) {
-      ctx.moveTo(room.laneX - 11, y);
-      ctx.lineTo(room.laneX + 11, y);
-    }
-    ctx.stroke();
-
-    room.streets.forEach((st, i) => {
-      const P = st.P;
-      const Z = st.zones;
-      const u0 = -320;
-      const u1 = 560;
-      const quad = (a, b, c, d, fill) => engine._isoQuad(ctx, P, a, b, c, d, fill);
-      quad(-8, -6, 222, Z.walkV0, "#d9d6cd");
-      quad(u0, Z.walkV0, u1, Z.roadV0, "#e8e5dd");
-      ctx.strokeStyle = "rgba(150, 144, 132, 0.35)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let u = u0; u <= u1; u += 20) {
-        const a = P(u, Z.walkV0);
-        const b = P(u, Z.roadV0);
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-      }
-      ctx.stroke();
-      quad(u0, Z.roadV0, u1, Z.roadV1, "#555b63");
-      quad(u0, Z.roadV0, u1, Z.roadV0 + 3, "#d9534f");
-      quad(u0, Z.roadV1 - 3, u1, Z.roadV1, "#f1efe8");
-      const mid = (Z.roadV0 + Z.roadV1) / 2;
-      for (let u = u0; u < u1; u += 30) quad(u, mid - 1.3, u + 16, mid + 1.3, "rgba(255,255,255,0.88)");
-      // 左側步道跨過馬路的斑馬線（最後一條街下面沒有路要接）
-      if (i < room.streets.length - 1) {
-        const uc = (room.laneX - st.tx) / 0.866 + mid;
-        ctx.save();
-        quad(u0, Z.roadV0 + 4, u1, Z.roadV1 - 4);
-        ctx.clip();
-        ctx.fillStyle = "#555b63";
-        ctx.fillRect(room.laneX - 14, P(uc, mid).y - 40, 28, 80);
-        ctx.fillStyle = "rgba(250, 250, 248, 0.94)";
-        for (let k = -40; k < 40; k += 9) ctx.fillRect(room.laneX - 12, P(uc, mid).y + k, 24, 5);
-        ctx.restore();
-      }
-    });
   }
 
   function drawIndoor(engine, ctx, room) {
@@ -488,5 +298,5 @@
     }
   }
 
-  SH.Portrait = { isPortrait, layout, path, hitTest, drawCampusGround, drawIndoor, drawStation, drawDoor };
+  SH.Portrait = { isPortrait, layout: layoutIndoor, path: indoorPath, hitTest, drawIndoor, drawStation, drawDoor };
 })(window);

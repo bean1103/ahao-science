@@ -703,6 +703,25 @@ body {
   min-height: 40px;
 }
 
+/* 最外層街町（town.js）：畫面鋪滿舞台，點房子或街道就會走過去，不需要方向鍵 */
+.town-stage .stage-wrap {
+  padding: 0;
+}
+.town-stage #houseCanvas {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.town-stage .dpad {
+  display: none;
+}
+.town-stage .control-hint {
+  background: rgba(30, 20, 12, 0.72);
+  color: #f6ead0;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
 /* 橫式手機（高度很矮）：方向鍵縮小、提示往下 */
 @media (max-height: 500px) and (orientation: landscape) {
   .topbar {
@@ -711,7 +730,16 @@ body {
   .stage-wrap {
     height: calc(100vh - 46px);
     height: calc(100dvh - 46px);
+  }
+  body:not(.town-stage) .stage-wrap {
     padding: 6px 150px 6px 8px;
+  }
+  .town-stage .control-hint {
+    display: none;
+  }
+  .town-stage .interact-toast,
+  .town-stage .npc-dialog {
+    left: 50%;
   }
   .dpad {
     width: 126px;

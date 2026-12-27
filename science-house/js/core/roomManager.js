@@ -47,7 +47,7 @@
       if (!sp && prevBookId && view && view.houses) {
         const h = view.houses.find((item) => item.bookId === prevBookId);
         if (h) {
-          sp = h.standX !== undefined ? { x: h.standX, y: h.standY + (view.portrait ? 0 : 22) } : { x: h.x + h.w / 2, y: h.y + h.h + 26 };
+          sp = { x: h.standX, y: h.standY };
         }
       }
       sp = sp || (view && view.spawn) || { x: 520, y: 310 };
@@ -120,10 +120,6 @@
     getObstacles() {
       if (!this.currentRoom) return [];
       const obs = [];
-      (this.currentRoom.houses || []).forEach((h) => {
-        if (h.iso) return; // 斜角街區由可走範圍多邊形擋住房子
-        obs.push({ x: h.x + 10, y: h.y + 24, w: h.w - 20, h: h.h - 28 });
-      });
       (this.currentRoom.furniture || []).forEach((f) => {
         if (f.solid !== false) obs.push({ x: f.x, y: f.y, w: f.w, h: f.h });
       });
@@ -154,8 +150,7 @@
       };
 
       (this.currentRoom.houses || []).forEach((h) => {
-        if (h.standX !== undefined) check(h, h.standX, h.standY, 58, "house");
-        else check(h, h.x + h.w / 2, h.y + h.h + 10, 72, "house");
+        check(h, h.standX, h.standY, 58, "house");
       });
 
       (this.currentRoom.doors || []).forEach((d) => {
@@ -177,29 +172,6 @@
     hitTestInteractable(wx, wy) {
       if (!this.currentRoom) return null;
       if (this.currentRoom.portrait) return SH.Portrait.hitTest(this.currentRoom, wx, wy);
-
-      // 斜角街區：依房子輪廓與屋頂招牌判斷（後畫的在上層，所以倒序檢查）
-      const isoHouses = (this.currentRoom.houses || []).filter((h) => h.hitPoly);
-      for (let i = isoHouses.length - 1; i >= 0; i--) {
-        const h = isoHouses[i];
-        const sg = h.sign;
-        const inSign = sg && wx >= sg.x && wx <= sg.x + sg.w && wy >= sg.y && wy <= sg.y + sg.h;
-        if (inSign || SH.pointInPoly(wx, wy, h.hitPoly)) {
-          return { kind: "house", item: h, standX: h.standX, standY: h.standY };
-        }
-      }
-
-      for (const h of this.currentRoom.houses || []) {
-        if (h.hitPoly) continue;
-        if (wx >= h.x - 6 && wx <= h.x + h.w + 6 && wy >= h.y - 10 && wy <= h.y + h.h + 22) {
-          return {
-            kind: "house",
-            item: h,
-            standX: h.x + h.w / 2,
-            standY: h.y + h.h + 26,
-          };
-        }
-      }
 
       for (const s of this.currentRoom.stations || []) {
         if (wx >= s.x - 8 && wx <= s.x + s.w + 8 && wy >= s.y - 14 && wy <= s.y + s.h + 12) {
@@ -238,44 +210,13 @@
       return null;
     }
 
-    /** 戶外園區智慧沿路尋路：跨排點擊房子或地板時自動沿石板通道繞行，不卡屋頂 */
-    computeCampusPath(targetX, targetY) {
-      const px = this.player.x;
-      const py = this.player.y;
-      if (this.currentRoom.portrait) {
-        return SH.Portrait.path(this.currentRoom, { x: px, y: py }, { x: targetX, y: targetY });
-      }
-      if (!this.isInCampus() || this.currentRoom.iso) return [{ x: targetX, y: targetY }];
-
-      const upperBandY = 306;
-      const lowerBandY = 562;
-      const splitY = 368;
-      const lanes = [58, 364, 676, 982];
-
-      const startLower = py > splitY;
-      const endLower = targetY > splitY;
-
-      // 同一條石板大道內，直接走過去即可（除非跨過屋體上緣）
-      if (startLower === endLower) {
-        return [{ x: targetX, y: targetY }];
-      }
-
-      // 跨上下排：挑選總距離最短的垂直石板通道
-      let bestLane = lanes[1];
-      let bestCost = Infinity;
-      lanes.forEach((lx) => {
-        const cost = Math.abs(px - lx) + Math.abs(targetX - lx);
-        if (cost < bestCost) {
-          bestCost = cost;
-          bestLane = lx;
-        }
-      });
-
-      return [
-        { x: bestLane, y: startLower ? lowerBandY : upperBandY },
-        { x: bestLane, y: endLower ? lowerBandY : upperBandY },
-        { x: targetX, y: targetY },
-      ];
+    /** 點擊後要走的路線：街町沿街道走，直式版面沿走道走，橫式室內直走 */
+    computePath(targetX, targetY) {
+      const from = { x: this.player.x, y: this.player.y };
+      const to = { x: targetX, y: targetY };
+      if (this.currentRoom.town) return SH.Town.path(this.currentRoom, from, to);
+      if (this.currentRoom.portrait) return SH.Portrait.path(this.currentRoom, from, to);
+      return [to];
     }
   }
 
