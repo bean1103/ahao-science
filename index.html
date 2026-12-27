@@ -654,7 +654,7 @@ const SECVIEW={
   <section class="block" id="battle"><div class="block-head"><h2>全班<mark class="hl pink">對戰</mark></h2><span class="sub">老師開房投影，平板一起搶答</span></div>
     <div class="links">${lk("play/g7-1-battle/","⚔️ 七上對戰群島","七上 1～6 章")}${lk("play/g8-1-battle/","🏆 八上會考對戰群島","八上 1～6 章歷屆會考題")}${lk("play/g8-2-battle/","⚔️ 八下對戰群島","八下 1～6 章")}${lk("play/g9-1-battle/","🏆 九上會考對戰群島","九上 1～7 章歷屆會考題")}</div></section>
   <section class="block" id="games"><div class="block-head"><h2>互動<mark class="hl green">小遊戲</mark></h2><span class="sub">邊玩邊複習觀念</span></div>
-    <div class="links">${flat.filter(c=>c.game).map(c=>lk(P(c.game),`🎮 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"互動小遊戲")).join("")}</div></section>
+    <div class="links">${lk("play/nature-island/","🏝️ 自然探索島","3D 海島探險：走進潮間帶找現象、答題、做實驗，七～九年級")}${flat.filter(c=>c.game).map(c=>lk(P(c.game),`🎮 ${c.sl} Ch.${c.c} ${esc(c.n)}`,"互動小遊戲")).join("")}</div></section>
   <section class="block" id="ranges"><div class="block-head"><h2>段考<mark class="hl orange">範圍</mark></h2><span class="sub">照清單複習影片</span></div>
     <div class="links">${["7","8","9"].map(g=>{const P=CFG.progress[g]||{};return lk(`#range-${g}`,`📝 ${GN[g]}`,P.exam?esc(P.exam):"目前沒有設定")}).join("")}</div></section>
   ${parentsBlock()}`
