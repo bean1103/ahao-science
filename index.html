@@ -601,6 +601,7 @@ const SECS=[
  {k:"islands",ico:"🏝️",n:"島嶼課程",d:"每章一座島，闖關式複習整章",pose:"cheer"},
  {k:"road",ico:"🛣️",n:"學習公路",d:"整冊學習目標＋統整圖解一路走完",pose:"point"},
  {k:"lab",ico:"🏠",n:"探究實作屋",d:"走進實驗室，動手操作儀器",pose:"flask"},
+ {k:"nature",ico:"🌊",n:"自然探索島",d:"3D 海島探險，找現象、答題、做實驗",pose:"camera",wide:1},
  {k:"bank",ico:"🧭",n:"題庫練習",d:"自己刷題、基會試煉，答錯看解析",pose:"think"},
  {k:"exam",ico:"🏆",n:"會考專區",d:"歷屆會考、複習考、各章手寫重點",pose:"magnify"},
  {k:"tools",ico:"🧰",n:"課程工具",d:"計時器、抽籤、分組、考試時程",pose:"present"},
@@ -635,6 +636,12 @@ const SECVIEW={
     <div class="links">${flat.filter(c=>c.g==="8"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g8-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>
   <section class="block"><div class="block-head"><h2>直達<mark class="hl green">九上</mark>實驗室</h2></div>
     <div class="links">${flat.filter(c=>c.g==="9"&&c.s==="1").map(c=>lk(`./science-house/index.html?book=g9-1&room=ch0${c.c}`,`🔬 Ch.${c.c} ${esc(c.n)}`,"進入這一章的實驗室")).join("")}</div></section>`,
+ nature:()=>`${secHead("nature")}
+  <div class="gcards" style="margin-top:20px">${card("play/nature-island/","🌊","進入自然探索島","選角色走進潮間帶，觀察 8 個現象點、收集工具、做實驗，拿到海岸探險徽章","潮間帶海岸已開放，其他區域準備中")}</div>
+  <section class="block"><div class="block-head"><h2>第一次<mark class="hl green">玩</mark></h2></div>
+    <ul><li>手機、平板、電腦都能玩，不用安裝。</li><li>班級填數字（例如 707），名字填座號或暱稱，不要填全名。</li><li>換裝置時用同樣的班級和名字登入，就能接續進度。</li><li>右上角「排行」可以看同班名次。</li></ul></section>
+  <section class="block"><div class="block-head"><h2>老師<mark class="hl yellow">專用</mark></h2></div>
+    <div class="links">${lk("play/nature-island/teacher.html","📊 老師後台","全班進度、答對率、最多人答錯的題目（需要老師密碼）")}</div></section>`,
  bank:()=>`${secHead("bank")}
   <div class="gcards" style="margin-top:20px">${card("practice/","🧭","島嶼自習所","選年級和題庫自己刷題，答錯馬上看解析，錯題收進錯題本","目前開放：七上、八上、八下、九上")}</div>
   <section class="block"><div class="block-head"><h2><mark class="hl yellow">基會</mark>試煉</h2><span class="sub">會考程度的 Boss</span></div>
@@ -677,7 +684,7 @@ function home(){
     <div class="hud-row"><span><span class="pixel lv">LV.${lv}</span>　自然冒險者</span><span class="sub">已通關 ${cleared} / ${total} 座島</span></div>
     <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${Math.max(3,cleared/total*100)}%"></i></div>
   </div>
-  <div class="menu six">${SECS.filter(x=>!FEATS.some(f=>f.k===x.k)).map(x=>`<a class="mbtn" href="#${x.k}"><img class="pic" src="${CHAR[x.pose]}" alt=""><b>${x.ico} ${x.n}</b><span>${x.d}</span></a>`).join("")}</div>`;
+  <div class="menu six">${SECS.filter(x=>!FEATS.some(f=>f.k===x.k)).sort((a,b)=>(b.wide||0)-(a.wide||0)).map(x=>`<a class="mbtn${x.wide?" feature":""}" href="#${x.k}"><img class="pic" src="${CHAR[x.pose]}" alt=""><b>${x.ico} ${x.n}</b><span>${x.d}</span></a>`).join("")}</div>`;
 }
 
 
