@@ -1,0 +1,97 @@
+// 任務、工具間、實驗、商店、圖鑑、守門人、墊腳石橋
+(function(){
+const {esc,icon,$}=UI,G={qs:[],W:null,hero:null};
+const S=()=>Save.cur, g=()=>S().grade, done=()=>S().done[g()]??={}, codex=k=>{if(!S().codex[k]){S().codex[k]=1;UI.toast('圖鑑新增：'+CODEX[k].name,'gold');}};
+const coins=n=>{S().coins+=n;const c=$('#coins');c.textContent=S().coins;c.parentElement.classList.remove('pop');void c.offsetWidth;c.parentElement.classList.add('pop');};
+const doneCount=()=>Bank.POINTS.filter(k=>done()[k]).length;
+const save=()=>{Save.write();refresh();};
+function refresh(){const d=S();if(!d)return;$('#coins').textContent=d.coins;$('#who').textContent=d.name;$('#mode').textContent=GRADES[d.grade]+'模式';$('#prog').textContent=doneCount()+'／8';$('#progbar').style.width=doneCount()/8*100+'%';showGoal();
+ if(G.W){Bank.POINTS.forEach(k=>G.W.setMark(k,done()[k]?'done':ready(k)?'todo':'wait'));for(const k in TOOLS)G.W.tools[k].visible=!d.tools[k];for(const k in FINDS)G.W.finds[k].visible=!d.codex[k];G.W.setShelf(Object.keys(d.tools).filter(k=>d.tools[k]==='lab'));G.W.setStones(d.stones);G.W.chest.visible=!d.chest;}}
+function showGoal(){const t=G.tgt?G.tgt.text:goal(),e=$('#goal');if(e.textContent!==t)e.textContent=t;}
+const ready=k=>!POINTS[k].tool||S().tools[POINTS[k].tool]==='lab';
+// ---- 下一個目標：先做能做的，再找工具，最後回實驗室 ----
+const at=(key,o,name,text)=>({key,x:o.x,z:o.z,name,text:text||'前往：'+name}), SHELF={x:-5,z:-8.6},BENCH={x:0,z:-7.2},NPC={x:5,z:28};
+const pt=k=>at('p:'+k,POINTS[k],POINTS[k].name,k==='cave'&&G.high?'海蝕洞要等退潮，才能走分海步道過去':'觀察現象：'+POINTS[k].name);
+const tool=k=>S().tools[k]==='bag'?at('shelf',SHELF,'工具間置物架','把工具帶回實驗室置物架登記'):at('t:'+k,TOOLS[k],TOOLS[k].name,'尋找工具：'+TOOLS[k].name);
+function valid(key){const d=S(),[a,k]=key.split(':');return a==='p'?!done()[k]&&ready(k)&&!(k==='cave'&&G.high):a==='t'?!d.tools[k]:a==='shelf'?Object.values(d.tools).includes('bag'):false;}
+function target(pl,high){const d=S();G.high=high;if(!d||d.badge[g()])return G.tgt=null;
+ if(G.want&&!done()[G.want])return G.tgt=ready(G.want)?pt(G.want):tool(POINTS[G.want].tool);G.want=null;
+ if(G.tgt&&valid(G.tgt.key))return G.tgt=G.tgt.key.startsWith('p:')?pt(G.tgt.key.slice(2)):G.tgt; // 不要一直換目標
+ const near=l=>l.sort((a,b)=>Math.hypot(a.x-pl.x,a.z-pl.z)-Math.hypot(b.x-pl.x,b.z-pl.z))[0],left=Bank.POINTS.filter(k=>!done()[k]),can=left.filter(ready),now=can.filter(k=>!(k==='cave'&&high));
+ const miss=Object.keys(TOOLS).filter(k=>!d.tools[k]),e=Object.keys(EXPS).filter(k=>d.exps[k]).length;
+ return G.tgt=now.length?near(now.map(pt)):miss.length?near(miss.map(tool)):Object.values(d.tools).includes('bag')?at('shelf',SHELF,'工具間置物架','把工具帶回實驗室置物架登記'):can.length?pt(can[0]):e<3?at('bench',BENCH,'實驗工作台',`回實驗室工作台做實驗（${e}／3）`):at('npc',NPC,'守門人阿潮','找守門人阿潮，通過快問快答');}
+const goal=()=>'海岸探險完成！換年級模式挑戰，或集滿圖鑑';
+function badge(){const d=S();if(d.badge[g()]||doneCount()<8||!d.npc[g()]||Object.keys(EXPS).some(k=>!d.exps[k]))return;d.badge[g()]=1;coins(100);save();
+ UI.panel('海岸探險徽章',`<div class="medal">${icon('現象')}</div><p class="center"><b>${esc(d.name)}</b> 完成了潮間帶海岸的${GRADES[g()]}挑戰，獲得 100 金幣！</p><p class="center">下一個區域正在準備中，敬請期待。你也可以從選單換一個年級模式，同一個現象點會出現不同的題目。</p>`);}
+// ---- 現象點 ----
+function point(k){const p=POINTS[k],d=S();
+ if(p.tool&&d.tools[p.tool]!=='lab'){const t=TOOLS[p.tool],has=d.tools[p.tool]==='bag';UI.panel(p.name,`<p>${esc(p.see)}</p><div class="need">${icon(p.tool)}<p>要${esc(t.use)}，需要<b>${t.name}</b>。<br>${has?'它在你的背包裡，先帶回實驗室的置物架登記，就能使用。':'它掉在島上某個地方，找找看發光的圓圈。'}</p></div>`);return;}
+ const again=!!done()[k];
+ const b=UI.panel(p.name,`<p class="see">${esc(p.see)}</p>${p.tool?`<div class="need ok">${icon(p.tool)}<p>已準備好${TOOLS[p.tool].name}</p></div>`:''}<p class="hint">${again?'這裡已經完成，可以再練習一次（不會重複拿到獎勵）。':'答對 2 題就完成觀察。答錯也沒關係，看完解析再試另一題。'}</p><button class="go">${again?'再練習':'開始觀察任務'}</button>`);
+ b.querySelector('.go').onclick=()=>{UI.close(true);run(k,again);};}
+function run(k,again){const p=POINTS[k];let ok=0;const all=Bank.draw(G.qs,g(),12,{point:k,stats:S().stats});let q=all.slice();
+ // 優先每題不同；答錯的題目最後會再出現，直到學會
+ const step=()=>{if(ok>=Math.min(2,all.length))return fin();const c=q.shift();UI.ask(c,{title:p.name,head:`<p class="step">觀察任務　答對 ${ok}／2</p>`,where:k,next:'繼續',done:r=>{if(r)ok++;else q.push(c);step();}});};
+ const fin=()=>{if(again){UI.toast('練習完成！');return save();}const d=S();done()[k]=1;coins(20);let got='';if(!d.samples.includes(p.gift)){d.samples.push(p.gift);got=SAMPLES[p.gift].name;}codex(p.codex);save();
+  UI.panel('觀察完成！',`<div class="rewards"><div>${icon('sample','big')}<b>${esc(got||SAMPLES[p.gift].name)}</b><span>${got?'已放進背包':'已經有了'}</span></div><div>${icon(CODEX[p.codex].k,'big')}<b>${esc(CODEX[p.codex].name)}</b><span>收進圖鑑</span></div><div><i class="coin big"></i><b>20 金幣</b><span>可以換造型</span></div></div><button class="go">繼續探險</button>`,{onClose:badge}).querySelector('.go').onclick=()=>UI.close();};
+ if(!all.length)return UI.toast('這個現象點還沒有題目');step();}
+// ---- 工具間 ----
+function shelf(){const d=S(),bag=Object.keys(d.tools).filter(k=>d.tools[k]==='bag');bag.forEach(k=>d.tools[k]='lab');if(bag.length){coins(10*bag.length);save();}
+ UI.panel('工具間置物架',`${bag.length?`<p class="res good">登記了 ${bag.map(k=>TOOLS[k].name).join('、')}，獲得 ${bag.length*10} 金幣！</p>`:''}<div class="grid">${Object.keys(TOOLS).map(k=>`<div class="cell ${d.tools[k]?'':'off'}">${icon(k,'big')}<b>${TOOLS[k].name}</b><span>${d.tools[k]?TOOLS[k].use:'還沒找到'}</span></div>`).join('')}</div><h3>樣本與紀錄</h3><div class="grid sm">${Object.keys(SAMPLES).map(k=>`<div class="cell ${d.samples.includes(k)?'':'off'}">${icon('sample')}<b>${SAMPLES[k].name}</b></div>`).join('')}</div>`);}
+function bench(){const d=S();const b=UI.panel('實驗工作台',`<div class="list">${Object.keys(EXPS).map(k=>{const e=EXPS[k],miss=e.need.filter(n=>!d.samples.includes(n)),sc=k==='cell'&&d.tools.scope!=='lab';return`<div class="row"><div><b>${e.name}</b><span>${e.goal}</span><span class="ref2">講義 ${e.ref}</span>${miss.length||sc?`<span class="miss">還需要：${[...miss.map(n=>SAMPLES[n].name),...(sc?['顯微鏡']:[])].join('、')}</span>`:''}</div><button data-k="${k}" ${miss.length||sc?'disabled':''}>${d.exps[k]?'再做一次':'開始'}</button></div>`;}).join('')}</div>`);
+ b.querySelectorAll('button[data-k]').forEach(x=>x.onclick=()=>exps[x.dataset.k]());}
+function expDone(k,msg){const d=S(),first=!d.exps[k];d.exps[k]=1;if(first)coins(30);save();UI.panel('實驗成功！',`<p class="res good">${EXPS[k].name}${first?'　獲得 30 金幣':''}</p><p>${msg}</p><p class="ref">講義：<b>${EXPS[k].ref}</b></p><button class="go">完成</button>`,{onClose:badge}).querySelector('.go').onclick=()=>UI.close();}
+const exps={
+ salt(){const steps=['加水攪拌，讓食鹽溶解','用濾紙過濾，留下細沙','加熱濾液，讓水蒸發','蒸發皿上出現食鹽結晶'];let n=0;
+  const b=UI.panel('粗鹽純化',`<p>粗鹽裡混了細沙。依照正確順序點選步驟：</p><ol class="done"></ol><div class="opts">${Bank.shuffle([0,1,2,3]).map(i=>`<button data-i="${i}"><span>${steps[i]}</span></button>`).join('')}</div><p class="tip" aria-live="polite">第一步要怎麼做，才能把鹽和沙分開？</p>`);
+  const tips=['','鹽已經溶在水裡，沙沒有溶解。接下來呢？','濾液裡有水和食鹽。要怎麼把水去掉？','水越來越少了，最後會看到什麼？'];
+  b.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>{if(+x.dataset.i===n){n++;x.remove();b.querySelector('.done').insertAdjacentHTML('beforeend',`<li>${steps[n-1]}</li>`);if(n===4)expDone('salt','食鹽溶於水、細沙不溶於水，所以能用過濾分開；再把水蒸發，就留下食鹽結晶。');else b.querySelector('.tip').textContent=tips[n];}else{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake');b.querySelector('.tip').textContent='順序不太對，想想看現在鹽和沙各在哪裡？';}});},
+ float(){const O=[['冰塊',.917,'#d8f3fb'],['木塊',.6,'#b98350'],['鋁塊',2.7,'#b9c2c8'],['鐵塊',7.9,'#6d7478']],L=[['酒精',.789,'#f3e6c4'],['水',1,'#8fdbe6'],['海水',1.025,'#35adb9']];
+  const set=Bank.shuffle([[0,0],[0,2],[1,1],[1,0],[2,2],[3,1]]).slice(0,4);if(!set.some(s=>s[0]===0&&s[1]===0))set[3]=[0,0];let i=0,ok=0;
+  const go=()=>{if(i>=set.length){if(ok>=3)return expDone('float','物體密度小於液體密度就會浮，大於就會沉。冰塊放進水裡會浮，放進酒精卻會沉。');UI.toast('答對 '+ok+' 次，要答對 3 次才算成功，再試一次');i=ok=0;}
+   const o=O[set[i][0]],l=L[set[i][1]];const b=UI.panel('浮沉大考驗',`<p class="step">第 ${i+1}／4 次　答對 ${ok}</p><div class="tank" style="--l:${l[2]}"><i style="background:${o[2]}">${o[0]}</i><b>${l[0]}</b></div><p class="center"><b>${o[0]}</b> 密度 ${o[1]} g/cm³　<b>${l[0]}</b> 密度 ${l[1]===1?'1.0':l[1]} g/cm³</p><div class="two"><button data-f="1">會浮起來</button><button data-f="0">會沉下去</button></div><div class="after" aria-live="polite"></div>`);
+   b.querySelectorAll('.two button').forEach(x=>x.onclick=()=>{const f=o[1]<l[1],r=f===(x.dataset.f==='1');if(r)ok++;i++;const m=b.querySelector('.tank i');m.style.top=f?`calc(34% - ${(1-o[1]/l[1])*52}px)`:'calc(100% - 56px)';b.querySelectorAll('.two button').forEach(y=>y.disabled=true);b.querySelector('.after').innerHTML=`<p class="res ${r?'good':'bad'}">${r?'預測正確！':'和預測不一樣！'}${o[0]}的密度比${l[0]}${f?'小，會浮':'大，會沉'}。</p><button class="go">下一個</button>`;b.querySelector('.go').onclick=go;b.querySelector('.go').focus({preventScroll:true});});};go();},
+ cell(){const b=UI.panel('細胞泡鹽水',`<p>拖動滑桿，改變細胞外的溶液，觀察植物細胞的變化。</p><svg class="cellsvg" viewBox="0 0 320 200" role="img" aria-label="植物細胞示意圖"><rect id="cbg" x="0" y="0" width="320" height="200" rx="14"/><rect x="50" y="25" width="220" height="150" rx="10" fill="#e9f7d5" stroke="#3f8f3a" stroke-width="8"/><rect id="cmem" fill="#bfe58f" stroke="#c9732f" stroke-width="3"/><ellipse id="cvac" fill="#7cc9e6"/><circle id="cnuc" r="13" fill="#d5482f"/><g id="cchl" fill="#2f8a3a"></g><text x="58" y="16" font-size="13" fill="#123">細胞壁</text></svg><label class="slide">清水<input type="range" id="conc" min="0" max="100" value="0" aria-label="細胞外食鹽水濃度">濃鹽水</label><p id="cmsg" class="center" aria-live="polite"></p><div class="after"></div>`);
+  let asked=false;const upd=()=>{const v=+b.querySelector('#conc').value,k=1-.42*Math.max(0,v-25)/75,w=212*k,h=142*k,q=s=>b.querySelector(s),at=(e,o)=>{for(const a in o)e.setAttribute(a,o[a]);};
+   q('#cbg').setAttribute('fill',`hsl(190 60% ${88-v*.25}%)`);at(q('#cmem'),{x:160-w/2,y:100-h/2,width:w,height:h,rx:10+(1-k)*70});at(q('#cvac'),{cx:168,cy:102,rx:w*.3,ry:h*.3});at(q('#cnuc'),{cx:160-w*.37,cy:100-h*.2});q('#cchl').innerHTML=[[-.3,.33],[0,.4],[.3,.36],[.38,-.1],[.2,-.4],[-.12,-.4]].map(a=>`<ellipse cx="${160+a[0]*w}" cy="${100+a[1]*h}" rx="9" ry="5"/>`).join('');
+   q('#cmsg').textContent=v<25?'細胞飽滿，細胞壁保護著它，不會破裂。':v<70?'水分開始往外流，細胞慢慢萎縮。':'細胞萎縮，細胞膜和細胞壁分離了！';
+   if(v>=70&&!asked){asked=true;q('.after').innerHTML='<p><b>為什麼細胞會萎縮？</b></p><div class="opts"><button data-r="0"><span>鹽把細胞壁溶解了</span></button><button data-r="1"><span>細胞裡的水分藉滲透作用流出去</span></button><button data-r="0"><span>細胞吸收了太多水</span></button></div>';b.querySelectorAll('.after button').forEach(x=>x.onclick=()=>{if(x.dataset.r==='1')expDone('cell','細胞外的鹽分濃度高、水相對少，水分由細胞內往外流，細胞因此萎縮。');else{x.classList.add('wrong');x.disabled=true;}});}};
+  b.querySelector('#conc').oninput=upd;upd();},
+};
+// ---- 造型 ----
+function shop(){const d=S();const nm={hat:'帽子',coat:'衣服',acc:'配件'};const b=UI.panel('造型衣櫃',`<p class="purse"><i class="coin"></i>${d.coins} 金幣</p>${Object.keys(nm).map(s=>`<h3>${nm[s]}</h3><div class="list">${Object.keys(SHOP).filter(k=>SHOP[k].slot===s).map(k=>{const i=SHOP[k],own=d.owned.includes(k),on=d.wear[s]===k;return`<div class="row"><div><b>${i.name}</b><span>${own?'已擁有':i.prize||i.cost+' 金幣'}</span></div><button data-k="${k}" class="${on?'on':''}" ${!own&&(i.prize||d.coins<i.cost)?'disabled':''}>${on?'脫下':own?'穿上':i.prize?'未取得':'兌換'}</button></div>`;}).join('')}</div>`).join('')}<h3>角色</h3><div class="two">${CHARS.map(c=>`<button data-c="${c.id}" class="${d.char===c.id?'on':''}">${c.name}</button>`).join('')}</div>`);
+ b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k,i=SHOP[k];if(!d.owned.includes(k)){if(d.coins<i.cost)return;coins(-i.cost);d.owned.push(k);}d.wear[i.slot]=d.wear[i.slot]===k?null:k;save();G.dress();const y=$('#pbody').scrollTop;shop();$('#pbody').scrollTop=y;});
+ b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{d.char=+x.dataset.c;save();G.dress();shop();});}
+function book(){const d=S(),n=Object.keys(d.codex).length,t=Object.keys(CODEX);UI.panel('探索圖鑑',`<p class="step">已收集 ${n}／${t.length}</p>${['生物','岩石','天體','現象'].map(k=>`<h3>${k}</h3><div class="grid">${t.filter(x=>CODEX[x].k===k).map(x=>d.codex[x]?`<div class="cell card k${k}">${icon(k,'big')}<b>${CODEX[x].name}</b><span>${CODEX[x].t}</span><span class="ref2">${CODEX[x].ref}</span></div>`:`<div class="cell off">${icon('lock','big')}<b>？？？</b><span>還沒遇到</span></div>`).join('')}</div>`).join('')}`);}
+// ---- 守門人 ----
+function npc(){const d=S(),pass=d.npc[g()];const b=UI.panel('守門人 阿潮',`<p class="say">「想證明你認識這片海岸嗎？快問快答 5 題，每題 30 秒，答對 4 題就過關！」</p><p class="hint">第一次答對的題目得 10 金幣，答對過的得 2 金幣。${pass?'你已經通過這個模式，可以繼續挑戰賺金幣。':''}</p><button class="go">接受挑戰</button>`);
+ b.querySelector('.go').onclick=()=>{UI.close(true);const q=Bank.draw(G.qs,g(),5,{stats:d.stats});let i=0,ok=0,earn=0;const step=()=>{if(i>=q.length){const win=ok>=4;if(win)d.npc[g()]=1;coins(earn);save();return UI.panel('守門人 阿潮',`<p class="score">${ok}<small>／${q.length}</small></p><p class="say">「${win?'厲害！這片海岸你已經很熟了。':'差一點！多觀察幾個現象點，再回來找我。'}」</p><p class="center">獲得 ${earn} 金幣</p><button class="go">好</button>`,{onClose:badge}).querySelector('.go').onclick=()=>UI.close();}
+   const c=q[i++],was=d.stats[c.id]?.ok;UI.ask(c,{title:'快問快答',head:`<p class="step">第 ${i}／${q.length} 題　答對 ${ok}</p>`,where:'npc',time:30,next:i<q.length?'下一題':'看結果',done:r=>{if(r){ok++;earn+=was?2:10;}step();}});};step();};}
+// ---- 墊腳石橋 ----
+function stone(){const d=S();const c=Bank.draw(G.qs,g(),1,{stats:d.stats})[0];if(!c)return;UI.ask(c,{title:'墊腳石橋',head:`<p class="step">第 ${d.stones+1}／6 塊石頭</p>`,where:'stone',next:'繼續',done:r=>{if(r){d.stones++;coins(5);save();UI.toast(d.stones<6?'石頭浮上來了！走過去再挑戰下一塊':'石橋完成！到燈塔看看','gold');}else UI.toast('石頭沒有出現，再試一題');}});}
+function chest(){const d=S();d.chest=true;if(!d.owned.includes('light'))d.owned.push('light');d.wear.hat='light';coins(50);save();G.dress();UI.panel('燈塔寶箱',`<div class="rewards"><div><i class="coin big"></i><b>50 金幣</b></div><div>${icon('compass','big')}<b>燈塔帽</b><span>已經幫你戴上</span></div></div><button class="go">太棒了</button>`).querySelector('.go').onclick=()=>UI.close();}
+// ---- 全島地圖 ----
+function map(pano,pl){const d=S(),ks=Object.keys(POINTS),pc=(x,z,y)=>{const p=pano.at(x,z,y);return`left:${(p[0]*100).toFixed(2)}%;top:${(p[1]*100).toFixed(2)}%`;};
+ const stat=k=>{const t=POINTS[k].tool;return done()[k]?['已完成','ok']:t&&d.tools[t]!=='lab'?[d.tools[t]?`先登記${TOOLS[t].name}`:`需要${TOOLS[t].name}`,'wait']:['可以觀察','go2'];};
+ const b=UI.panel('全島地圖',`<div class="mapbar"><span>${GRADES[g()]}模式　<span style="white-space:nowrap">已完成 ${doneCount()}／8</span><small id="mapt">點選地點，就會帶你過去</small></span><button data-z>放大我的位置</button></div><div class="mapwrap"><div class="mapin">${ZONES.filter(z=>!z.open).map(z=>`<span class="zone" style="${pc(z.x*1.7,z.z*1.7)}">${z.name}<small>即將開放</small></span>`).join('')}<span class="zone lab" style="${pc(0,-4,8)}">實驗室</span>${ks.map((k,i)=>`<button class="pin ${stat(k)[1]}" data-p="${k}" style="${pc(POINTS[k].x,POINTS[k].z)}" aria-label="${i+1} ${POINTS[k].name}，${stat(k)[0]}">${i+1}</button>`).join('')}<span class="me" style="${pc(pl.x,pl.z,pl.y)}"><i></i>你在這裡</span></div></div><div class="maplist">${ks.map((k,i)=>`<button data-p="${k}"><b class="${stat(k)[1]}">${i+1}</b><span>${POINTS[k].name}<small>${stat(k)[0]}</small></span></button>`).join('')}</div>`,{cls:'wide'});
+ const inn=b.querySelector('.mapin'),wrap=b.querySelector('.mapwrap'),zb=b.querySelector('[data-z]');const im=pano.img;im.className='';im.setAttribute('aria-hidden','true');inn.prepend(im);
+ const center=(x,z)=>{const p=pano.at(x,z);wrap.scrollLeft=p[0]*inn.offsetWidth-wrap.clientWidth/2;wrap.scrollTop=p[1]*inn.offsetHeight-wrap.clientHeight/2;};
+ zb.onclick=()=>{const on=wrap.classList.toggle('zoom');zb.textContent=on?'看全景':'放大我的位置';if(on)center(pl.x,pl.z);};
+ b.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{const k=e.dataset.p;b.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('sel',x.dataset.p===k));if(wrap.classList.contains('zoom'))center(POINTS[k].x,POINTS[k].z);const m=b.querySelector('#mapt');if(done()[k]){m.textContent=POINTS[k].name+'已經完成了';return;}G.want=k;target(pl,G.high);showGoal();m.textContent=ready(k)?'目標已設為：'+POINTS[k].name:`目標已設為：先去${G.tgt.key==='shelf'?'置物架登記':'找'+G.tgt.name}`;});
+ const tk=G.tgt?.key.startsWith('p:')&&G.tgt.key.slice(2);if(tk)b.querySelector(`.pin[data-p=${tk}]`).classList.add('tgt');}
+// ---- 班級排行榜 ----
+let rankNo=0;
+async function rank(){const d=S(),no=++rankNo;UI.panel(`${d.cls} 排行榜`,'<p class="center" id="rk">正在整理名次…</p>');const r=await Save.rank();
+ if(no!==rankNo||!UI.open||!$('#rk'))return; // 等待時已經關掉或打開別的視窗
+ if(r.from==='off'){$('#rk').textContent='老師目前沒有開放排行榜。';return;}
+ const m=r.me,row=x=>`<li class="${x.name===d.name?'mine':''}"><b class="r${x.rank}">${x.rank}</b><span>${esc(x.name)}${x.name===d.name?'<small>你</small>':''}</span><em>${x.score} 分</em></li>`;
+ const msg=!m?'':!m.score?'完成第一個任務就能上榜':m.rank===1?(r.total>1?'你目前是第一名':'目前只有你上榜'):`再 ${m.gap} 分就能追上第 ${m.next} 名`;
+ UI.panel(`${d.cls} 排行榜`,`${m?`<div class="myrank"><div><small>我的名次</small><b>${m.score?`第 ${m.rank} 名`:'還沒上榜'}</b></div><div><small>探險積分</small><b>${m.score} 分</b></div><p>${msg}</p></div>`:''}
+ ${r.from==='device'?'<p class="hint">目前只比這台裝置上玩過的人。老師接上 Google 試算表後，就能跟全班比。</p>':r.from==='offline'?'<p class="hint">現在連不上網路，先顯示這台裝置上的名次。</p>':''}
+ <ol class="rank">${r.top.filter(x=>x.score).map(row).join('')}</ol>${m&&m.score&&!r.top.some(x=>x.name===d.name)?`<ol class="rank own">${row(m)}</ol>`:''}
+ <h3>積分怎麼算</h3><p class="hint">第一次答對一題 10 分，完成現象點 20 分，做完一個實驗 20 分，一塊墊腳石 5 分，一項圖鑑 5 分，海岸徽章 100 分。同一題重複答對不會再加分，花金幣也不會扣分。</p>`);}
+function menu(){const d=S();const b=UI.panel('選單',`<p><b>${esc(d.cls)}　${esc(d.name)}</b></p><h3>年級模式</h3><div class="two three">${[7,8,9].map(n=>`<button data-g="${n}" class="${d.grade===n?'on':''}">${GRADES[n]}</button>`).join('')}</div><p class="hint">七年級只出七年級的題目；八年級混七、八年級；九年級混三年。各模式的任務進度分開計算。</p><h3>操作</h3><p class="hint">電腦：WASD 或方向鍵走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。<br>手機、平板：左邊搖桿走路，右邊按鈕跳躍和互動，點右上角看地圖，滑動畫面轉視角。</p><div class="two"><button data-a="home">回實驗室</button><button data-a="out">換人登入</button></div>${CONFIG.HOME?'<p class="center"><button data-a="site">← 阿豪自然</button></p>':''}`);
+ b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{d.grade=+x.dataset.g;save();menu();});b.querySelector('[data-a=home]').onclick=()=>{G.home();UI.close();};b.querySelector('[data-a=out]').onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.reload();};
+ const site=b.querySelector('[data-a=site]');if(site)site.onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.href=CONFIG.HOME;};}
+window.Tasks=Object.assign(G,{refresh,point,shelf,bench,shop,book,npc,stone,chest,rank,menu,map,target,showGoal,codex,coins,save,done});
+})();
