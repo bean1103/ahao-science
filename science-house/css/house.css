@@ -722,6 +722,94 @@ body {
   border-radius: 999px;
 }
 
+/* 換衣服：街町右下角的按鈕和選衣服的視窗（outfits.js） */
+.outfit-photo {
+  display: block;
+  aspect-ratio: 201.6 / 240;
+  background: url("../img/town/me/photos.webp") 0 0 / 800% 200% no-repeat;
+}
+.outfit-btn {
+  display: none;
+  position: absolute;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 14;
+  width: 76px;
+  padding: 2px 0 6px;
+  border: 3px solid #5d3a20;
+  border-radius: 14px;
+  background: linear-gradient(#fdf5df, #efdcb2);
+  color: #2f1d11;
+  font-size: 14px;
+  font-weight: 900;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(30, 18, 10, 0.45);
+  cursor: pointer;
+}
+.outfit-btn .outfit-photo {
+  width: 52px;
+  margin: 0 auto;
+}
+.town-stage .outfit-btn {
+  display: block;
+}
+.portrait-stage .outfit-btn {
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  width: 64px;
+}
+.portrait-stage .outfit-btn .outfit-photo {
+  width: 34px;
+}
+.outfit-card {
+  background: #f6ebcf;
+  border: 3px solid #5d3a20;
+  color: #2f1d11;
+  width: min(620px, 100%);
+}
+.outfit-hair {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.outfit-hair button,
+.outfit-grid button {
+  border: 2px solid #cdb48a;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.outfit-hair button {
+  flex: 1;
+  min-height: 44px;
+}
+.outfit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.outfit-grid button {
+  padding: 4px 2px 8px;
+}
+.outfit-grid .outfit-photo {
+  width: min(100%, 118px);
+  margin: 0 auto 2px;
+}
+.outfit-hair button[aria-pressed="true"],
+.outfit-grid button[aria-pressed="true"] {
+  border-color: #c4521a;
+  background: #ffe2a8;
+  box-shadow: 0 0 0 2px #c4521a;
+}
+.outfit-note {
+  font-size: 13px;
+  color: #6d5c45;
+}
+
 /* 橫式手機（高度很矮）：方向鍵縮小、提示往下 */
 @media (max-height: 500px) and (orientation: landscape) {
   .topbar {
@@ -733,6 +821,16 @@ body {
   }
   body:not(.town-stage) .stage-wrap {
     padding: 6px 150px 6px 8px;
+  }
+  .outfit-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .outfit-card {
+    width: min(800px, 100%);
+    padding: 12px 18px;
+  }
+  .outfit-card .sheet-head {
+    margin-bottom: 8px;
   }
   .town-stage .control-hint {
     display: none;

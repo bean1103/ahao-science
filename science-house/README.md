@@ -35,6 +35,7 @@ science-house/
     │   ├── roomManager.js               # 大廳與房間切換管理
     │   ├── engine.js                    # 2.5D 溫暖教室 Canvas 渲染
     │   ├── town.js                     # 最外層開頂街町：版面、街道、行人、燈光、門牌（底圖做法見 ../scripts/town/README.md）
+    │   ├── outfits.js                  # 街町上自己的人物：換衣服、換髮型
     │   ├── townData.js                 # 街町底圖上各點的位置（自動產生）
     │   ├── pixelFx.js                  # 平面大廳招牌的像素燈泡
     │   ├── portrait.js                 # 手機、平板直拿時的直式版面（自動排版）

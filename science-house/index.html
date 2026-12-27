@@ -61,6 +61,9 @@
       <button class="npc-close" id="npcCloseBtn" type="button" aria-label="關閉對話">知道了 ✓</button>
     </div>
 
+    <!-- 街町上換衣服 -->
+    <button class="outfit-btn" id="btnOutfit" type="button"><span class="outfit-photo"></span>換衣服</button>
+
     <!-- 底部提示條 -->
     <div class="control-hint" id="controlHint">
       <span>⌨️ 方向鍵 / WASD 走動 · E 鍵互動</span>
@@ -89,6 +92,22 @@
         <button class="icon-close" id="closeQuickNav" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="quick-nav-grid" id="quickNavGrid"></div>
+    </div>
+  </div>
+
+  <!-- 換衣服（outfits.js） -->
+  <div class="overlay hidden" id="outfitOverlay" role="dialog" aria-modal="true" aria-label="換衣服">
+    <div class="sheet-card outfit-card">
+      <div class="sheet-head">
+        <h2>今天穿什麼？</h2>
+        <button class="icon-close" id="closeOutfit" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="outfit-hair" id="outfitHair" role="group" aria-label="髮型"></div>
+      <div class="outfit-grid" id="outfitGrid" role="group" aria-label="衣服"></div>
+      <div class="help-foot">
+        <span class="outfit-note">選好會記在這台裝置</span>
+        <button class="btn-primary" id="outfitDone" type="button">穿好了</button>
+      </div>
     </div>
   </div>
 
@@ -172,6 +191,7 @@
   <script src="js/core/pixelFx.js"></script>
   <script src="js/core/portrait.js"></script>
   <script src="js/core/townData.js"></script>
+  <script src="js/core/outfits.js"></script>
   <script src="js/core/town.js"></script>
   <script src="js/core/engine.js"></script>
   <script src="../play/battle-fx/fx.js"></script>

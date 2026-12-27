@@ -14,6 +14,7 @@
   const SANS = "'Noto Sans TC', sans-serif";
   const REACH = 24; // 離街道中線多遠還能走
   const SPRITE = { px: 64, w: 134.4, h: 160, foot: 28.8, cols: 9 };
+  const ME = { px: 96, w: 201.6, h: 240, foot: 43.2, size: 1.5 }; // 自己的人物：圖較細，畫得比路人大
   const PEOPLE = ["student", "girl", "keeper"];
   const calm = global.matchMedia ? global.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
@@ -217,21 +218,24 @@
     who.moving = step > 0.05 && step < 60;
     if (!who.moving) return;
     who.dir = heading(dx, dy);
-    who.stride = (who.stride || 0) + step / 11;
+    who.stride = (who.stride || 0) + step / (who === hero ? 11 * ME.size : 11);
   }
 
   function drawPerson(ctx, who, x, y) {
+    const mine = who === hero ? image(SH.Outfits.sheet()) : null;
+    const size = who === hero ? ME.size : 1;
     ctx.fillStyle = "rgba(38, 30, 34, 0.3)";
     ctx.beginPath();
-    ctx.ellipse(x + 7, y + 1, 17, 7, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(x + 7 * size, y + 1, 17 * size, 7 * size, -0.25, 0, Math.PI * 2);
     ctx.fill();
-    const img = image("people");
+    const img = mine || image("people"); // 新衣服還在下載時，先用制服
     if (!img) return;
+    const S = mine ? ME : SPRITE;
     const col = who.moving ? 1 + (Math.floor(who.stride) % 8) : 0;
     const dir = who.dir === undefined ? 6 : who.dir;
-    const k = M / SPRITE.px;
-    const sx = (PEOPLE.indexOf(who.look) * SPRITE.cols + col) * SPRITE.w;
-    ctx.drawImage(img, sx, dir * SPRITE.h, SPRITE.w, SPRITE.h, x - (SPRITE.w * k) / 2, y - (SPRITE.h - SPRITE.foot) * k, SPRITE.w * k, SPRITE.h * k);
+    const k = (M / S.px) * size;
+    const sx = ((mine ? 0 : PEOPLE.indexOf(who.look) * SPRITE.cols) + col) * S.w;
+    ctx.drawImage(img, sx, dir * S.h, S.w, S.h, x - (S.w * k) / 2, y - (S.h - S.foot) * k, S.w * k, S.h * k);
   }
 
   let walkers = [];
@@ -439,6 +443,16 @@
       ctx.ellipse(p.target.x, p.target.y, 19 * pulse, 12 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    // 自己腳下的光圈，一眼就找得到
+    const beat = calm.matches ? 0 : Math.sin(t * 3) * 0.06;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, 27 * (1 + beat), 16 * (1 + beat), 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 206, 84, 0.3)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 232, 160, 0.95)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 
     moveWalkers(room, dt);
     track(hero, p.x, p.y);

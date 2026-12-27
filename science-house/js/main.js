@@ -239,7 +239,7 @@
         hideNpcDialog();
         return;
       }
-      if (labModal.isOpen() || !quickNavOverlay.classList.contains("hidden") || !helpOverlay.classList.contains("hidden")) {
+      if (document.querySelector(".overlay:not(.hidden)")) {
         return;
       }
 
