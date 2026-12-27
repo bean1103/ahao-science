@@ -6,6 +6,7 @@
 - `props.py`：人物、燈籠、植栽、實驗器材
 - `town.py`：六棟房子裡面的擺設、街道、背景民宅。`land` 是橫式，`port` 是直式
 - `sprites.py`：會走路的人（8 個方向）；`icons.py`：門牌上的小圖示
+- `outfits.py`：學生自己的人物，8 套衣服 × 2 種髮型（名稱在 `science-house/js/core/outfits.js`）
 - `pack.py`：轉成 webp，並產生 `science-house/js/core/townData.js`
 
 改完執行 `scripts/town/build.sh`（四核心電腦約半小時）。先看草稿：`python town.py land 24 20 /tmp/land`，不到一分鐘。

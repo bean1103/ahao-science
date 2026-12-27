@@ -1,5 +1,5 @@
 """pack.py｜把算好的 PNG 轉成 webp，並把各點位置寫成 townData.js。python pack.py 來源資料夾 science-house資料夾"""
-import json, sys
+import glob, json, os, sys
 from PIL import Image
 
 src, site = sys.argv[1:3]
@@ -8,6 +8,10 @@ for n in ('land', 'port'):
     Image.open(f'{src}/{n}.png').convert('RGB').save(f'{out}/{n}.webp', quality=80, method=6)
 for n, m in (('sprites', 'people'), ('icons', 'icons')):
     Image.open(f'{src}/{n}.png').save(f'{out}/{m}.webp', quality=80, method=6)
+
+os.makedirs(f'{out}/me', exist_ok=True)
+for f in glob.glob(f'{src}/me/*.png'):  # 自己的人物（outfits.py）
+    Image.open(f).save(f"{out}/me/{os.path.basename(f)[:-4]}.webp", quality=80, method=6)
 
 
 def short(o):

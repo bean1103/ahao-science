@@ -3,7 +3,7 @@ import math
 from core import *
 
 SKIN = '#e9b48c'
-def person(s, x, y, rz=0, z=0, shirt='#f3f0e6', pants='#2f3d5c', hair='#231a16', arms=((.35, .9), (.35, .9)), walk=None, coat=False, apron=None, hat=None, bend=0, skirt=False, sit=False, k=1.36, bag=None):
+def person(s, x, y, rz=0, z=0, shirt='#f3f0e6', pants='#2f3d5c', hair='#231a16', arms=((.35, .9), (.35, .9)), walk=None, coat=False, apron=None, hat=None, bend=0, skirt=False, sit=False, k=1.36, bag=None, pony=None, shorts=False, shoes='#3a2a22', legs=None, sleeves=False, extra=None):
     """面向 -y；arms = ((前舉角, 手肘角) 左, 右)，單位弧度；walk = 步伐相位"""
     s.push(x, y, z, rz, k)
     ph = 0 if walk is None else walk
@@ -19,8 +19,8 @@ def person(s, x, y, rz=0, z=0, shirt='#f3f0e6', pants='#2f3d5c', hair='#231a16',
             b = a - lift; ft = (hx, kn[1] - math.sin(b) * .36, max(.05, kn[2] - math.cos(b) * .36))
         leg = SKIN if skirt else pants
         s.tube('skin' if skirt else 'cloth', (hx, 0, hipz), kn, .085, .068, leg, 10, j=0); s.ball('skin' if skirt else 'cloth', kn, .068, leg, 10, j=0)
-        s.tube('skin' if skirt else 'cloth', kn, ft, .068, .055, leg, 10, j=0)
-        s.ball('cloth', (ft[0], ft[1] - .05, ft[2] - .005), (.062, .115, .05), '#3a2a22', 10)
+        bare = skirt or shorts; s.tube('skin' if bare and not legs else 'cloth', kn, ft, .068, .055, legs or (SKIN if bare else leg), 10, j=0)
+        s.ball('cloth', (ft[0], ft[1] - .05, ft[2] - .005), (.062, .115, .05), shoes, 10)
     B = Matrix.Translation((0, 0, hipz)) @ Matrix.Rotation(bend, 4, 'X'); old = s.M; s.M = s.M @ B
     if skirt: s.lathe('cloth', (0, 0, 0), [(.235, -.24), (.2, -.1), (.14, .06)], pants, 16)
     else: s.ball('cloth', (0, 0, 0), (.15, .115, .1), pants, 14, j=0)
@@ -35,16 +35,19 @@ def person(s, x, y, rz=0, z=0, shirt='#f3f0e6', pants='#2f3d5c', hair='#231a16',
         if walk is not None: a = -sw * sd * .6; e = .35
         sh = Vector((sd * .19, 0, .42)); el = sh + Vector((sd * .05, -math.sin(a) * .25, -math.cos(a) * .25)); hd = el + Vector((-sd * .04, -math.sin(a + e) * .23, -math.cos(a + e) * .23))
         s.ball('cloth', sh, .07, body, 10, j=0); s.tube('cloth', sh, el, .066, .055, body, 10, j=0)
-        s.ball('cloth', el, .055, body, 8, j=0); s.tube('cloth' if coat else 'skin', el, hd, .05, .042, body if coat else SKIN, 10, j=0); s.ball('skin', hd, .052, SKIN, 10, j=0)
+        s.ball('cloth', el, .055, body, 8, j=0); lg = coat or sleeves; s.tube('cloth' if lg else 'skin', el, hd, .05, .042, body if lg else SKIN, 10, j=0); s.ball('skin', hd, .052, SKIN, 10, j=0)
     s.tube('skin', (0, 0, .48), (0, 0, .6), .055, .055, SKIN, 10, j=0)
     hz = .73; s.ball('skin', (0, -.01, hz), (.155, .15, .17), SKIN, 18, j=0)
     s.ball('cloth', (0, .025, hz + .03), (.172, .168, .178), hair, 18, j=0, z0=-.05, rot=(-.38, 0, 0)); s.ball('cloth', (0, .075, hz - .02), (.15, .1, .15), hair, 14, j=0)
-    if skirt: s.ball('cloth', (0, .19, hz + .02), (.06, .07, .13), hair, 10, j=0)
+    if pony:  # 兩邊的辮子，正面和戴帽子時也看得到
+        for sd in (-1, 1): s.ball('cloth', (sd * .185, .02, hz - .13), (.045, .05, .13), hair, 12, j=0, rot=(0, -sd * .22, 0)); s.ball('ceramic', (sd * .168, .02, hz - .03), .032, '#d2503a', 8, j=0)
+    elif skirt and pony is None: s.ball('cloth', (0, .19, hz + .02), (.06, .07, .13), hair, 10, j=0)
     for sd in (-1, 1): s.ball('ceramic', (sd * .058, -.148, hz + .0), (.018, .012, .027), '#1c1614', 8, j=0); s.ball('skin', (sd * .152, 0, hz), (.025, .035, .045), SKIN, 8, j=0)
     if hat == 'straw':
         s.lathe('cloth', (0, 0, hz + .06), [(.34, 0), (.2, .07), (.17, .1), (.12, .2), (.001, .22)], '#d9b368', 20)
     if hat == 'band': s.lathe('cloth', (0, 0, hz + .05), [(.176, 0), (.178, .05)], '#f4f1e8', 18)
     if hat == 'helmet': s.ball('ceramic', (0, 0, hz + .06), (.195, .2, .17), '#f0b429', 18, z0=0); s.lathe('ceramic', (0, -.01, hz + .055), [(.23, 0), (.19, .02)], '#f0b429', 18)
+    if extra: extra(s, hz)
     s.M = old; s.pop()
 
 def lantern(s, x, y, lights, z=0, h=1.0):
