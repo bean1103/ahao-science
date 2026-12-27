@@ -700,14 +700,9 @@ details.more p{margin:6px 0}
 .w-actions{flex-wrap:wrap;gap:8px}
 .btn-pick{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}
 
-/* Season Switcher Pills & Crisp Single-Row Desktop Nav */
-.season-sep{width:1px;height:20px;background:var(--line-hover);margin:0 1px;flex-shrink:0}
+/* Crisp Single-Row Desktop Nav */
 .st-btn{white-space:nowrap;flex-shrink:0;padding:0 7px;font-size:12px;gap:4px}
 .st-btn .st-badge{font-size:10.5px;padding:1px 5px}
-.st-btn.season-g7{border-color:rgba(255,158,181,.45);color:#ffd1df}
-.st-btn.season-g7.active{background:linear-gradient(135deg,#ff9eb5,#ffd84a);color:#2b151e;border-color:transparent}
-.st-btn.season-g9{border-color:rgba(224,109,71,.55);color:#ffbe85}
-.st-btn.season-g9.active{background:linear-gradient(135deg,#e06d47,#ffd84a);color:#2b1508;border-color:transparent}
 .hud-btn.dof-pill{padding:0 9px;font-size:12px;background:rgba(28,28,32,.86);border:1.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.72)}
 .hud-btn.dof-pill.on{background:rgba(32,26,14,.92);color:#ffd84a;border-color:#ffd84a;box-shadow:0 0 10px rgba(255,216,74,.22)}
 @media (max-width:760px){.hud-btn.dof-pill span{display:none}}
@@ -726,6 +721,7 @@ details.more p{margin:6px 0}
 </style>
 </head>
 <body>
+<script src="../roads.js"></script>
 
 <div id="stage-wrap">
   <canvas id="stage" aria-label="阿豪自然四季紙藝公路 3D 互動場景（七上春季與九上秋季連續公路）"></canvas>
@@ -738,8 +734,8 @@ details.more p{margin:6px 0}
     <div class="brand-chip">
       <span class="brand-dot" id="brand-dot" aria-hidden="true"></span>
       <div>
-        <div class="brand-title" id="brand-title">🌸 七上春 × 🍁 九上秋</div>
-        <div class="brand-sub" id="brand-sub">七上 Ch.1～6 ⇄ 九上 Ch.1～7</div>
+        <div class="brand-title" id="brand-title">🌸 七上春</div>
+        <div class="brand-sub" id="brand-sub">生命世界 → 生物體的恆定</div>
       </div>
     </div>
   </div>
@@ -747,6 +743,7 @@ details.more p{margin:6px 0}
   <nav class="station-nav" id="station-nav" aria-label="年級與章節支線導覽"></nav>
 
   <div class="hud-group">
+    <button class="hud-btn road-pill" id="btn-roads" type="button">🛣️ 換公路</button>
     <button class="hud-btn dof-pill" id="btn-car" type="button" title="換一台車">🚗<span>換車</span></button>
     <button class="hud-btn dof-pill on" id="btn-dof" aria-pressed="true" title="切換微縮模型移軸淺景深（低階手機可關閉以提升流暢度）">📷<span>微距</span></button>
     <button class="hud-btn accent-pill" id="btn-overview" aria-label="開啟學習目標與關鍵字總覽">
@@ -855,13 +852,13 @@ details.more p{margin:6px 0}
 <!-- Welcome Intro Overlay -->
 <div id="welcome-card">
   <div class="welcome-panel">
-    <div class="w-kicker">🌸 七上春季 × 🍁 九上秋季 · 無縫四季紙藝公路</div>
-    <h1>一條公路，從春天一路開進秋天！</h1>
-    <p>串接 <b>七上生物（Ch.1～Ch.6 春季櫻花路段）</b> 與 <b>九上自然（Ch.1～Ch.7 秋季楓紅小鎮）</b>！開過七上 Ch.6 就能跨過藍青溪流木拱橋，在 3D 場景中即時體驗春轉秋的季節變換！</p>
+    <div class="w-kicker">🌸 七上 → ☀️ 八上 → ❄️ 八下 → 🍁 九上</div>
+    <h1>一條公路，從七上開到九上！</h1>
     <div class="w-steps">
-      <div class="w-step"><span>🌸</span><span>點頂部 <b>🌸 七上（春）</b> 或 <b>🍁 九上（秋）</b> 可一鍵瞬間切換季節與章節導覽。</span></div>
-      <div class="w-step"><span>🛣️</span><span>手機平板<b>點小車前方的路面前進、後方倒車</b>，到叉路點左右兩側轉入；鍵盤可用 <b>←／→（或 ◀／▶）</b>。到站可先檢視學習目標、再點課本關鍵字。</span></div>
-      <div class="w-step"><span>🗺️</span><span>全部 13 條支線末端路中央都鋪開原版課本<b>《圖解 point／圖表關鍵字》</b>，看完即順路匯回主幹道！</span></div>
+      <div class="w-step"><span>🛣️</span><span>點車前的路前進，後方倒車</span></div>
+      <div class="w-step"><span>🪧</span><span>到路口，點左右轉進章節</span></div>
+      <div class="w-step"><span>🚗</span><span>開到盡頭，會接到下一冊</span></div>
+      <div class="w-step"><span>🗺️</span><span>點「換公路」可以直接跳</span></div>
     </div>
     <div class="w-actions">
       <button class="btn-start" id="btn-start">🚗 啟動四季紙藝小車</button>
@@ -5297,7 +5294,7 @@ details.more p{margin:6px 0}
     'g7-ch3': { id:'g7-ch3', grade:'g7', subjectLabel:'七上生物 ', code:'Ch.3', emoji:'🍎', title:'第 3 章 生物體的營養', short:'生物營養', side: 1, forkT:0.168, mergeT:0.220, archColor:0xf08c4b, archRoof:0x4dab9a, nextHint:'前方左轉：七上 Ch.4 生物體的運輸作用', stations:G7_CH3_STATIONS },
     'g7-ch4': { id:'g7-ch4', grade:'g7', subjectLabel:'七上生物 ', code:'Ch.4', emoji:'❤️', title:'第 4 章 生物體的運輸作用', short:'運輸作用', side:-1, forkT:0.244, mergeT:0.296, archColor:0xe16259, archRoof:0xffd84a, nextHint:'前方右轉：七上 Ch.5 生物體的協調作用', stations:G7_CH4_STATIONS },
     'g7-ch5': { id:'g7-ch5', grade:'g7', subjectLabel:'七上生物 ', code:'Ch.5', emoji:'🧠', title:'第 5 章 生物體的協調作用', short:'協調作用', side: 1, forkT:0.319, mergeT:0.371, archColor:0x9b72cf, archRoof:0xffd84a, nextHint:'前方左轉：七上 Ch.6 生物體的恆定', stations:G7_CH5_STATIONS },
-    'g7-ch6': { id:'g7-ch6', grade:'g7', subjectLabel:'七上生物 ', code:'Ch.6', emoji:'⚖️', title:'第 6 章 生物體的恆定', short:'生物恆定', side:-1, forkT:0.394, mergeT:0.436, archColor:0x3ba8c4, archRoof:0xff8fab, nextHint:'🍁 繼續前進跨過秋溪木橋，進入九上自然秋季公路！', stations:G7_CH6_STATIONS },
+    'g7-ch6': { id:'g7-ch6', grade:'g7', subjectLabel:'七上生物 ', code:'Ch.6', emoji:'⚖️', title:'第 6 章 生物體的恆定', short:'生物恆定', side:-1, forkT:0.394, mergeT:0.436, archColor:0x3ba8c4, archRoof:0xff8fab, nextHint:'☀️ 過橋就接到八上！', stations:G7_CH6_STATIONS },
     // === G9 AUTUMN SECTION (z = -212 -> -462) ===
     'g9-ch1': { id:'g9-ch1', grade:'g9', subjectLabel:'九上理化 ', code:'Ch.1', emoji:'🍁', title:'第 1 章 直線運動', short:'直線運動', side: 1, forkT:0.483, mergeT:0.538, archColor:0xd95d39, archRoof:0xf5b942, nextHint:'前方左轉：九上 Ch.2 力與運動', stations:G9_CH1_STATIONS },
     'g9-ch2': { id:'g9-ch2', grade:'g9', subjectLabel:'九上理化 ', code:'Ch.2', emoji:'⚖️', title:'第 2 章 力與運動', short:'力與運動', side:-1, forkT:0.561, mergeT:0.621, archColor:0xe68a2e, archRoof:0xd95d39, nextHint:'前方右轉：九上 Ch.3 功與能', stations:G9_CH2_STATIONS },
@@ -5305,7 +5302,7 @@ details.more p{margin:6px 0}
     'g9-ch4': { id:'g9-ch4', grade:'g9', subjectLabel:'九上理化 ', code:'Ch.4', emoji:'⚡', title:'第 4 章 電流、電壓與歐姆定律', short:'電學定律', side:-1, forkT:0.722, mergeT:0.778, archColor:0x3d7cc9, archRoof:0xffd84a, nextHint:'前方右轉：九上 Ch.5 地球的環境（地科）', stations:G9_CH4_STATIONS },
     'g9-ch5': { id:'g9-ch5', grade:'g9', subjectLabel:'九上地科 ', code:'Ch.5', emoji:'🌊', title:'第 5 章 地球的環境', short:'地球環境', side: 1, forkT:0.801, mergeT:0.845, archColor:0x3b9aa3, archRoof:0xf5b942, nextHint:'前方左轉：九上 Ch.6 板塊運動與岩層的秘密', stations:G9_CH5_STATIONS },
     'g9-ch6': { id:'g9-ch6', grade:'g9', subjectLabel:'九上地科 ', code:'Ch.6', emoji:'🌋', title:'第 6 章 板塊運動與岩層的秘密', short:'板塊岩層', side:-1, forkT:0.869, mergeT:0.913, archColor:0xc95238, archRoof:0xffd84a, nextHint:'前方右轉：九上 Ch.7 浩瀚的宇宙', stations:G9_CH6_STATIONS },
-    'g9-ch7': { id:'g9-ch7', grade:'g9', subjectLabel:'九上地科 ', code:'Ch.7', emoji:'🪐', title:'第 7 章 浩瀚的宇宙', short:'浩瀚宇宙', side: 1, forkT:0.936, mergeT:0.985, archColor:0x6f59c4, archRoof:0xffd84a, nextHint:'🎉 恭喜跑完七上春 × 九上秋全線 13 章四季公路！', stations:G9_CH7_STATIONS }
+    'g9-ch7': { id:'g9-ch7', grade:'g9', subjectLabel:'九上地科 ', code:'Ch.7', emoji:'🪐', title:'第 7 章 浩瀚的宇宙', short:'浩瀚宇宙', side: 1, forkT:0.936, mergeT:0.985, archColor:0x6f59c4, archRoof:0xffd84a, nextHint:'🎉 整條學習公路跑完了！', stations:G9_CH7_STATIONS }
   };
 
   const G7_CH_IDS = ['g7-ch1','g7-ch2','g7-ch3','g7-ch4','g7-ch5','g7-ch6'];
@@ -5330,6 +5327,13 @@ details.more p{margin:6px 0}
 
   const SEASON_BOUNDARY_Z = -205.0; // Center of Autumn Creek Wooden Arch Bridge (clear of g7-ch6 & g9-ch1!)
   const SEASON_BOUNDARY_T = 0.4555;
+  // 公路接龍（順序在 ../roads.js）：這一頁有七上、九上兩段，過了木橋接到八上，八下再接回九上。
+  // lo / hi 是這一段路的兩頭，開到就接上一條、下一條；start / end 是接過來時車子停的位置。
+  const ROAD_SPANS = {
+    'g7-1': { lo:0.008, hi:0.4585, start:0.012, end:0.444, near:0.016, gate:0.4625 },
+    'g9-1': { lo:0.4600, hi:0.994, start:0.4670, end:0.980, near:0.030, gate:0.998 }
+  };
+  function roadId(){ return activeSeason === 'g7' ? 'g7-1' : 'g9-1'; }
 
   /* =========================================================
      2. PERSISTENT STATE (Seamless migration from old G7 & G9 keys!)
@@ -5360,6 +5364,7 @@ details.more p{margin:6px 0}
         base.welcomed = !!parsed.welcomed;
         if(parsed.car) base.car = parsed.car;
       }
+      base.car = window.PAPER_ROADS.car() || base.car;
     }catch(e){}
     return base;
   }
@@ -5426,7 +5431,8 @@ details.more p{margin:6px 0}
     autoQueue: [],
     nearForkIdx: -1,
     nearStationIdx: -1,
-    nearExitToMain: false
+    nearExitToMain: false,
+    nearGate: false
   };
   let activeSeason = 'g7'; // 'g7' (Spring) or 'g9' (Autumn)
   const keys = { fwd:false, back:false, left:false, right:false };
@@ -6086,10 +6092,21 @@ details.more p{margin:6px 0}
     buildG9Chapter6Landmarks(); buildStationLandmarkMap('g9-ch6', 3);
     buildG9Chapter7Landmarks(); buildStationLandmarkMap('g9-ch7', 3);
 
+    // 七上和九上之間現在接的是八上、八下：另一段的布景先收起來，橋那頭的地面換成下一冊的顏色
+    popProps.forEach(p => { p.season = p.wz > SEASON_BOUNDARY_Z - 1 ? 'g7' : 'g9'; });
+    const summerGrassCol = new THREE.Color(0x7cc95f), snowCol = new THREE.Color(0xe6f0f6);
+    paintGround = season => {
+      const near = season === 'g7' ? springGrassCol : snowCol, far = season === 'g7' ? summerGrassCol : autumnGrassCol;
+      for(let i=0;i<gPos.count;i++) tmpCol.copy(near).lerp(far, Math.max(0, Math.min(1, (-201 - (gPos.getZ(i) - 230)) / 8))).toArray(gCols, i * 3);
+      groundGeo.attributes.color.needsUpdate = true;
+    };
+
     // Retro Travel Explorer Car + Dual-Season Drifting Petals / Autumn Leaves
     buildPaperCar();
     buildDualSeasonParticles();
     buildWorldLabels();
+
+    Object.keys(ROAD_SPANS).forEach(buildRoadGate);
 
     // Apply hand-cut dark cardstock edge outlines to all 48 chapter landmarks & arches!
     UNLOCKED_CH_IDS.forEach(chId=>{
@@ -6703,6 +6720,35 @@ details.more p{margin:6px 0}
     });
   }
 
+
+  // 公路盡頭的拱門，寫著前面接到哪一條公路
+  const roadGates = {};
+  function buildRoadGate(id){
+    const next = window.PAPER_ROADS.next(id);
+    const W = 1024, H = 300, FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = next ? next.color : '#ffd84a'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#8c6249'; x.lineWidth = 20; x.strokeRect(10, 10, W - 20, H - 20);
+    x.fillStyle = '#2b2118'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 62px ' + FONT; x.fillText(next ? '直走接到' : '跑完整條學習公路', W / 2, 84);
+    x.font = '900 120px ' + FONT; x.fillText(next ? next.emoji + ' ' + next.name + '・' + next.season : '🏁 終點', W / 2, 195);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    const p = mainCurve.getPoint(ROAD_SPANS[id].gate), tan = mainCurve.getTangent(ROAD_SPANS[id].gate).normalize();
+    const g = new THREE.Group();
+    for(const px of [-3.9, 3.9]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.6, 0.4), paperMat(0x8c6249));
+      post.position.set(px, 2.8, 0); post.castShadow = true; g.add(post);
+    }
+    const back = new THREE.Mesh(new THREE.BoxGeometry(8.6, 2.6, 0.25), paperMat(0xd9b98c));
+    back.position.set(0, 4.1, 0); back.castShadow = true; g.add(back);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(8.3, 8.3 * H / W), new THREE.MeshBasicMaterial({ map: tex }));
+    face.rotation.y = Math.PI; face.position.set(0, 4.1, -0.14); g.add(face);
+    g.position.copy(p); g.rotation.y = Math.atan2(tan.x, tan.z);
+    addPaperCutEdges(g, 24);
+    scene.add(g);
+    roadGates[id] = g;
+  }
 
   /* Cut-paper 阿豪老師 standees: one beside every station, hops and waves when the car arrives */
   const paperMascots = [];
@@ -9394,7 +9440,8 @@ details.more p{margin:6px 0}
   function stepDrive(dir){
     const onMain = drive.road === 'main';
     const step = onMain ? 0.022 : 0.08;
-    const lo = onMain ? 0.008 : 0.03, hi = onMain ? 0.994 : 0.95;
+    const span = ROAD_SPANS[roadId()];
+    const lo = onMain ? span.lo : 0.03, hi = onMain ? span.hi : 0.95;
     const base = drive.autoQueue.length && drive.autoQueue[0].road === drive.road ? drive.autoQueue[0].targetT : drive.t;
     const target = Math.max(lo, Math.min(hi, base + dir * step));
     drive.autoQueue = [{ road: drive.road, targetT: target }];
@@ -9460,25 +9507,43 @@ details.more p{margin:6px 0}
   let lastTime = performance.now();
   let bouncePhase = 0;
   let lastNavKey = null;
-  let lastSeasonSign = 'g7';
+  let lookSeason = null, paintGround = null;
 
-  function jumpToSeason(grade){
+  function jumpToSeason(grade, atEnd){
     closeDrawer();
     drive.autoQueue = [];
     drive.road = 'main';
     drive.lateral = 0;
     drive.speed = 0;
     activeSeason = grade;
-    if(grade === 'g7'){
-      drive.t = 0.012;
-      showToast('🌸 已切換至七上生物 · 春季櫻花路段（Ch.1～Ch.6）！');
-    } else {
-      // Place car right in front of the scenic Cross-Season Wooden Arch Bridge!
-      drive.t = SEASON_BOUNDARY_T - 0.008;
-      showToast('🍁 已切換至九上自然 · 秋季楓紅小鎮（Ch.1～Ch.7）！');
-    }
-    lastSeasonSign = grade;
+    drive.t = ROAD_SPANS[roadId()][atEnd ? 'end' : 'start'];
+    showToast(grade === 'g7' ? '🌸 七上春：Ch.1～6' : '🍁 九上秋：Ch.1～7');
     renderTopNav();
+  }
+
+  // 目的地在這一頁就直接移動車子；不在這一頁回傳 false，由 roads.js 換頁
+  function jumpWithinPage(id, atEnd){
+    if(!ROAD_SPANS[id]) return false;
+    welcomeCard.classList.add('hidden');
+    jumpToSeason(id === 'g7-1' ? 'g7' : 'g9', atEnd);
+    snapCamera = true;
+    return true;
+  }
+
+  let snapCamera = false;
+  function goRoad(id, atEnd){
+    drive.autoQueue = [];
+    drive.speed = 0;
+    window.PAPER_ROADS.go(id, { atEnd, car: state.car, local: jumpWithinPage });
+  }
+
+  // 開到路的兩頭：前面接下一條公路，倒車接上一條
+  function checkRoadEnds(){
+    if(drive.road !== 'main' || window.PAPER_ROADS.busy) return;
+    const span = ROAD_SPANS[roadId()];
+    const next = window.PAPER_ROADS.next(roadId()), prev = window.PAPER_ROADS.prev(roadId());
+    if(drive.t >= span.hi && next) goRoad(next.id, false);
+    else if(drive.t <= span.lo && prev) goRoad(prev.id, true);
   }
 
   function updateLoop(now){
@@ -9550,7 +9615,10 @@ details.more p{margin:6px 0}
       drive.lateral = 0;
       showToast('🛣️ 已回到四季主幹道');
     }
-    drive.t = Math.max(0.008, Math.min(0.994, drive.t));
+    if(window.PAPER_ROADS.busy) drive.speed = 0;
+    const tLo = drive.road === 'main' ? ROAD_SPANS[roadId()].lo : 0.008, tHi = drive.road === 'main' ? ROAD_SPANS[roadId()].hi : 0.994;
+    drive.t = Math.max(tLo, Math.min(tHi, drive.t));
+    checkRoadEnds();
 
     const activeCurve = getActiveCurve();
     const p = activeCurve.getPoint(drive.t);
@@ -9560,8 +9628,12 @@ details.more p{margin:6px 0}
     carGroup.position.copy(p).addScaledVector(right, drive.lateral);
     carGroup.position.y = 0.1;
 
-    // Seamless Spring -> Autumn Atmosphere Transition based on car Z!
-    const autumnMix = Math.max(0, Math.min(1, (-192 - carGroup.position.z) / 20));
+    // 天色、地面和立體布景跟著目前這一段換（七上春、九上秋）
+    const autumnMix = activeSeason === 'g9' ? 1 : 0;
+    if(lookSeason !== activeSeason){
+      lookSeason = activeSeason;
+      if(paintGround) paintGround(activeSeason);
+    }
     scene.background.copy(SPRING_SKY).lerp(AUTUMN_SKY, autumnMix);
     scene.fog.color.copy(SPRING_FOG).lerp(AUTUMN_FOG, autumnMix);
     hemiLight.groundColor.copy(SPRING_HEMI_GROUND).lerp(AUTUMN_HEMI_GROUND, autumnMix);
@@ -9577,18 +9649,6 @@ details.more p{margin:6px 0}
       springPetalsMesh.visible = autumnMix < 0.98;
       autumnLeavesMesh.material.opacity = autumnMix * 0.9;
       autumnLeavesMesh.visible = autumnMix > 0.02;
-    }
-
-    // Detect crossing between Spring (G7) and Autumn (G9) while driving!
-    const curSeason = carGroup.position.z <= SEASON_BOUNDARY_Z + 6 ? 'g9' : 'g7';
-    if(curSeason !== lastSeasonSign){
-      lastSeasonSign = curSeason;
-      activeSeason = curSeason;
-      if(drive.road === 'main'){
-        showToast(curSeason === 'g9'
-          ? '🍁 跨過秋溪木橋！歡迎進入九上自然 · 秋季楓紅公路！'
-          : '🌸 回到七上生物 · 春季櫻花紙藝公路！');
-      }
     }
 
     const navKey = drive.road + ':' + activeSeason;
@@ -9612,7 +9672,7 @@ details.more p{margin:6px 0}
     }
 
     // Proximity Detection
-    let newFork = -1, newStation = -1, newExit = false, closestStationIdx = 0;
+    let newFork = -1, newStation = -1, newExit = false, newGate = false, closestStationIdx = 0;
     const activeCh = drive.road !== 'main' ? CHAPTERS[drive.road] : null;
     if(drive.road === 'main'){
       let bestD = 999, bestI = -1;
@@ -9621,6 +9681,9 @@ details.more p{margin:6px 0}
         if(d < bestD){ bestD = d; bestI = idx; }
       });
       if(bestD < 0.022) newFork = bestI;
+      const span = ROAD_SPANS[roadId()];
+      newGate = newFork < 0 && drive.t > span.hi - span.near;
+      if(newGate && window.PAPER_ROADS.next(roadId())) window.PAPER_ROADS.warm(window.PAPER_ROADS.next(roadId()).id);
     } else if(activeCh){
       let bestD = 999, bestI = 0;
       activeCh.stations.forEach((st, idx)=>{
@@ -9632,7 +9695,8 @@ details.more p{margin:6px 0}
       else if(drive.t < 0.115) newExit = true;
     }
 
-    if(newFork !== drive.nearForkIdx || newStation !== drive.nearStationIdx || newExit !== drive.nearExitToMain){
+    if(newFork !== drive.nearForkIdx || newStation !== drive.nearStationIdx || newExit !== drive.nearExitToMain || newGate !== drive.nearGate){
+      drive.nearGate = newGate;
       drive.nearForkIdx = newFork;
       drive.nearStationIdx = newStation;
       drive.nearExitToMain = newExit;
@@ -9654,7 +9718,9 @@ details.more p{margin:6px 0}
       desiredCam = carGroup.position.clone().add(camOffset);
       lookTarget = carGroup.position.clone().addScaledVector(tan, 4.0).addScaledVector(right, biasSide * 0.7).add(new THREE.Vector3(0, 1.1, 0));
     }
-    camera.position.lerp(desiredCam, Math.min(1, dt * 4.8));
+    camera.position.lerp(desiredCam, snapCamera ? 1 : Math.min(1, dt * 4.8));
+    snapCamera = false;
+    for(const id in roadGates) roadGates[id].visible = id === roadId();
     camera.lookAt(lookTarget);
 
     // Pop-up Book Spring + Lazy Map Texture Loader
@@ -9664,7 +9730,7 @@ details.more p{margin:6px 0}
       const dist = Math.hypot(cxCar - pr.wx, czCar - pr.wz);
       if(pr.ensureMapTexture && dist < 52) pr.ensureMapTexture();
       if(!prefersReducedMotion){
-        const target = dist < pr.openDist ? 1 : 0;
+        const target = dist < pr.openDist && (!pr.season || pr.season === activeSeason) ? 1 : 0;
         const stiffness = target === 1 ? 82 : 42;
         const damping = target === 1 ? 10.5 : 9.2;
         const force = (target - pr.val) * stiffness;
@@ -9708,7 +9774,7 @@ details.more p{margin:6px 0}
         const segPct = Math.max(0, Math.min(100, (drive.t / SEASON_BOUNDARY_T) * 100));
         document.getElementById('road-fill').style.width = segPct.toFixed(1) + '%';
         document.getElementById('road-zone').textContent = newFork >= 0 ? CHAPTER_FORKS[newFork].code : '🌸 七上春主幹道';
-        document.getElementById('road-dist').textContent = '七上 Ch.1～6 → 🍁';
+        document.getElementById('road-dist').textContent = 'Ch.1～6 → ☀️';
         const dots = [7, 20, 36, 52, 68, 84];
         rdots.forEach((dot, i)=>{
           if(i >= dots.length){ dot.style.display = 'none'; return; }
@@ -9721,7 +9787,7 @@ details.more p{margin:6px 0}
         const segPct = Math.max(0, Math.min(100, ((drive.t - SEASON_BOUNDARY_T) / (1 - SEASON_BOUNDARY_T)) * 100));
         document.getElementById('road-fill').style.width = segPct.toFixed(1) + '%';
         document.getElementById('road-zone').textContent = newFork >= 0 ? CHAPTER_FORKS[newFork].code : '🍁 九上秋主幹道';
-        document.getElementById('road-dist').textContent = '九上 Ch.1～7';
+        document.getElementById('road-dist').textContent = 'Ch.1～7 → 🏁';
         const dots = [4, 18, 34, 49, 64, 77, 90];
         rdots.forEach((dot, i)=>{
           if(i >= dots.length){ dot.style.display = 'none'; return; }
@@ -9760,7 +9826,7 @@ details.more p{margin:6px 0}
         return;
       }
       const worldPos = item.getPos();
-      if(Math.hypot(cxCar - worldPos.x, czCar - worldPos.z) > 23){ item.el.style.display = 'none'; return; }
+      if(Math.hypot(cxCar - worldPos.x, czCar - worldPos.z) > 23 || CHAPTERS[item.chId || CHAPTER_FORKS[item.forkIdx].id].grade !== activeSeason){ item.el.style.display = 'none'; return; }
       const pos = worldPos.clone().project(camera);
       if(pos.z > 1 || pos.z < -1){ item.el.style.display = 'none'; return; }
       const x = (pos.x * 0.5 + 0.5) * w, y = (-pos.y * 0.5 + 0.5) * h;
@@ -9801,12 +9867,12 @@ details.more p{margin:6px 0}
     if(!ch) return;
     closeDrawer();
     drive.autoQueue = [];
+    const otherSeason = activeSeason !== ch.grade; // 另一段公路的章節：直接跳過去，不經過木橋
     activeSeason = ch.grade;
-    lastSeasonSign = ch.grade;
     const turnDir = ch.side > 0 ? '右轉' : '左轉';
     if(drive.road === 'main'){
       // If far away along the 13-chapter highway, smoothly teleport near the chapter fork so student never waits!
-      if(Math.abs(drive.t - ch.forkT) > 0.05){
+      if(otherSeason || Math.abs(drive.t - ch.forkT) > 0.05){
         drive.t = Math.max(0.01, ch.forkT - 0.015);
         drive.speed = 0;
         drive.lateral = 0;
@@ -9845,6 +9911,11 @@ details.more p{margin:6px 0}
   }
 
   function handleDirectionAction(dirSign){
+    if(drive.road === 'main' && drive.nearGate && dirSign === 0){
+      const next = window.PAPER_ROADS.next(roadId());
+      if(next) goRoad(next.id, false); else openRoads();
+      return true;
+    }
     if(drive.road === 'main' && drive.nearForkIdx >= 0){
       const fk = CHAPTER_FORKS[drive.nearForkIdx];
       if(dirSign === 0 || dirSign === fk.side){
@@ -9902,6 +9973,11 @@ details.more p{margin:6px 0}
       document.getElementById('near-title').textContent = '按 ← / → 或倒車返回「四季主幹道」';
       btnL.classList.add('enter-ready');
       prompt.classList.add('show');
+    } else if(drive.nearGate){
+      const next = window.PAPER_ROADS.next(roadId());
+      document.getElementById('near-code').textContent = next ? '下一段' : '🏁 終點';
+      document.getElementById('near-title').textContent = next ? '繼續開，接到 ' + window.PAPER_ROADS.label(next) : '跑完了！再選一條公路';
+      prompt.classList.add('show');
     } else {
       prompt.classList.remove('show');
     }
@@ -9955,9 +10031,6 @@ details.more p{margin:6px 0}
     let html = '';
 
     if(drive.road === 'main'){
-      html += '<button class="st-btn season-g7' + (activeSeason === 'g7' ? ' active' : '') + '" data-season="g7"><span>🌸 七上春</span></button>';
-      html += '<button class="st-btn season-g9' + (activeSeason === 'g9' ? ' active' : '') + '" data-season="g9"><span>🍁 九上秋</span></button>';
-      html += '<span class="season-sep" aria-hidden="true"></span>';
       const ids = activeSeason === 'g7' ? G7_CH_IDS : G9_CH_IDS;
       ids.forEach(chId=>{
         const ch = CHAPTERS[chId];
@@ -9975,15 +10048,14 @@ details.more p{margin:6px 0}
           html += '<button class="st-btn" data-goto="' + ch.id + ':' + idx + '"><span>' + st.code + '</span><span class="st-badge" id="nav-b-' + ch.id + '-' + idx + '">' + c.done + '/' + c.total + '</span></button>';
         }
       });
-      html += '<span class="season-sep" aria-hidden="true"></span>';
-      const otherGrade = ch.grade === 'g7' ? 'g9' : 'g7';
-      html += '<button class="st-btn ' + (otherGrade === 'g7' ? 'season-g7' : 'season-g9') + '" data-season="' + otherGrade + '"><span>' + (otherGrade === 'g7' ? '🌸 轉七上春' : '🍁 轉九上秋') + '</span></button>';
     }
+
+    document.getElementById('brand-title').textContent = activeSeason === 'g7' ? '🌸 七上春' : '🍁 九上秋';
+    document.getElementById('brand-sub').textContent = activeSeason === 'g7' ? '生命世界 → 生物體的恆定' : '直線運動 → 浩瀚的宇宙';
 
     nav.innerHTML = html;
     nav.querySelectorAll('.st-btn').forEach(btn=>{
       btn.addEventListener('click', ()=>{
-        if(btn.dataset.season){ jumpToSeason(btn.dataset.season); return; }
         if(btn.dataset.goto === 'main'){ returnToMainRoad(false); return; }
         if(btn.dataset.enterCh){
           const targetId = btn.dataset.enterCh;
@@ -10353,7 +10425,7 @@ details.more p{margin:6px 0}
         const chId = item.dataset.jumpCh, stIdx = Number(item.dataset.jumpSt), kwId = item.dataset.jumpKw || null;
         closeSearchModal();
         drive.road = chId; drive.t = CHAPTERS[chId].stations[stIdx].t; drive.speed = 0;
-        activeSeason = CHAPTERS[chId].grade; lastSeasonSign = activeSeason; lastNavKey = null;
+        activeSeason = CHAPTERS[chId].grade; lastNavKey = null;
         renderTopNav(); openStationDrawer(chId, stIdx, kwId);
       });
     });
@@ -10403,9 +10475,11 @@ details.more p{margin:6px 0}
   if(state.welcomed) welcomeCard.classList.add('hidden');
   document.getElementById('btn-start').addEventListener('click', ()=>{
     welcomeCard.classList.add('hidden'); state.welcomed = true; saveState();
-    showToast('🌸 點小車前方的路面前進、後方倒車，到叉路點左右轉入；也可按住 ▲ 或點上方「🍁 九上秋」！');
+    showToast('🌸 點車前的路就會前進！');
   });
 
+  function openRoads(){ window.PAPER_ROADS.openPicker(roadId(), id => goRoad(id, false)); }
+  document.getElementById('btn-roads').addEventListener('click', openRoads);
   document.getElementById('btn-car').addEventListener('click', openGarage);
   document.getElementById('btn-pick').addEventListener('click', openGarage);
   document.getElementById('btn-close-garage').addEventListener('click', closeGarage);
@@ -10414,6 +10488,7 @@ details.more p{margin:6px 0}
     const card = e.target.closest('[data-car]');
     if(!card) return;
     setCar(card.dataset.car);
+    window.PAPER_ROADS.car(state.car);
     state.welcomed = true; saveState();
     welcomeCard.classList.add('hidden');
     closeGarage();
@@ -10421,6 +10496,7 @@ details.more p{margin:6px 0}
   });
 
   window.addEventListener('keydown', (e)=>{
+    if(window.PAPER_ROADS.pickerOpen()) return;
     if(document.getElementById('garage').classList.contains('open')){ if(e.key === 'Escape') closeGarage(); return; }
     if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
     const drawerOpen = document.getElementById('study-drawer').classList.contains('open');
@@ -10489,6 +10565,10 @@ details.more p{margin:6px 0}
   // Boot!
   init3D();
 
+  // 從別條公路接過來：不再出現歡迎畫面
+  const arriving = window.PAPER_ROADS.arriving;
+  if(arriving){ welcomeCard.classList.add('hidden'); state.welcomed = true; saveState(); }
+
   // Support Direct URL Parameters: ?season=g7|g9 or ?ch=g7-ch1..g9-ch7
   try{
     const qp = new URLSearchParams(window.location.search);
@@ -10499,17 +10579,19 @@ details.more p{margin:6px 0}
       enterChapterBranch(paramCh, CHAPTERS[paramCh].stations[0].t, null);
     } else if(paramSeason === 'g9' || paramSeason === 'autumn'){
       welcomeCard.classList.add('hidden');
-      jumpToSeason('g9');
+      jumpToSeason('g9', arriving === 'end');
     } else if(paramSeason === 'g7' || paramSeason === 'spring'){
       welcomeCard.classList.add('hidden');
-      jumpToSeason('g7');
+      jumpToSeason('g7', arriving === 'end');
     }
   }catch(e){}
 
+  snapCamera = true;
   renderTopNav();
   lastNavKey = drive.road + ':' + activeSeason;
   updateProgressBadges();
   requestAnimationFrame(updateLoop);
+  requestAnimationFrame(()=> setTimeout(window.PAPER_ROADS.ready, 400)); // 畫好第一格再打開過場
 })();
 </script>
 </body>
