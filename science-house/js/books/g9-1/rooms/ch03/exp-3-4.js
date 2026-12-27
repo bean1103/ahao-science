@@ -1,185 +1,76 @@
 /**
- * exp-3-4.js｜3-4 探究實作：日常生活中的簡單機械分類大挑戰（講義 P.96–97）
- * 12 種生活物品卡片分類（槓桿、斜面、輪軸、滑輪）並核對省力不省功核心觀念
+ * exp-3-4.js｜3-4 探究實作：日常生活中的簡單機械（講義 P.96–97）｜看圖動手版
+ * 12 種生活用品分到四類 → 用滑輪提箱子，看省力有沒有省功
  */
 (function (global) {
-  const SH = (global.ScienceHouse = global.ScienceHouse || {});
+  const { define, H, D } = global.ScienceHouse.G8Lab;
+  const A = global.ScienceHouse.BenchArt;
+  const C = A.C;
+  const P = global.ScienceHouse.PhysArt;
+  const cfg = {
+    groups: [["lever", "槓桿"], ["slope", "斜面"], ["wheel", "輪軸"], ["pulley", "滑輪"]],
+    items: [
+      { name: "剪刀", g: "lever", why: "剪刀中間有支點" },
+      { name: "斜坡道", g: "slope", why: "路變長，推起來省力" },
+      { name: "方向盤", g: "wheel", why: "轉大輪，帶動中間的軸" },
+      { name: "旗桿頂端", g: "pulley", why: "繩子繞過輪子，改變方向" },
+      { name: "螺絲釘", g: "slope", why: "把斜面捲在圓柱上" },
+      { name: "開瓶器", g: "lever", why: "頂住瓶蓋的地方是支點" },
+      { name: "水龍頭", g: "wheel", why: "轉大的旋鈕，帶動小軸" },
+      { name: "起重機", g: "pulley", why: "用動滑輪省一半的力" },
+      { name: "指甲剪", g: "lever", why: "長柄壓下去，前面力量變大" },
+      { name: "盤山公路", g: "slope", why: "繞遠路上山比較省力" },
+      { name: "螺絲起子", g: "wheel", why: "粗握把是輪，細桿是軸" },
+      { name: "窗簾拉繩", g: "pulley", why: "繩子繞過輪子，改變方向" },
+    ],
+  };
+  const WAY = { hand: ["直接提", 10, 1], pul: ["用動滑輪", 5, 2] };
+  const box = (x, y) => D.rect(x - 40, y - 64, 80, 64, "#c98f4e", { r: 6, s: C.ink, sw: 4 }) + A.text(x, y - 24, "10牛頓", { size: 21, fill: C.ink });
 
-  const ITEMS = [
-    { id: "i1", icon: "✂️", name: "剪刀", cat: "lever", hint: "有中心支點，施力臂與抗力臂繞支點轉動" },
-    { id: "i2", icon: "🍾", name: "開瓶器", cat: "lever", hint: "前端頂住瓶蓋作支點，長柄省力撬起" },
-    { id: "i3", icon: "💅", name: "指甲剪", cat: "lever", hint: "利用槓桿放大指尖壓力" },
-    { id: "i4", icon: "♿", name: "無障礙斜坡道", cat: "slope", hint: "拉長移動距離來減少向上推力" },
-    { id: "i5", icon: "🔩", name: "螺絲釘", cat: "slope", hint: "把長長的斜面螺旋捲繞在圓柱上！" },
-    { id: "i6", icon: "🛣️", name: "盤山公路", cat: "slope", hint: "蜿蜒緩坡增加路程以省力上山" },
-    { id: "i7", icon: "🚗", name: "汽車方向盤", cat: "wheel", hint: "轉動大輪帶動小軸，施力在輪上最省力" },
-    { id: "i8", icon: "🚰", name: "水龍頭旋鈕", cat: "wheel", hint: "轉動較大外輪帶動內部轉軸開水" },
-    { id: "i9", icon: "🪛", name: "螺絲起子", cat: "wheel", hint: "粗握把是輪、細金屬桿是軸" },
-    { id: "i10", icon: "🚩", name: "旗桿頂滑輪", cat: "pulley", hint: "定滑輪：不省力但能改變施力方向" },
-    { id: "i11", icon: "🏗️", name: "起重機動滑輪", cat: "pulley", hint: "動滑輪：可省一半力，但拉繩距離加倍" },
-    { id: "i12", icon: "🪟", name: "窗簾拉繩滑輪", cat: "pulley", hint: "透過繩索與溝槽輪改變施力方向" },
-  ];
-
-  const CATS = [
-    { id: "lever", label: "槓桿", color: "#3cc6a3" },
-    { id: "slope", label: "斜面", color: "#f28c38" },
-    { id: "wheel", label: "輪軸", color: "#5da9e9" },
-    { id: "pulley", label: "滑輪", color: "#a882e8" },
-  ];
-
-  SH.registerExperiment({
+  define({
+    show: true,
     id: "g9-1-exp-3-4",
     code: "CH3 · 3-4",
-    title: "探究實作｜日常生活中的簡單機械分類大挑戰",
-    subtitle: "對應講義 P.96–97｜將 12 種生活工具正確分類至槓桿、斜面、輪軸與滑輪，並歸納簡單機械原理",
-
-    mount(container, api) {
-      const steps = ["1. 12 張生活機械分類", "2. 簡單機械共同特徵核對"];
-      const state = {
-        step: 0,
-        idx: 0,
-        placed: {}, // itemId -> catId
-        feedback: "點擊下方分類按鈕，把每張生活物品卡放進正確的簡單機械箱中！",
-        qRule: "", // no_save_work
-        qScrew: "", // slope
-        checked: false,
-      };
-
-      function correctCount() {
-        return ITEMS.filter((it) => state.placed[it.id] === it.cat).length;
-      }
-
-      function checkDone() {
-        const qOk = state.qRule === "no_save_work" && state.qScrew === "slope";
-        if (state.checked && correctCount() >= 12 && qOk) api.markComplete();
-      }
-
-      function pickCat(catId) {
-        const item = ITEMS[state.idx];
-        if (!item) return;
-        if (catId === item.cat) {
-          state.placed[item.id] = catId;
-          state.feedback = `✔ 答對了！「${item.name}」屬於【${CATS.find((c) => c.id === catId).label}】— ${item.hint}。`;
-          // 找下一個尚未完成的題目
-          const nextIdx = ITEMS.findIndex((it) => state.placed[it.id] !== it.cat);
-          if (nextIdx >= 0) state.idx = nextIdx;
-        } else {
-          state.feedback = `✖ 再想想！「${item.name}」的運作方式提示：${item.hint}。`;
-        }
-        render();
-      }
-
-      function render() {
-        checkDone();
-        api.setSteps(steps, state.step, (idx) => { state.step = idx; render(); });
-
-        const doneCount = correctCount();
-        const curItem = ITEMS[state.idx] || ITEMS[0];
-        const qOk = state.qRule === "no_save_work" && state.qScrew === "slope";
-
-        let rightHtml = "";
-        if (state.step === 0) {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 1 · 12 種生活物品分類（已完成 ${doneCount}/12）</div>
-              <h3>${doneCount >= 12 ? "🎉 12 種機械全部歸類完成！" : `目前卡片：${curItem.icon} ${curItem.name}`}</h3>
-              <p class="panel-desc">${doneCount >= 12 ? "請前往下一步核對簡單機械的共通原理！" : "請問它主要運用哪一種簡單機械的原理？"}</p>
-              <div class="tool-btn-grid" style="margin-bottom:10px;">
-                ${CATS.map((c) => `
-                  <button type="button" class="tool-btn" data-cat="${c.id}" ${doneCount >= 12 ? "disabled" : ""}>
-                    📦 ${c.label}
-                  </button>
-                `).join("")}
-              </div>
-              <div class="insight-pill ${state.feedback.startsWith("✔") ? "success" : state.feedback.startsWith("✖") ? "warn" : ""}">
-                ${state.feedback}
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnNext34" style="width:100%;margin-top:10px;" ${doneCount >= 12 ? "" : "disabled"}>
-                ${doneCount >= 12 ? "前往原理歸納核對 →" : `還差 ${12 - doneCount} 張卡片就能解鎖`}
-              </button>
-            </div>
-          `;
-        } else {
-          rightHtml = `
-            <div class="panel-card">
-              <div class="panel-kicker">步驟 2 · 講義 P.97 簡單機械核心結論</div>
-              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:800;margin-bottom:10px;">
-                <label>(1) 所有簡單機械（槓桿、斜面、輪軸、滑輪）在理想無摩擦下共同遵守哪條定律？
-                  <select id="q34a" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="save_work" ${state.qRule === "save_work" ? "selected" : ""}>可以同時省力又省功</option>
-                    <option value="no_save_work" ${state.qRule === "no_save_work" ? "selected" : ""}>絕不省功！省力一定費距離（費時），費力則省時，或單純改變施力方向</option>
-                  </select>
-                </label>
-                <label>(2) 螺絲釘與開瓶器分別屬於哪種簡單機械的變形應用？
-                  <select id="q34b" style="margin-top:3px;width:100%;padding:5px;border-radius:7px;border:1.5px solid #172b3a;">
-                    <option value="">請選擇</option>
-                    <option value="slope" ${state.qScrew === "slope" ? "selected" : ""}>螺絲釘＝螺旋狀「斜面」；開瓶器＝省力「槓桿」</option>
-                    <option value="pulley" ${state.qScrew === "pulley" ? "selected" : ""}>兩者都屬於定滑輪</option>
-                  </select>
-                </label>
-              </div>
-              <button type="button" class="tool-btn teal-action" id="btnCheck34" style="width:100%;">核對結論</button>
-              ${state.checked ? (qOk
-                ? `<div class="insight-pill success">★ 恭喜通關 3-4 簡單機械分類大挑戰！記住「省力不省功」這條鐵則喔！</div>`
-                : `<div class="insight-pill warn">小提醒：簡單機械都無法省功（W = F × S），螺絲釘是捲起來的斜面喔！</div>`
-              ) : ""}
-            </div>
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="lab-grid">
-            <div>
-              <div class="bench-box">
-                <div class="bench-meta">
-                  <span class="bench-round">四大簡單機械分類工作台</span>
-                  <span class="bench-premise">進度：${doneCount} / 12</span>
-                </div>
-                <svg class="bench-svg" viewBox="0 0 520 290" xmlns="http://www.w3.org/2000/svg">
-                  <!-- 目前待分類大卡片 -->
-                  <rect x="138" y="14" width="244" height="72" rx="12" fill="rgba(255,255,255,0.12)" stroke="#ffd84a" stroke-width="2" />
-                  <text x="260" y="45" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">
-                    ${doneCount >= 12 ? "🏆 全部完成！" : `${curItem.icon} ${curItem.name}`}
-                  </text>
-                  <text x="260" y="72" text-anchor="middle" fill="#ffd84a" font-size="11" font-weight="800">
-                    ${doneCount >= 12 ? "12 種日常機械全數分類正確" : "請為這項生活物品選擇正確分類箱"}
-                  </text>
-
-                  <!-- 四個分類箱 -->
-                  ${CATS.map((c, idx) => {
-                    const bx = 18 + idx * 124;
-                    const boxItems = ITEMS.filter((it) => state.placed[it.id] === c.id);
-                    return `
-                      <rect x="${bx}" y="106" width="114" height="168" rx="10" fill="rgba(10,24,34,0.75)" stroke="${c.color}" stroke-width="2.5" />
-                      <rect x="${bx}" y="106" width="114" height="30" rx="8" fill="${c.color}" />
-                      <text x="${bx + 57}" y="126" text-anchor="middle" fill="#0f2430" font-size="13" font-weight="900">${c.label} (${boxItems.length}/3)</text>
-                      ${boxItems.map((bi, biIdx) => `
-                        <text x="${bx + 57}" y="${164 + biIdx * 36}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${bi.icon} ${bi.name}</text>
-                      `).join("")}
-                    `;
-                  }).join("")}
-                </svg>
-              </div>
-            </div>
-            <div class="control-panel">${rightHtml}</div>
-          </div>
-        `;
-
-        container.querySelectorAll("[data-cat]").forEach((b) => {
-          b.addEventListener("click", () => pickCat(b.dataset.cat));
-        });
-        const bn = container.querySelector("#btnNext34");
-        if (bn) bn.addEventListener("click", () => { state.step = 1; render(); });
-        const q1 = container.querySelector("#q34a");
-        const q2 = container.querySelector("#q34b");
-        if (q1) q1.addEventListener("change", () => { state.qRule = q1.value; state.checked = false; });
-        if (q2) q2.addEventListener("change", () => { state.qScrew = q2.value; state.checked = false; });
-        const bc = container.querySelector("#btnCheck34");
-        if (bc) bc.addEventListener("click", () => { state.checked = true; render(); });
-      }
-
-      render();
-    },
+    title: "探究實作｜生活中的簡單機械",
+    subtitle: "對應講義 P.96–97｜12 種用品，各用了哪一種機械？",
+    sorters: { mac: cfg },
+    state: () => ({ w: "", p: 0, on: false, seen: {} }),
+    watch: ["lift"],
+    steps: [
+      A.sortStep("mac", cfg, { name: "分類 12 種用品", ask: "它用了哪一種簡單機械？", done: "四種簡單機械<b>都分好了</b>" }),
+      {
+        name: "省力省功嗎",
+        ask: "用滑輪比較省力，也省功嗎？",
+        guess: { opts: ["會省功", "不會，要拉比較長"], right: 1, why: "力氣少一半，繩子卻要拉 2 倍長，相乘還是一樣。" },
+        say: (s) => (s.on ? "箱子往上 <b>1 公尺</b>" : s.seen.hand && s.seen.pul ? "一個省力、一個省距離，<b>功一樣多</b>" : "點下面，比較<b>兩種提法</b>"),
+        svg: (s) => {
+          const p1 = s.w === "hand" ? s.p : s.seen.hand ? 1 : 0;
+          const p2 = s.w === "pul" ? s.p : s.seen.pul ? 1 : 0;
+          let g = A.defs + A.table(292) + D.line(260, 20, 260, 330, "rgba(255,255,255,.2)", 3, 'stroke-dasharray="8 8"');
+          const y1 = 290 - p1 * 84;
+          g += D.line(96, y1 - 62, 96, y1 - 104, "#ffe9b0", 6) + box(96, y1) + D.circle(96, y1 - 112, 17, "#f6c9a0", { s: C.ink, sw: 4 }) + D.arrow(150, y1 - 60, 150, y1 - 124, C.orange, 13);
+          const y2 = 290 - p2 * 84;
+          const hy = 176 - p2 * 126;
+          g += D.rect(306, 14, 70, 12, "url(#baSteel)", { r: 4 }) + D.line(330, 26, 330, y2 - 88, "#ffe9b0", 5) + D.line(382, y2 - 88, 382, hy, "#ffe9b0", 5) + D.circle(356, y2 - 88, 26, "#8fa7b4", { s: C.ink, sw: 5 }) + D.line(356, y2 - 88, 356, y2 - 62, C.ink, 6) + box(356, y2) + D.circle(382, hy, 15, "#f6c9a0", { s: C.ink, sw: 4 }) + D.arrow(430, hy + 34, 430, hy - 8, C.teal, 9);
+          const tx = (k, x, c) => (s.seen[k] ? A.text(x, 196, `${WAY[k][1]} 牛頓`, { size: 26, fill: c }) + A.text(x, 228, `×${WAY[k][2]} 公尺`, { size: 24 }) + A.text(x, 262, "＝10", { size: 28, fill: c }) : "");
+          g += tx("hand", 204, C.orange) + tx("pul", 462, C.teal);
+          return g + P.chips("lift", [["hand", "直接提"], ["pul", "用動滑輪"]], s.w, s.seen, 344, { size: 32, h: 76 });
+        },
+        anim: (s) => s.on,
+        hand: (s) => (s.w ? [600, 600, 0, 0] : [130, 400, 0, -10]),
+        sub: (s) => H.table(["提法", "力", "拉的距離", "功"], Object.keys(WAY).map((k) => [WAY[k][0], ...(s.seen[k] ? [`${WAY[k][1]} 牛頓`, `${WAY[k][2]} 公尺`, "10 焦耳"] : ["—", "—", "—"])])),
+        tasks: (s) => [["直接提一次", Boolean(s.seen.hand)], ["用動滑輪提一次", Boolean(s.seen.pul)]],
+        panel: (s) => H.row(H.btn("直接提", "lift", "hand"), H.btn("用動滑輪", "lift", "pul")),
+      },
+    ],
+    onStep(s) { s.on = false; },
+    tick(s, dt) { if (s.on) { s.p = Math.min(1, s.p + dt / 1.6); if (s.p >= 1) { s.on = false; s.seen[s.w] = true; return true; } } return false; },
+    acts: { lift(s, k) { s.w = k; s.p = 0; s.on = true; } },
+    quiz: [
+      { q: "簡單機械可以幫我們省功嗎？", opts: ["可以，又省力又省功", "不行，省力就要費距離"], a: 1, why: "省力的機械，移動的距離一定比較長。", hint: "回步驟 2，比較兩邊的功。", at: 1 },
+      { q: "螺絲釘其實是哪一種簡單機械？", opts: ["斜面", "滑輪"], a: 0, why: "螺紋就是捲起來的斜面。", hint: "回步驟 1，看斜面的箱子。", at: 0 },
+      { q: "旗桿頂端的定滑輪有什麼用？", opts: ["省一半的力", "改變用力的方向"], a: 1, why: "往下拉，旗子就往上升。", hint: "升旗時，手往哪裡拉？" },
+    ],
+    win: "看看家裡，還有哪些東西是簡單機械？",
   });
 })(window);

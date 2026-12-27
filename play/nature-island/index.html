@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>自然探索島 · 阿豪自然</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="國中自然 3D 探險網頁遊戲（類似 Roblox 風格）。學生選角色、取名後在低多邊形小島上走動，觀察潮池、海浪、鹽田等現象點，回答自然科題目，蒐集工具做實驗、換造型、集圖鑑。支援手機、平板與電腦。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="view" aria-label="3D 遊戲畫面"></canvas>
+<div id="hud" hidden>
+  <div class="card who"><b id="who"></b><span id="mode"></span><span class="coins"><i class="coin"></i><em id="coins">0</em></span><div class="bar"><i id="progbar"></i></div><small>海岸任務 <span id="prog"></span></small></div>
+  <div class="card tide" title="潮位會隨月球位置改變"><div class="gauge"><i id="gauge"></i></div><div><b id="tide"></b><span id="time"></span><small id="moon"></small></div></div>
+  <div class="tools"><button id="mapBtn" aria-label="打開全島地圖"><canvas id="map" width="480" height="320"></canvas></button><button id="bBook">圖鑑</button><button id="bRank" aria-label="班級排行榜">排行</button><button id="bMenu">選單</button></div>
+  <p id="goal"></p>
+  <div id="guide" hidden aria-hidden="true"><i></i><b>!</b><span></span></div>
+  <button id="act" hidden></button>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <button id="jump" aria-label="跳躍">跳</button>
+</div>
+<div id="start">
+  <form id="login" autocomplete="off">
+    <h1>自然探索島</h1>
+    <p>走進潮間帶，觀察現象、收集工具，揭開海岸的祕密。</p>
+    <div class="chars" id="chars" role="radiogroup" aria-label="選擇角色"></div>
+    <div class="f2"><label>班級<span id="clsBox"><input id="cls" maxlength="12" required placeholder="例如 707"></span></label>
+    <label>名字<input id="nm" maxlength="12" required placeholder="暱稱或座號也可以"></label></div>
+    <div class="seg" id="grade" role="radiogroup" aria-label="年級模式"></div>
+    <button class="go" id="enter" disabled>載入小島中…</button>
+    <small id="note"></small>
+    <a id="back" hidden>← 阿豪自然</a>
+  </form>
+</div>
+<div id="shade" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" tabindex="-1"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="關閉">✕</button></header><div id="pbody"></div></section></div>
+<div id="toasts" role="status"></div>
+<script src="js/config.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tasks.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
