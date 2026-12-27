@@ -26,6 +26,9 @@
     if (p.on && !p.out) g += A.bubbles(350, 14, 330, 384, s.t, 5);
     return g;
   };
+  /** 單獨一支試管：右邊的管口是打開的，氣體跑得掉，剩下的才會變輕 */
+  const openTube = () => D.path("M 252 40 L 50 40 A 30 30 0 0 0 50 100 L 252 100", "none", 0, { fill: "rgba(255,255,255,.1)" }) + D.path("M 262 32 Q 254 40 244 40 L 50 40 A 30 30 0 0 0 50 100 L 244 100 Q 254 100 262 108", C.line, 4) +
+    [[44, 20], [96, 120]].map(([y, to]) => D.path(`M 262 ${y} Q 288 ${y} 310 ${to}`, C.orange, 4) + `<circle cx="310" cy="${to}" r="6" fill="${C.orange}"/>`).join("");
   const heating = (s) => s.fire && s.heat < 1;
   define({
     show: true,
@@ -52,10 +55,10 @@
       {
         name: "檢查水和質量",
         ask: "加熱後，剩下的白粉和原來一樣重嗎？",
-        guess: { opts: ["一樣重", "變輕了", "變重了"], right: 1, why: "有一部分變成水蒸氣和二氧化碳跑掉了，所以留在試管裡的固體變輕。" },
-        say: (s) => (!s.wetp ? "把<b>藍色試紙</b>拖到試管口的水珠上" : !(s.w1 && s.w2) ? "試紙變<b>粉紅色</b>，表示有水。再秤秤看加熱前後的質量" : "從 25.0 g 變 23.2 g，少了 <b>1.8 g</b>"),
-        svg: (s) => A.defs + D.rect(20, 40, 236, 60, "rgba(255,255,255,.1)", { r: 30, s: C.line, sw: 4 }) + [0, 1, 2, 3, 4].map((i) => K.drop(172 + i * 16, 62 + (i % 2) * 20, "#8fdcff", 0.8)).join("") + D.path("M 34 88 Q 50 66 84 74 L 120 88 Q 124 96 112 96 L 46 96 Z", "#cdd8de", 2, { fill: "#fff" }) + A.text(140, 134, "試管口有小水珠", { size: 24, fill: C.soft }) +
-          (s.wetp ? `<g transform="translate(262 34) rotate(12)">${K.strip(0, 0, "#4d86d8", "#f58fb0", { w: 34, h: 80 })}</g>` + A.tag(390, 60, "遇水變粉紅", "orange", { size: 26 }) : A.item(s, "paper", [430, 70], [60, 100], (x, y) => K.strip(x, y - 48, "#4d86d8", "", { w: 34 })) + A.text(430, 158, "氯化亞鈷試紙", { size: 23 })) +
+        guess: { opts: ["一樣重", "變輕了", "變重了"], right: 1, why: "有一部分變成水蒸氣和二氧化碳，從管口跑掉了，所以剩下的固體變輕。" },
+        say: (s) => (!s.wetp ? "把<b>藍色試紙</b>拖到試管口的水珠上" : !(s.w1 && s.w2) ? "試紙變<b>粉紅色</b>，表示有水。再秤秤看加熱前後的質量" : "氣體從管口跑掉，少了 <b>1.8 g</b>"),
+        svg: (s) => A.defs + openTube() + [0, 1, 2, 3, 4].map((i) => K.drop(172 + i * 16, 62 + (i % 2) * 20, "#8fdcff", 0.8)).join("") + D.path("M 34 88 Q 50 66 84 74 L 120 88 Q 124 96 112 96 L 46 96 Z", "#cdd8de", 2, { fill: "#fff" }) + A.text(150, 134, "管口打開，氣體會跑掉", { size: 24, fill: C.soft }) +
+          (s.wetp ? `<g transform="translate(296 70) rotate(90)">${K.strip(0, 0, "#4d86d8", "#f58fb0", { w: 34, h: 80 })}</g>` + A.tag(390, 60, "遇水變粉紅", "orange", { size: 26 }) : A.item(s, "paper", [430, 70], [60, 100], (x, y) => K.strip(x, y - 48, "#4d86d8", "", { w: 34 })) + A.text(430, 158, "氯化亞鈷試紙", { size: 23 })) +
           ["w1", "w2"].map((k, i) => { const x = 134 + i * 252; return `<g data-act="weigh" data-v="${k}">${A.hit(x - 110, 200, 220, 220)}${K.pile(x, 328, 84, "#fff", i ? 11 : 16, 7)}${A.scale(x, 406, s[k] ? (i ? "23.2 g" : "25.0 g") : "按一下")}${A.text(x, 240, i ? "加熱後" : "加熱前", { size: 27 })}</g>`; }).join(""),
         hand: () => [436, 80, -170, -10],
         drags: { paper: A.drop("paper", [430, 70], [150, 0, 200, 150], (s) => { s.wetp = true; }) },
