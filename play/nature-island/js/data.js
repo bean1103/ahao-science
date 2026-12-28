@@ -49,7 +49,7 @@ window.POINTS={
 };
 // 卡片：p＝答對哪個現象點的題目會升級卡框；at 在哪裡遇到；look 觀察重點；story 故事；t 課本知識
 // 插圖放在 cards/art/代號.webp，放好後把代號加進 CARD_ART
-window.CARD_ART=[];
+window.CARD_ART=['hermit','vine','lizard','coral','sand','sandstone','limestone','salt','moon','full','quarter','wave','boat','cave'];
 window.FRAMES=[{n:'銅框',need:0},{n:'銀框',need:3},{n:'金框',need:6}];
 window.CODEX={
  hermit:{k:'生物',name:'寄居蟹',t:'察覺影子就縮進殼裡，表現出「感應與運動」這種生命現象。',ref:'第一冊 1-1、5-1',
