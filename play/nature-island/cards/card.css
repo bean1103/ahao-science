@@ -1,0 +1,658 @@
+/* 自然探索島：觀察紀錄卡與卡冊樣式（沿用 game.css 的 .gc / .lv0~.lv2 命名） */
+:root {
+  --sea: #0f7f8c;
+  --sea-deep: #0b646f;
+  --deep: #0d3a45;
+  --foam: #fffdf3;
+  --sand: #f6dc9a;
+  --coral: #d5482f;
+  --sun: #ffcf33;
+  --ink: #12333d;
+  --gc-radius: 22px;
+  --gc-mini-radius: 14px;
+}
+
+/* ==========================================================================
+   卡框等級主題：銅框 (.lv0)、銀框 (.lv1)、金框 (.lv2)
+   ========================================================================== */
+.lv0 {
+  --fr: #b9763a;
+  --fl: #f5dfc4;
+  --gc-frame: linear-gradient(145deg, #dfa56c 0%, #b97236 42%, #8f4f1f 74%, #cd8b4f 100%);
+  --gc-inner: rgba(255, 240, 217, 0.92);
+  --gc-bg-top: #fffdf6;
+  --gc-bg-bot: #faf2e2;
+  --gc-edge: #7b4218;
+  --gc-shadow: rgba(105, 55, 16, 0.28);
+  --gc-badge-bg: #f6e3c8;
+  --gc-badge-ink: #6e370d;
+  --gc-badge-bd: #d7a570;
+  --gc-star: #b3621a;
+  --gc-accent: #b9763a;
+  --gc-line: #e4d4be;
+}
+
+.lv1 {
+  --fr: #8699a6;
+  --fl: #e7f0f5;
+  --gc-frame: linear-gradient(145deg, #f3f8fb 0%, #b9cad5 28%, #7c93a3 58%, #dce8ef 82%, #92a7b5 100%);
+  --gc-inner: rgba(255, 255, 255, 0.95);
+  --gc-bg-top: #ffffff;
+  --gc-bg-bot: #eef5f8;
+  --gc-edge: #5d7382;
+  --gc-shadow: rgba(28, 63, 82, 0.24);
+  --gc-badge-bg: #e1eef4;
+  --gc-badge-ink: #1e4254;
+  --gc-badge-bd: #9fb8c7;
+  --gc-star: #4d7085;
+  --gc-accent: #5e7e91;
+  --gc-line: #cddde4;
+}
+
+.lv2 {
+  --fr: #e0a100;
+  --fl: #fff0a8;
+  --gc-frame: linear-gradient(140deg, #fff5b8 0%, #ffcf33 28%, #d68b00 56%, #ffe680 80%, #bf7800 100%);
+  --gc-inner: rgba(255, 249, 210, 0.96);
+  --gc-bg-top: #fffef7;
+  --gc-bg-bot: #fff6d9;
+  --gc-edge: #9e6200;
+  --gc-shadow: rgba(168, 108, 0, 0.34);
+  --gc-badge-bg: #ffe996;
+  --gc-badge-ink: #663800;
+  --gc-badge-bd: #dfa218;
+  --gc-star: #c47a00;
+  --gc-accent: #c98600;
+  --gc-line: #ecd89a;
+}
+
+/* ==========================================================================
+   完整觀察紀錄卡 (.gc)
+   ========================================================================== */
+.gc {
+  width: min(304px, 100%);
+  max-width: 100%;
+  margin: 6px auto 0;
+  perspective: 1200px;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: Huninn, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  container-type: inline-size;
+}
+
+.gc:focus-visible .gc-in {
+  outline: 3px solid var(--sun);
+  outline-offset: 5px;
+  border-radius: calc(var(--gc-radius) + 3px);
+}
+
+.gc-in {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  border-radius: var(--gc-radius);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gc-in {
+    transition: transform 0.62s cubic-bezier(0.22, 0.85, 0.32, 1.06);
+  }
+
+  @media (hover: hover) {
+    .gc:not(.gc-static):hover .gc-in {
+      transform: translateY(-4px);
+    }
+    .gc.flip:not(.gc-static):hover .gc-in {
+      transform: rotateY(180deg) translateY(-4px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-in {
+    transition: none;
+  }
+}
+
+.gc.flip .gc-in {
+  transform: rotateY(180deg);
+}
+
+/* 卡片正反面共用 */
+.gc-face {
+  position: relative;
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 7px solid transparent;
+  border-radius: var(--gc-radius);
+  padding: 13px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 468px;
+  background:
+    linear-gradient(180deg, var(--gc-bg-top, #fffdf3) 0%, var(--gc-bg-bot, #faf4e6) 100%) padding-box,
+    var(--gc-frame, linear-gradient(145deg, #dfa56c, #b97236)) border-box;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--gc-inner, rgba(255, 255, 255, 0.85)),
+    0 12px 24px -10px var(--gc-shadow, rgba(13, 58, 69, 0.25)),
+    0 4px 0 var(--gc-edge, #7b4218);
+  overflow: hidden;
+}
+
+/* 靜態並排預覽時讓背面直接正面朝外 */
+.gc.gc-static .gc-back {
+  transform: none;
+}
+
+.gc-back {
+  transform: rotateY(180deg);
+}
+
+/* 銀框微刷紋與金框溫和流光（不覆蓋文字對比） */
+.gc-face > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lv1 .gc-face::after,
+.lv2 .gc-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--gc-radius) - 7px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lv1 .gc-face::after {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(210, 232, 242, 0.32) 55%,
+    rgba(255, 255, 255, 0) 78%
+  );
+}
+
+.lv2 .gc-face::after {
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 248, 200, 0.5) 46%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 248, 200, 0.44) 54%,
+    transparent 74%
+  );
+  transform: translateX(-140%);
+  opacity: 0.7;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lv2:not(.gc-pause) .gc-face::after {
+    animation: gc-gold-sheen 5.6s ease-in-out infinite;
+  }
+}
+
+@keyframes gc-gold-sheen {
+  0%, 58% {
+    transform: translateX(-140%);
+  }
+  92%, 100% {
+    transform: translateX(140%);
+  }
+}
+
+/* 頂部標題與類別／編號標籤 */
+.gc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.gc-top b {
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--deep);
+  letter-spacing: 0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gc-top span {
+  flex: none;
+  background: var(--sea-deep);
+  color: #fff;
+  border-radius: 99px;
+  padding: 2px 11px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+/* 依類別自動調整正面類別標籤色（保持 AA 以上對比度） */
+.gc-front:has(.k生物) .gc-top span {
+  background: #1f7a4c;
+}
+.gc-front:has(.k岩石) .gc-top span {
+  background: #9a5417;
+}
+.gc-front:has(.k天體) .gc-top span {
+  background: #234b7a;
+}
+.gc-front:has(.k現象) .gc-top span {
+  background: var(--sea-deep);
+}
+
+.gc-back .gc-top {
+  padding-bottom: 8px;
+  border-bottom: 2px dashed var(--gc-line, #cfe3de);
+}
+
+.gc-back .gc-top span {
+  background: var(--deep);
+  color: var(--foam);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 插圖框（3:4 直式原圖於完整卡以 4:5 呈現，保留絕大部分構圖並兼顧手機高度） */
+.gc-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 13px;
+  margin: 8px 0 10px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.72),
+    0 3px 10px -4px rgba(13, 58, 69, 0.25);
+}
+
+.gc-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+}
+
+.gc-art .ic.big {
+  width: 44%;
+  height: 44%;
+}
+
+/* 類別底色（無圖或載入中時顯示） */
+.k生物 { background: #d5f0d2; }
+.k岩石 { background: #f5e2c0; }
+.k天體 { background: #dce3f7; }
+.k現象 { background: #c9eef0; }
+
+/* 正面資訊欄位：在哪裡遇到、觀察重點 */
+.gc dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.gc dl div {
+  border-top: 0;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1.5px solid var(--gc-line, #cfe3de);
+  border-radius: 11px;
+  padding: 6px 10px;
+}
+
+.gc dt {
+  color: var(--sea-deep);
+  font-size: 12.5px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin-bottom: 1px;
+}
+
+.gc dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+/* 正面底部：編號與卡框等級 */
+.gc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13.5px;
+  color: var(--deep);
+}
+
+.gc-foot span:first-child {
+  font-variant-numeric: tabular-nums;
+  color: #455e64;
+  letter-spacing: 0.04em;
+}
+
+.gc-foot span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--gc-badge-bg, #f6e3c8);
+  color: var(--gc-badge-ink, #6e370d);
+  border: 1.5px solid var(--gc-badge-bd, #d7a570);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* 背面內容：遇見它的故事、課本知識、講義單元 */
+.gc .gc-back h4,
+#pbody .gc .gc-back h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--sea-deep);
+  letter-spacing: 0.04em;
+  margin: 12px 0 4px;
+}
+
+.gc .gc-back h4::before {
+  content: "";
+  width: 6px;
+  height: 13px;
+  border-radius: 99px;
+  background: var(--gc-accent, var(--sea));
+  flex: none;
+}
+
+.gc .gc-back p,
+#pbody .gc .gc-back p {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1.5px solid var(--gc-line, #cfe3de);
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* 背面最後一項（講義單元）自然靠底並採暖黃標記，與遊戲內的 .ref 呼應 */
+.gc .gc-back h4:last-of-type,
+#pbody .gc .gc-back h4:last-of-type {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.gc .gc-back p:last-of-type,
+#pbody .gc .gc-back p:last-of-type {
+  background: #fff1c4;
+  border-color: #e7c56a;
+  color: #6f330d;
+  font-size: 15px;
+  padding: 7px 12px;
+}
+
+/* 窄卡容器自適應微調（例如 375px 手機彈窗內寬約 270~310px） */
+@container (max-width: 276px) {
+  .gc-face {
+    border-width: 6px;
+    padding: 10px 11px;
+    min-height: 430px;
+  }
+  .gc-top b {
+    font-size: 19px;
+  }
+  .gc dd,
+  .gc .gc-back p,
+  #pbody .gc .gc-back p {
+    font-size: 14.5px;
+    line-height: 1.52;
+  }
+}
+
+/* ==========================================================================
+   卡冊進度條與小卡格線 (.gc-bar / .gc-grid / .gc-mini)
+   ========================================================================== */
+.gc-bar {
+  height: 11px;
+  border-radius: 99px;
+  background: #d7eae6;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(13, 58, 69, 0.14);
+}
+
+.gc-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffcf33, #f3a600);
+}
+
+.gc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gc-mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 5px 7px;
+  border: 4px solid transparent;
+  border-radius: var(--gc-mini-radius);
+  background:
+    linear-gradient(180deg, var(--gc-bg-top, #fffdf3), var(--gc-bg-bot, #f8f2e2)) padding-box,
+    var(--gc-frame, linear-gradient(145deg, #dfa56c, #b97236)) border-box;
+  box-shadow:
+    inset 0 0 0 1.5px var(--gc-inner, rgba(255, 255, 255, 0.85)),
+    0 3px 0 var(--gc-edge, rgba(13, 58, 69, 0.25));
+  color: var(--ink);
+  font-family: Huninn, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gc-mini {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  @media (hover: hover) {
+    button.gc-mini:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        inset 0 0 0 1.5px var(--gc-inner, rgba(255, 255, 255, 0.9)),
+        0 6px 12px -4px var(--gc-shadow, rgba(13, 58, 69, 0.28)),
+        0 3px 0 var(--gc-edge, rgba(13, 58, 69, 0.25));
+    }
+  }
+}
+
+button.gc-mini:active {
+  transform: translateY(1px);
+}
+
+button.gc-mini:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* 卡冊小卡插圖採完整 3:4 直式比例 */
+.gc-mini .gc-art {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin: 0 0 5px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65);
+}
+
+.gc-mini b {
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.28;
+  color: var(--deep);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.gc-mini small {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--gc-star, #8a3a12);
+  letter-spacing: 0.04em;
+}
+
+/* 未收集的小卡 (.gc-mini.off) */
+.gc-mini.off {
+  background: #e3e9e6;
+  border-color: #bcc8c3;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+    0 3px 0 #a3b2ac;
+  color: #485956;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 6px;
+  cursor: default;
+  min-height: 152px;
+}
+
+.gc-mini.off .ic {
+  width: 34px;
+  height: 34px;
+  stroke: #6f827d;
+}
+
+.gc-mini.off b {
+  color: #485956;
+}
+
+.gc-mini.off small {
+  color: #536562;
+  font-size: 12px;
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+/* 未讀新卡片徽章 */
+.gc-mini em {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: var(--coral);
+  color: #fff;
+  border: 2px solid var(--foam);
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  font-style: normal;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(13, 58, 69, 0.25);
+  z-index: 1;
+}
+
+/* ==========================================================================
+   手機與小螢幕響應式（確保 375px 寬度完全不超出畫面且文字好讀）
+   ========================================================================== */
+@media (max-width: 560px) {
+  .gc {
+    width: min(304px, 100%);
+  }
+
+  .gc-face {
+    border-width: 6px;
+    border-radius: 20px;
+    padding: 11px 12px;
+    min-height: 446px;
+  }
+
+  .gc-top b {
+    font-size: 20px;
+  }
+
+  .gc-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .gc-mini {
+    border-width: 3.5px;
+    border-radius: 12px;
+    padding: 4px 4px 6px;
+  }
+
+  .gc-mini b {
+    font-size: 13.5px;
+  }
+
+  .gc-mini small {
+    font-size: 11.5px;
+  }
+
+  .gc-mini.off {
+    min-height: 140px;
+    padding: 10px 5px;
+  }
+}
+
+@media (max-width: 350px) {
+  .gc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 高對比模式（Forced Colors）保護 */
+@media (forced-colors: active) {
+  .gc-face,
+  .gc-mini {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .gc:focus-visible .gc-in,
+  button.gc-mini:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* ==========================================================================
+   接進遊戲時的調整（Claude）：插圖是正方形；手機卡冊一排 4 張，分組不落單
+   ========================================================================== */
+.gc-art, .gc-mini .gc-art { aspect-ratio: 1; }
+.gc-art img { object-position: center; }
+.gc-face { min-height: 408px; }
+.gc-mini.off { min-height: 0; }
+@media (max-width: 560px) {
+  .gc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .gc-mini { border-width: 3px; padding: 3px; }
+  .gc-mini b { font-size: 13px; }
+  .gc-mini small { font-size: 12px; }
+}
