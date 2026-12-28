@@ -13,10 +13,15 @@ const U={$,esc,icon,open:false,
  panel(title,html,opt={}){const p=$('#panel');if(!U.open)back=document.activeElement;closeCb=opt.onClose||null;U.locked=!!opt.lock;p.className='panel '+(opt.cls||'');$('#ptitle').textContent=title;$('#pbody').innerHTML=html;$('#pclose').hidden=U.locked;$('#shade').hidden=false;U.open=true;$('#pbody').scrollTop=0;p.focus();return $('#pbody');},
  close(force){if(!U.open||U.locked&&!force)return;U.open=false;U.locked=false;$('#shade').hidden=true;const f=closeCb;closeCb=null;back?.focus?.();f&&f();},
  toast(t,kind=''){const d=document.createElement('div');d.className='toast '+kind;d.textContent=t;const b=$('#toasts');b.append(d);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),3600);},
+ // 關鍵字：「名稱：說明｜名稱：說明」；題目裡出現的字會標色
+ keys:q=>String(q.k||'').split(/[｜|]/).map(t=>{const m=t.match(/^\s*(.+?)\s*[：:]\s*(.+?)\s*$/);return m&&{n:m[1],t:m[2]};}).filter(Boolean),
+ mark(text,ks){const w=ks.flatMap(k=>k.n.split('／')).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!w.length)return esc(text);return text.split(new RegExp('('+w.join('|')+')')).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join('');},
+ // 進度：第 n 題，再加上答對的圓點
+ steps:(label,n,total,ok,need)=>`<div class="qhead"><b>${label}　第 ${n}${total?'／'+total:''} 題</b><span class="dots" role="img" aria-label="答對 ${ok} 題，需要 ${need} 題">${Array.from({length:need},(_,i)=>`<i class="${i<ok?'on2':''}">${i<ok?'✓':''}</i>`).join('')}</span></div>`,
  // 問一題；done(ok)
  ask(q,{title,head='',where,time,next='繼續',done}){
-  const v=Bank.present(q);let over=false,timer;
-  const b=U.panel(title,`${head}<p class="q">${esc(q.q)}</p>${time?`<div class="timer"><i style="animation-duration:${time}s"></i></div>`:''}<div class="opts">${v.opts.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="after" aria-live="polite"></div>`,{lock:true,cls:'quiz'});
+  const v=Bank.present(q),ks=U.keys(q);let over=false,timer;
+  const b=U.panel(title,`${head}<p class="q">${U.mark(q.q,ks)}</p>${time?`<div class="timer"><i style="animation-duration:${time}s"></i></div>`:''}<div class="opts">${v.opts.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>${ks.length?`<dl class="keys"><dt class="kt">關鍵字小幫手</dt>${ks.map(k=>`<div><dt>${esc(k.n)}</dt><dd>${esc(k.t)}</dd></div>`).join('')}</dl>`:''}<div class="after" aria-live="polite"></div>`,{lock:true,cls:'quiz'});
   const pick=i=>{if(over)return;over=true;clearTimeout(timer);const ok=i===v.correct;b.querySelector('.timer')?.remove();
    if(i>=0)Save.answer(q,v.map[i],ok,where);else Save.answer(q,-1,false,where);
    b.querySelectorAll('.opts button').forEach((e,k)=>{e.disabled=true;if(k===v.correct)e.classList.add('right');else if(k===i)e.classList.add('wrong');});

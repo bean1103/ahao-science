@@ -24,7 +24,7 @@ function fromRows(rows){
     if(!g(r,'題目'))bad.push('沒有題目'); if(o.some(x=>!x))bad.push('選項沒填滿'); if(new Set(o).size<4)bad.push('選項重複');
     if(a<0||!g(r,'答案'))bad.push('答案要填 A～D'); if(!g(r,'講義單元'))bad.push('沒有講義單元');
     if(bad.length){errors.push(n+'：'+bad.join('、'));return;}
-    seen[id]=1; list.push({id,p,g:gr,q:g(r,'題目'),o,a,v:g(r,'冊別'),u:g(r,'講義單元'),e:g(r,'解析')});
+    seen[id]=1; list.push({id,p,g:gr,q:g(r,'題目'),o,a,v:g(r,'冊別'),u:g(r,'講義單元'),e:g(r,'解析'),k:g(r,'關鍵字')});
   });
   return{list,errors};
 }
