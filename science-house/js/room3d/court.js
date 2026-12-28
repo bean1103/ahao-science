@@ -225,8 +225,8 @@
 
     // 天井中央與左右擺設
     put("counter", {}, 0, 0, -1.25, 0);
-    put(ORNAMENTS[theme.left].base || theme.left, { k: BIG }, -spotX(theme.left), 0, -4.35, 0.12);
-    put(ORNAMENTS[theme.right].base || theme.right, { k: BIG }, spotX(theme.right), 0, -4.35, -0.12);
+    put(ORNAMENTS[theme.left].base || theme.left, { k: BIG, empty: true }, -spotX(theme.left), 0, -4.35, 0.12);
+    put(ORNAMENTS[theme.right].base || theme.right, { k: BIG, empty: true }, spotX(theme.right), 0, -4.35, -0.12);
     const pots = [[-4.4, 4.5, 0.75], [4.4, 4.5, 0.75], [-4.4, -0.65, 0.55], [4.4, -0.65, 0.55], [-2.3, 6.9, 0.7], [2.3, 6.9, 0.7]].concat(side7 ? [] : [[-4.6, -5.6, 0.5], [4.6, -5.6, 0.5]]);
     pots.forEach(([x, z], i) => put("planterPot", { c: ["#3e6f78", "#8a5a3c", "#5d6b62"][i % 3] }, x, 0, z));
 
@@ -526,6 +526,38 @@
         tilt.add(g);
         hold.add(tilt);
         return (dt, since) => { g.rotation.y += dt * (0.22 + (since < 5 ? 2.4 * (1 - since / 5) : 0)); };
+      },
+    },
+    dyeVats: {
+      h: 2.3, x: 1.7, say: "加了酸或鹼，指示劑就會變色",
+      build(w, hold) {
+        const hues = ["#d8402c", "#e8842c", "#f0c22e", "#5cae4a", "#3a8fc8", "#6a4ab8"].map((c) => new T.Color(c));
+        const tops = [-0.64, 0, 0.64].map((x, i) => {
+          const m = new T.Mesh(new T.CircleGeometry(0.27, 24), new T.MeshStandardMaterial({ roughness: 0.15 }));
+          m.rotation.x = -PI / 2;
+          m.position.set(x, 0.765, 0.12);
+          m.userData.k = [0, 3, 5][i];
+          m.receiveShadow = true;
+          hold.add(m);
+          return m;
+        });
+        // 平常慢慢變，點了就快快輪一圈，最後回到酸、中性、鹼的顏色
+        return (dt, since) => tops.forEach((m) => {
+          const at = since < 3 ? m.userData.k + (since / 3) * 6 : m.userData.k;
+          m.material.color.copy(hues[Math.floor(at) % 6]).lerp(hues[(Math.floor(at) + 1) % 6], at % 1);
+        });
+      },
+    },
+    floatTub: {
+      h: 2.2, x: 1.8, say: "船浮著，浮力就等於船和石頭的總重量",
+      build(w, hold) {
+        const g = RK.mesh(RK.def("toyBoat"));
+        hold.add(g);
+        return (dt, since) => {
+          const push = since < 5 ? Math.exp(-since * 0.8) : 0;
+          g.position.set(0, 0.9 + Math.sin(w.time * 1.5) * 0.012 - Math.cos(since * 6) * 0.13 * push, 0);
+          g.rotation.set(Math.sin(w.time * 1.1) * 0.03, w.time * 0.12, Math.sin(w.time * 1.4) * 0.035 + Math.sin(since * 6) * 0.12 * push);
+        };
       },
     },
   };

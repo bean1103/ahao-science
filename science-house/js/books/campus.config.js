@@ -149,12 +149,12 @@
       rugColor: "#f2e1cb",
       rugBorder: "#c98549",
       chapters: [
-        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 化學反應", label: "Ch1 化學反應", color: "#d28443", desc: "質量守恆實驗、化學計量與反應前後觀察" },
-        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 氧化還原反應", label: "Ch2 氧化還原反應", color: "#c25b4d", desc: "鎂帶與碳粉燃燒、活性大小比較與冶煉" },
-        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 電解質與酸鹼鹽", label: "Ch3 電解質與酸鹼鹽", color: "#4f9482", desc: "導電測試、pH 指示劑變色與酸鹼中和滴定" },
-        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 反應速率平衡", label: "Ch4 反應速率與化學平衡", color: "#5482b3", desc: "硫代硫酸鈉沉澱計時、溫度與催化劑影響" },
-        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 有機化合物", label: "Ch5 有機化合物", color: "#7c68a3", desc: "竹筷乾餾、酯化反應、皂化實驗與聚合物" },
-        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 力與壓力", label: "Ch6 力與壓力", color: "#5f8c56", desc: "虎克定律彈簧測力、摩擦力、液壓與浮力" },
+        { id: "ch01", chapter: "CH1", shortLabel: "Ch1 化學反應", label: "Ch1 化學反應", color: "#d28443", desc: "1-1 常見的化學反應、1-2 質量守恆定律、1-3 反應式與化學計量" },
+        { id: "ch02", chapter: "CH2", shortLabel: "Ch2 氧化還原反應", label: "Ch2 氧化還原反應", color: "#c25b4d", desc: "2-1 氧化反應與活性、2-2 氧化與還原、2-3 氧化還原的應用" },
+        { id: "ch03", chapter: "CH3", shortLabel: "Ch3 電解質與酸鹼鹽", label: "Ch3 電解質與酸鹼鹽", color: "#4f9482", desc: "3-1 電解質、3-2 酸和鹼、3-3 pH 值、3-4 酸鹼反應" },
+        { id: "ch04", chapter: "CH4", shortLabel: "Ch4 反應速率平衡", label: "Ch4 反應速率與化學平衡", color: "#5482b3", desc: "4-1 反應速率、4-2 可逆反應與平衡" },
+        { id: "ch05", chapter: "CH5", shortLabel: "Ch5 有機化合物", label: "Ch5 有機化合物", color: "#7c68a3", desc: "5-1 竹筷乾餾、5-2 醇與酯、5-3 聚合物、5-4 肥皂" },
+        { id: "ch06", chapter: "CH6", shortLabel: "Ch6 力與壓力", label: "Ch6 力與壓力", color: "#5f8c56", desc: "6-1 力與平衡、6-2 摩擦力、6-3 壓力、6-4 浮力" },
       ],
     },
     {

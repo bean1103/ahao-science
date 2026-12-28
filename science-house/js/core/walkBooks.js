@@ -30,6 +30,18 @@
         ch06: ["exp-6-1", "exp-6-2", "exp-6-4-a", "exp-6-4-b"],
       },
     },
+    "g8-2": {
+      name: "八下", house: "G8 下", live: true, lobby: { live: true }, lib: ["../g8-1/lab-kit.js", "../g8-1/bench-art.js", "chem-art.js"],
+      titles: { ch01: "1 化學反應", ch02: "2 氧化還原反應", ch03: "3 電解質與酸鹼鹽", ch04: "4 反應速率與平衡", ch05: "5 有機化合物", ch06: "6 力與壓力" },
+      rooms: {
+        ch01: ["exp-1-1-a", "exp-1-1-b", "exp-1-2-a", "exp-1-2-b", "exp-1-2-c", "exp-1-3"],
+        ch02: ["exp-2-1-a", "exp-2-1-b", "exp-2-2", "exp-2-3-a", "exp-2-3-b", "exp-2-3-c"],
+        ch03: ["exp-3-1", "exp-3-2", "exp-3-3-a", "exp-3-3-b", "exp-3-4"],
+        ch04: ["exp-4-1-a", "exp-4-1-b", "exp-4-1-c", "exp-4-1-d", "exp-4-1-e", "exp-4-2"],
+        ch05: ["exp-5-1", "exp-5-2-a", "exp-5-2-b", "exp-5-2-c", "exp-5-3", "exp-5-4"],
+        ch06: ["exp-6-1", "exp-6-2", "exp-6-3-a", "exp-6-3-b", "exp-6-3-c", "exp-6-4"],
+      },
+    },
     "g9-1": {
       name: "九上", house: "G9 上", live: true, lobby: { live: true }, lib: ["../g8-1/lab-kit.js", "../g8-1/bench-art.js", "../g7-1/bio-art.js", "phys-art.js"],
       titles: { ch01: "1 直線運動", ch02: "2 力與運動", ch03: "3 功與能", ch04: "4 電流、電壓與歐姆定律", ch05: "5 地球的環境", ch06: "6 板塊運動與岩層的秘密", ch07: "7 浩瀚的宇宙" },
