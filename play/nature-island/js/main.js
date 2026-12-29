@@ -26,7 +26,7 @@ if(CONFIG.HOME){$('#back').href=CONFIG.HOME;$('#back').hidden=false;}
 $('#login').onsubmit=async e=>{e.preventDefault();const c=Save.norm($('#cls').value),n=Save.norm($('#nm').value);if(!c||!n)return;const b=$('#enter');b.disabled=true;b.textContent='登入中…';
  const[r,q]=await Promise.all([Save.open(c,n,gr),Save.questions()]);Tasks.qs=q;const d=r.data;d.char=ch;if(d.clock)World.clock.t=d.clock;if(d.pos&&allowed(d.pos[0],d.pos[1])){pl.x=d.pos[0];pl.z=d.pos[1];}else home();
  if(d.zone==='sky'&&Tasks.skyOpen()){setZone('sky');Object.assign(pl,SKY.land,{face:Math.PI});view.yaw=0;}
- pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.refresh();document.activeElement?.blur();
+ pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.skyGift();Tasks.refresh();document.activeElement?.blur();
  if(r.isNew)UI.panel('歡迎來到自然探索島',`<p>這裡是島中央的實驗室。往南穿過拱門，就是<b>潮間帶海岸</b>。</p><p>跟著金色驚嘆號走，觀察現象、回答問題；撿到工具要帶回置物架登記。退潮時，海裡還會露出一條路！</p><p class="hint">${coarse?'左邊搖桿走路，滑動畫面轉視角。':'WASD 走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。'}</p><button class="go">開始探險</button>`).querySelector('.go').onclick=()=>UI.close();else UI.toast('歡迎回來，'+d.name+'！');};
 Save.onStatus=s=>{if(s==='offline')UI.toast('連不上雲端，進度先存在這台裝置');if(s==='full')UI.toast('這台裝置無法存檔（可能是無痕模式）');};
 function dress(){const d=Save.cur;if(hero)hero.removeFromParent();hero=World.makeHero(CHARS[d.char]||CHARS[0],d.wear);scene.add(hero);if(tag?.name!==d.name){tag=World.nameTag(d.name);tag.name=d.name;}tag.position.y={light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[d.wear.hat]||2.6;hero.add(tag);K?.setHero(()=>World.makeHero(CHARS[d.char]||CHARS[0],d.wear));}Tasks.dress=dress;
