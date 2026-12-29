@@ -48,7 +48,7 @@ const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)
 const labels=[],lp=new T.Vector3();
 function label(text,sub,color='#0d3a45'){
   const c=document.createElement('canvas'),g=c.getContext('2d');c.width=512;c.height=sub?150:104;
-  g.font='56px Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';const w=Math.min(500,g.measureText(text).width+56);
+  g.font='56px Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';let tw=g.measureText(text).width;if(sub){g.font='34px Huninn,"PingFang TC",sans-serif';tw=Math.max(tw,g.measureText(sub).width);g.font='56px Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';}const w=Math.min(500,tw+56);
   g.fillStyle='#fffdf3';g.beginPath();const x=(512-w)/2;g.roundRect?g.roundRect(x,4,w,c.height-10,30):g.rect(x,4,w,c.height-10);g.fill();
   g.fillStyle=color;g.textAlign='center';g.fillText(text,256,72,480);
   if(sub){g.font='34px Huninn,"PingFang TC",sans-serif';g.fillStyle='#d5482f';g.fillText(sub,256,122,480);}
@@ -59,6 +59,19 @@ function label(text,sub,color='#0d3a45'){
 function bang(){const g=new T.Group(),gold=new T.MeshBasicMaterial({color:'#ffc21a'}),edge=new T.MeshBasicMaterial({color:'#6b3d00',side:T.BackSide});
   const a=new T.CylinderGeometry(.34,.17,1.15,12),b=new T.SphereGeometry(.23,12,10);for(const[q,y]of[[a,.45],[b,-.48]]){const m=new T.Mesh(q,gold),o=new T.Mesh(q,edge);m.position.y=o.position.y=y;o.scale.set(1.28,1.12,1.28);if(q===b)o.scale.setScalar(1.28);g.add(m,o);}
   g.userData.gold=gold;return g;}
+// 月亮：面向月亮時，盈月亮右側、虧月亮左側（北半球）
+function moonDisc(){const moonC=document.createElement('canvas');moonC.width=moonC.height=128;const moonT=new T.CanvasTexture(moonC);moonT.colorSpace=T.SRGBColorSpace;let drawn=-1;
+  const s=new T.Sprite(new T.SpriteMaterial({map:moonT,fog:false,transparent:true}));s.scale.set(15,15,1);
+  return{s,draw(age){const k=Math.round(age*4);if(k===drawn)return;drawn=k;const g=moonC.getContext('2d'),R=54,f=age/MOON;g.clearRect(0,0,128,128);
+    g.fillStyle='rgba(70,96,120,.55)';g.beginPath();g.arc(64,64,R,0,7);g.fill();g.fillStyle='#fffbe2';g.beginPath();
+    const wax=f<.5,s=wax?1:-1,e=Math.cos(2*Math.PI*f);for(let a=-90;a<=90;a+=5){const r=a*Math.PI/180;g.lineTo(64+s*R*Math.cos(r),64+R*Math.sin(r));}for(let a=90;a>=-90;a-=5){const r=a*Math.PI/180;g.lineTo(64+s*R*e*Math.cos(r),64+R*Math.sin(r));}g.fill();moonT.needsUpdate=true;}};}
+// 目標光柱
+function beacon(add,anim,gr){const g=new T.Group(),m=new T.MeshBasicMaterial({color:'#ffd24d',transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false}),c=new T.Mesh(new T.CylinderGeometry(.9,.9,14,20,1,true),m),r=new T.Mesh(new T.TorusGeometry(1.25,.1,6,28),new T.MeshBasicMaterial({color:'#ffc21a'}));c.position.y=7;r.rotation.x=Math.PI/2;r.position.y=.15;g.add(c,r);g.visible=false;add(g);anim.push(t=>{m.opacity=.2+Math.sin(t*3)*.07;r.scale.setScalar(1+Math.sin(t*3)*.12);});
+  return o=>{g.visible=!!o;if(o)g.position.set(o.x,gr(o.x,o.z),o.z);};}
+// 海岸與天空之城之間的光柱（出入口）
+function lightGate(){const g=new T.Group(),m=new T.MeshBasicMaterial({color:'#fff6c2',transparent:true,opacity:.4,side:T.DoubleSide,depthWrite:false,fog:false}),m2=m.clone(),a=new T.Mesh(new T.CylinderGeometry(1.35,1.35,60,24,1,true),m),b=new T.Mesh(new T.CylinderGeometry(.7,.7,60,18,1,true),m2);a.position.y=b.position.y=30;
+  g.add(cyl(2.3,2.5,.34,'#e9dcc0',0,.12,0,18),cyl(1.6,1.6,.1,'#fff6d6',0,.32,0,18),a,b);const dots=[];for(let i=0;i<9;i++){const d=new T.Mesh(new T.OctahedronGeometry(.13,0),new T.MeshBasicMaterial({color:'#ffe27a'}));g.add(d);dots.push(d);}
+  let on=true;return{g,set(v){on=v;a.visible=b.visible=v;dots.forEach(d=>d.visible=v);},tick(t){if(!on)return;m.opacity=.3+Math.sin(t*2)*.06;m2.opacity=.42+Math.sin(t*2+1)*.08;dots.forEach((d,i)=>{const k=(t*.12+i/9)%1;d.position.set(Math.cos(i*2.4+t)*1.1,.4+k*9,Math.sin(i*2.4+t)*1.1);d.scale.setScalar(1.3*(1-k));});}};}
 function build(scene,low){
   const W={scene,anim:[],marks:{},tools:{},finds:{},stones:[]};
   const add=(...a)=>{a.forEach(o=>scene.add(o));return a[0];}, on=(o,x,z,dy=0)=>{o.position.set(x,terrain(x,z)+dy,z);return o;};
@@ -85,12 +98,7 @@ function build(scene,low){
   const sp=sg.attributes.position;W.waveY=(x,z,t)=>.16*Math.sin(z*.42+t*2.1)+.05*Math.sin(x*.3+t*1.3);
   // 天空中的太陽與月亮
   const sunB=new T.Mesh(new T.SphereGeometry(6,16,12),new T.MeshBasicMaterial({color:'#fff3b0',fog:false}));
-  const moonC=document.createElement('canvas');moonC.width=moonC.height=128;const moonT=new T.CanvasTexture(moonC);moonT.colorSpace=T.SRGBColorSpace;
-  const moonB=new T.Sprite(new T.SpriteMaterial({map:moonT,fog:false,transparent:true}));moonB.scale.set(15,15,1);add(sunB,moonB);let drawn=-1;
-  function drawMoon(age){const k=Math.round(age*4);if(k===drawn)return;drawn=k;const g=moonC.getContext('2d'),R=54,f=age/MOON;g.clearRect(0,0,128,128);
-    g.fillStyle='rgba(70,96,120,.55)';g.beginPath();g.arc(64,64,R,0,7);g.fill();g.fillStyle='#fffbe2';g.beginPath();
-    // 面向月亮：盈月亮右側、虧月亮左側（北半球）
-    const wax=f<.5,s=wax?1:-1,e=Math.cos(2*Math.PI*f);for(let a=-90;a<=90;a+=5){const r=a*Math.PI/180;g.lineTo(64+s*R*Math.cos(r),64+R*Math.sin(r));}for(let a=90;a>=-90;a-=5){const r=a*Math.PI/180;g.lineTo(64+s*R*e*Math.cos(r),64+R*Math.sin(r));}g.fill();moonT.needsUpdate=true;}
+  const mo=moonDisc(),moonB=mo.s,drawMoon=mo.draw;add(sunB,moonB);
   // 實驗室基地
   const lab=new T.Group();lab.position.set(0,2,-4);add(lab);
   lab.add(cyl(11,11.4,.3,'#e9dcc0',0,.05,0,28));plats.push({r:11,x:0,z:-4,y:2.2});
@@ -176,13 +184,13 @@ function build(scene,low){
   for(const k in POINTS)W.marks[k]=mark(POINTS[k].x,POINTS[k].z,POINTS[k].name,k==='float'?1.3:undefined);
   // todo＝金色驚嘆號、wait＝還缺工具（灰白）、done＝消失
   W.setMark=(k,st)=>{const d=W.marks[k].userData.d;d.visible=st!=='done';d.userData.gold.color.set(st==='wait'?'#d5dcd8':'#ffc21a');d.scale.setScalar(st==='wait'?.75:1);};
-  // 目標光柱
-  {const g=new T.Group(),m=new T.MeshBasicMaterial({color:'#ffd24d',transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false}),c=new T.Mesh(new T.CylinderGeometry(.9,.9,14,20,1,true),m),r=new T.Mesh(new T.TorusGeometry(1.25,.1,6,28),new T.MeshBasicMaterial({color:'#ffc21a'}));c.position.y=7;r.rotation.x=Math.PI/2;r.position.y=.15;g.add(c,r);g.visible=false;add(g);W.anim.push(t=>{m.opacity=.2+Math.sin(t*3)*.07;r.scale.setScalar(1+Math.sin(t*3)*.12);});
-    W.setBeacon=o=>{g.visible=!!o;if(o)g.position.set(o.x,ground(o.x,o.z),o.z);};}
+  W.setBeacon=beacon(add,W.anim,(x,z)=>ground(x,z));
+  // 天空光柱：海岸完成 5 個任務後亮起，通往天空之城
+  {const G=lightGate(),off=label('天空光柱',`完成 ${SKY.need} 個海岸任務開啟`),up=label('天空光柱','前往天空之城');off.position.y=up.position.y=4.4;G.g.add(off,up);add(on(G.g,SKY.gate.x,SKY.gate.z));W.anim.push(G.tick);W.setGate=v=>{G.set(v);off.visible=!v;up.visible=v;off.userData.off=v;up.userData.off=!v;};W.setGate(false);}
   W.setShelf=tools=>{W.shelf.clear();tools.forEach((k,i)=>{const o=toolModel(k);o.scale.setScalar(.85);o.position.set(-1.2+(i%3)*1.2,1.5+Math.floor(i/3)*1.05,.1);W.shelf.add(o);});};
   // 每格更新
   const dayC=new T.Color('#aee6ee'),nightC=new T.Color('#1f4a72'),duskC=new T.Color('#ffb98a'),bg=new T.Color();scene.background=bg;let nrm=0;
-  W.fade=cam=>labels.forEach(l=>{const d=l.getWorldPosition(lp).distanceTo(cam.position);l.material.opacity=smooth(6,11,d)*(1-smooth(62,80,d));l.visible=l.material.opacity>.02;});
+  W.fade=cam=>labels.forEach(l=>{const d=l.getWorldPosition(lp).distanceTo(cam.position);l.material.opacity=smooth(6,11,d)*(1-smooth(62,80,d));l.visible=l.material.opacity>.02&&!l.userData.off;});
   // 從南方高處拍一張全島全景，當作地圖底圖
   W.snapshot=(renderer,w,h)=>{const cam=new T.OrthographicCamera(-88,88,88*h/w,-88*h/w,1,500);cam.position.set(0,112,150);cam.lookAt(0,4,13);cam.updateMatrixWorld();
     const keep=clock.t,fog=[scene.fog.near,scene.fog.far],sc=sun.shadow.camera,hide=[...labels,...Object.values(W.marks),...Object.values(W.tools),sunB,moonB];clock.t=7+11.5/24;W.update(0,0,null);
@@ -234,5 +242,5 @@ function makeHero(c,wear={}){
   g.userData.pose=(t,v,air,wave)=>{const s=Math.sin(t*11)*Math.min(1,v)*.85;lL.rotation.x=air?.5:s;lR.rotation.x=air?-.4:-s;aL.rotation.x=air?-2.2:-s;aR.rotation.x=air?-2.2:s;if(wave){aR.rotation.x=-2.6;aR.rotation.z=.3+Math.sin(t*4)*.25;}b.position.y=v>.1&&!air?Math.abs(Math.cos(t*11))*.07:Math.sin(t*2)*.012;};
   return g;
 }
-window.World={build,ground,terrain,solids,sky,clock,phaseName,lunarName,tideTable,hm,makeHero,nameTag,LAB,LIGHT,CAVE,plats,clamp,lerp};
+window.World={kit:{mat,mm,box,cyl,label,labels,bang,moonDisc,beacon,lightGate,smooth},build,ground,terrain,solids,sky,clock,phaseName,lunarName,tideTable,hm,makeHero,nameTag,LAB,LIGHT,CAVE,plats,clamp,lerp};
 })();

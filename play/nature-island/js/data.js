@@ -6,9 +6,23 @@ window.ZONES=[
  {id:'coast',name:'潮間帶海岸',open:true,x:0,z:30},
  {id:'forest',name:'森林步道',topic:'細胞與顯微鏡、光合作用、植物運輸、遺傳與演化',x:-27,z:2},
  {id:'volcano',name:'火山岩層區',topic:'板塊運動、岩石與地層、化學反應、熱與溫度',x:19,z:-19},
- {id:'peak',name:'觀星山頂',topic:'天體運動、光與影像、晝夜四季',x:-18,z:-20},
+ {id:'sky',name:'天空之城',open:true,x:-6.5,z:28},
  {id:'port',name:'港口小鎮',topic:'力與運動、功與能、電與磁，還有跑酷關卡',x:27,z:4},
 ];
+// 天空之城：need＝要完成幾個海岸任務；gate＝海岸光柱、land＝降臨點、back＝回海岸的光柱
+window.SKY={need:5,gate:{x:-6.5,z:28},land:{x:0,z:9.2},back:{x:7,z:6.6}};
+window.SKY_PLACES={tower:{name:'觀星塔',x:0,z:-30,y:13},prism:{name:'稜鏡塔',x:27,z:-2,y:19},garden:{name:'懸崖花園',x:-29,z:-3,y:12,map:16},pillar:{name:'岩柱吊橋',x:0,z:49,y:6,map:-7}};
+// 八個現象點（依「天空之城_單元對照表」），題目在題庫裡
+window.SKY_POINTS={
+ moon:{name:'月相觀測台',in:'tower',x:8,z:-26,r:3.2,see:'晚上點著燈，相機對著月亮，小蟲繞著燈飛。'},
+ dial:{name:'日晷廣場',in:'tower',x:0,z:-18.6,r:3.6,see:'竿影慢慢移動，旁邊有一張看得到年輪的樹幹長椅。'},
+ prism:{name:'彩虹稜鏡',in:'prism',x:15,z:6,r:3.4,see:'陽光穿過大稜鏡，在地上散成七種顏色，照到一盆植物。'},
+ mirror:{name:'鏡子長廊',in:'prism',x:23,z:12.4,r:3.6,see:'平面鏡、凹面鏡、凸面鏡裡的自己都不一樣，桌上有一台顯微鏡。'},
+ vine:{name:'爬藤花架',in:'garden',x:-25,z:4.5,r:3.4,see:'藤蔓繞著架子往上爬，旁邊有柑橘樹和之字形步道。'},
+ tree:{name:'崖頂大樹',in:'garden',x:-28,z:-6,r:3,see:'高高的樹梢也有水；背包裡的洋芋片包裝鼓起來；果實掉到草地上。'},
+ strata:{name:'岩柱石壁',in:'pillar',x:-14,z:43.6,r:3.4,see:'沿著石階往上爬，越爬越喘；岩壁一層一層，夾著圓圓的礫石。'},
+ bridge:{name:'瀑布吊橋',in:'pillar',x:0,z:48,r:3.6,see:'吊橋靜靜掛在兩座岩柱之間，瀑布從高處落進溪谷；走過去心跳變快。'},
+};
 // 要帶回工具間登記才能使用的工具
 window.TOOLS={
  jar:{name:'標本瓶',x:-13,z:31,use:'採集潮池裡的水'},
