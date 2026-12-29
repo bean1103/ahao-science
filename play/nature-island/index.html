@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/game.css?v=20261229a">
-<link rel="stylesheet" href="cards/card.css?v=20261229a">
+<link rel="stylesheet" href="css/game.css?v=20261229d">
+<link rel="stylesheet" href="cards/card.css?v=20261229d">
 </head>
 <body>
 <canvas id="view" aria-label="3D 遊戲畫面"></canvas>
 <div id="hud" hidden>
-  <div class="card who"><b id="who"></b><span id="mode"></span><span class="coins"><i class="coin"></i><em id="coins">0</em></span><div class="bar"><i id="progbar"></i></div><small>海岸任務 <span id="prog"></span></small></div>
+  <div class="card who"><b id="who"></b><span id="mode"></span><span class="coins"><i class="coin"></i><em id="coins">0</em></span><div class="bar"><i id="progbar"></i></div><small><span id="progl">海岸任務</span> <span id="prog"></span></small></div>
   <div class="card tide" title="潮位會隨月球位置改變"><div class="gauge"><i id="gauge"></i></div><div><b id="tide"></b><span id="time"></span><small id="moon"></small></div></div>
   <div class="tools"><button id="mapBtn" aria-label="打開全島地圖"><canvas id="map" width="480" height="320"></canvas></button><button id="bBook">卡冊</button><button id="bRank" aria-label="班級排行榜">排行</button><button id="bMenu">選單</button></div>
   <p id="goal"></p>
@@ -37,17 +37,19 @@
   </form>
 </div>
 <div id="shade" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" tabindex="-1"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="關閉">✕</button></header><div id="pbody"></div></section></div>
+<div id="cloud"><p><b>天空之城</b><span>天空之城是幻想世界</span></p><button id="cloudGo">略過</button></div>
 <div id="toasts" role="status"></div>
-<script src="js/config.js?v=20261229a"></script>
-<script src="js/bank.js?v=20261229a"></script>
-<script src="js/questions.js?v=20261229a"></script>
-<script src="js/data.js?v=20261229a"></script>
-<script src="js/scenes.js?v=20261229a"></script>
-<script src="js/save.js?v=20261229a"></script>
-<script src="js/ui.js?v=20261229a"></script>
-<script src="js/tasks.js?v=20261229a"></script>
+<script src="js/config.js?v=20261229d"></script>
+<script src="js/bank.js?v=20261229d"></script>
+<script src="js/questions.js?v=20261229d"></script>
+<script src="js/data.js?v=20261229d"></script>
+<script src="js/scenes.js?v=20261229d"></script>
+<script src="js/save.js?v=20261229d"></script>
+<script src="js/ui.js?v=20261229d"></script>
+<script src="js/tasks.js?v=20261229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="js/world.js?v=20261229a"></script>
-<script src="js/main.js?v=20261229a"></script>
+<script src="js/world.js?v=20261229d"></script>
+<script src="js/sky.js?v=20261229d"></script>
+<script src="js/main.js?v=20261229d"></script>
 </body>
 </html>
