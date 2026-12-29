@@ -37,9 +37,11 @@ function setZone(z){inSky=z==='sky';if(inSky&&!K){K=SkyCity.build(new THREE.Scen
  const d=Save.cur;d.zone=z;if(hero){scene.add(hero);dress();}A.update(T,0,pl);Tasks.refresh();}
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),cloud=$('#cloud');
 // 開場影片：只在第一次進入天空之城時播。放不出來（省電模式、沒網路、太慢）就只用白雲轉場
-let film=null,filming=false;
-function loadFilm(){if(film||matchMedia('(prefers-reduced-motion:reduce)').matches)return;film=document.createElement('video');Object.assign(film,{muted:true,playsInline:true,preload:'auto',poster:'sky/video/poster.webp',src:'sky/video/opening.mp4'});film.setAttribute('muted','');film.setAttribute('playsinline','');film.setAttribute('aria-hidden','true');cloud.prepend(film);film.load();}
-async function playFilm(skip){loadFilm();const v=film;if(!v)return wait(1900);let quit=false;skip.then(()=>quit=true);
+// 直式手機用 opening-tall，才看得到整座島
+let film=null,filming=false;const tall=()=>innerWidth<innerHeight*.9;
+function pickFilm(){const t=tall()?'-tall':'';film.dataset.t=t;film.poster=`sky/video/poster${t}.webp?v=2`;film.src=`sky/video/opening${t}.mp4?v=2`;}
+function loadFilm(){if(film||matchMedia('(prefers-reduced-motion:reduce)').matches)return;film=document.createElement('video');Object.assign(film,{muted:true,playsInline:true,preload:'auto'});pickFilm();film.setAttribute('muted','');film.setAttribute('playsinline','');film.setAttribute('aria-hidden','true');cloud.prepend(film);film.load();}
+async function playFilm(skip){loadFilm();const v=film;if(!v)return wait(1900);if(v.dataset.t!==(tall()?'-tall':'')){pickFilm();v.load();}let quit=false;skip.then(()=>quit=true);
  const can=new Promise(r=>{if(v.readyState>=4)r(true);v.oncanplaythrough=()=>r(true);v.onerror=()=>r(false);});
  const ok=(await Promise.all([Promise.race([can,wait(6000).then(()=>v.readyState>=3),skip]),Promise.race([wait(1500),skip])]))[0];
  if(ok&&!quit)try{await Promise.race([v.play(),wait(2000).then(()=>{throw 0;})]);cloud.classList.add('film');await wait(300);filming=true;
