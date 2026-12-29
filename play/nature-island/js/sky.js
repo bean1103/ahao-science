@@ -26,7 +26,7 @@ const solids=[{x:0,z:0,r:5.7},{...TOWER,r:4.3},{...PRISM,r:3},{...TREE,r:.9},{..
 function build(scene,low){
   const K={scene,anim:[],marks:{}},own=[];
   const add=(...a)=>{a.forEach(o=>scene.add(o));return a[0];},at=(o,x,z,dy=0)=>{o.position.set(x,ground(x,z)+dy,z);return add(o);};
-  const tag=(...a)=>{const l=label(...a);labels.pop();own.push(l);return l;};
+  const tag=(...a)=>{const l=label(...a);labels.pop();own.push(l);return l;};K.tag=tag;
   const inst=(g,color,list,cast=true)=>{const m=new T.InstancedMesh(g,mm(color),list.length),o=new T.Object3D();list.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);const s=a[3]??1;Array.isArray(s)?o.scale.set(...s):o.scale.setScalar(s);o.rotation.set(a[5]||0,a[4]||0,a[6]||0);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.castShadow=cast&&!low;m.receiveShadow=true;m.frustumCulled=false;return add(m);};
   const flat=(g,m)=>{const o=new T.Mesh(g,m);o.rotation.x=-Math.PI/2;return o;};
   // 天空與光

@@ -12,7 +12,7 @@ document.body.classList.toggle('touch',coarse);addEventListener('touchstart',()=
 let scene=coast,W,K=null,A=null,inSky=false,skyPano=null,drop=null;
 const ground=(x,z,y)=>inSky?SkyCity.ground(x,z):World.ground(x,z,y),solids=()=>inSky?SkyCity.solids:World.solids,level=()=>inSky?-99:W.sky.level;
 let hero=null,tag=null,playing=false;const pl={x:0,y:2.3,z:6,vy:0,face:0,air:false,v:0}, view={yaw:Math.PI,pitch:.36,dist:10.5};
-const start=()=>{A=W=World.build(coast,coarse);pano=W.snapshot(renderer,1200,800);fit();Tasks.W=W;$('#enter').disabled=false;$('#enter').textContent='出發探險';requestAnimationFrame(loop);};
+const start=()=>{A=W=World.build(coast,coarse);Duel.init(W,coast);pano=W.snapshot(renderer,1200,800);fit();Tasks.W=W;$('#enter').disabled=false;$('#enter').textContent='出發探險';requestAnimationFrame(loop);};
 // ---- 登入 ----
 let ch=0,gr=7;const last=Save.last();
 const radios=(box,items,cur,on)=>{box.innerHTML=items.map(i=>`<button type="button" role="radio" data-v="${i.v}" aria-checked="${i.v===cur}">${i.h}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));on(+b.dataset.v);});};
@@ -29,10 +29,10 @@ $('#login').onsubmit=async e=>{e.preventDefault();const c=Save.norm($('#cls').va
  pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.skyGift();Tasks.refresh();document.activeElement?.blur();
  if(r.isNew)UI.panel('歡迎來到自然探索島',`<p>這裡是島中央的實驗室。往南穿過拱門，就是<b>潮間帶海岸</b>。</p><p>跟著金色驚嘆號走，觀察現象、回答問題；撿到工具要帶回置物架登記。退潮時，海裡還會露出一條路！</p><p class="hint">${coarse?'左邊搖桿走路，滑動畫面轉視角。':'WASD 走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。'}</p><button class="go">開始探險</button>`).querySelector('.go').onclick=()=>UI.close();else UI.toast('歡迎回來，'+d.name+'！');};
 Save.onStatus=s=>{if(s==='offline')UI.toast('連不上雲端，進度先存在這台裝置');if(s==='full')UI.toast('這台裝置無法存檔（可能是無痕模式）');};
-function dress(){const d=Save.cur;if(hero)hero.removeFromParent();hero=World.makeHero(CHARS[d.char]||CHARS[0],d.wear);scene.add(hero);if(tag?.name!==d.name){tag=World.nameTag(d.name);tag.name=d.name;}tag.position.y={light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[d.wear.hat]||2.6;hero.add(tag);K?.setHero(()=>World.makeHero(CHARS[d.char]||CHARS[0],d.wear));}Tasks.dress=dress;
+function dress(){const d=Save.cur;if(hero)hero.removeFromParent();hero=World.makeHero(CHARS[d.char]||CHARS[0],d.wear);scene.add(hero);if(tag?.name!==d.name){tag=World.nameTag(d.name);tag.name=d.name;}tag.position.y={light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[d.wear.hat]||2.6;hero.add(tag);K?.setHero(()=>World.makeHero(CHARS[d.char]||CHARS[0],d.wear));}Tasks.dress=dress;Tasks.showHero=v=>{if(hero)hero.visible=v;if(v)cam.clearViewOffset();};
 function home(){if(inSky)setZone('coast');Object.assign(pl,{x:0,z:9,vy:0,face:0});pl.y=ground(0,9);view.yaw=Math.PI;}Tasks.home=home;
 // ---- 切換區域 ----
-function setZone(z){inSky=z==='sky';if(inSky&&!K){K=SkyCity.build(new THREE.Scene(),coarse);skyPano=K.snapshot(renderer,1200,800);fit();Tasks.K=K;}
+function setZone(z){inSky=z==='sky';if(inSky&&!K){K=SkyCity.build(new THREE.Scene(),coarse);Mirror.init(K);skyPano=K.snapshot(renderer,1200,800);fit();Tasks.K=K;}
  A=inSky?K:W;scene=inSky?K.scene:coast;Tasks.inSky=inSky;tg=null;entered=null;near=null;shown='';$('#act').hidden=true;W.setBeacon(null);K?.setBeacon(null);document.body.classList.toggle('sky',inSky);
  const d=Save.cur;d.zone=z;if(hero){scene.add(hero);dress();}A.update(T,0,pl);Tasks.refresh();}
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),cloud=$('#cloud');
@@ -73,9 +73,9 @@ function tryMove(nx,nz){const s=W.sky;
  const h=ground(nx,nz,pl.y),dep=s.level-h,cur=s.level-ground(pl.x,pl.z,pl.y);if(dep>.85&&dep>cur){say(Math.hypot(nx-25,nz-66)<14?'漲潮了，等退潮再走分海步道':'水太深了，走不過去');return false;}
  if(h>pl.y+.95)return false;return true;}
 // ---- 可互動的東西 ----
-const spots=[{...SKY.gate,r:2.6,gate:1,f:()=>Tasks.skyOpen()?travel('sky'):UI.toast(`再完成 ${Tasks.skyLeft()} 個海岸任務，光柱就會亮起來`)},{x:0,z:-7.2,r:3,t:'使用實驗工作台',f:()=>Tasks.bench()},{x:-5,z:-8.6,r:2.7,t:'登記工具（置物架）',f:()=>Tasks.shelf()},{x:5.2,z:-8.6,r:2.7,t:'打開造型衣櫃',f:()=>Tasks.shop()},{x:5,z:28,r:3.4,t:'和守門人阿潮說話',f:()=>Tasks.npc()},
+const spots=[{...SKY.gate,r:2.6,gate:1,f:()=>Tasks.skyOpen()?travel('sky'):UI.toast(`再完成 ${Tasks.skyLeft()} 個海岸任務，光柱就會亮起來`)},{x:0,z:-7.2,r:3,t:'使用實驗工作台',f:()=>Tasks.bench()},{x:-5,z:-8.6,r:2.7,t:'登記工具（置物架）',f:()=>Tasks.shelf()},{x:5.2,z:-8.6,r:2.7,t:'打開造型衣櫃',f:()=>Tasks.shop()},{x:5,z:28,r:3.4,t:'和守門人阿潮說話',f:()=>Tasks.npc()},{...Duel.AT,r:3.6,t:'和螃蟹船長比賽',f:()=>{stop();Duel.talk();}},
  ...Object.keys(POINTS).map(k=>({x:POINTS[k].x,z:POINTS[k].z,r:POINTS[k].r,t:'觀察：'+POINTS[k].name,pt:k,f:()=>Tasks.point(k)}))];
-const skySpots=[{...SKY.back,r:2.3,t:'走進光柱，回到海岸',f:()=>travel('coast')},...Object.keys(SKY_POINTS).map(k=>({...SKY_POINTS[k],t:'觀察：'+SKY_POINTS[k].name,pt:k,f:()=>{stop();Tasks.skyPoint(k);}}))];
+const skySpots=[{...SKY.back,r:2.3,t:'走進光柱，回到海岸',f:()=>travel('coast')},{...Mirror.AT,r:2.8,t:'和守塔人比賽',f:()=>{stop();Mirror.talk();}},...Object.keys(SKY_POINTS).map(k=>({...SKY_POINTS[k],t:'觀察：'+SKY_POINTS[k].name,pt:k,f:()=>{stop();Tasks.skyPoint(k);}}))];
 let near=null,shown='',entered=null;
 function interact(){if(UI.open||!near||drop)return;near.f();}
 function setNear(b){near=b;const t=b?b.t:'';if(t!==shown){shown=t;const a=$('#act');a.hidden=!t;a.innerHTML=UI.esc(t)+'<kbd>E</kbd>';}}
@@ -125,8 +125,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-t0)/10
  if(document.hidden||filming)return;A.update(T,playing&&!UI.open||!playing?dt:0,playing?pl:null);
  if(playing){if(drop)fallIn(dt);else step(dt);hero.position.set(pl.x,pl.y,pl.z);hero.rotation.y=pl.face;hero.userData.pose(T,pl.v,pl.air);
   acc+=dt;if(acc>.12){acc=0;if(!UI.open&&!drop)scan();}hudT+=dt;if(hudT>.2){hudT=0;hud();}saveT+=dt;if(saveT>5){saveT=0;const d=Save.cur;if(!inSky)d.pos=[+pl.x.toFixed(1),+pl.z.toFixed(1)];d.clock=World.clock.t;Save.write();}
-  tgt.set(pl.x,pl.y+1.7,pl.z);const cp=Math.cos(view.pitch);let D=view.dist*(cam.aspect<.75?1.18:1);const px=Math.sin(view.yaw)*cp,pz=Math.cos(view.yaw)*cp,py=Math.sin(view.pitch);
-  cam.position.set(tgt.x+px*D,tgt.y+py*D,tgt.z+pz*D);const mn=(inSky?ground(cam.position.x,cam.position.z):Math.max(World.terrain(cam.position.x,cam.position.z),W.sky.level))+.7;if(cam.position.y<mn)cam.position.y=mn;cam.lookAt(tgt);if(!inSky)W.roof.visible=!(pl.z<1&&Math.hypot(pl.x,pl.z+4)<11);W.back.visible=cam.position.z>-11||pl.z<-13;
+  if(!Duel.tick(T,dt,cam)){tgt.set(pl.x,pl.y+1.7,pl.z);const cp=Math.cos(view.pitch);let D=view.dist*(cam.aspect<.75?1.18:1);const px=Math.sin(view.yaw)*cp,pz=Math.cos(view.yaw)*cp,py=Math.sin(view.pitch);
+  cam.position.set(tgt.x+px*D,tgt.y+py*D,tgt.z+pz*D);const mn=(inSky?ground(cam.position.x,cam.position.z):Math.max(World.terrain(cam.position.x,cam.position.z),W.sky.level))+.7;if(cam.position.y<mn)cam.position.y=mn;cam.lookAt(tgt);if(!inSky)W.roof.visible=!(pl.z<1&&Math.hypot(pl.x,pl.z+4)<11);W.back.visible=cam.position.z>-11||pl.z<-13;}
   // 裝置跟不上時自動降低解析度
   if(real<250){slow+=real;if(++frames===90){if(slow/90>30&&dpr>.8){dpr=Math.max(.75,dpr*.8);fit();}slow=frames=0;}}
  }else{const a=T*.05+.5;cam.position.set(Math.sin(a)*22+12,15,88+Math.cos(a)*10);cam.lookAt(innerWidth>760?-14:0,2,38);}
