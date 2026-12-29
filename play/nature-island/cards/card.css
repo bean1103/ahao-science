@@ -656,3 +656,9 @@ button.gc-mini:focus-visible {
   .gc-mini b { font-size: 13px; }
   .gc-mini small { font-size: 12px; }
 }
+/* 翻面：翻到側面（約 0.09 秒）時直接切換正反面。
+   只靠 backface-visibility 的話，Safari 會讓正面的圖文左右相反地透出來，蓋住背面說明 */
+.gc-face { backface-visibility: visible; -webkit-backface-visibility: visible; transition: visibility 0s 0.09s; }
+.gc .gc-back, .gc.flip .gc-front { visibility: hidden; }
+.gc.flip .gc-back, .gc.gc-static .gc-back { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .gc-face { transition: none; } }
