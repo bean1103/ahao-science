@@ -143,3 +143,4 @@ mark{background:linear-gradient(transparent 62%,#ffe07a 62%);color:inherit}
 }
 @media(max-height:460px){#goal{top:8px;left:auto;right:166px;transform:none;max-width:24vw;font-size:13px;padding:5px 10px}.tide{left:236px;transform:none;padding:6px 10px}.gauge{height:44px}#act{bottom:16px}#stick{bottom:14px;left:18px;width:108px;height:108px}#jump{bottom:18px;width:72px;height:72px}.tools{width:148px;gap:5px}.tools button{min-height:44px;padding-inline:0}#toasts{bottom:74px}.panel header{min-height:48px;padding-block:2px}}
 @media(prefers-reduced-motion:reduce){.toast,.shake,.pop,.scene *{animation:none}.gc-in{transition:none}.sc-shadow{display:none}.sc-warm{transform:scaleY(.5)}.sc-dry{opacity:.45}}
+.gc-hr{border:0;border-top:2px dashed #cfe3de;margin:22px 0 14px}
