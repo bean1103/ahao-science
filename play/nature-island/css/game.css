@@ -144,3 +144,12 @@ mark{background:linear-gradient(transparent 62%,#ffe07a 62%);color:inherit}
 @media(max-height:460px){#goal{top:8px;left:auto;right:166px;transform:none;max-width:24vw;font-size:13px;padding:5px 10px}.tide{left:236px;transform:none;padding:6px 10px}.gauge{height:44px}#act{bottom:16px}#stick{bottom:14px;left:18px;width:108px;height:108px}#jump{bottom:18px;width:72px;height:72px}.tools{width:148px;gap:5px}.tools button{min-height:44px;padding-inline:0}#toasts{bottom:74px}.panel header{min-height:48px;padding-block:2px}}
 @media(prefers-reduced-motion:reduce){.toast,.shake,.pop,.scene *{animation:none}.gc-in{transition:none}.sc-shadow{display:none}.sc-warm{transform:scaleY(.5)}.sc-dry{opacity:.45}}
 .gc-hr{border:0;border-top:2px dashed #cfe3de;margin:22px 0 14px}
+/* 推船對決：題目放下面，上面看船 */
+body.duel #hud{visibility:hidden}body.duel #shade{background:none;place-items:end center}body.duel .panel{max-height:58vh;max-height:58dvh}body.duel .panel header{min-height:42px;padding-block:2px}body.duel .panel h2{font-size:18px}body.duel #pclose{display:none}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}.vs div{background:#fff3c4;border-radius:14px;padding:6px 8px}.vs .foe{background:#ffdcd2}.vs small{display:block;font-size:14px}.vs b{font-weight:400;font-size:21px}.vs i{font-style:normal;font-size:24px}
+@media(max-height:460px){body.duel #shade{place-items:center end}body.duel .panel{width:50vw;max-height:100%}}
+/* 光線對射 */
+.mb{position:relative;width:min(100%,400px);margin:10px auto 0}.mb svg{display:block;width:100%}.mb button{position:absolute;background:none;border:0;padding:0;min-height:0;min-width:0;border-radius:10px;box-shadow:none}.mb button:hover{background:rgba(255,255,255,.14)}.mb button:focus-visible{outline:3px solid #ffcf33}.lite .tip{text-align:center;min-height:3em}.hits{white-space:nowrap}
+.beam{stroke-dasharray:14 7;animation:beam .6s linear infinite}@keyframes beam{to{stroke-dashoffset:-21}}
+@media(max-height:460px){.panel.light{width:min(760px,100%)}.lite{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}.lite .mb{width:min(48vw,calc(100vh - 130px));margin:0}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none}}
