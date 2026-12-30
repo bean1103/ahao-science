@@ -4,7 +4,7 @@ const API=(CONFIG.API||'').trim(), P='island1:', K='island1:queue';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}};
 const norm=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').slice(0,20);
 const key=(c,n)=>P+'save:'+c+'|'+n;
-const fresh=(cls,name,grade)=>({v:1,cls,name,grade,char:0,wear:{hat:null,coat:null,acc:null},owned:[],coins:0,tools:{},samples:[],done:{},exps:{},codex:{},stones:0,chest:false,npc:{},badge:{},stats:{},pos:null,clock:null,updated:0});
+const fresh=(cls,name,grade)=>({v:1,cls,name,grade,char:0,wear:{hat:null,coat:null,acc:null},owned:[],coins:0,tools:{},samples:[],done:{},exps:{},codex:{},sets:{},title:null,stones:0,chest:false,npc:{},badge:{},stats:{},pos:null,clock:null,updated:0});
 // 探險積分：只算不同題目與完成的任務，重複刷題、花金幣都不影響。改這裡時，後端 Code.gs 的 score_ 也要一起改
 function score(d){const n=o=>Object.keys(o||{}).length,modes=Object.values(d.done||{}).reduce((s,x)=>s+n(x),0);
   return Object.values(d.stats||{}).filter(s=>s.ok>0).length*10+modes*20+n(d.exps)*20+(d.stones||0)*5+n(d.codex)*5+n(d.badge)*100;}

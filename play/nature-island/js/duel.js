@@ -31,7 +31,7 @@ const Duel=window.Duel={AT,SEA,EDGE,LV,POWER,MAX,get on(){return!!A;},get state(
   const fw=w-A.pw,fh=h-A.ph,D=clamp(Math.max((EDGE*CELL+5.2)/(fw/2),4.6/(fh/2))*(h/2)/Math.tan(cam.fov*Math.PI/360),14,70);
   cam.setViewOffset(w,h,A.pw/2,A.ph/2,w,h);const cx=SEA.x+A.x*CELL*.5;cam.position.set(cx+Math.sin(t*.2)*1.2,2.2+D*.3,SEA.z+D*.955);cam.lookAt(cx,2.2,SEA.z);return true;}};
 function start(){const d=Save.cur,s=Duel.scene,rig=(c,sail,ry,who,col)=>{const g=new T.Group(),i=boat(c,sail);i.rotation.y=ry;who.position.set(0,.55,.5);i.add(who);g.add(i);const a=arrow(col);s.add(g,a);return{g,a,r:0};};
- const hero=World.makeHero(CHARS[d.char]||CHARS[0],d.wear);hero.scale.setScalar(1.15);const c=crab();c.scale.setScalar(.95);
+ const hero=World.makeHero(CHARS[d.char]||CHARS[0],Tasks.look());hero.scale.setScalar(1.15);const c=crab();c.scale.setScalar(.95);
  A={s:Duel.fresh(),x:0,to:0,f:[0,0],fm:0,fh:0,end:0,hero,crab:c,p:LV[lv()],buoys:[],qs:Bank.draw(Tasks.qs.filter(q=>Bank.POINTS.includes(q.p)),d.grade,MAX,{stats:d.stats})};
  A.me=rig('#23b5a9','#ffcf33',Math.PI/2,hero,'#ffcf33');A.him=rig('#e4573d','#24506b',-Math.PI/2,c,'#ff7a59');
  for(const x of[-1,1])for(const z of[-5,-2.5,2.5,5]){const b=new T.Mesh(new T.SphereGeometry(.42,10,8),mm(z%5?'#fffdf3':'#d5482f'));b.position.set(SEA.x+x*(EDGE*CELL+2.5),0,SEA.z+z);s.add(b);A.buoys.push(b);}

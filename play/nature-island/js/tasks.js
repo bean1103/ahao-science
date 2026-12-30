@@ -1,11 +1,11 @@
 // 任務、工具間、實驗、商店、圖鑑、守門人、墊腳石橋
 (function(){
-const {esc,icon,$}=UI,G={qs:[],W:null,hero:null};
+const {esc,icon,$}=UI,G={qs:[],W:null,hero:null,pend:[]};
 const S=()=>Save.cur, g=()=>S().grade, done=()=>S().done[g()]??={}, codex=k=>{if(!S().codex[k]){S().codex[k]=1;UI.toast('獲得新卡片：'+CODEX[k].name,'gold');}};
 const coins=n=>{S().coins+=n;const c=$('#coins');c.textContent=S().coins;c.parentElement.classList.remove('pop');void c.offsetWidth;c.parentElement.classList.add('pop');};
 const doneCount=()=>Bank.POINTS.filter(k=>done()[k]).length;
 const coastQs=()=>G.qs.filter(q=>Bank.POINTS.includes(q.p));
-const save=()=>{frames();Save.write();refresh();};
+const save=()=>{frames();sets();Save.write();refresh();};
 function refresh(){const d=S();if(!d)return;$('#coins').textContent=d.coins;$('#who').textContent=d.name;$('#mode').textContent=GRADES[d.grade]+'模式';const nd=G.inVolc?volcCount():G.inSky?skyCount():doneCount();$('#progl').textContent=G.inVolc?'火山島':G.inSky?'天空之城':'海岸任務';$('#prog').textContent=nd+'／8';$('#progbar').style.width=nd/8*100+'%';showGoal();
  if(!d.skyOpen&&skyLeft()<=0){d.skyOpen=1;UI.toast('天空光柱亮起來了！在海岸拱門旁邊','gold');}G.W?.setGate(skyOpen());
  if(volcShow()&&!d.volcOpen&&volcLeft()<=0){d.volcOpen=1;UI.toast('熱氣球來了！在天空之城的岩柱石壁旁邊','gold');}G.K?.setDock?.(volcOpen());if(G.K)Bank.SKYP.forEach(k=>G.K.setMark(k,!skyDone()[k]));if(G.VK)VK.forEach(k=>G.VK.setMark(k,!volcDone()[k]));
@@ -66,27 +66,52 @@ const exps={
   b.querySelector('#conc').oninput=upd;upd();},
 };
 // ---- 造型 ----
-function shop(){const d=S();const nm={hat:'帽子',coat:'衣服',acc:'配件'};const b=UI.panel('造型衣櫃',`<p class="purse"><i class="coin"></i>${d.coins} 金幣</p>${Object.keys(nm).map(s=>`<h3>${nm[s]}</h3><div class="list">${Object.keys(SHOP).filter(k=>SHOP[k].slot===s).map(k=>{const i=SHOP[k],own=d.owned.includes(k),on=d.wear[s]===k;return`<div class="row"><div><b>${i.name}</b><span>${own?'已擁有':i.prize||i.cost+' 金幣'}</span></div><button data-k="${k}" class="${on?'on':''}" ${!own&&(i.prize||d.coins<i.cost)?'disabled':''}>${on?'脫下':own?'穿上':i.prize?'未取得':'兌換'}</button></div>`;}).join('')}</div>`).join('')}<h3>角色</h3><div class="two">${CHARS.map(c=>`<button data-c="${c.id}" class="${d.char===c.id?'on':''}">${c.name}</button>`).join('')}</div>`);
- b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k,i=SHOP[k];if(!d.owned.includes(k)){if(d.coins<i.cost)return;coins(-i.cost);d.owned.push(k);}d.wear[i.slot]=d.wear[i.slot]===k?null:k;save();G.dress();const y=$('#pbody').scrollTop;shop();$('#pbody').scrollTop=y;});
+function shop(){const d=S();const nm={hat:'帽子',coat:'衣服',acc:'配件'},full=Outfit.full(d.wear),tt=KINDS.filter(k=>stage(k)>1);
+ const b=UI.panel('造型衣櫃',`<p class="purse"><i class="coin"></i>${d.coins} 金幣</p><h3>專屬造型（收集卡片獲得）</h3><div class="list">${KINDS.map(k=>{const st=stage(k),n=have(k).length,own=st>0;return`<div class="row"><div><b>${SETS[k].title}</b><span>${st>1?'整套已擁有'+(st>2?'・會發光':''):own?`已有${SHOP[SETS[k].w[0]].name}，再收集 ${cardsOf(k).length-n} 張拿整套`:`收集 ${half(k)} 張「${SETS[k].n}」卡（現在 ${n} 張）`}</span></div>${st>1?`<button data-s="${k}" class="${full===k?'on':''}">${full===k?'脫下整套':'穿上整套'}</button>`:`<button data-b="${k}">看卡冊</button>`}</div>`;}).join('')}</div>${tt.length?`<h3>名牌稱號</h3><div class="two"><button data-t="" class="${d.title?'':'on'}">不顯示</button>${tt.map(k=>`<button data-t="${k}" class="${d.title===k?'on':''}">${SETS[k].title}</button>`).join('')}</div>`:''}${Object.keys(nm).map(s=>`<h3>${nm[s]}</h3><div class="list">${Object.keys(SHOP).filter(k=>SHOP[k].slot===s&&(!SHOP[k].set||d.owned.includes(k))).map(k=>{const i=SHOP[k],own=d.owned.includes(k),on=d.wear[s]===k;return`<div class="row"><div><b>${i.name}</b><span>${i.set?SETS[i.set].title+'專屬':own?'已擁有':i.prize||i.cost+' 金幣'}</span></div><button data-k="${k}" class="${on?'on':''}" ${!own&&(i.prize||d.coins<i.cost)?'disabled':''}>${on?'脫下':own?'穿上':i.prize?'未取得':'兌換'}</button></div>`;}).join('')}</div>`).join('')}<h3>角色</h3><div class="two">${CHARS.map(c=>`<button data-c="${c.id}" class="${d.char===c.id?'on':''}">${c.name}</button>`).join('')}</div>`);
+ const again=()=>{save();G.dress();const y=$('#pbody').scrollTop;shop();$('#pbody').scrollTop=y;};
+ b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k,i=SHOP[k];if(!d.owned.includes(k)){if(d.coins<i.cost)return;coins(-i.cost);d.owned.push(k);}d.wear[i.slot]=d.wear[i.slot]===k?null:k;again();});
+ b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;full===k?d.wear={hat:null,coat:null,acc:null}:wearSet(k);again();});
+ b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>book(x.dataset.b));
+ b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{d.title=x.dataset.t||null;again();});
  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{d.char=+x.dataset.c;save();G.dress();shop();});}
+// ---- 專屬造型：d.sets[類別] 1＝收集一半、2＝全部收集、3＝整類都到銀框；拿到就不會收回 ----
+const cardsOf=k=>IDS.filter(c=>CODEX[c].k===k),have=k=>cardsOf(k).filter(c=>S().codex[c]),half=k=>Math.ceil(cardsOf(k).length/2),stage=k=>S().sets?.[k]||0;
+const silver=k=>cardsOf(k).filter(c=>S().codex[c]&&Math.max(level(c),S().fr?.[c]||0)>0);
+const wearSet=k=>{SETS[k].w.forEach(id=>{if(S().owned.includes(id))S().wear[SHOP[id].slot]=id;});if(stage(k)>1&&S().title)S().title=k;}; // 換整套時稱號跟著換；關掉稱號的人維持不顯示
+function look(){const d=S(),k=Outfit.full(d.wear);return k&&stage(k)>2?{...d.wear,glow:k}:d.wear;}
+// 只在自己電腦上、而且沒連到真的試算表時，網址加 ?sets=1 直接擁有全部卡片，方便試穿
+const tryAll=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/google/.test(CONFIG.API||'')&&/[?&]sets=1/.test(location.search);
+function sets(){const d=S();if(!d||!G.qs.length)return;d.sets??={};let up=false;if(tryAll)IDS.forEach(c=>d.codex[c]??=2);for(const k of KINDS){const n=have(k).length,all=cardsOf(k).length,st=n>=all?silver(k).length>=all?3:2:n>=half(k)?1:0,old=stage(k),now=Math.max(st,old);
+  SETS[k].w.slice(0,now>1?3:now).forEach(id=>d.owned.includes(id)||d.owned.push(id));if(now<=old)continue;d.sets[k]=now;up=true;G.pend=[...G.pend.filter(x=>x!==k),k];if(now>1&&old<2&&!d.title)d.title=k;}
+ if(up&&G.dress&&!$('#hud').hidden)G.dress();}
+function setShow(){const k=G.pend.shift(),x=SETS[k],st=stage(k),its=x.w.slice(0,st>1?3:1),nm=its.map(id=>`「${SHOP[id].name}」`).join('');
+ const w=Object.fromEntries(its.map(id=>[SHOP[id].slot,id]));if(st>2)w.glow=k;
+ const b=UI.panel(st>2?'造型發光了！':st>1?'整套造型完成！':'獲得專屬帽子！',`<div class="setpic"><img src="${G.pic(w)}" alt="${x.title}造型的正面和背面"></div><p class="center">${st>2?`「${x.n}」卡片全部升到銀框以上，<b>${x.title}</b>整套穿上就會發光！`:st>1?`「${x.n}」的 ${cardsOf(k).length} 張卡片全部收集完成！獲得${nm}和稱號「<b>${x.title}</b>」。`:`收集到 ${have(k).length} 張「${x.n}」卡片，獲得${nm}。再收集 ${cardsOf(k).length-have(k).length} 張，就能拿到<b>${x.title}</b>整套造型！`}</p><div class="two"><button data-n>先收進衣櫃</button><button data-w class="ok">${st>1?'穿上整套':'戴上帽子'}</button></div>`);
+ b.querySelector('[data-n]').onclick=()=>UI.close();b.querySelector('[data-w]').onclick=()=>{wearSet(k);if(st>1)S().title=k;save();G.dress();UI.close();};}
 // ---- 卡冊：觀察紀錄卡，卡框隨該現象點答對的題數升級（同一題最多算 3 次） ----
-const KINDS=['生物','岩石','天體','現象'],IDS=Object.keys(CODEX),noOf=k=>'No.'+String(IDS.indexOf(k)+1).padStart(2,'0');
+const KINDS=Object.keys(SETS),IDS=Object.keys(CODEX),noOf=k=>'No.'+String(IDS.indexOf(k)+1).padStart(2,'0');
 const spotOf=k=>POINTS[CODEX[k].p]||SKY_POINTS[CODEX[k].p]||VOLC_POINTS[CODEX[k].p],isSky=k=>CODEX[k].p in SKY_POINTS,isVolc=k=>CODEX[k].p in VOLC_POINTS,skyCards=p=>IDS.filter(k=>CODEX[k].p===p&&(isSky(k)||isVolc(k)));
 const pts=k=>G.qs.filter(q=>q.p===CODEX[k].p).reduce((n,q)=>n+Math.min(3,S().stats[q.id]?.ok||0),0),level=k=>FRAMES.filter(f=>pts(k)>=f.need).length-1;
 const art=k=>CARD_ART.includes(k)?`<img src="cards/art/${k}.webp" alt="${esc(CODEX[k].name)}" draggable="false" onerror="this.outerHTML=UI.icon('${CODEX[k].k}','big')">`:icon(CODEX[k].k,'big');
 function frames(){const d=S();if(!d||!G.qs.length)return;const first=!d.fr;d.fr??={};for(const k in d.codex)if(CODEX[k]){const l=level(k);if(!first&&k in d.fr&&l>d.fr[k])UI.toast(`「${CODEX[k].name}」升級成${FRAMES[l].n}！`,'gold');d.fr[k]=Math.max(l,d.fr[k]||0);}}
 function card(k,opt={}){const d=S(),c=CODEX[k],l=level(k),nx=FRAMES[l+1],unread=d.codex[k]===1;
- const b=UI.panel(unread?'新卡片':'觀察紀錄卡',`<div class="gc lv${l}"><div class="gc-in"><section class="gc-face gc-front"><div class="gc-top"><b>${c.name}</b><span>${c.k}</span></div><div class="gc-art k${c.k}">${art(k)}</div><dl><div><dt>在哪裡遇到</dt><dd>${c.at}</dd></div><div><dt>觀察重點</dt><dd>${c.look}</dd></div></dl><div class="gc-foot"><span>${noOf(k)}</span><span>${FRAMES[l].n} ${'★'.repeat(l+1)}</span></div></section>
+ const b=UI.panel(unread?'新卡片':'觀察紀錄卡',`<div class="gc lv${l}"><div class="gc-in"><section class="gc-face gc-front"><div class="gc-top"><b>${c.name}</b><span>${SETS[c.k].n}</span></div><div class="gc-art k${c.k}">${art(k)}</div><dl><div><dt>在哪裡遇到</dt><dd>${c.at}</dd></div><div><dt>觀察重點</dt><dd>${c.look}</dd></div></dl><div class="gc-foot"><span>${noOf(k)}</span><span>${FRAMES[l].n} ${'★'.repeat(l+1)}</span></div></section>
  <section class="gc-face gc-back" inert><div class="gc-top"><b>${c.name}</b><span>${noOf(k)}</span></div><h4>遇見它的故事</h4><p>${c.story}</p><h4>課本知識</h4><p>${c.t}</p><h4>講義</h4><p>${c.ref}</p></section></div></div>
  <p class="hint center">${nx?`在「${spotOf(k).name}」再答對 ${nx.need-pts(k)} 題，升級成${nx.n}`:'已經是最高級的金框'}</p><div class="two"><button data-f>${unread?'翻到背面看說明':'翻面'}</button><button data-ok class="ok" ${unread?'disabled':''}>${unread?'收進卡冊':opt.back?'回卡冊':'關閉'}</button></div>`,{onClose:opt.onClose});
  const el=b.querySelector('.gc'),ok=b.querySelector('[data-ok]');const flip=()=>{const on=el.classList.toggle('flip');b.querySelector('.gc-front').inert=on;b.querySelector('.gc-back').inert=!on;b.querySelector('[data-f]').textContent=on?'翻回正面':'翻到背面看說明';if(d.codex[k]===1){d.codex[k]=2;save();}ok.disabled=false;};
- el.onclick=flip;b.querySelector('[data-f]').onclick=flip;ok.onclick=()=>opt.back?book():UI.close();}
-function book(){const d=S(),mini=k=>{const c=CODEX[k];if(!d.codex[k])return`<div class="gc-mini off">${icon('lock','big')}<b>？？？</b><small>線索：${c.at}</small></div>`;const f=level(k);return`<button class="gc-mini lv${f}" data-c="${k}" aria-label="${c.name}，${FRAMES[f].n}${d.codex[k]===1?'，新卡片':''}">${d.codex[k]===1?'<em>新</em>':''}<span class="gc-art k${c.k}">${art(k)}</span><b>${c.name}</b><small>${'★'.repeat(f+1)}</small></button>`;};
- // 一個區域一段，人在哪一區就先看到哪一區；還沒開放天空之城時只顯示解鎖方法，到過天空之城才顯示火山島
- const part=(name,ids)=>{const n=ids.filter(k=>d.codex[k]).length;return`<p class="step">${name}　已收集 ${n}／${ids.length}</p><div class="gc-bar"><i style="width:${n/ids.length*100}%"></i></div>${KINDS.map(t=>{const l=ids.filter(k=>CODEX[k].k===t);return!l.length?'':`<h3>${t}　${l.filter(k=>d.codex[k]).length}／${l.length}</h3><div class="gc-grid">${l.map(mini).join('')}</div>`;}).join('')}`;};
- const sk=IDS.filter(isSky),vo=IDS.filter(isVolc),secs=[part('潮間帶海岸',IDS.filter(k=>!isSky(k)&&!isVolc(k))),skyOpen()||sk.some(k=>d.codex[k])?part('天空之城',sk):`<p class="step">天空之城　${sk.length} 張</p><p class="hint">再完成 ${skyLeft()} 個海岸任務，光柱亮起來就能去收集。</p>`];if(volcOpen()||vo.some(k=>d.codex[k]))secs.push(part('火山島',vo));else if(volcShow()&&skyOpen())secs.push(`<p class="step">火山島　${vo.length} 張</p><p class="hint">再完成 ${volcLeft()} 個天空之城的現象點，熱氣球出現就能去收集。</p>`);const zi=G.inVolc?2:G.inSky?1:0;secs.unshift(...secs.splice(zi,1));
- const b=UI.panel('卡冊',secs.join('<hr class="gc-hr">')+'<p class="hint">在卡片對應的現象點答對題目，卡框會從銅框升級成銀框、金框。同一題最多算 3 次。</p>');
- b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>card(x.dataset.c,{back:true}));}
+ el.onclick=flip;b.querySelector('[data-f]').onclick=flip;ok.onclick=()=>opt.back?book(c.k):UI.close();}
+// 五類各一頁；沒收集到的卡片寫出在哪裡找，還沒開放的區域只寫區域名稱
+function book(kind){const d=S(),isNew=k=>d.codex[k]===1,k=G.kind=SETS[kind]?kind:KINDS.find(t=>cardsOf(t).some(isNew))||G.kind||KINDS[0];
+ const area=c=>isVolc(c)?['火山島',volcOpen()]:isSky(c)?['天空之城',skyOpen()]:['海岸',true];
+ const mini=k=>{const c=CODEX[k];if(!d.codex[k]){const[a,o]=area(k);return`<div class="gc-mini off">${icon('lock','big')}<b>？？？</b><small>${a}${o?'<br>'+c.at:''}</small></div>`;}const f=level(k);return`<button class="gc-mini lv${f}" data-c="${k}" aria-label="${c.name}，${FRAMES[f].n}${isNew(k)?'，新卡片':''}">${isNew(k)?'<em>新</em>':''}<span class="gc-art k${c.k}">${art(k)}</span><b>${c.name}</b><small>${'★'.repeat(f+1)}</small></button>`;};
+ const ids=cardsOf(k),x=SETS[k],n=have(k).length,all=ids.length,st=stage(k),sv=silver(k).length,h=half(k),w=Object.fromEntries(x.w.map(id=>[SHOP[id].slot,id])),nm=x.w.map(id=>SHOP[id].name),li=(on,t,g)=>`<li class="${on?'ok':''}"><i>${on?'✓':''}</i><span>${t}<b>${g}</b></span></li>`;
+ const miss=ids.filter(c=>!d.codex[c]),tip=[miss.some(c=>isSky(c))&&!skyOpen()?`再完成 ${skyLeft()} 個海岸任務，光柱亮起來就能去天空之城。`:'',miss.some(c=>isVolc(c))&&!volcOpen()?skyOpen()?`再完成 ${volcLeft()} 個天空之城的現象點，熱氣球就會出現。`:'火山島要先到天空之城才能去。':''].filter(Boolean).join('');
+ const b=UI.panel('卡冊',`<p class="step">全部已收集 ${IDS.filter(c=>d.codex[c]).length}／${IDS.length}</p><div class="tabs">${KINDS.map(t=>`<button data-t="${t}" aria-pressed="${t===k}">${icon(t)}<b>${SETS[t].s}</b><small>${have(t).length}／${cardsOf(t).length}</small>${cardsOf(t).some(isNew)?'<em>新</em>':''}</button>`).join('')}</div>
+ <section class="setbox"><div class="setpic ${st>1?'':'dark'}"><img src="${G.pic(st>2?{...w,glow:k}:w)}" alt="${st>1?x.title+'造型的正面和背面':'還沒完成的造型剪影'}"></div><div><h3>${x.title}</h3><ul>${li(st>0,`收集 ${h} 張（${Math.min(n,h)}／${h}）`,nm[0])}${li(st>1,`收集 ${all} 張（${n}／${all}）`,nm[1]+'、'+nm[2]+'、稱號')}${li(st>2,`${all} 張都到銀框（${sv}／${all}）`,'整套會發光')}</ul>${st?`<button data-w ${x.w.slice(0,st>1?3:1).every(id=>d.wear[SHOP[id].slot]===id)?'disabled':''}>${st>1?'穿上整套':'戴上帽子'}</button>`:''}</div></section>
+ <h3>${x.n}　${n}／${all}</h3><div class="gc-grid">${ids.map(mini).join('')}</div>${tip?`<p class="hint">${tip}</p>`:''}<p class="hint">在卡片對應的現象點答對題目，卡框會從銅框升級成銀框、金框。同一題最多算 3 次。</p>`);
+ b.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{book(e.dataset.t);$('#pbody').querySelector('[aria-pressed=true]').focus({preventScroll:true});});
+ b.querySelector('[data-w]')?.addEventListener('click',()=>{wearSet(k);save();G.dress();UI.toast('換好造型了！');book(k);});
+ b.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>card(e.dataset.c,{back:true}));}
 // ---- 守門人 ----
 function npc(){const d=S(),pass=d.npc[g()];const b=UI.panel('守門人 阿潮',`<p class="say">「想證明你認識這片海岸嗎？快問快答 5 題，每題 45 秒，答對 4 題就過關！」</p><p class="hint">第一次答對的題目得 10 金幣，答對過的得 2 金幣。${pass?'你已經通過這個模式，可以繼續挑戰賺金幣。':''}</p><button class="go">接受挑戰</button>`);
  b.querySelector('.go').onclick=()=>{UI.close(true);const q=Bank.draw(coastQs(),g(),5,{stats:d.stats});let i=0,ok=0,earn=0;const step=()=>{if(i>=q.length){const win=ok>=4;if(win)d.npc[g()]=1;coins(earn);save();return UI.panel('守門人 阿潮',`<p class="score">${ok}<small>／${q.length}</small></p><p class="say">「${win?'厲害！這片海岸你已經很熟了。':'差一點！多觀察幾個現象點，再回來找我。'}」</p><p class="center">獲得 ${earn} 金幣</p><button class="go">好</button>`,{onClose:badge}).querySelector('.go').onclick=()=>UI.close();}
@@ -156,5 +181,5 @@ async function rank(){const d=S(),no=++rankNo;UI.panel(`${d.cls} 排行榜`,'<p 
 function menu(){const d=S();const b=UI.panel('選單',`<p><b>${esc(d.cls)}　${esc(d.name)}</b></p><h3>年級模式</h3><div class="two three">${[7,8,9].map(n=>`<button data-g="${n}" class="${d.grade===n?'on':''}">${GRADES[n]}</button>`).join('')}</div><p class="hint">七年級只出七年級的題目；八年級混七、八年級；九年級混三年。各模式的任務進度分開計算。</p><h3>操作</h3><p class="hint">電腦：WASD 或方向鍵走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。<br>手機、平板：左邊搖桿走路，右邊按鈕跳躍和互動，點右上角看地圖，滑動畫面轉視角。</p><div class="two"><button data-a="home">回實驗室</button><button data-a="out">換人登入</button></div>${CONFIG.HOME?'<p class="center"><button data-a="site">← 阿豪自然</button></p>':''}`);
  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{d.grade=+x.dataset.g;save();menu();});b.querySelector('[data-a=home]').onclick=()=>{G.home();UI.close();};b.querySelector('[data-a=out]').onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.reload();};
  const site=b.querySelector('[data-a=site]');if(site)site.onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.href=CONFIG.HOME;};}
-window.Tasks=Object.assign(G,{refresh,point,shelf,bench,shop,book,npc,stone,chest,rank,menu,map,target,showGoal,skyLeft,skyOpen,skyTarget,skyDone,skyPoint,skyMap,skyGift,volcOpen,volcShow,volcLeft,volcDone,volcTarget,volcPoint,volcMap,card,codex,coins,save,done});
+window.Tasks=Object.assign(G,{sets,setShow,look,stage,cardsOf,refresh,point,shelf,bench,shop,book,npc,stone,chest,rank,menu,map,target,showGoal,skyLeft,skyOpen,skyTarget,skyDone,skyPoint,skyMap,skyGift,volcOpen,volcShow,volcLeft,volcDone,volcTarget,volcPoint,volcMap,card,codex,coins,save,done});
 })();

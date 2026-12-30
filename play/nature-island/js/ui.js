@@ -6,7 +6,7 @@ const I={ // 簡單線條圖示
  scope:'<path d="M10 3l4 1-3 9-4-1zM6 21h12M9 17h5a5 5 0 0 0 1-9"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',
  spring:'<path d="M12 2v3M8 5h8v9H8zM8 8h4M8 11h4M12 14v3a2 2 0 1 0 2 2"/>',sample:'<path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2L14 9V3M8 14h8"/>',
  生物:'<path d="M4 15c0-6 5-9 9-9s7 3 7 6-3 5-6 5H4zM13 11a2 2 0 1 0 2 2M6 17l-1 3M10 17v3M14 17l1 3"/>',岩石:'<path d="M4 17l3-9 6-3 6 5 1 7-5 3H7zM7 8l5 4 7-2M12 12l-1 8"/>',
- 天體:'<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>',現象:'<path d="M2 9c3-4 5-4 7 0s5 4 7 0 4-3 6-1M2 16c3-4 5-4 7 0s5 4 7 0 4-3 6-1"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+ 天體:'<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>',現象:'<path d="M2 9c3-4 5-4 7 0s5 4 7 0 4-3 6-1M2 16c3-4 5-4 7 0s5 4 7 0 4-3 6-1"/>',光波力:'<path d="M12 5l6 11H6zM1 13l7-2M16 11l7-2M16.500 13l6.500 1M17.500 15l5 3"/>',大地:'<path d="M2 20l7-12h5l8 12zM9 8l2 4 2-2 2 3M10 5l1-3M14 5l2-2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 const icon=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]||I.sample}</svg>`;
 let closeCb=null,back=null;
 const U={$,esc,icon,open:false,

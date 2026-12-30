@@ -29,11 +29,18 @@ if(CONFIG.HOME){$('#back').href=CONFIG.HOME;$('#back').hidden=false;}
 $('#login').onsubmit=async e=>{e.preventDefault();const c=Save.norm($('#cls').value),n=Save.norm($('#nm').value);if(!c||!n)return;const b=$('#enter');b.disabled=true;b.textContent='登入中…';
  const[r,q]=await Promise.all([Save.open(c,n,gr),Save.questions()]);if(r.blocked){b.disabled=false;b.textContent='出發探險';badName();$('#nm').focus();$('#nm').select();return;}Tasks.qs=q;const d=r.data;d.char=ch;if(d.clock)World.clock.t=d.clock;if(d.pos&&allowed(d.pos[0],d.pos[1])){pl.x=d.pos[0];pl.z=d.pos[1];}else home();
  if(d.zone==='sky'&&Tasks.skyOpen()){setZone('sky');Object.assign(pl,SKY.land,{face:Math.PI});view.yaw=0;}
- pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.skyGift();Tasks.refresh();document.activeElement?.blur();
+ pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.skyGift();Tasks.sets();Tasks.refresh();document.activeElement?.blur();
  if(r.isNew)UI.panel('歡迎來到自然探索島',`<p>這裡是島中央的實驗室。往南穿過拱門，就是<b>潮間帶海岸</b>。</p><p>跟著金色驚嘆號走，觀察現象、回答問題；撿到工具要帶回置物架登記。退潮時，海裡還會露出一條路！</p><p class="hint">${coarse?'左邊搖桿走路，滑動畫面轉視角。':'WASD 走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。'}</p><button class="go">開始探險</button>`).querySelector('.go').onclick=()=>UI.close();else UI.toast('歡迎回來，'+d.name+'！');};
 Save.onStatus=s=>{if(s==='blocked')return location.reload(); // 玩到一半才被禁用：回登入畫面換名字
  if(s==='offline')UI.toast('連不上雲端，進度先存在這台裝置');if(s==='full')UI.toast('這台裝置無法存檔（可能是無痕模式）');};
-function dress(){const d=Save.cur;if(hero)hero.removeFromParent();hero=World.makeHero(CHARS[d.char]||CHARS[0],d.wear);scene.add(hero);if(tag?.name!==d.name){tag=World.nameTag(d.name);tag.name=d.name;}tag.position.y={light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[d.wear.hat]||2.6;hero.add(tag);K?.setHero(()=>World.makeHero(CHARS[d.char]||CHARS[0],d.wear));}Tasks.dress=dress;Tasks.showHero=v=>{if(hero)hero.visible=v;if(v)cam.clearViewOffset();};
+function dress(){const d=Save.cur,w=Tasks.look(),me=()=>World.makeHero(CHARS[d.char]||CHARS[0],w),tt=SETS[d.title]?.title,id=d.name+'|'+(tt||'');if(hero)hero.removeFromParent();hero=me();scene.add(hero);if(tag?.name!==id){tag=World.nameTag(d.name,tt);tag.name=id;}tag.position.y=SHOP[w.hat]?.tag||{light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[w.hat]||2.6;hero.add(tag);K?.setHero(me);}
+// 造型預覽圖：正面和背面並排，畫在小畫布上，卡冊和衣櫃用
+const pics={};Tasks.pic=(wear,w=300,h=250)=>{const d=Save.cur,id=JSON.stringify([d.char,wear]);if(pics[id])return pics[id];const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(26,w/h,.1,60),sun=new THREE.DirectionalLight('#fff4dc',2.1),r=2;sun.position.set(4,7,9);s.add(sun,new THREE.HemisphereLight('#ffffff','#b9c9c4',1.9));
+ [-1.3,1.3].forEach((x,i)=>{const o=World.makeHero(CHARS[d.char]||CHARS[0],wear);o.position.x=x;o.rotation.y=i?Math.PI-.45:.4;o.userData.pose(1.2,0,false);s.add(o);});c.position.set(0,2.7,9.8);c.lookAt(0,1.75,0);
+ const rt=new THREE.WebGLRenderTarget(w*r,h*r,{samples:4}),px=new Uint8Array(w*r*h*r*4),keep=renderer.getClearColor(new THREE.Color()),al=renderer.getClearAlpha(),sh=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(s,c);renderer.readRenderTargetPixels(rt,0,0,w*r,h*r,px);renderer.setRenderTarget(null);renderer.setClearColor(keep,al);renderer.shadowMap.enabled=sh;rt.dispose();s.traverse(m=>m.geometry?.dispose());
+ const cv=document.createElement('canvas');cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d'),im=g.createImageData(w*r,h*r),row=w*r*4,enc=v=>{v/=255;return 255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055);},lut=Uint8Array.from({length:256},(_,i)=>enc(i));
+ for(let y=0;y<h*r;y++)for(let x=0;x<row;x++){const v=px[(h*r-1-y)*row+x];im.data[y*row+x]=x%4===3?v:lut[v];}g.putImageData(im,0,0);return pics[id]=cv.toDataURL();};
+Tasks.dress=dress;Tasks.showHero=v=>{if(hero)hero.visible=v;if(v)cam.clearViewOffset();};
 function home(){if(inSky)setZone('coast');Object.assign(pl,{x:0,z:9,vy:0,face:0});pl.y=ground(0,9);view.yaw=Math.PI;}Tasks.home=home;
 // ---- 切換區域 ----
 function setZone(z){inVolc=z==='volc';inSky=z!=='coast';isle=inVolc?Volcano:SkyCity;if(inVolc&&!VK){VK=Volcano.build(new THREE.Scene(),coarse);Quake.init(VK);volcPano=VK.snapshot(renderer,1200,800);fit();Tasks.VK=VK;}
@@ -137,7 +144,7 @@ const tgt=new THREE.Vector3();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-t0)/1000);const real=now-t0;t0=now;T+=dt;
  if(document.hidden||filming)return;A.update(T,playing&&!UI.open||!playing?dt:0,playing?pl:null);
  if(playing){if(drop)fallIn(dt);else step(dt);hero.position.set(pl.x,pl.y,pl.z);hero.rotation.y=pl.face;hero.userData.pose(T,pl.v,pl.air);
-  acc+=dt;if(acc>.12){acc=0;if(!UI.open&&!drop)scan();}hudT+=dt;if(hudT>.2){hudT=0;hud();}saveT+=dt;if(saveT>5){saveT=0;const d=Save.cur;if(!inSky)d.pos=[+pl.x.toFixed(1),+pl.z.toFixed(1)];d.clock=World.clock.t;Save.write();}
+  acc+=dt;if(acc>.12){acc=0;if(!UI.open&&!drop)scan();if(!UI.open&&!drop&&!Duel.on&&Tasks.pend.length){stop();Tasks.setShow();}}hudT+=dt;if(hudT>.2){hudT=0;hud();}saveT+=dt;if(saveT>5){saveT=0;const d=Save.cur;if(!inSky)d.pos=[+pl.x.toFixed(1),+pl.z.toFixed(1)];d.clock=World.clock.t;Save.write();}
   if(!Duel.tick(T,dt,cam)){tgt.set(pl.x,pl.y+1.7,pl.z);const cp=Math.cos(view.pitch);let D=view.dist*(cam.aspect<.75?1.18:1);const px=Math.sin(view.yaw)*cp,pz=Math.cos(view.yaw)*cp,py=Math.sin(view.pitch);
   cam.position.set(tgt.x+px*D,tgt.y+py*D,tgt.z+pz*D);const mn=(inVolc?Volcano.floor(cam.position.x,cam.position.z):inSky?ground(cam.position.x,cam.position.z):Math.max(World.terrain(cam.position.x,cam.position.z),W.sky.level))+.7;if(cam.position.y<mn)cam.position.y=mn;cam.lookAt(tgt);if(!inSky)W.roof.visible=!(pl.z<1&&Math.hypot(pl.x,pl.z+4)<11);W.back.visible=cam.position.z>-11||pl.z<-13;}
   // 裝置跟不上時自動降低解析度

@@ -218,10 +218,11 @@ function toolModel(k){const g=new T.Group();
   return g;}
 // ---- 角色 ----
 // 玩家頭上的名牌：深底白字，和地點的白底標籤分開；依名字長度縮放
-function nameTag(name){
+function nameTag(name,title){
   const c=document.createElement('canvas'),g=c.getContext('2d'),F='56px Huninn,"PingFang TC","Microsoft JhengHei",sans-serif',s=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));s.center.set(.5,0);s.renderOrder=20;
-  const draw=()=>{g.font=F;const w=c.width=Math.ceil(g.measureText(name).width+64),h=c.height=92;g.font=F;g.fillStyle='rgba(13,58,69,.86)';g.beginPath();g.roundRect?g.roundRect(3,3,w-6,h-6,32):g.rect(3,3,w-6,h-6);g.fill();g.strokeStyle='#ffd24d';g.lineWidth=5;g.stroke();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(name,w/2,h/2+2);
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;s.material.map?.dispose();s.material.map=t;s.material.needsUpdate=true;const k=Math.min(.62,3.3*h/w);s.scale.set(k*w/h,k,1);};
+  const F2=F.replace('56px','36px'),up=title?44:0;
+  const draw=()=>{g.font=F2;const tw=title?g.measureText(title).width:0;g.font=F;const w=c.width=Math.ceil(Math.max(tw,g.measureText(name).width)+64),h=c.height=92+up;g.font=F;g.fillStyle='rgba(13,58,69,.86)';g.beginPath();g.roundRect?g.roundRect(3,3,w-6,h-6,32):g.rect(3,3,w-6,h-6);g.fill();g.strokeStyle='#ffd24d';g.lineWidth=5;g.stroke();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(name,w/2,up+48);if(title){g.font=F2;g.fillStyle='#ffd24d';g.fillText(title,w/2,34);}
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;s.material.map?.dispose();s.material.map=t;s.material.needsUpdate=true;const k=Math.min(.62*h/92,3.3*h/w);s.scale.set(k*w/h,k,1);};
   draw();document.fonts?.load(F,name).then(draw,()=>{});return s;
 }
 function makeHero(c,wear={}){
@@ -229,7 +230,7 @@ function makeHero(c,wear={}){
   const limb=(w,h,d,col,x,y,shoe)=>{const p=new T.Group();p.position.set(x,y,0);p.add(box(w,h,d,col,0,-h/2,0));if(shoe)p.add(box(w+.04,.18,d+.16,shoe,0,-h,.06));b.add(p);return p;};
   const lL=limb(.34,.68,.34,c.pants,-.2,hip,'#3a2a20'),lR=limb(.34,.68,.34,c.pants,.2,hip,'#3a2a20');
   b.add(box(.86,.8,.46,c.shirt,0,hip+.4,0));
-  const sleeve=wear.coat==='lab'?'#ffffff':c.shirt;const aL=limb(.24,.72,.28,sleeve,-.56,hip+.78),aR=limb(.24,.72,.28,sleeve,.56,hip+.78);[aL,aR].forEach(a=>a.add(box(.22,.2,.26,c.skin,0,-.76,0)));
+  const sleeve=wear.coat==='lab'?'#ffffff':Outfit.sleeve[wear.coat]||c.shirt;const aL=limb(.24,.72,.28,sleeve,-.56,hip+.78),aR=limb(.24,.72,.28,sleeve,.56,hip+.78);[aL,aR].forEach(a=>a.add(box(.22,.2,.26,c.skin,0,-.76,0)));
   const head=new T.Group();head.position.y=hip+.84;b.add(head);
   head.add(box(.8,.74,.74,c.skin,0,.37,0),box(.88,.26,.82,c.hair,0,.72,-.01),box(.88,.6,.2,c.hair,0,.5,-.34),box(.1,.15,.03,'#1d1a18',-.18,.38,.38),box(.1,.15,.03,'#1d1a18',.18,.38,.38),box(.2,.05,.03,'#b3503f',0,.17,.38));
   if(c.long)head.add(box(.9,.5,.24,c.hair,0,.06,-.34),box(.12,.6,.5,c.hair,-.42,.4,-.1),box(.12,.6,.5,c.hair,.42,.4,-.1));
@@ -239,7 +240,8 @@ function makeHero(c,wear={}){
   if(wear.coat==='vest')b.add(box(.94,.66,.56,'#ff7a1f',0,hip+.44,0),box(.95,.1,.57,'#ffe27a',0,hip+.36,0),box(.12,.66,.58,'#fff4d6',0,hip+.44,0));
   if(wear.acc==='bag')b.add(box(.66,.72,.3,'#7a4b2a',0,hip+.42,-.4),box(.5,.26,.1,'#a87645',0,hip+.25,-.58));
   if(wear.acc==='tube'){const r=new T.Mesh(new T.TorusGeometry(.62,.19,8,18),mm('#ff8fa8'));r.rotation.x=Math.PI/2;r.position.y=hip+.12;r.castShadow=true;b.add(r);}
-  g.userData.pose=(t,v,air,wave)=>{const s=Math.sin(t*11)*Math.min(1,v)*.85;lL.rotation.x=air?.5:s;lR.rotation.x=air?-.4:-s;aL.rotation.x=air?-2.2:-s;aR.rotation.x=air?-2.2:s;if(wave){aR.rotation.x=-2.6;aR.rotation.z=.3+Math.sin(t*4)*.25;}b.position.y=v>.1&&!air?Math.abs(Math.cos(t*11))*.07:Math.sin(t*2)*.012;};
+  const fx=Outfit.add({g,b,head,aL,aR,h:hip},wear,{box,cyl,mm});
+  g.userData.pose=(t,v,air,wave)=>{for(const f of fx)f(t,v);const s=Math.sin(t*11)*Math.min(1,v)*.85;lL.rotation.x=air?.5:s;lR.rotation.x=air?-.4:-s;aL.rotation.x=air?-2.2:-s;aR.rotation.x=air?-2.2:s;if(wave){aR.rotation.x=-2.6;aR.rotation.z=.3+Math.sin(t*4)*.25;}b.position.y=v>.1&&!air?Math.abs(Math.cos(t*11))*.07:Math.sin(t*2)*.012;};
   return g;
 }
 window.World={kit:{mat,mm,box,cyl,label,labels,bang,moonDisc,beacon,lightGate,smooth},build,ground,terrain,solids,sky,clock,phaseName,lunarName,tideTable,hm,makeHero,nameTag,LAB,LIGHT,CAVE,plats,clamp,lerp};
