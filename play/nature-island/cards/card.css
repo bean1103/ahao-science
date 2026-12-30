@@ -248,8 +248,11 @@
 .gc-front:has(.k天體) .gc-top span {
   background: #234b7a;
 }
-.gc-front:has(.k現象) .gc-top span {
-  background: var(--sea-deep);
+.gc-front:has(.k光波力) .gc-top span {
+  background: #6a3fa0;
+}
+.gc-front:has(.k大地) .gc-top span {
+  background: #a63a22;
 }
 
 .gc-back .gc-top {
@@ -294,7 +297,8 @@
 .k生物 { background: #d5f0d2; }
 .k岩石 { background: #f5e2c0; }
 .k天體 { background: #dce3f7; }
-.k現象 { background: #c9eef0; }
+.k光波力 { background: #e9defa; }
+.k大地 { background: #fadccb; }
 
 /* 正面資訊欄位：在哪裡遇到、觀察重點 */
 .gc dl {
