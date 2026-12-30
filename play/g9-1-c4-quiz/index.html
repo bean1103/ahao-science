@@ -482,6 +482,12 @@
             const [userInfo, setUserInfo] = useState({ name: '', seat: '' });
             const [score, setScore] = useState(0);
             const [showConfirm, setShowConfirm] = useState(false);
+            const [tip, setTip] = useState('');
+            useEffect(() => {
+                if (!tip) return;
+                const t = setTimeout(() => setTip(''), 3500);
+                return () => clearTimeout(t);
+            }, [tip]);
 
             // 自動儲存：每答一題就存在這台裝置，重新整理後可以接著寫
             const SAVE_KEY = 'ahao-quiz-g9-1-c4';
@@ -513,7 +519,7 @@
                 if (userInfo.name && userInfo.seat) {
                     setScreen('quiz');
                 } else {
-                    alert("請輸入座號和姓名才能開始挑戰喔！");
+                    setTip("請先輸入座號和姓名，再開始挑戰喔！");
                 }
             };
 
@@ -616,6 +622,9 @@
             return (
                 <div className="min-h-screen pb-10">
                     
+                    {tip && (
+                        <div role="alert" style={{ position: 'fixed', left: '50%', top: 20, transform: 'translateX(-50%)', zIndex: 100, background: '#1f2937', color: '#fff', padding: '12px 18px', borderRadius: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(0,0,0,.3)' }}>{tip}</div>
+                    )}
                     {/* --- 歡迎頁面 --- */}
                     {screen === 'welcome' && (
                         <div className="flex flex-col items-center justify-center min-h-screen p-4">

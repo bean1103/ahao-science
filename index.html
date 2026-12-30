@@ -319,6 +319,9 @@ h2{font-size:22px}
 .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
   padding:8px max(16px,env(safe-area-inset-left,0px));background:rgba(25,25,25,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav::-webkit-scrollbar{display:none}
+.navmore{position:sticky;right:calc(-1*max(16px,env(safe-area-inset-left,0px)));flex:none;width:56px;height:44px;margin-left:-62px;border:0;padding:0 14px 0 0;text-align:right;font-size:24px;font-weight:700;line-height:1;color:#fff;cursor:pointer;background:linear-gradient(90deg,rgba(25,25,25,0),#191919 55%)}
+.navmore.off{visibility:hidden}
+.world{scroll-margin-top:76px}
 .nav a{flex:none;display:flex;align-items:center;gap:3px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;min-height:44px;box-sizing:border-box;padding:6px 12px;border-radius:999px;background:#262626;border:1px solid var(--line);color:var(--muted)}
 .nav a[aria-current="page"]{background:#fff;color:#191919;border-color:#fff}
 :root[data-layout="d"] .nav{margin-inline:0;border-radius:12px;border:1px solid var(--line);justify-content:center}
@@ -607,7 +610,7 @@ const SECS=[
  {k:"tools",ico:"🧰",n:"課程工具",d:"計時器、抽籤、分組、考試時程",pose:"present"},
  {k:"more",ico:"✨",n:"其他",d:"對戰、小遊戲、段考範圍、給家長",pose:"book"}];
 const OLDHASH={map:"videos",games:"more",parents:"more"};
-function navBar(cur){return `<nav class="nav" aria-label="網站分區"><a href="#home" ${cur==="home"?'aria-current="page"':""}><span aria-hidden="true">🏠</span>首頁</a>${SECS.map(x=>`<a href="#${x.k}" ${cur===x.k?'aria-current="page"':""}><span aria-hidden="true">${x.ico}</span>${x.n}</a>`).join("")}</nav>`}
+function navBar(cur){return `<nav class="nav" aria-label="網站分區"><a href="#home" ${cur==="home"?'aria-current="page"':""}><span aria-hidden="true">🏠</span>首頁</a>${SECS.map(x=>`<a href="#${x.k}" ${cur===x.k?'aria-current="page"':""}><span aria-hidden="true">${x.ico}</span>${x.n}</a>`).join("")}<button type="button" class="navmore" aria-label="看右邊更多分區">›</button></nav>`}
 function secHead(k,extra=""){const x=SECS.find(y=>y.k===k);return `<div class="sechead">${mascot(x.pose)}<div><h1>${x.ico} ${x.n}</h1><p>${x.d}</p>${extra}</div></div>`}
 const card=(href,ico,title,desc,small,cls="")=>`<a class="gcard ${cls}" href="${href}"><span class="gico" aria-hidden="true">${ico}</span><b>${title}</b><span>${desc}</span>${small?`<small>${small}</small>`:""}</a>`;
 const lk=(href,t,sm,extra="")=>`<a class="lk" href="${href}" ${extra}>${t}<small>${sm}</small></a>`;
@@ -688,7 +691,7 @@ function home(){
   ${searchBlock()}
   <div class="hud" style="margin-top:24px">
     <div class="hud-row"><span><span class="pixel lv">LV.${lv}</span>　自然冒險者</span><span class="sub">已通關 ${cleared} / ${total} 座島</span></div>
-    <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${Math.max(3,cleared/total*100)}%"></i></div>
+    <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${cleared/total*100}%"></i></div>
   </div>
   <div class="menu six">${SECS.filter(x=>!FEATS.some(f=>f.k===x.k)).map(menuBtn).join("")}</div>`;
 }
@@ -787,11 +790,11 @@ function level(id){
   const i=flat.indexOf(c), prev=flat[i-1], next=flat[i+1];
   const vs=vidsOf(c), p=prog[id]||{q:[]}, st=state(id), done=vs.filter(v=>(p.q||[]).includes(v.id)).length;
   return `
-  <div class="crumb"><a href="#videos">影片</a> › ${c.sl}</div>
+  <div class="crumb"><a href="#videos">影片</a>› <a href="#sem-${c.g}-${c.s}" style="padding-left:6px">${c.sl}</a>› Ch.${c.c} ${esc(c.n)}</div>
   <div class="stage">
     <div class="stage-top"><span class="art" style="width:150px;height:116px">${islandArt(c,st)}</span>
       <div><span class="pixel sub">${c.sl} · CH${c.c}</span><h1>${esc(c.n)}</h1><span class="sub">影片任務 ${done} / ${vs.length}</span></div></div>
-    <div class="xp"><i style="width:${Math.max(3,done/Math.max(1,vs.length)*100)}%"></i></div>
+    <div class="xp"><i style="width:${done/Math.max(1,vs.length)*100}%"></i></div>
   </div>
   ${CFG.tips[c.id]?`<div class="guide" style="margin-top:16px">${mascot("idea")}<div class="bubble"><b>阿豪老師的重點</b><span>${esc(CFG.tips[c.id])}</span></div></div>`:""}
   <div class="cgrid">
@@ -826,11 +829,13 @@ function level(id){
 }
 
 function render(){
-  let h=location.hash.slice(1);h=OLDHASH[h]||h;const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), view=document.getElementById("view");
+  let h=location.hash.slice(1);h=OLDHASH[h]||h;const sm=h.match(/^sem-([789])-([12])$/);if(sm){grade=sm[1];store.set("ahao-grade",grade);h="videos"}const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), view=document.getElementById("view");
   const sec=SECVIEW[h]?h:null;
   document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":nt?"exam":"home"));
   view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):nt?notePage(nt[1]):sec?secPage(sec):home();
   const cur=document.querySelector('.nav a[aria-current]');if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=cur.offsetLeft-cur.parentNode.clientWidth/2+cur.offsetWidth/2;
+  const nv=document.querySelector(".nav"),more=nv.querySelector(".navmore"),upd2=()=>more.classList.toggle("off",nv.scrollLeft+nv.clientWidth>=nv.scrollWidth-24);
+  nv.addEventListener("scroll",upd2,{passive:true});more.addEventListener("click",()=>nv.scrollBy({left:nv.clientWidth*.7,behavior:"smooth"}));upd2();
   view.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{grade=b.dataset.g;store.set("ahao-grade",grade);render();if(!b.dataset.stay)document.getElementById("map").scrollIntoView()}));
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
@@ -850,7 +855,7 @@ document.addEventListener("click",keepY,true);window.addEventListener("pagehide"
 window.addEventListener("popstate",e=>{clearTimeout(keepY.t);backY=e.state?.y||0});
 window.addEventListener("hashchange",()=>{render.keep=false;render()});
 // keep scroll when toggling checks
-const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();drawIslMap(true);if(render.keep)window.scrollTo(0,y);else if(backY)window.scrollTo(0,backY);backY=0;render.keep=true};
+const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();drawIslMap(true);if(render.keep)window.scrollTo(0,y);else if(backY)window.scrollTo(0,backY);else if(/^#sem-/.test(location.hash))document.querySelectorAll("#map .world")[location.hash.endsWith("1")?0:1]?.scrollIntoView();backY=0;render.keep=true};
 render.keep=false;
 
 function stars(){
@@ -890,14 +895,18 @@ Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(t
 #ahao-bubble{pointer-events:none;position:absolute;z-index:1;right:170px;bottom:96px;width:max-content;max-width:250px;background:#fff;color:#223;border:2px solid #333;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.25);transform-origin:100% 100%;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s}
 #ahao-mascot.ahao-talk #ahao-bubble{opacity:1;transform:none}
 #ahao-close{position:absolute;z-index:2;right:-4px;top:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #333;background:#fff;color:#333;padding:0;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
-@media(max-width:560px){#ahao-orb{width:104px;height:104px}#ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}}
+@media(max-width:560px){#ahao-mascot{right:12px}#ahao-orb{width:76px;height:76px}#ahao-bubble{right:0;bottom:94px;max-width:calc(100vw - 40px);font-size:16px}}
 @media(prefers-reduced-motion:reduce){#ahao-orb,#ahao-orb.ahao-tap{animation:none}}
 /* 網站整合：只在首頁出現；按 × 後這次瀏覽都不再出現；手機/電腦切換鈕也套用尺寸 */
 body.ahao-home #ahao-mascot{display:block}
 #ahao-mascot.ahao-closed{display:none!important}
-body.ahao-home .app{padding-bottom:150px}
-:root[data-layout="m"] #ahao-orb{width:104px;height:104px}
-:root[data-layout="m"] #ahao-bubble{right:4px;bottom:122px;max-width:calc(100vw - 40px);font-size:16px}
+body.ahao-home .app{padding-bottom:110px}
+:root[data-layout="m"] #ahao-mascot{right:12px}
+:root[data-layout="m"] #ahao-orb{width:76px;height:76px}
+/* 阿豪在右下角時，三個圖示讓出右邊，不會被蓋住；關掉阿豪就恢復滿版 */
+:root[data-layout="m"] body:has(#ahao-mascot:not(.ahao-closed)) .values{padding-right:84px}
+#ahao-close::after{content:"";position:absolute;inset:-10px}
+:root[data-layout="m"] #ahao-bubble{right:0;bottom:94px;max-width:calc(100vw - 40px);font-size:16px}
 </style>
 <script>
 (function(){
