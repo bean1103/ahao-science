@@ -24,13 +24,20 @@ export function kindOf(title) {
   return "講解";
 }
 
+// Videos outside the textbook chapters go to a topic page: "study" (讀書方法) or "life" (人生的路).
+// Study is recognised by title. Life = anything else in the channel playlist 學習方法與勵志.
+// Older uploads in that playlist (class recordings) are not added automatically.
+const LIFE_LIST = "PLXWgIsOHWQtc";
+const LIFE_SINCE = "2026-12-01";
+export const isStudy = title => /讀書法|讀書方法|學習方法|筆記法|番茄鐘|專注|學霸/.test(title);
+
 const decode = s => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
-async function main() {
-  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`);
+async function readFeed(query) {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?${query}`);
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
   const xml = await res.text();
-  const feed = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
     const title = decode(e.match(/<title>([\s\S]*?)<\/title>/)[1].trim());
     const code = parseCode(title);
     return {
@@ -42,6 +49,15 @@ async function main() {
       kind: kindOf(title),
     };
   });
+}
+
+async function main() {
+  const feed = await readFeed(`channel_id=${CHANNEL}`);
+  // The playlist is optional: if it cannot be read, the normal sync still runs.
+  const life = await readFeed(`playlist_id=${LIFE_LIST}`).catch(e => { console.warn(`playlist skipped: ${e.message}`); return []; });
+  const seen = new Set(feed.map(v => v.id));
+  feed.push(...life.filter(v => v.date >= LIFE_SINCE && !seen.has(v.id)));
+  const lifeIds = new Set(life.filter(v => v.date >= LIFE_SINCE).map(v => v.id));
 
   let list = [];
   try { list = JSON.parse(await readFile(FILE, "utf8")); } catch { list = []; }
@@ -49,7 +65,13 @@ async function main() {
   let added = 0;
   for (const v of feed) {
     if (!known.has(v.id)) added++;
-    known.set(v.id, { ...known.get(v.id), ...v }); // refresh title edits, keep any manual fields
+    const next = { ...known.get(v.id), ...v }; // refresh title edits, keep any manual fields
+    // A topic already in the file wins, so it can be set by hand ("" hides a video from both topics).
+    if (!next.chapter && next.topic === undefined) {
+      if (isStudy(v.title)) next.topic = "study";
+      else if (lifeIds.has(v.id)) next.topic = "life";
+    }
+    known.set(v.id, next);
   }
   const out = [...known.values()].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.order ?? 0) - (b.order ?? 0));
   await writeFile(FILE, JSON.stringify(out, null, 1) + "\n");
