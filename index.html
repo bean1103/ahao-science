@@ -133,6 +133,7 @@ section.block{margin-top:32px}
 .links{display:grid;gap:8px}
 .gcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .gcard{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:linear-gradient(135deg,rgba(255,216,74,.14),transparent 60%),var(--panel2);border:2px solid var(--line);border-radius:20px;padding:18px 18px 16px;transition:transform .15s,border-color .15s}
+html[data-layout="m"] .gcards.topics{grid-template-columns:1fr 1fr}
 .gcard:hover{transform:translateY(-2px);border-color:var(--glow)}
 .gcard .gico{font-size:40px;line-height:1}
 .gcard b{font-family:var(--display);font-size:24px;color:var(--glow)}
@@ -443,6 +444,13 @@ const KORD={"講解":0,"重點整理":1,"解題":2,"短影音":3};
 const toBook=v=>v.bookSection?{...v,section:v.bookSection,title:v.title.replace(/^(\d-\d-\d+-)\d+/,"$1"+v.bookSection)}:v;
 const vidsOf=c=>VIDEOS.filter(v=>v.chapter===c.id).sort((a,b)=>(KORD[a.kind]-KORD[b.kind])||((a.section??99)-(b.section??99))||(b.date||"").localeCompare(a.date||""));
 const ICON={"7-1-1":"🔬","7-1-2":"🦠","7-1-5":"🧠","7-1-6":"🌡️","7-1-3":"🌿","7-1-4":"🫀","8-1-1":"📏","8-1-2":"🧪","8-1-3":"🔊","8-1-4":"🔦","8-1-5":"🔥","8-1-6":"⚛️","8-2-1":"⚗️","8-2-2":"🔩","8-2-3":"🍋","8-2-4":"⏱️","8-2-5":"🧼","8-2-6":"🎈","9-1-1":"🏃","9-1-2":"🍎","9-1-3":"⚡","9-1-4":"🔋","9-1-5":"🪨","9-1-6":"🌋","9-1-7":"🪐","9-2-1":"💡","9-2-2":"🧲","9-2-3":"⛅","9-2-4":"🌏"};
+// 章節以外的影片主題：data/videos.json 的 topic 寫 study 或 life，就會出現在對應的主題頁（#study、#life）。
+const TOPICS=[
+ {k:"study",ico:"📖",n:"讀書方法",hl:"green",d:"怎麼記、怎麼專心、怎麼不拖延",pose:"book"},
+ {k:"life",ico:"🧭",n:"人生的路",hl:"orange",d:"堅持、自律、眼界，陪你走長一點的路",pose:"idea"}];
+const topicOf=v=>TOPICS.find(t=>t.k===v.topic);
+const shown=v=>v.chapter||topicOf(v);
+const whereOf=v=>{const c=byId(v.chapter),t=topicOf(v);return c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:t?`${t.ico} ${t.n}`:""};
 const flat=[];DATA.forEach(G=>G.sems.forEach(S=>S.ch.forEach(C=>flat.push({...C,g:G.g,s:S.s,sl:S.label,id:`${G.g}-${S.s}-${C.c}`}))));
 const byId=id=>flat.find(x=>x.id===id);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -602,7 +610,7 @@ function notePage(id){
 }
 // ===== seven sections (+ 其他) =====
 const SECS=[
- {k:"videos",ico:"🎬",n:"影片",d:"講解、重點整理、解題，每天自動更新",pose:"laptop"},
+ {k:"videos",ico:"🎬",n:"影片",d:"課本講解、讀書方法、人生的路，每天自動更新",pose:"laptop"},
  {k:"islands",ico:"🏝️",n:"島嶼課程",d:"每章一座島，闖關式複習整章",pose:"cheer"},
  {k:"road",ico:"🛣️",n:"學習公路",d:"整冊學習目標＋統整圖解一路走完",pose:"point"},
  {k:"lab",ico:"🏠",n:"探究實作屋",d:"走進實驗室，動手操作儀器",pose:"flask"},
@@ -627,8 +635,10 @@ function chapterMap(){
 }
 const SECVIEW={
  videos:()=>`${secHead("videos")}${searchBlock()}
+  <section class="block" id="topics"><div class="block-head"><h2>課本<mark class="hl purple">以外</mark>的影片</h2></div>
+    <div class="gcards topics">${TOPICS.map(t=>card(`#${t.k}`,t.ico,t.n,t.d,`${topicVids(t.k).length} 支影片`)).join("")}</div></section>
   <section class="block" id="newvids"><div class="block-head"><h2><mark class="hl green">新影片</mark></h2><span class="sub">每天自動從 YouTube 更新</span></div>
-    <div class="vids">${VIDEOS.filter(v=>v.chapter).slice(0,8).map((v,i)=>{const c=byId(v.chapter);return `<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${i<2?'<span class="new">NEW</span>　':""}${v.date||""}　${c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:""}</small></span></a>`}).join("")}</div></section>
+    <div class="vids">${VIDEOS.filter(shown).slice(0,8).map((v,i)=>`<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${i<2?'<span class="new">NEW</span>　':""}${v.date||""}　${whereOf(v)}</small></span></a>`).join("")}</div></section>
   ${chapterMap()}`,
  islands:()=>`${islandsBlock()}`,
  road:()=>`${secHead("road")}
@@ -765,10 +775,20 @@ function searchBlock(){return `<section class="block" id="search"><div class="se
 function searchResults(q){
   const n=s=>String(s).toLowerCase().replace(/[\s\-_]/g,"");const k=n(q);if(!k)return "";
   const chs=flat.filter(c=>n(c.n).includes(k)||c.sec.some(x=>n(x).includes(k)));
-  const vs=VIDEOS.filter(v=>v.chapter&&n(v.title).includes(k)).slice(0,20);
+  const vs=VIDEOS.filter(v=>shown(v)&&(n(v.title).includes(k)||(topicOf(v)&&n(topicOf(v).n).includes(k)))).slice(0,20);
   if(!chs.length&&!vs.length)return `<div class="empty">找不到「${esc(q)}」，換個關鍵字試試看，例如章節名稱。</div>`;
   return (chs.length?`<div class="chips">${chs.map(c=>`<a class="chip" href="#ch-${c.id}">🏝️ ${c.sl} Ch.${c.c} ${esc(c.n)}</a>`).join("")}</div>`:"")+
-    vs.map(v=>{const c=byId(v.chapter);return `<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${c?`${c.sl} Ch.${c.c} ${esc(c.n)}`:""}　${v.kind}</small></span></a>`}).join("");
+    vs.map(v=>`<a class="vid" href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${whereOf(v)}${v.chapter?"　"+v.kind:""}</small></span></a>`).join("");
+}
+const topicVids=k=>VIDEOS.filter(v=>v.topic===k);
+function topicPage(k){
+  const t=TOPICS.find(x=>x.k===k),o=TOPICS.find(x=>x.k!==k),vs=topicVids(k),pid="topic-"+k;
+  return `<div class="crumb"><a href="#videos">影片</a>› ${t.n}</div>
+  <div class="stage"><div class="stage-top">${mascot(t.pose)}<div><h1>${t.ico} ${t.n}</h1><span class="sub">${t.d}<br>已看 ${vs.filter(v=>done(pid,v.id)).length} / ${vs.length}</span></div></div></div>
+  <section class="block"><div class="block-head"><h2><mark class="hl ${t.hl}">影片</mark></h2><span class="sub">看完打勾，新的在最上面</span></div>
+    <div class="vids">${vs.length?vs.map(v=>{const d=done(pid,v.id);return `<div class="quest ${d?"done":""}"><button class="chk" data-c="${pid}" data-k="${v.id}" aria-pressed="${d}" aria-label="標記看完：${esc(v.title)}">${d?"✓":""}</button>
+      <a href="${WATCH(v.id)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><span class="t">${esc(v.title)}<small>${v.date||""}</small></span></a></div>`}).join(""):`<div class="empty">影片整理中</div>`}</div></section>
+  <div class="pager"><a href="#videos"><small>‹ 回到</small>影片</a><a href="#${o.k}"><small>另一個主題 ›</small>${o.ico} ${o.n}</a></div>`;
 }
 function rangePage(g){
   const P=CFG.progress[g]||{};const rng=parseRange(P.range);
@@ -831,10 +851,10 @@ function level(id){
 }
 
 function render(){
-  let h=location.hash.slice(1);h=OLDHASH[h]||h;const sm=h.match(/^sem-([789])-([12])$/);if(sm){grade=sm[1];store.set("ahao-grade",grade);h="videos"}const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), view=document.getElementById("view");
+  let h=location.hash.slice(1);h=OLDHASH[h]||h;const sm=h.match(/^sem-([789])-([12])$/);if(sm){grade=sm[1];store.set("ahao-grade",grade);h="videos"}const m=h.match(/^ch-(\d-\d-\d)/), rg=h.match(/^range-([789])$/), nt=h.match(/^note-(\d-\d-\d)$/), tp=TOPICS.some(t=>t.k===h)?h:null, view=document.getElementById("view");
   const sec=SECVIEW[h]?h:null;
-  document.getElementById("navslot").innerHTML=navBar(sec||(m?"videos":rg?"more":nt?"exam":"home"));
-  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):nt?notePage(nt[1]):sec?secPage(sec):home();
+  document.getElementById("navslot").innerHTML=navBar(sec||(m||tp?"videos":rg?"more":nt?"exam":"home"));
+  view.innerHTML=m?level(m[1]):rg?rangePage(rg[1]):nt?notePage(nt[1]):tp?topicPage(tp):sec?secPage(sec):home();
   const cur=document.querySelector('.nav a[aria-current]');if(cur&&cur.parentNode.scrollWidth>cur.parentNode.clientWidth)cur.parentNode.scrollLeft=cur.offsetLeft-cur.parentNode.clientWidth/2+cur.offsetWidth/2;
   const nv=document.querySelector(".nav"),more=nv.querySelector(".navmore"),upd2=()=>more.classList.toggle("off",nv.scrollLeft+nv.clientWidth>=nv.scrollWidth-24);
   nv.addEventListener("scroll",upd2,{passive:true});more.addEventListener("click",()=>nv.scrollBy({left:nv.clientWidth*.7,behavior:"smooth"}));upd2();
@@ -842,7 +862,7 @@ function render(){
   view.querySelectorAll(".chk").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.c||m[1],k=b.dataset.k;const p=prog[id]||(prog[id]={q:[]});p.q=p.q||[];
       p.q=p.q.includes(k)?p.q.filter(x=>x!==k):[...p.q,k];save();render()}));
   const qi=document.getElementById("q");if(qi){const sr=document.getElementById("sr");const upd=()=>{query=qi.value;sr.innerHTML=searchResults(query)};qi.addEventListener("input",upd);if(query)upd()}
-  if(m||rg||nt||sec){
+  if(m||rg||nt||tp||sec){
     const id=m&&m[1];
     if(m)document.getElementById("clear").addEventListener("click",()=>{const p=prog[id]||(prog[id]={q:[]});p.clear=p.clear?0:1;save();render()});
     if(!render.keep) window.scrollTo(0,0);
