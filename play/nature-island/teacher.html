@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;fon
 <main>
 <form class="ctl" id="login" hidden><label>老師密碼<input type="password" id="code" autocomplete="off"></label><button>讀取全班資料</button><span id="lmsg" class="mut" role="status"></span></form>
 <div id="data" hidden>
- <div class="ctl"><label>班級<select id="fc"></select></label><label>模式<select id="fm"><option value="">全部模式</option><option value="7">七年級</option><option value="8">八年級</option><option value="9">九年級</option></select></label><label>區域<select id="fz"><option value="">全部區域</option><option value="coast">潮間帶海岸</option><option value="sky">天空之城</option></select></label><label>時間<select id="ft"><option value="">全部時間</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select></label><button id="csv" type="button">下載作答紀錄</button><button id="re" type="button" hidden>重新整理</button></div>
+ <div class="ctl"><label>班級<select id="fc"></select></label><label>模式<select id="fm"><option value="">全部模式</option><option value="7">七年級</option><option value="8">八年級</option><option value="9">九年級</option></select></label><label>區域<select id="fz"><option value="">全部區域</option><option value="coast">潮間帶海岸</option><option value="sky">天空之城</option><option value="volc">火山島</option></select></label><label>時間<select id="ft"><option value="">全部時間</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select></label><button id="csv" type="button">下載作答紀錄</button><button id="re" type="button" hidden>重新整理</button></div>
  <div class="kpi" id="kpi"></div>
  <h2>最多人答錯的題目</h2><p class="mut">每位學生只算第一次作答，重複練習不會影響排行。「還不會」是最近一次仍答錯的人數。點題目可以看選項分布和學生名單。</p><div id="qs" class="an"></div>
  <h2>需要複習的講義單元</h2><p class="mut">依第一次作答的答錯率排序，至少要有 3 次作答。點單元可以看是哪些題目。</p><div id="us" class="an"></div>
@@ -38,9 +38,9 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;fon
 <script src="js/config.js"></script><script src="js/bank.js"></script><script src="js/questions.js"></script><script src="js/data.js"></script><script src="js/save.js"></script>
 <script>
 {const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),API=CONFIG.API,pct=v=>Math.round(v*100)+'%';
-const zone=q=>q?(q.p in SKY_POINTS?'sky':'coast'):'';let all=false;
+const zone=q=>q?(q.p in SKY_POINTS?'sky':q.p in VOLC_POINTS?'volc':'coast'):'';let all=false;
 let D={students:[],answers:[]},Q={};
-const place={npc:'快問快答',stone:'墊腳石橋',duel:'推船對決',light:'光線對射'};for(const k in POINTS)place[k]=POINTS[k].name;for(const k in SKY_POINTS)place[k]=SKY_POINTS[k].name;
+const place={npc:'快問快答',stone:'墊腳石橋',duel:'推船對決',light:'光線對射'};for(const k in POINTS)place[k]=POINTS[k].name;for(const k in SKY_POINTS)place[k]=SKY_POINTS[k].name;for(const k in VOLC_POINTS)place[k]=VOLC_POINTS[k].name;
 const parse=(k)=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
 function local(){const st=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('island1:save:'))continue;const d=parse(k);if(d)st.push({cls:d.cls,name:d.name,mode:d.grade,coins:d.coins,done:Object.fromEntries([7,8,9].map(g=>[g,Object.keys(d.done?.[g]||{}).length])),updated:d.updated});}}catch{}
  return{students:st,answers:(parse('island1:log')||[]).map(a=>({...a,t:Date.parse(a.t)}))};}

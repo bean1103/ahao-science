@@ -8,15 +8,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/game.css?v=20261229h">
-<link rel="stylesheet" href="cards/card.css?v=20261229h">
+<link rel="stylesheet" href="css/game.css?v=20261230e">
+<link rel="stylesheet" href="cards/card.css?v=20261230e">
 </head>
 <body>
 <canvas id="view" aria-label="3D 遊戲畫面"></canvas>
 <div id="hud" hidden>
   <div class="card who"><b id="who"></b><span id="mode"></span><span class="coins"><i class="coin"></i><em id="coins">0</em></span><div class="bar"><i id="progbar"></i></div><small><span id="progl">海岸任務</span> <span id="prog"></span></small></div>
   <div class="card tide" title="潮位會隨月球位置改變"><div class="gauge"><i id="gauge"></i></div><div><b id="tide"></b><span id="time"></span><small id="moon"></small></div></div>
-  <div class="tools"><button id="mapBtn" aria-label="打開全島地圖"><canvas id="map" width="480" height="320"></canvas></button><button id="bBook">卡冊</button><button id="bRank" aria-label="班級排行榜">排行</button><button id="bMenu">選單</button></div>
+  <div class="tools"><button id="mapBtn" aria-label="打開全島地圖"><canvas id="map" width="480" height="320"></canvas></button><button id="bBook">卡冊</button><button id="bRank" aria-label="班級排行榜">排行</button><button id="bMenu">選單</button><button id="bDuo" hidden>同學對戰</button></div>
   <p id="goal"></p>
   <div id="guide" hidden aria-hidden="true"><i></i><b>!</b><span></span></div>
   <button id="act" hidden></button>
@@ -29,7 +29,8 @@
     <p>走進潮間帶，觀察現象、收集工具，揭開海岸的祕密。</p>
     <div class="chars" id="chars" role="radiogroup" aria-label="選擇角色"></div>
     <div class="f2"><label>班級<span id="clsBox"><input id="cls" maxlength="12" required placeholder="例如 707"></span></label>
-    <label>名字<input id="nm" maxlength="12" required placeholder="暱稱或座號也可以"></label></div>
+    <label>名字<input id="nm" maxlength="12" required placeholder="暱稱或座號也可以" aria-describedby="nmErr"></label></div>
+    <p id="nmErr" role="alert" hidden></p>
     <div class="seg" id="grade" role="radiogroup" aria-label="年級模式"></div>
     <button class="go" id="enter" disabled>載入小島中…</button>
     <small id="note"></small>
@@ -38,20 +39,25 @@
 </div>
 <div id="shade" hidden><section id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" tabindex="-1"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="關閉">✕</button></header><div id="pbody"></div></section></div>
 <div id="cloud"><p><b>天空之城</b><span>天空之城是幻想世界</span></p><button id="cloudGo">略過</button></div>
+<div id="duoCard" class="card" role="alertdialog" aria-label="對戰邀請" hidden></div>
+<div id="duoNet" role="status" hidden></div>
 <div id="toasts" role="status"></div>
-<script src="js/config.js?v=20261229h"></script>
-<script src="js/bank.js?v=20261229h"></script>
-<script src="js/questions.js?v=20261229h"></script>
-<script src="js/data.js?v=20261229h"></script>
-<script src="js/scenes.js?v=20261229h"></script>
-<script src="js/save.js?v=20261229h"></script>
-<script src="js/ui.js?v=20261229h"></script>
-<script src="js/tasks.js?v=20261229h"></script>
+<script src="js/config.js?v=20261230e"></script>
+<script src="js/bank.js?v=20261230e"></script>
+<script src="js/questions.js?v=20261230e"></script>
+<script src="js/data.js?v=20261230e"></script>
+<script src="js/scenes.js?v=20261230e"></script>
+<script src="js/save.js?v=20261230e"></script>
+<script src="js/ui.js?v=20261230e"></script>
+<script src="js/tasks.js?v=20261230e"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="js/world.js?v=20261229h"></script>
-<script src="js/sky.js?v=20261229h"></script>
-<script src="js/duel.js?v=20261229h"></script>
-<script src="js/mirror.js?v=20261229h"></script>
-<script src="js/main.js?v=20261229h"></script>
+<script src="js/world.js?v=20261230e"></script>
+<script src="js/sky.js?v=20261230e"></script>
+<script src="js/volcano.js?v=20261230e"></script>
+<script src="js/duel.js?v=20261230e"></script>
+<script src="js/mirror.js?v=20261230e"></script>
+<script src="js/quake.js?v=20261230e"></script>
+<script src="js/duo.js?v=20261230e"></script>
+<script src="js/main.js?v=20261230e"></script>
 </body>
 </html>
