@@ -76,6 +76,7 @@ label{display:block;font-size:15px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.seg button{border:3px solid transparent;background:#e3f2ee;padding:6px}
 .go{display:block;width:100%;background:var(--sun);font-size:20px;min-height:52px;box-shadow:0 5px 0 #c08a00;margin-top:14px}.go:disabled{background:#d6dfd9;box-shadow:none}
 #back{display:inline-flex;align-items:center;min-height:44px;color:var(--sea);text-decoration:none}#back[hidden]{display:none}
+#login #nmErr{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#ffe3da;color:#8c2a14;font-size:16px;line-height:1.4}#nm[aria-invalid]{border-color:#c4492d!important}
 #login small{display:block;margin-top:14px;font-size:13px;line-height:1.45}
 /* 面板 */
 #shade{position:fixed;inset:0;background:rgba(13,58,69,.45);display:grid;place-items:center;padding:12px;z-index:5}
@@ -153,3 +154,11 @@ body.duel #hud{visibility:hidden}body.duel #shade{background:none;place-items:en
 .beam{stroke-dasharray:14 7;animation:beam .6s linear infinite}@keyframes beam{to{stroke-dashoffset:-21}}
 @media(max-height:460px){.panel.light{width:min(760px,100%)}.lite{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}.lite .mb{width:min(48vw,calc(100vh - 130px));margin:0}}
 @media(prefers-reduced-motion:reduce){.beam{animation:none}}
+.qleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;list-style:none;margin:10px 0 0;padding:0;font-size:14px}.qleg li{display:flex;align-items:center;gap:5px;white-space:nowrap}.qleg b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:1px solid rgba(13,58,69,.35)}.qnote,.qlaw{text-align:center;margin:4px 0}
+@media(max-height:460px){.qleg{gap:2px 9px;font-size:13px;margin:0}.qlaw{display:none}}
+/* 同學對戰 */
+#hud #bDuo{grid-column:1/-1}#bDuo.on::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#2c9a55;margin-right:7px}
+#duoCard{position:fixed;left:12px;top:112px;width:270px;z-index:4;padding:12px 14px;border:3px solid var(--sun)}#duoCard p{margin:0}#duoCard small{display:block;text-align:center;font-size:13px;margin-top:7px}
+#duoNet{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:7;background:#a3271a;color:#fff;border-radius:14px;padding:6px 16px;white-space:nowrap;max-width:94vw}
+@media(max-width:760px){#duoCard{top:auto;bottom:190px;left:50%;transform:translateX(-50%);width:min(300px,92vw)}}@media(max-height:460px){#duoCard{top:auto;bottom:12px;left:50%;transform:translateX(-50%)}}
+@media(max-width:760px) and (min-height:461px){body.duo #goal{top:220px}}
