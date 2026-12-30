@@ -1,6 +1,6 @@
 /**
  * exp-6-1-b.js｜6-1 探究實作：動物的呼吸系統與運作（講義 P.181–183）｜看圖動手版
- * 拉寶特瓶底膜看氣球 → 針筒拉壓豬肺 → 豬肺和里肌肉放進水裡
+ * 拉寶特瓶底膜看氣球 → 用針筒把空氣打進豬肺 → 豬肺和里肌肉放進水裡
  */
 (function (global) {
   const { define, H, D } = global.ScienceHouse.G8Lab;
@@ -8,9 +8,17 @@
   const C = A.C;
   const MEAT = { lung: [90, 90, "豬肺", "#f4a9b0"], pork: [90, 270, "里肌肉", "#d9606a"] };
   const mark = (s) => { if (s.d >= 85) s.inh = true; if (s.d <= 15 && s.inh) s.exh = true; };
-  const mark2 = (s) => { if (s.p >= 85) s.pull = true; if (s.p <= 15) s.push = true; };
+  const mark2 = (s) => { if (s.p <= 15) s.push = true; if (s.p >= 85 && s.push) s.pull = true; }; // p：活塞位置，100 拉到底、0 壓到底
   const lungArt = (x, y, k, c) => `<g transform="translate(${D.n1(x)} ${D.n1(y)}) scale(${D.n1(k * 100) / 100})"><path d="M -44 8 Q -50 -30 -14 -34 Q 28 -42 46 -10 Q 54 22 24 32 Q -34 40 -44 8 Z" fill="${c}" stroke="${C.ink}" stroke-width="4"/>${[[-20, -8], [4, -18], [22, 4], [-6, 14], [-28, 12]].map(([a, b]) => D.circle(a, b, 5, "rgba(255,255,255,.55)")).join("")}</g>`;
   const porkArt = (x, y) => `<g transform="translate(${D.n1(x)} ${D.n1(y)})"><path d="M -46 -16 Q -10 -34 40 -22 Q 56 4 38 24 Q -8 36 -44 22 Q -56 4 -46 -16 Z" fill="#d9606a" stroke="${C.ink}" stroke-width="4"/><path d="M -30 -10 Q 0 -2 30 -12 M -32 10 Q 4 18 30 8" stroke="#f7c4c4" stroke-width="5" fill="none"/></g>`;
+
+  /** 整副豬肺：從氣管分岔處 (0, 0) 往下長，a 是打進去的空氣量 0~1 */
+  const lungPair = (x, y, a) => {
+    const lobe = "M 8 -4 Q 30 -30 58 4 Q 92 56 86 124 Q 82 152 52 142 Q 22 130 10 98 Q 2 50 8 -4 Z";
+    const sac = [[34, 22, 0.15], [58, 48, 0.3], [30, 62, 0.45], [64, 88, 0.6], [40, 104, 0.75], [68, 122, 0.9]];
+    const side = (d) => `<g transform="translate(${D.n1(d * 4)} 0) scale(${D.n1(d * (62 + a * 60)) / 100} ${D.n1(74 + a * 56) / 100})"><path d="${lobe}" fill="${a > 0.5 ? "#f7b3b8" : "#e8939c"}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>${sac.map(([cx, cy, k]) => D.circle(cx, cy, a >= k ? 10 : 5, a >= k ? "#ffffff" : "rgba(255,255,255,.4)", { extra: `opacity="${a >= k ? 0.9 : 0.6}"` })).join("")}</g>`;
+    return `<g transform="translate(${x} ${y})">${side(-1)}${side(1)}</g>`;
+  };
 
   define({
     show: true,
@@ -18,7 +26,7 @@
     code: "CH6 · 6-1B",
     title: "探究實作｜呼吸系統與運作",
     subtitle: "對應講義 P.181–183｜肺自己不會動，是誰讓它變大變小？",
-    state: () => ({ d: 50, inh: false, exh: false, p: 50, pull: false, push: false, wat: {} }),
+    state: () => ({ d: 50, inh: false, exh: false, p: 100, pull: false, push: false, wat: {} }),
     steps: [
       {
         name: "呼吸模型",
@@ -43,21 +51,27 @@
       },
       {
         name: "針筒豬肺",
-        ask: "按住筒口拉活塞，豬肺會怎樣？",
-        guess: { opts: ["變大", "變小", "不變"], right: 0, why: "拉開活塞，筒內壓力變小，豬肺裡的空氣就膨脹，把肺撐大。" },
-        say: (s) => (s.p > 60 ? "壓力變小，豬肺<b>變大</b>" : s.p < 40 ? "壓力變大，豬肺<b>變小</b>" : "把<b>活塞</b>往右拉，再往左壓"),
+        ask: "把針筒的空氣打進豬肺，豬肺會？",
+        guess: { opts: ["變大", "變小", "不變"], right: 0, why: "空氣從氣管跑進豬肺裡的許多小氣囊（肺泡），把肺撐大。" },
+        say: (s) => (s.p < 40 ? (s.pull ? "空氣進到豬肺，豬肺<b>變大</b>" : "豬肺<b>變大</b>了！再把活塞<b>往右拉</b>") : s.p > 60 && s.pull ? "空氣被抽回針筒，豬肺<b>變小</b>" : "把<b>活塞</b>往左壓，把空氣<b>打進豬肺</b>"),
         svg: (s) => {
-          const x = 262 + s.p * 0.9;
-          let g = A.defs + D.rect(96, 144, 290, 150, "rgba(214,243,255,.16)", { r: 14, s: C.line, sw: 6 }) + D.rect(66, 198, 32, 42, "rgba(214,243,255,.16)", { s: C.line, sw: 5 }) + lungArt(178, 220, 0.62 + (s.p / 100) * 0.68, "#f4a9b0");
-          g += D.path("M 8 196 Q 58 180 66 200 Q 72 220 66 238 Q 58 256 8 244 Z", C.ink, 4, { fill: "#f6c9a0" });
-          g += `<g data-drag="pist">${A.hit(x - 10, 100, 200, 240)}${D.rect(x, 150, 28, 138, "#33424d", { r: 7, s: C.ink, sw: 4 })}${D.rect(x + 28, 206, 86, 26, "#c9d5dc", { s: C.ink, sw: 4 })}${D.rect(x + 112, 164, 20, 110, C.orange, { r: 8, s: C.ink, sw: 4 })}</g>`;
-          const big = s.p > 60 ? ["豬肺變大", "teal"] : s.p < 40 ? ["豬肺變小", "orange"] : null;
-          return g + (big ? A.tag(200, 86, big[0], big[1], { size: 32 }) : A.text(200, 96, "豬肺", { size: 28, fill: "#ffb3bc" })) + A.text(84, 336, "手指按住", { size: 25, fill: C.soft }) + A.text(400, 390, "← 壓　　拉 →", { size: 28, fill: C.orange });
+          const x = 290 + s.p; // 活塞頭
+          const air = 1 - s.p / 100;
+          const tube = "M 268 106 L 158 106 Q 134 106 134 130 L 134 196";
+          let g = A.defs + lungPair(134, 200, air) + D.path(tube, C.ink, 27) + D.path(tube, "#e9f1f5", 19);
+          g += [140, 158, 176].map((y) => D.line(126, y, 142, y, "#b3c4cd", 4)).join(""); // 氣管的軟骨環
+          g += D.rect(264, 97, 20, 18, "#dcebf5", { r: 3, s: C.ink, sw: 3 }) + D.rect(282, 66, 132, 80, "rgba(214,243,255,.16)", { r: 10, s: C.line, sw: 6 });
+          // 針筒裡的空氣：活塞往左壓，留在筒裡的就變少
+          g += Array.from({ length: 10 }, (_, i) => [298 + i * 9.6, 86 + (i % 3) * 20]).filter(([cx]) => cx < x - 6).map(([cx, cy]) => D.circle(cx, cy, 5, "#fff", { extra: 'opacity=".85"' })).join("");
+          g += `<g data-drag="pist">${A.hit(x - 14, 40, 142, 134)}${D.rect(x, 72, 18, 68, "#33424d", { r: 6, s: C.ink, sw: 3 })}${D.rect(x + 18, 96, 88, 20, "#c9d5dc", { s: C.ink, sw: 3 })}${D.rect(x + 104, 62, 18, 88, C.orange, { r: 8, s: C.ink, sw: 4 })}</g>`;
+          const st = s.p < 40 ? ["豬肺變大", "teal", "← 空氣進去"] : s.p > 60 && s.pull ? ["豬肺變小", "orange", "空氣出來 →"] : null;
+          if (st) g += A.tag(390, 286, st[0], st[1], { size: 32 }) + A.text(390, 342, st[2], { size: 26 });
+          return g + A.text(196, 82, "氣管", { size: 25, fill: C.soft }) + A.text(348, 46, "針筒", { size: 25, fill: C.soft }) + A.text(390, 206, "← 壓　　拉 →", { size: 28, fill: C.orange }) + A.text(134, 348 + air * 76, "豬肺", { size: 28, fill: "#ffb3bc" });
         },
-        hand: (s) => [390 + (s.p - 50) * 0.9, 250, 50, 0],
-        drags: { pist: { start(s, x) { s.gx = x; s.v0 = s.p; }, move(s, x) { s.p = Math.max(0, Math.min(100, Math.round(s.v0 + (x - s.gx) / 0.9))); mark2(s); } } },
-        tasks: (s) => [["拉開活塞", s.pull], ["壓下活塞", s.push]],
-        panel: (s) => H.slider(s, "p", "活塞的位置（大＝拉開）", 0, 100, 1, "") + H.row(H.btn("壓下", "pist", 0), H.btn("拉開", "pist", 100)),
+        hand: (s) => (s.push ? [404 + s.p, 120, 60, 0] : [404 + s.p, 120, -70, 0]),
+        drags: { pist: { start(s, x) { s.gx = x; s.v0 = s.p; }, move(s, x) { s.p = Math.max(0, Math.min(100, Math.round(s.v0 + x - s.gx))); mark2(s); } } },
+        tasks: (s) => [["壓活塞，把空氣打進豬肺", s.push], ["拉活塞，把空氣抽出來", s.pull]],
+        panel: (s) => H.slider(s, "p", "活塞的位置（小＝壓進去）", 0, 100, 1, "") + H.row(H.btn("打氣進去", "pist", 0), H.btn("抽氣出來", "pist", 100)),
       },
       {
         name: "放進水裡",
