@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-
 .wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .top{display:flex;align-items:center;gap:8px}
 .top h1{flex:1;margin:0;font-size:clamp(18px,3.4vw,26px);color:var(--y);font-weight:900;letter-spacing:.04em}
-.top a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:700;margin-right:6px}
+.top a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 2px 0 -12px;color:var(--muted);text-decoration:none;font-size:26px;font-weight:700}
 .ic{width:52px;height:52px;border-radius:14px;background:var(--card);font-size:22px;display:grid;place-items:center}
 .ic[aria-pressed="true"].pin{background:var(--y);color:#121212}
 .ic[aria-pressed="false"].mute{opacity:.5}
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-
 .help button{width:100%;margin-top:14px;background:var(--y);color:#121212;border-radius:14px;padding:14px;font-size:20px;font-weight:900}
 </style></head>
 <body><div class="wrap">
-<div class="top"><a href="../../index.html#tools">‹</a><h1>⏱ 課堂漂浮時鐘</h1>
+<div class="top"><a href="../../index.html#tools" aria-label="回課程工具">‹</a><h1>⏱ 課堂漂浮時鐘</h1>
   <button class="ic mute" id="mute" aria-pressed="true" title="響鈴開關">🔔</button>
   <button class="ic" id="test" title="試聽">🔊</button>
   <button class="ic pin" id="pin" aria-pressed="true" title="浮動小視窗">📌</button>

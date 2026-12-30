@@ -253,6 +253,32 @@
             const [score, setScore] = useState(0);
             const [showConfirm, setShowConfirm] = useState(false);
 
+            // 自動儲存：每答一題就存在這台裝置，重新整理後可以接著寫
+            const SAVE_KEY = 'ahao-quiz-g9-1-c7';
+            const [saved, setSaved] = useState(() => {
+                try {
+                    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+                    return s && s.info && s.answers && questionsData[s.at] ? s : null;
+                } catch (e) { return null; }
+            });
+            useEffect(() => {
+                if (screen === 'welcome') return;
+                try {
+                    localStorage.setItem(SAVE_KEY, JSON.stringify({ screen, at: currentQuestion, answers: userAnswers, info: userInfo, score }));
+                } catch (e) {}
+            }, [screen, currentQuestion, userAnswers, score]);
+            const resume = () => {
+                setUserInfo(saved.info);
+                setUserAnswers(saved.answers);
+                setCurrentQuestion(saved.at);
+                setScore(saved.score || 0);
+                setScreen(saved.screen);
+            };
+            const forget = () => {
+                try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+                setSaved(null);
+            };
+
             // 開始測驗
             const handleStart = () => {
                 if (userInfo.name && userInfo.seat) {
@@ -393,6 +419,22 @@
                                 <h1 className="text-3xl font-black text-gray-800 mb-2 tracking-wider">自然基會試煉</h1>
                                 <h2 className="text-xl font-bold text-dopamine-blue mb-6">9-1-C7 浩瀚的宇宙</h2>
                                 
+                                {saved && (
+                                    <div className="mb-6 p-4 rounded-xl border-2 border-dopamine-blue bg-blue-50 text-left">
+                                        <p className="font-bold text-gray-800 mb-3">
+                                            {saved.info.seat} {saved.info.name}{saved.screen === 'result' ? ' 上次已經寫完' : ` 上次寫到第 ${saved.at + 1} 題`}
+                                        </p>
+                                        <div className="flex gap-2">
+                                            <button onClick={resume} className="flex-1 py-3 bg-dopamine-blue text-white font-bold rounded-xl">
+                                                {saved.screen === 'result' ? '看上次成績' : '接著寫'}
+                                            </button>
+                                            <button onClick={forget} className="px-4 py-3 bg-white text-gray-600 font-bold rounded-xl border border-gray-200">
+                                                清除紀錄
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
                                 <div className="space-y-4 mb-6 text-left">
                                     <div>
                                         <label className="block text-sm font-bold text-gray-700 mb-1">座號</label>
@@ -640,5 +682,5 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
-<a id="ahao-back" href="../../index.html#ch-9-1-7" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#1b1f4a;color:#ffd84d;border:2px solid #ffd84d;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)">← 阿豪自然</a><style>.sync-indicator{display:none!important}html,body{overflow-x:hidden}</style></body>
+<a id="ahao-back" href="../../index.html#ch-9-1-7" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#1b1f4a;color:#ffd84d;border:2px solid #ffd84d;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4);display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box">← 阿豪自然</a><style>.sync-indicator{display:none!important}html,body{overflow-x:hidden}</style></body>
 </html>
