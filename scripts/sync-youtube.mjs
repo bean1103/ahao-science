@@ -66,6 +66,9 @@ async function main() {
   for (const v of feed) {
     if (!known.has(v.id)) added++;
     const next = { ...known.get(v.id), ...v }; // refresh title edits, keep any manual fields
+    // No code in the title: keep a chapter that was filled in by hand.
+    const old = known.get(v.id);
+    if (!v.chapter && old?.chapter) { next.chapter = old.chapter; next.section = old.section; }
     // A topic already in the file wins, so it can be set by hand ("" hides a video from both topics).
     if (!next.chapter && next.topic === undefined) {
       if (isStudy(v.title)) next.topic = "study";
