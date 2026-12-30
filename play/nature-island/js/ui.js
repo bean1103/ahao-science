@@ -27,7 +27,7 @@ const U={$,esc,icon,open:false,
    b.querySelectorAll('.opts button').forEach((e,k)=>{e.disabled=true;if(k===v.correct)e.classList.add('right');else if(k===i)e.classList.add('wrong');});
    b.querySelector('.after').innerHTML=`<p class="res ${ok?'good':'bad'}">${ok?'答對了！':i<0?'時間到！':'再想想，正確答案是 '+'ABCD'[v.correct]}</p><p>${esc(q.e)}</p>${ok?'':`<p class="ref">這題在講義：<b>${esc(q.v)}（${esc(VOL[q.v]||'')}）${esc(q.u)}</b></p>`}<button class="go">${esc(next)}</button>`;
    const g=b.querySelector('.go');g.onclick=()=>{U.close(true);done(ok);};g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'});};
-  b.querySelectorAll('.opts button').forEach(e=>e.onclick=()=>pick(+e.dataset.i));U.pick=pick;
+  b.querySelectorAll('.opts button').forEach(e=>e.onclick=()=>pick(+e.dataset.i));U.pick=pick;U.drop=()=>{over=true;clearTimeout(timer);};
   if(time)timer=setTimeout(()=>pick(-1),time*1000);
  }};
 addEventListener('keydown',e=>{if(!U.open)return;if(e.key==='Escape')U.close();const i='1234'.indexOf(e.key);const b=document.querySelectorAll('.quiz .opts button:not(:disabled)');if(i>=0&&b[i]&&!e.repeat)b[i].click();

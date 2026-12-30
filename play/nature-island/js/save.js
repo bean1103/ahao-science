@@ -13,21 +13,22 @@ function ranking(list,name){list=list.filter(x=>x.score>0||x.name===name).sort((
   const me=list.find(x=>x.name===name)||null,up=me&&list.filter(x=>x.score>me.score).pop();return{total:list.length,top:list.slice(0,10),me:me&&{...me,gap:up?up.score-me.score:0,next:up?up.rank:0}};}
 async function call(body){ // text/plain：避免瀏覽器預檢，Apps Script 才收得到
   const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});const j=await r.json();if(!j.ok)throw Error(j.error||'伺服器錯誤');return j;}finally{clearTimeout(t);}
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});const j=await r.json();if(!j.ok)throw Object.assign(Error(j.error||'伺服器錯誤'),{blocked:!!j.blocked});return j;}finally{clearTimeout(t);}
 }
 const S={cur:null,status:API?'idle':'local',onStatus(){},
   norm,last:()=>ls.get(P+'last'),
   async open(cls,name,grade){cls=norm(cls);name=norm(name);let d=ls.get(key(cls,name));
-    if(API){try{const j=await call({action:'load',cls,name});if(j.data&&(!d||j.data.updated>d.updated))d=j.data;S.set('ok');}catch{S.set('offline');}}
+    if(API){try{const j=await call({action:'load',cls,name});if(j.blocked)return{blocked:true};if(j.data&&(!d||j.data.updated>d.updated))d=j.data;S.set('ok');}catch{S.set('offline');}}
     const isNew=!d;d=Object.assign(fresh(cls,name,grade),d||{});d.grade=grade;S.cur=d;S.write();return{data:d,isNew};},
   set(s){S.status=s;S.onStatus(s);},
-  write(){const d=S.cur;if(!d)return;d.updated=Date.now();if(!ls.set(key(d.cls,d.name),d))S.set('full');ls.set(P+'last',{cls:d.cls,name:d.name,grade:d.grade,char:d.char});S.dirty=true;},
+  write(){const d=S.cur;if(!d||S.blocked)return;d.updated=Date.now();if(!ls.set(key(d.cls,d.name),d))S.set('full');ls.set(P+'last',{cls:d.cls,name:d.name,grade:d.grade,char:d.char});S.dirty=true;},
   answer(q,choice,ok,where){const d=S.cur,s=d.stats[q.id]??={n:0,ok:0};s.n++;if(ok)s.ok++;
     const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:new Date().toISOString(),cls:d.cls,name:d.name,mode:d.grade,qid:q.id,choice:'ABCD'[choice],ok:ok?1:0,where};
     const log=ls.get(P+'log')||[];log.push(r);ls.set(P+'log',log.slice(-3000));
     if(API){const w=ls.get(K)||[];w.push(r);ls.set(K,w);}S.write();},
-  async sync(){if(!API||S.busy||!S.cur||!S.dirty&&!(ls.get(K)||[]).length)return;S.busy=true;S.dirty=false;const w=(ls.get(K)||[]).slice(0,100);
-    try{await call({action:'save',data:S.cur,answers:w});const sent=new Set(w.map(x=>x.id));ls.set(K,(ls.get(K)||[]).filter(x=>!sent.has(x.id)));S.set('ok');}catch{S.dirty=true;S.set('offline');}finally{S.busy=false;}},
+  // 只送現在這位學生的作答；同一台裝置上別人還沒送出的，等本人登入再送
+  async sync(){if(!API||S.busy||S.blocked||!S.cur)return;const d=S.cur,w=(ls.get(K)||[]).filter(x=>x.cls===d.cls&&x.name===d.name).slice(0,100);if(!S.dirty&&!w.length)return;S.busy=true;S.dirty=false;
+    try{await call({action:'save',data:d,answers:w});const sent=new Set(w.map(x=>x.id));ls.set(K,(ls.get(K)||[]).filter(x=>!sent.has(x.id)));S.set('ok');}catch(e){if(e.blocked){S.blocked=true;ls.set(P+'last',{...ls.get(P+'last'),name:'',blocked:true});S.set('blocked');}else{S.dirty=true;S.set('offline');}}finally{S.busy=false;}},
   score,
   async rank(){const d=S.cur,local=()=>{const pre=key(d.cls,''),l=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre)){const x=ls.get(k);if(x)l.push({name:x.name,score:score(x)});}}return ranking(l,d.name);};
     S.write();if(!API)return{from:'device',...local()};

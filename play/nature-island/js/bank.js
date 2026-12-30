@@ -1,6 +1,6 @@
 // 題庫：讀 CSV、檢查格式、依年級和現象點出題
 (function(){
-const POINTS=['pool','wave','float','tide','cave','salt','sand','plant'],SKYP=['moon','dial','prism','mirror','vine','tree','strata','bridge'];
+const POINTS=['pool','wave','float','tide','cave','salt','sand','plant'],SKYP=['moon','dial','prism','mirror','vine','tree','strata','bridge'],VOLCP=['lava','sulfur','egg','spring','fold','quake','rocks','fire'];
 function parseCSV(t){
   t=t.replace(/^\ufeff/,'');const rows=[];let r=[],c='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -20,7 +20,7 @@ function fromRows(rows){
     const n=`第 ${i+2} 列`; if(/^(n|否)$/i.test(g(r,'啟用')))return; if(!r.some(x=>String(x).trim()))return;
     const id=g(r,'題號'),p=g(r,'現象點'),gr=+g(r,'年級'),o=['A','B','C','D'].map(k=>g(r,k)),a='ABCD'.indexOf(g(r,'答案').toUpperCase());
     const bad=[]; if(!/^[\w-]{1,30}$/.test(id))bad.push('題號要用英文或數字'); else if(seen[id])bad.push('題號重複 '+id);
-    if(!POINTS.concat(SKYP).includes(p))bad.push('現象點不認得「'+p+'」'); if(![7,8,9].includes(gr))bad.push('年級要填 7、8 或 9');
+    if(!POINTS.concat(SKYP,VOLCP).includes(p))bad.push('現象點不認得「'+p+'」'); if(![7,8,9].includes(gr))bad.push('年級要填 7、8 或 9');
     if(!g(r,'題目'))bad.push('沒有題目'); if(o.some(x=>!x))bad.push('選項沒填滿'); if(new Set(o).size<4)bad.push('選項重複');
     if(a<0||!g(r,'答案'))bad.push('答案要填 A～D'); if(!g(r,'講義單元'))bad.push('沒有講義單元');
     if(bad.length){errors.push(n+'：'+bad.join('、'));return;}
@@ -40,5 +40,5 @@ function draw(all,mode,n,opt={}){
 }
 // 選項每次重新洗牌
 function present(q){const ix=shuffle([0,1,2,3]);return{q,opts:ix.map(i=>q.o[i]),correct:ix.indexOf(q.a),map:ix};}
-window.Bank={POINTS,SKYP,parseCSV,fromRows,fromCSV:t=>fromRows(parseCSV(t)),draw,present,shuffle};
+window.Bank={POINTS,SKYP,VOLCP,parseCSV,fromRows,fromCSV:t=>fromRows(parseCSV(t)),draw,present,shuffle};
 })();
