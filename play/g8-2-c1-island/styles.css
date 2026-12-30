@@ -193,7 +193,8 @@ body.walking #ahao-back,body.touring #ahao-back{display:none}
   #hud-clock{display:none}
   .tools{width:100%;justify-content:space-between;gap:2px;flex-wrap:nowrap}
   .tools .btn{flex:1;padding:4px 0;min-width:44px}
-  .tools .btn span{display:none}
+  .tools .btn{flex-direction:column;gap:1px;line-height:1.2}
+  .tools .btn span{font-size:10px;line-height:1.2;white-space:nowrap}
   #bar{padding:6px 4px;gap:6px}
   #panel{top:auto;left:0;right:0;width:100%;height:64vh;border-left:0;border-top:2px solid var(--line);border-radius:20px 20px 0 0;padding-top:12px}
   #panel .grab{width:44px;height:5px;background:var(--line);border-radius:3px;margin:0 auto 8px}
@@ -225,7 +226,6 @@ body.walking #ahao-back,body.touring #ahao-back{display:none}
 /* ---------- RPG、島章、題目來源與附圖 ---------- */
 .hero-btn{background:linear-gradient(135deg,#ffe9a8,#ffd0a0);color:#5a3a10;border-color:#e0a95a}
 :root[data-mode="dark"] .hero-btn{background:linear-gradient(135deg,#6a4a1a,#8a5a2a);color:#ffe9c0}
-@media (max-width:700px){.tools .hero-btn span{display:none}}
 .hero-row{display:flex;gap:12px;align-items:center;margin:6px 0}
 .hero-av{font-size:46px;line-height:1}
 .xpbar{height:14px;border-radius:8px;background:var(--card);border:1px solid var(--line);overflow:hidden}

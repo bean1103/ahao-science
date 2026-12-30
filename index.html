@@ -42,7 +42,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .brand-name{font-family:var(--display);font-size:22px;line-height:1.1}
 .brand-sub{font-size:12px;color:var(--muted)}
 .switch{display:flex;border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:3px}
-.switch button{border:0;background:none;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;white-space:nowrap}
+.switch button{min-height:44px;border:0;background:none;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;white-space:nowrap}
 .switch button[aria-pressed="true"]{background:var(--sea);color:var(--sea-ink)}
 
 h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
@@ -90,7 +90,7 @@ section.block{margin-top:32px}
 .block-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .sub{font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.tabs button{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 16px;cursor:pointer;font-size:15px}
+.tabs button{min-height:44px;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 16px;cursor:pointer;font-size:15px}
 .tabs button[aria-selected="true"]{background:var(--glow);color:var(--glow-ink);border-color:var(--glow)}
 
 /* the map */
@@ -192,7 +192,7 @@ section.block{margin-top:32px}
 
 /* level page */
 .crumb{font-size:14px;color:var(--muted);margin-bottom:10px}
-.crumb a{color:var(--sea)}
+.crumb a{color:var(--sea);display:inline-flex;align-items:center;min-height:44px;padding-right:6px}
 .stage{background:radial-gradient(500px 200px at 20% 0%,rgba(255,216,74,.15),transparent),var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:14px}
 .stage-top{display:flex;gap:14px;align-items:center}
 .stage .orb{width:72px;height:72px;font-size:30px}
@@ -202,7 +202,7 @@ section.block{margin-top:32px}
 .quest.done{border-color:var(--sea)}
 .quest a{flex:1;min-width:0;text-decoration:none;display:flex;gap:10px;align-items:center}
 .quest small{display:block;color:var(--muted);font-size:12px}
-.chk{width:30px;height:30px;flex:none;border-radius:8px;border:2px solid var(--line);background:var(--sky);cursor:pointer;display:grid;place-items:center;font-size:16px}
+.chk{width:44px;height:44px;flex:none;border-radius:8px;border:2px solid var(--line);background:var(--sky);cursor:pointer;display:grid;place-items:center;font-size:16px}
 .quest.done .chk{background:var(--sea);border-color:var(--sea);color:var(--sea-ink)}
 .boss{display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:14px;padding:14px 16px;min-height:60px;border:2px solid transparent;border-bottom-width:5px}
 .boss.game{background:var(--sea);color:var(--sea-ink);border-color:#1fa597}
@@ -298,7 +298,7 @@ h2{font-size:22px}
 .nowcard b{display:block;font-size:18px;line-height:1.35}
 .nowcard p{margin:4px 0 0;font-size:14px;color:var(--ink)}
 .nowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;background:#fff;color:#191919}
+.btn{display:inline-flex;min-height:44px;box-sizing:border-box;align-items:center;gap:6px;text-decoration:none;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;background:#fff;color:#191919}
 .btn.ghost{background:#2f2f2f;color:var(--ink)}
 .rangecard{display:flex;gap:10px;align-items:center;text-decoration:none;background:var(--hl-orange);border-radius:10px;padding:12px 14px}
 .rangecard b{flex:1}.rangecard small{display:block;font-weight:400;color:rgba(255,255,255,.75);font-size:12px}
@@ -319,7 +319,7 @@ h2{font-size:22px}
 .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
   padding:8px max(16px,env(safe-area-inset-left,0px));background:rgba(25,25,25,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;display:flex;align-items:center;gap:3px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;padding:6px 10px;border-radius:999px;background:#262626;border:1px solid var(--line);color:var(--muted)}
+.nav a{flex:none;display:flex;align-items:center;gap:3px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;min-height:44px;box-sizing:border-box;padding:6px 12px;border-radius:999px;background:#262626;border:1px solid var(--line);color:var(--muted)}
 .nav a[aria-current="page"]{background:#fff;color:#191919;border-color:#fff}
 :root[data-layout="d"] .nav{margin-inline:0;border-radius:12px;border:1px solid var(--line);justify-content:center}
 .sechead{display:flex;align-items:flex-end;gap:12px;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 0;overflow:hidden}
@@ -841,9 +841,16 @@ function render(){
     if(!render.keep) window.scrollTo(0,0);
   } else if(h && h!=="home"){const el=document.getElementById(h);el&&el.scrollIntoView()} else window.scrollTo(0,0);
 }
+// 記住每一頁捲到哪裡：往前點從頂端開始，按「返回」回到原本的位置
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+let backY=history.state?.y||0,booted=false;
+const keepY=()=>{clearTimeout(keepY.t);if(booted)try{history.replaceState({...history.state,y:Math.round(window.scrollY)},"")}catch(e){}};
+window.addEventListener("scroll",()=>{clearTimeout(keepY.t);keepY.t=setTimeout(keepY,400)},{passive:true});
+document.addEventListener("click",keepY,true);window.addEventListener("pagehide",keepY);
+window.addEventListener("popstate",e=>{clearTimeout(keepY.t);backY=e.state?.y||0});
 window.addEventListener("hashchange",()=>{render.keep=false;render()});
 // keep scroll when toggling checks
-const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();drawIslMap(true);if(render.keep)window.scrollTo(0,y);render.keep=true};
+const _r=render;render=function(){const y=window.scrollY;_r();drawTrails();drawIslMap(true);if(render.keep)window.scrollTo(0,y);else if(backY)window.scrollTo(0,backY);backY=0;render.keep=true};
 render.keep=false;
 
 function stars(){
@@ -853,7 +860,7 @@ function stars(){
   for(let i=0;i<Math.round(w*h/5000);i++){x.fillStyle=`rgba(238,241,255,${.25+rnd()*.6})`;const r=rnd()*1.4+.3;x.beginPath();x.arc(rnd()*w,rnd()*h,r,0,7);x.fill()}
 }
 applyLayout();stars();
-Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(toBook)}).catch(()=>{}),loadSettings().catch(()=>{}),fetch("data/exam.json",{cache:"no-cache"}).then(r=>r.json()).then(x=>{EXAM=x}).catch(()=>{})]).finally(()=>render());
+Promise.all([fetch("data/videos.json").then(r=>r.json()).then(v=>{VIDEOS=v.map(toBook)}).catch(()=>{}),loadSettings().catch(()=>{}),fetch("data/exam.json",{cache:"no-cache"}).then(r=>r.json()).then(x=>{EXAM=x}).catch(()=>{})]).finally(()=>{render();booted=true});
 </script>
 
 <script src="play/float.js"></script>

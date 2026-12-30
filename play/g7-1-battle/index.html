@@ -362,7 +362,7 @@ h1,h2,h3{margin:0}
 
 <!-- ============ 島嶼自習所 ============ -->
 <section id="sc-study" class="screen hidden">
-  <div class="top" style="max-width:900px"><a class="btn small" href="../" style="text-decoration:none">← 阿豪自然</a></div>
+  <div class="top" style="max-width:900px"><a class="btn small" href="../" style="text-decoration:none;min-height:44px">← 阿豪自然</a></div>
   <div class="hero" style="margin-top:4px">
     <div class="logo">🧭</div>
     <h1>島嶼自習所</h1>
@@ -382,6 +382,7 @@ h1,h2,h3{margin:0}
     <button class="btn small" type="button" id="pSelAll">全選</button>
     <button class="btn small" type="button" id="pSelNone">清除</button>
   </div>
+  <div class="card wrap hidden" id="pResume" style="margin-bottom:14px"></div>
   <div class="isles wrap" id="pIsles"></div>
   <div class="opts wrap">
     <div class="card"><b>題數</b><div class="seg" id="pSegN"></div></div>
@@ -1733,7 +1734,28 @@ function openPractice(ch){
   show('pset');renderPset();
 }
 function pPool(){var b=PS.k==='book';var r=pRec();return QUESTIONS.filter(function(q){return PS.units[q.u]&&qOK(q)&&xOK(q,PS.x)&&(!b||(r[q.id]&&r[q.id][2]));});}
+/* 這一輪練到哪：每答一題就存，重新整理或離開後可以接著練 */
+function pSave(){if(P&&P.qs.some(function(c){return c.picked!=null;}))lsSet('isle-practice-run'+bankSfx(),{i:P.i,qs:P.qs.map(function(c){return {id:c.q.id,ord:c.ord,k:c.picked};})});}
+function pForget(){lsSet('isle-practice-run'+bankSfx(),null);}
+function pLoadRun(){
+  var s=lsGet('isle-practice-run'+bankSfx());if(!s||!Array.isArray(s.qs)||!s.qs.length)return null;
+  var by={};QUESTIONS.forEach(function(q){by[q.id]=q;});
+  if(!s.qs.every(function(c){return c&&by[c.id]&&Array.isArray(c.ord)&&c.ord.length===4;})){pForget();return null;}
+  var R={i:+s.i||0,ok:0,wrong:[]};
+  R.qs=s.qs.map(function(c){var q=by[c.id],x={q:q,ord:c.ord,o:c.ord.map(function(k){return q.o[k];}),a:c.ord.indexOf(q.a)};
+    if(c.k!=null){x.picked=c.k;if(c.k===x.a)R.ok++;else R.wrong.push(x);}return x;});
+  if(!R.qs[R.i]){pForget();return null;}
+  return R;
+}
+function renderResume(){
+  var b=$('pResume'),R=pLoadRun();b.classList.toggle('hidden',!R);b.innerHTML='';if(!R)return;
+  var n=R.qs.filter(function(c){return c.picked!=null;}).length;
+  b.appendChild(el('div',{class:'row'},[el('span',{text:'📝 上次這一輪做了 '+n+' / '+R.qs.length+' 題，要接著練嗎？'}),el('span',{class:'spacer'}),
+    el('button',{class:'btn small primary',type:'button',text:'接著練',onclick:function(){P=R;if(P.qs[P.i].picked!=null){if(P.i+1<P.qs.length)P.i++;else return pEnd();}show('prac');pShow();}}),
+    el('button',{class:'btn small',type:'button',text:'不用了',onclick:function(){pForget();renderResume();}})]));
+}
 function renderPset(){
+  renderResume();
   var box=$('pIsles');box.innerHTML='';var r=pRec();
   ISLANDS.forEach(function(I){
     var keys=Object.keys(I.units);var allOn=keys.every(function(u){return PS.units[u];});var anyOn=keys.some(function(u){return PS.units[u];});
@@ -1763,7 +1785,7 @@ $('pSelAll').onclick=function(){ISLANDS.forEach(function(I){Object.keys(I.units)
 $('pSelNone').onclick=function(){PS.units={};renderPset();};
 var P=null;
 function pBegin(list){
-  P={qs:list.map(function(q){var ord=shuffle([0,1,2,3]);return {q:q,o:ord.map(function(k){return q.o[k];}),a:ord.indexOf(q.a)};}),i:0,ok:0,wrong:[]};
+  P={qs:list.map(function(q){var ord=shuffle([0,1,2,3]);return {q:q,ord:ord,o:ord.map(function(k){return q.o[k];}),a:ord.indexOf(q.a)};}),i:0,ok:0,wrong:[]};
   show('prac');pShow();
 }
 $('pStart').onclick=function(){
@@ -1786,7 +1808,7 @@ function pAnswer(k){
   var c=P.qs[P.i];if(c.picked!=null)return;c.picked=k;var ok=k===c.a;
   $('pBtns').querySelectorAll('button').forEach(function(b,j){b.disabled=true;if(j===c.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
   var r=pRec(),x=r[c.q.id]||[0,0,0];x[0]++;if(ok){x[1]++;x[2]=0;}else x[2]=1;r[c.q.id]=x;lsSet('isle-practice-rec'+bankSfx(),r);
-  if(ok)P.ok++;else P.wrong.push(c);
+  if(ok)P.ok++;else P.wrong.push(c);pSave();
   var fb=$('pFb');fb.className='card pfb '+(ok?'ok':'no');
   var xi=examInfo(c.q),pp=xi&&xi.p!=null?Math.round(xi.p*100):null;
   $('pFbHead').textContent=ok?'✔ 答對了！'+(pp!=null&&pp<50?' 全國只有 '+pp+'% 的考生答對，你超強！':''):'✘ 正解是 '+SHAPES[c.a]+' '+c.o[c.a]+(pp!=null&&pp<50?'（全國也只有 '+pp+'% 答對，別灰心）':'');
@@ -1800,6 +1822,7 @@ function pAnswer(k){
 $('pNext').onclick=function(){if(P.i+1<P.qs.length){P.i++;pShow();}else pEnd();};
 $('pQuit').onclick=function(){if(P&&P.qs.some(function(c){return c.picked!=null;}))pEnd(true);else show('pset'),renderPset();};
 function pEnd(early){
+  pForget();
   var done=P.qs.filter(function(c){return c.picked!=null;}).length,pct=done?Math.round(P.ok/done*100):0;
   show('pend');
   $('peOk').textContent=P.ok+'/'+done;$('pePct').textContent=pct+'%';$('peBook').textContent=pBook().length;
