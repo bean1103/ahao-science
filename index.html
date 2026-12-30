@@ -316,6 +316,8 @@ h2{font-size:22px}
 :root[data-layout="d"] .parents{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* six-section top nav */
+#navslot{display:contents}
+.block{scroll-margin-top:76px}
 .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
   padding:8px max(16px,env(safe-area-inset-left,0px));background:rgba(25,25,25,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav::-webkit-scrollbar{display:none}
