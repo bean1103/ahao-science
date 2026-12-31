@@ -11,9 +11,12 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  const ART = new URL('kw-art/', document.currentScript.src).href;
+
   const css = `
 .kwp-host{margin-bottom:10px}
 .kwp-stage{display:block;width:100%;aspect-ratio:${W}/${H};border-radius:10px;background:${PAPER};box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.kwp-stage.wide{width:calc(100% + 28px);margin:-12px -14px 4px;border-radius:0;box-shadow:none}
 .kwp-say{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:700;color:#fff;padding:6px 4px;line-height:1.45}
 .kwp-say.ok{color:#8fe3b4}.kwp-say.no{color:#ffb199}
 .kwp-ctl{display:flex;gap:8px;flex-wrap:wrap}
@@ -155,42 +158,127 @@
       });
     } },
 
-    /* 滲透作用：在蘿蔔上撒鹽 */
-    'g7_k23-3': { q: '蘿蔔撒鹽，為什麼變軟？', start(k){
-      let salt = 0, asked = false, R = 62; const cx = 205, cy = 100;
-      const ws = Array.from({ length: 74 }, () => { const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 52, p = mote(cx + Math.cos(a) * r, cy + Math.sin(a) * r, rnd(45, 75)); p.in = true; return p; });
-      for(let i = 0; i < 12; i++){ const p = mote(rnd(112, 134), rnd(20, 180), rnd(45, 75)); p.in = false; ws.push(p); }
-      const gs = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * 6.28; return { x: clamp(cx + Math.cos(a) * rnd(82, 108), 112, 330), y: clamp(cy + Math.sin(a) * rnd(80, 92), 34, 184), d: rnd(0, .8) }; });
-      k.say('藍點是蘿蔔細胞裡的水');
-      k.buttons([['🧂 撒鹽', () => { salt = 0.001; k.buttons([]); k.say('看藍點往哪邊跑'); }]]);
-      k.draw((x, dt) => {
-        if(salt) salt += dt;
-        const soft = clamp((62 - R) / 20, 0, 1);
-        // 左邊：整條蘿蔔慢慢彎下去
-        x.fillStyle = '#efe2c6'; x.fillRect(0, 0, 100, H); txt(x, '蘿蔔', 50, 16, 13);
-        x.fillStyle = '#c9a878'; x.fillRect(14, 136, 34, 44);
-        x.lineCap = 'round'; x.strokeStyle = '#b9c9a8'; x.lineWidth = 21 - soft * 4; x.beginPath(); x.moveTo(22, 128); x.quadraticCurveTo(58, 126 - soft * 6, 86, 122 + soft * 46); x.stroke();
-        x.strokeStyle = '#ffffff'; x.lineWidth = 17 - soft * 4; x.beginPath(); x.moveTo(22, 128); x.quadraticCurveTo(58, 126 - soft * 6, 86, 122 + soft * 46); x.stroke();
-        txt(x, soft > .6 ? '變軟了' : '硬硬的', 50, 62, 14, soft > .6 ? '#c0492f' : INK);
-        // 右邊：放大看一個細胞
-        x.fillStyle = salt ? '#fff2d8' : '#f3f8fb'; x.fillRect(102, 0, W - 102, H); txt(x, '放大看細胞膜', 168, 16, 13);
-        let inside = 0;
-        ws.forEach(p => {
-          drift(p, dt); box(p, 108, 26, 334, 188);
-          const d = Math.hypot(p.x - cx, p.y - cy);
-          if(p.in && d > R - 4){ if(Math.random() < (salt > 1 ? .6 : .06)){ p.in = false; push(p, R + 5); } else push(p, R - 5, true); }
-          else if(!p.in && d < R + 4){ if(Math.random() < (salt > 1 ? .2 : .4)){ p.in = true; push(p, R - 5); } else push(p, R + 5, true); }
-          if(p.in) inside++;
-        });
-        function push(p, r, bounce){ const a = Math.atan2(p.y - cy, p.x - cx); p.x = cx + Math.cos(a) * r; p.y = cy + Math.sin(a) * r;
-          if(bounce){ const s = r < R ? -1 : 1, b = a + rnd(-1, 1); p.dx = Math.cos(b) * s; p.dy = Math.sin(b) * s; } }
-        const target = salt ? 38 + 24 * clamp(inside / 72, 0, 1) : 62; R += (target - R) * Math.min(1, dt * 2.5);
-        dot(x, cx, cy, R, 'rgba(180,220,160,.45)'); x.setLineDash([7, 4]); x.strokeStyle = '#4f8a3c'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); x.setLineDash([]);
-        ws.forEach(p => dot(x, p.x, p.y, 3, WATER));
-        if(salt) gs.forEach(g => { const u = clamp((salt - g.d) / .6, 0, 1); if(u <= 0) return; x.fillStyle = '#fff'; x.strokeStyle = '#8a7a5c'; x.lineWidth = 1.2; const y = g.y * u; x.fillRect(g.x - 3.5, y - 3.5, 7, 7); x.strokeRect(g.x - 3.5, y - 3.5, 7, 7); });
-        if(salt > 8 && !asked){ asked = true;
-          k.guess('水通過細胞膜，叫做什麼？', '滲透作用', [['消化作用', '消化是把食物分解變小'], ['滲透作用'], ['蒸散作用', '蒸散是葉子散失水氣']]);
+    /* 滲透作用：在蘿蔔上撒鹽。底圖在 kw-art/osmosis/（bean 用 Antigravity 畫的），鹽、水和變形由程式做 */
+    'g7_k23-3': { q: '蘿蔔撒鹽，為什麼變軟？', wide: true, start(k){
+      const I = k.images('osmosis', ['before', 'after', 'tissue', 'wall', 'body']);
+      const U = W / 1000, X = v => (v - 100) * U, Y = v => (v - 57) * U; // 圖上座標（1200 寬）換成畫面座標
+      const NEED = 80, sag = v => 46 * Math.max(0, 1 - Math.pow((v - 600) / 352, 2));
+      let stage = 'salt', t = 0, melt = 0, finger = null, auto = 0, due = 0, hint = 0; const grains = [];
+      const cx = 170, cy = 98, S = 74 / 267; // 細胞在畫面上的大小
+      let size = 1, asked = false; const drops = [], cubes = [];
+      const rim = (a, r) => { const q = Math.PI / 4; let m = ((a + q / 2) % q + q) % q - q / 2; return r / Math.cos(m); }; // 八角形邊界
+
+      k.say('用手指在蘿蔔上撒鹽');
+      k.buttons([['🧂 幫我撒', () => { auto = 1; }]]);
+      k.pointer((px, py, down) => { finger = stage === 'salt' && down ? { x: px, y: py } : null; });
+      function sprinkle(px, py){
+        const gx = px / U + 100 + rnd(-34, 34), on = gx > 262 && gx < 938;
+        const gy = on ? rnd(248, 292) : rnd(410, 455);
+        if(gx < 200 || gx > 1000) return;
+        grains.push({ x: gx, y: Math.min(py / U + 57 - 60, gy - 90), to: gy, on, v: 0, r: rnd(3.4, 6.2), a: rnd(0, 1.5) });
+      }
+      function cube(x, px, py, r, a, al, soft){
+        x.save(); x.globalAlpha = al; x.translate(px, py); x.rotate(a);
+        if(!soft){ x.fillStyle = 'rgba(90,75,50,.28)'; x.fillRect(-r + r * .35, -r + r * .55, r * 2, r * 2); }
+        x.fillStyle = '#ffffff'; x.fillRect(-r, -r, r * 2, r * 2);
+        x.fillStyle = '#dfe6e8'; x.fillRect(-r, r * .25, r * 2, r * .75); x.fillStyle = '#c9d3d6'; x.fillRect(r * .4, -r, r * .6, r * 2);
+        x.restore();
+      }
+      function drop(x, px, py, r){
+        const g = x.createRadialGradient(px - r * .35, py - r * .4, r * .1, px, py, r);
+        g.addColorStop(0, '#e9f8ff'); g.addColorStop(.35, '#5db4ea'); g.addColorStop(1, '#1a6fb0');
+        x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = g; x.fill();
+      }
+      function label(x, s, lx, ly, tx, ty){
+        x.strokeStyle = 'rgba(59,42,30,.75)'; x.lineWidth = 1; x.beginPath(); x.moveTo(lx, ly + 9); x.lineTo(tx, ty); x.stroke(); dot(x, tx, ty, 1.8, INK);
+        x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, lx - s.length * 7.5, ly - 10, s.length * 15, 20, 10); x.fill(); txt(x, s, lx, ly, 13);
+      }
+      // 把蘿蔔那一帶往下彎：盤子不動，只移動中間一條
+      const pad = document.createElement('canvas'), pc = pad.getContext('2d');
+      function bent(x, im, off, alpha){
+        const f = im.width / 1000, st = 5, h = im.height / im.width * W; // 圖的 1200 個像素對應 1000 個座標單位，5 單位剛好是 6 像素
+        if(Math.abs(off) < .01){ x.globalAlpha = alpha; x.drawImage(im, 0, 0, W, h); x.globalAlpha = 1; return; }
+        if(pad.width !== im.width){ pad.width = im.width; pad.height = im.height; }
+        pc.drawImage(im, 0, 0);
+        for(let v = 240; v < 965; v += st){
+          const d = off * sag(v + st / 2); if(Math.abs(d) < .2) continue;
+          const up = off < 0 ? sag(v + st / 2) : 0; // 第 2 張圖本來就彎了，要從彎的位置拉回來
+          const seg = (y1, y2, d1, d2) => pc.drawImage(im, (v - 100) * f, (y1 - 57) * f, st * f, (y2 - y1) * f, (v - 100) * f, (y1 + d1 - 57) * f, st * f, (y2 + d2 - y1 - d1) * f + 1);
+          seg(180, 236 + up, 0, d); seg(236 + up, 376 + up, d, d); seg(376 + up, 500, d, 0);
         }
+        x.globalAlpha = alpha; x.drawImage(pad, 0, 0, W, h); x.globalAlpha = 1;
+      }
+      function dish(x, dt){
+        if(stage === 'salt'){
+          due += dt * 34;
+          const at = finger || (auto ? { x: X(290 + (auto += dt * 420) % 640), y: 60 } : null);
+          while(due > 1){ due--; if(at) sprinkle(at.x, at.y); }
+          if(grains.filter(g => g.on && g.y >= g.to).length >= NEED){ stage = 'melt'; finger = null; k.pointer(null); k.buttons([]); k.say('等一下，看蘿蔔的變化'); }
+        }
+        if(stage === 'melt'){ melt = Math.min(1, melt + dt / 5);
+          if(melt === 1){ stage = 'ready'; k.say('蘿蔔軟了，還跑出水來！'); k.buttons([['🔍 放大看細胞', () => { stage = 'zoom'; t = 0; k.buttons([]); k.say('蘿蔔裡面有很多細胞'); }]]); } }
+        const u = melt * melt * (3 - 2 * melt), mix = clamp((melt - .15) / .7, 0, 1);
+        bent(x, I.before, u, 1); if(mix > 0) bent(x, I.after, u - 1, mix);
+        grains.forEach(g => {
+          if(g.y < g.to){ g.v += 1500 * dt; g.y = Math.min(g.to, g.y + g.v * dt); }
+          const al = g.on ? 1 - clamp((melt - .35) / .5, 0, 1) : 1 - clamp((melt - .1) / .5, 0, 1);
+          if(al > 0) cube(x, X(g.x), Y(g.y + (g.on && g.y >= g.to ? u * sag(g.x) : 0)), g.r * U, g.a, al);
+        });
+        if(!grains.length && stage === 'salt'){ // 手指滑動的提示
+          hint += dt; const hx = X(600 + Math.sin(hint * 2) * 230), hy = Y(262);
+          x.globalAlpha = .9; x.beginPath(); x.arc(hx, hy, 9 + Math.sin(hint * 6), 0, 7); x.strokeStyle = '#e06d47'; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1;
+        }
+      }
+      function cell(x, dt){
+        t += dt;
+        const alone = clamp((t - 2) / 1.2, 0, 1), salty = t > 4;
+        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f0f5f4'); g.addColorStop(1, '#cfe0e3');
+        x.fillStyle = g; x.fillRect(0, 0, W, H);
+        if(alone < 1){ x.globalAlpha = 1 - alone; x.drawImage(I.tissue, 0, 0, W, W * I.tissue.height / I.tissue.width); x.globalAlpha = 1; }
+        if(!drops.length){
+          for(let i = 0; i < 46; i++){ const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 52, p = mote(cx + Math.cos(a) * r, cy + Math.sin(a) * r, rnd(26, 44)); p.in = true; drops.push(p); }
+          for(let i = 0; i < 6; i++){ const p = mote(i % 2 ? rnd(8, 80) : rnd(262, 332), rnd(10, 186), rnd(26, 44)); p.in = false; drops.push(p); }
+          for(let i = 0; i < 30; i++){ const left = i % 2; cubes.push({ x: left ? rnd(8, 84) : rnd(256, 332), y: 10 + (i * 37 % 176), r: rnd(2.6, 3.8), a: rnd(0, 1.5), d: rnd(0, .9), w: rnd(0, 6) }); }
+        }
+        if(alone > 0){
+          const d = 560 * S; x.globalAlpha = alone;
+          x.save(); x.shadowColor = 'rgba(70,80,70,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.drawImage(I.wall, cx - 281 * S, cy - 281 * S, d, d); x.restore();
+          let n = 0; drops.forEach(p => { if(p.in) n++; });
+          const goal = salty ? .72 + .28 * clamp((n - 14) / 32, 0, 1) : 1; size += (goal - size) * Math.min(1, dt * 1.6);
+          x.save(); x.translate(cx, cy); x.scale(size, size * (1 + Math.sin(t * 1.7) * .006)); x.shadowColor = 'rgba(60,60,50,' + (1 - size) * 1.6 + ')'; x.shadowBlur = 8;
+          x.drawImage(I.body, -281 * S, -281 * S, d, d); x.restore(); x.globalAlpha = 1;
+          const edge = 66 * size;
+          drops.forEach(p => {
+            drift(p, dt); box(p, 6, 6, W - 6, H - 6);
+            const a = Math.atan2(p.y - cy, p.x - cx), r = Math.hypot(p.x - cx, p.y - cy), e = rim(a, edge);
+            const put = (q, out, turn) => { p.x = cx + Math.cos(a) * q; p.y = cy + Math.sin(a) * q; if(turn){ const b = a + rnd(-1, 1) + (out ? 0 : Math.PI); p.dx = Math.cos(b); p.dy = Math.sin(b); } };
+            // 水兩個方向都能過，鹽多的那邊拿走得比較多
+            if(p.in && r > e - 3){ if(Math.random() < (salty ? .8 : .1)){ p.in = false; put(e + 4, 1); } else put(e - 4, 0, 1); }
+            else if(!p.in && r < e + 3){ if(Math.random() < (salty ? .22 : .5)){ p.in = true; put(e - 4, 0); } else put(e + 4, 1, 1); }
+          });
+          x.globalAlpha = alone; drops.forEach(p => drop(x, p.x, p.y, 3.1)); x.globalAlpha = 1;
+          if(salty) cubes.forEach(c => { const q = clamp((t - 4 - c.d) / .8, 0, 1); if(q > 0) cube(x, c.x + Math.sin(t + c.w) * 1.5, c.y * (1 - Math.pow(1 - q, 3)) + Math.cos(t * .8 + c.w) * 1.5, c.r, c.a + t * .1, q, true); });
+          if(alone === 1){
+            label(x, '細胞壁', 36, 22, cx - 70, cy - 26);
+            label(x, '細胞膜', 304, 22, cx + 65 * size, cy - 24 * size);
+            label(x, '液胞', 304, 160, cx + 38 * size, cy + 26 * size);
+          }
+        }
+        if(t > 2.2 && t - dt <= 2.2) k.say('拿一個細胞來看，藍點是水');
+        if(t > 4 && t - dt <= 4) k.say('外面變鹹了，水往哪邊跑？');
+        if(t > 10 && !asked){ asked = true; k.pick('水往哪邊跑得比較多？', '往細胞外', [['往細胞外'], ['往細胞裡', '再看一次，細胞變小了']], () => {
+          k.say('水往鹽多的地方跑！', 'ok'); k.buttons([]);
+          k.later(1800, () => k.guess('水通過細胞膜，叫做什麼？', '滲透作用', [['消化作用', '消化是把食物分解變小'], ['滲透作用'], ['蒸散作用', '蒸散是葉子散失水氣']]));
+        }); }
+      }
+      k.draw((x, dt) => {
+        if(!I.ok){ txt(x, I.bad ? '圖片載入失敗，請重新整理' : '圖片載入中…', W / 2, H / 2, 15); return; }
+        if(stage === 'zoom'){ // 鏡頭往蘿蔔裡面推進去
+          t += dt; const q = clamp(t / 1.1, 0, 1), z = 1 + q * q * 7;
+          x.save(); x.translate(X(600), Y(330)); x.scale(z, z); x.translate(-X(600), -Y(330)); dish(x, 0); x.restore();
+          x.globalAlpha = clamp((q - .45) / .55, 0, 1); x.drawImage(I.tissue, 0, 0, W, W * I.tissue.height / I.tissue.width); x.globalAlpha = 1;
+          if(q === 1){ stage = 'cell'; t = 0; }
+        } else if(stage === 'cell') cell(x, dt); else dish(x, dt);
       });
     } },
 
@@ -292,7 +380,7 @@
   /* ---------- 把一張關鍵字卡變成可以玩的 ---------- */
   function run(host, game, onWin){
     const cv = document.createElement('canvas'), say = document.createElement('div'), ctl = document.createElement('div');
-    cv.className = 'kwp-stage'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', game.q);
+    cv.className = 'kwp-stage' + (game.wide ? ' wide' : ''); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', game.q);
     say.className = 'kwp-say'; say.setAttribute('aria-live', 'polite'); ctl.className = 'kwp-ctl';
     host.replaceChildren(cv, say, ctl);
     const x = cv.getContext('2d'); let paint = null, last = 0, stop = false; const timers = [];
@@ -303,7 +391,22 @@
       mark(i){ [...ctl.children].forEach((b, n) => b.classList.toggle('on', n === i)); },
       later(ms, fn){ timers.push(setTimeout(() => { if(!stop && !k.won) fn(); }, ms)); },
       draw(fn){ paint = fn; },
-      guess(q, ans, opts){ k.say(q); k.buttons(opts.map(([o, why]) => [o, b => { if(k.won) return; if(o === ans) k.win('答對了！'); else { b.classList.add('off'); b.disabled = true; k.say(why, 'no'); } }])); },
+      pick(q, ans, opts, right){ k.say(q); k.buttons(opts.map(([o, why]) => [o, b => { if(k.won) return; if(o === ans) right(); else { b.classList.add('off'); b.disabled = true; k.say(why, 'no'); } }])); },
+      guess(q, ans, opts){ k.pick(q, ans, opts, () => k.win('答對了！')); },
+      // 載入 kw-art/<資料夾>/ 裡的圖；全部好了 ok 才是 true
+      images(dir, names){
+        const set = { ok: false }; let left = names.length;
+        names.forEach(n => { const im = new Image(); im.onload = () => { if(!--left) set.ok = true; }; im.onerror = () => { set.bad = true; }; im.src = ART + dir + '/' + n + '.webp'; set[n] = im; });
+        return set;
+      },
+      // 手指或滑鼠在圖上滑動；傳 null 就把滑動還給頁面捲動
+      pointer(fn){
+        cv.style.touchAction = fn ? 'none' : ''; cv.style.cursor = fn ? 'pointer' : '';
+        let on = false; const at = (e, d) => { const b = cv.getBoundingClientRect(); fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H, d); };
+        cv.onpointerdown = fn && (e => { on = true; cv.setPointerCapture(e.pointerId); at(e, true); });
+        cv.onpointermove = fn && (e => { if(on) at(e, true); });
+        cv.onpointerup = cv.onpointercancel = fn && (e => { on = false; at(e, false); });
+      },
       win(m){ if(k.won) return; k.won = true; k.say(m, 'ok'); k.buttons([['↻ 再玩一次', () => { end(); run(host, game, onWin); }]]); onWin(); }
     };
     function end(){ stop = true; timers.forEach(clearTimeout); }
