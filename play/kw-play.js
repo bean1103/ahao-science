@@ -118,6 +118,51 @@
       });
     } },
 
+    /* 感覺疲勞：兩手泡冰水、熱水，再一起放進溫水 */
+    'g7_k51-2': { q: '同一盆水，兩手感覺會不同？', wide: true, start(k){
+      const I = k.images('g7-5', ['bowls', 'bowls-apart', 'bowls-mid']);
+      let to = 'bowls', from = 'bowls', mix = 1, t = 0, step = 0;
+      const go = n => { from = to; to = n; mix = 0; t = 0; };
+      k.say('左邊冰水、右邊熱水、中間溫水');
+      k.buttons([['🖐 兩手分開泡', () => { step = 1; go('bowls-apart'); k.buttons([]); k.say('泡久一點，看感覺有沒有變'); }]]);
+      // 感覺的強弱：泡越久越弱
+      const meter = (x, cxp, s, v, c) => { x.fillStyle = 'rgba(255,255,255,.94)'; rr(x, cxp - 40, 6, 80, 32, 9); x.fill(); txt(x, s, cxp, 16, 12); x.fillStyle = '#e6dccb'; rr(x, cxp - 32, 26, 64, 6, 3); x.fill(); x.fillStyle = c; rr(x, cxp - 32, 26, Math.max(6, 64 * v), 6, 3); x.fill(); };
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; mix = Math.min(1, mix + dt / .7);
+        x.drawImage(I[from], 0, 0, W, H); if(mix < 1) x.globalAlpha = mix; x.drawImage(I[to], 0, 0, W, H); x.globalAlpha = 1;
+        if(step === 0) [['冰水', 177], ['溫水', 501], ['熱水', 823]].forEach(([s, a]) => label(x, s, a * PX, 172, a * PX, 160));
+        if(step >= 1 && step < 3 && mix === 1){
+          const v = step === 1 ? 1 - .8 * clamp((t - .7) / 5, 0, 1) : .2;
+          meter(x, 118, v > .5 ? '好冰！' : '沒那麼冰', v, '#3d9be0'); meter(x, 222, v > .5 ? '好熱！' : '沒那麼熱', v, '#e2574c');
+          if(step === 1 && t > 6.2){ step = 2; k.say('感覺變遲鈍了，換到中間那盆'); k.buttons([['🖐🖐 一起放進溫水', () => { step = 3; go('bowls-mid'); k.buttons([]);
+            k.later(1100, () => k.pick('泡過冰水的手，覺得溫水…', '變熱', [['變熱'], ['變冰', '它剛才習慣了冰']], () => { step = 4; k.say('同一盆水，兩手感覺相反', 'ok'); k.buttons([]);
+              k.later(2600, () => k.pick('所以有沒有發燒，要靠什麼？', '體溫計', [['用手摸', '手的感覺會被騙'], ['體溫計']], () => k.win('對！感覺會疲勞，不準確'))); })); }]]); }
+        }
+        if(step === 4){ label(x, '覺得熱', 82, 60, 427 * PX, 215 * PX); label(x, '覺得冷', 258, 60, 574 * PX, 215 * PX); }
+      });
+    } },
+
+    /* 後像：真的盯著紅蘋果，再看白色畫面 */
+    'g7_k51-3': { q: '盯著紅蘋果，會看到什麼？', wide: true, start(k){
+      const I = k.images('g7-5', ['apple', 'apple-after']), SEC = 20; let mode = 'idle', t = 0;
+      const begin = () => { mode = 'stare'; t = 0; k.buttons([]); k.say('盯著黑點 20 秒，不要移開'); };
+      const ask = () => k.pick('白色畫面上，出現什麼蘋果？', '青綠色', [['青綠色'], ['紅色', ''], ['沒看到', '']], () => {
+        mode = 'show'; t = 0; k.say('青綠色！這是負片後像', 'ok'); k.buttons([]);
+        k.later(2800, () => k.pick('看電影覺得連續，是哪一種？', '正片後像', [['正片後像'], ['負片後像', '電影的顏色沒有變']], () => k.win('對！顏色相同是正片後像'))); });
+      k.say('準備好，等一下眼睛不要動'); k.buttons([['開始盯著看', begin]]);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        const fx = W / 2, fy = 100;
+        if(mode === 'idle' || mode === 'stare') x.drawImage(I.apple, 0, 0, W, H);
+        if(mode === 'show'){ x.globalAlpha = clamp(t / .8, 0, 1) * .75; x.drawImage(I['apple-after'], 0, 0, W, H); x.globalAlpha = 1; }
+        if(mode !== 'show') dot(x, fx, fy, 3, '#111', '#fff');
+        if(mode === 'stare'){
+          x.fillStyle = '#ece4d6'; rr(x, 90, 184, 160, 5, 2.5); x.fill(); x.fillStyle = '#c8a200'; rr(x, 90, 184, Math.max(5, 160 * t / SEC), 5, 2.5); x.fill();
+          if(t >= SEC){ mode = 'white'; t = 0; k.say('繼續看黑點，眨眨眼'); k.later(2600, () => { ask(); k.retry(['紅色', '沒看到'], '再盯一次，眼睛不要動', begin); }); }
+        }
+      });
+    } },
+
     /* 瞳孔調節：調燈光看貓眼 */
     'g7_k51-4': { q: '貓的眼睛為什麼會變？', wide: true, start(k){
       const I = k.images('g7-5', ['cat-light', 'cat-dark']), EYE = [[394, 297], [606, 297]], PU = [[396, 296], [603, 296]], HI = [[416, 283], [619, 281]];
@@ -451,6 +496,8 @@
       draw(fn){ paint = fn; },
       pick(q, ans, opts, right){ k.say(q); k.buttons(opts.map(([o, why]) => [o, b => { if(k.won) return; if(o === ans) right(); else { b.classList.add('off'); b.disabled = true; k.say(why, 'no'); } }])); },
       guess(q, ans, opts){ k.pick(q, ans, opts, () => k.win('答對了！')); },
+      // 選到這些答案不算錯，而是重做一次
+      retry(names, why, again){ [...ctl.children].forEach(b => { if(names.includes(b.textContent)) b.onclick = () => { k.say(why, 'no'); k.buttons([]); k.later(1600, again); }; }); },
       // 載入 kw-art/<資料夾>/ 裡的圖；全部好了 ok 才是 true
       images(dir, names){
         const set = { ok: false }; let left = names.length;
