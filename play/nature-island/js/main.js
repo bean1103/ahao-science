@@ -13,7 +13,7 @@ document.body.classList.toggle('touch',coarse);addEventListener('touchstart',()=
 let scene=coast,W,K=null,VK=null,A=null,inSky=false,inVolc=false,isle=window.SkyCity,skyPano=null,volcPano=null,drop=null;
 const ground=(x,z,y)=>inSky?isle.ground(x,z):World.ground(x,z,y),solids=()=>inSky?isle.solids:World.solids,level=()=>inSky?-99:W.sky.level;
 let hero=null,tag=null,playing=false;const pl={x:0,y:2.3,z:6,vy:0,face:0,air:false,v:0}, view={yaw:Math.PI,pitch:.36,dist:10.5};
-const start=()=>{A=W=World.build(coast,coarse);Duel.init(W,coast);pano=W.snapshot(renderer,1200,800);fit();Tasks.W=W;$('#enter').disabled=$('#guest').disabled=false;$('#enter').textContent='出發探險';requestAnimationFrame(loop);};
+const start=()=>{A=W=World.build(coast,coarse);Duel.init(W,coast);pano=W.snapshot(renderer,1200,800);fit();Tasks.W=W;$('#enter').disabled=false;$('#enter').textContent='出發探險';requestAnimationFrame(loop);};
 // ---- 登入 ----
 let ch=0,gr=7;const last=Save.last();
 const radios=(box,items,cur,on)=>{box.innerHTML=items.map(i=>`<button type="button" role="radio" data-v="${i.v}" aria-checked="${i.v===cur}">${i.h}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));on(+b.dataset.v);});};
@@ -24,14 +24,16 @@ if(CONFIG.CLASSES.length)$('#clsBox').innerHTML=`<select id="cls">${CONFIG.CLASS
 if(last){$('#cls').value=last.cls;$('#nm').value=last.name;}
 const badName=()=>{const m=$('#nmErr');m.textContent='這個名字不能使用，請換成座號或合適的暱稱。';m.hidden=false;$('#nm').setAttribute('aria-invalid','true');};
 if(last?.blocked)badName();$('#nm').oninput=()=>{$('#nmErr').hidden=true;$('#nm').removeAttribute('aria-invalid');};
-$('#note').textContent=CONFIG.API?'用同樣的班級和名字登入，就能接續進度。':'進度會自動存在這台裝置的瀏覽器。';
+// 先選玩法：遊客試玩會收起班級和名字，也不存檔
+let guest=0;const how=v=>{guest=v;$('#ident').hidden=!!v;$('#cls').disabled=$('#nm').disabled=!!v;if(v)$('#nmErr').hidden=true;$('#note').textContent=v?'不用填班級和名字。關掉或重新整理後，進度會清空，也不會上排行榜。':CONFIG.API?'用同樣的班級和名字登入，就能接續進度。':'進度會自動存在這台裝置的瀏覽器。';};
+radios($('#how'),[{v:0,h:'班級登入<small>會保存進度</small>'},{v:1,h:'遊客試玩<small>不保存進度</small>'}],0,how);how(0);
 if(CONFIG.HOME){$('#back').href=CONFIG.HOME;$('#back').hidden=false;}
-const signIn=async open=>{const b=$('#enter'),gb=$('#guest');b.disabled=gb.disabled=true;b.textContent='登入中…';
- const[r,q]=await Promise.all([open(),Save.questions()]);if(r.blocked){b.disabled=gb.disabled=false;b.textContent='出發探險';badName();$('#nm').focus();$('#nm').select();return;}Tasks.qs=q;const d=r.data;d.char=ch;if(d.clock)World.clock.t=d.clock;if(d.pos&&allowed(d.pos[0],d.pos[1])){pl.x=d.pos[0];pl.z=d.pos[1];}else home();
+const signIn=async open=>{const b=$('#enter');b.disabled=true;b.textContent='登入中…';
+ const[r,q]=await Promise.all([open(),Save.questions()]);if(r.blocked){b.disabled=false;b.textContent='出發探險';badName();$('#nm').focus();$('#nm').select();return;}Tasks.qs=q;const d=r.data;d.char=ch;if(d.clock)World.clock.t=d.clock;if(d.pos&&allowed(d.pos[0],d.pos[1])){pl.x=d.pos[0];pl.z=d.pos[1];}else home();
  if(d.zone==='sky'&&Tasks.skyOpen()){setZone('sky');Object.assign(pl,SKY.land,{face:Math.PI});view.yaw=0;}
  pl.y=ground(pl.x,pl.z);dress();$('#start').hidden=true;$('#hud').hidden=false;playing=true;Tasks.skyGift();Tasks.sets();Tasks.refresh();document.activeElement?.blur();
  if(r.isNew)UI.panel('歡迎來到自然探索島',`<p>這裡是島中央的實驗室。往南穿過拱門，就是<b>潮間帶海岸</b>。</p><p>跟著金色驚嘆號走，觀察現象、回答問題；撿到工具要帶回置物架登記。退潮時，海裡還會露出一條路！</p><p class="hint">${coarse?'左邊搖桿走路，滑動畫面轉視角。':'WASD 走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。'}</p>${Save.isGuest?'<p class="hint">現在是遊客試玩：關掉或重新整理後，進度會清空，也不會上排行榜。</p>':''}<button class="go">開始探險</button>`).querySelector('.go').onclick=()=>UI.close();else UI.toast('歡迎回來，'+d.name+'！');};
-$('#login').onsubmit=e=>{e.preventDefault();const c=Save.norm($('#cls').value),n=Save.norm($('#nm').value);if(c&&n&&!$('#enter').disabled)signIn(()=>Save.open(c,n,gr));};$('#guest').onclick=()=>signIn(()=>Save.guest(gr));
+$('#login').onsubmit=e=>{e.preventDefault();if($('#enter').disabled)return;if(guest)return signIn(()=>Save.guest(gr));const c=Save.norm($('#cls').value),n=Save.norm($('#nm').value);if(c&&n)signIn(()=>Save.open(c,n,gr));};
 Save.onStatus=s=>{if(s==='blocked')return location.reload(); // 玩到一半才被禁用：回登入畫面換名字
  if(s==='offline')UI.toast('連不上雲端，進度先存在這台裝置');if(s==='full')UI.toast('這台裝置無法存檔（可能是無痕模式）');};
 function dress(){const d=Save.cur,w=Tasks.look(),me=()=>World.makeHero(CHARS[d.char]||CHARS[0],w),tt=SETS[d.title]?.title,id=d.name+'|'+(tt||'');if(hero)hero.removeFromParent();hero=me();scene.add(hero);if(tag?.name!==id){tag=World.nameTag(d.name,tt);tag.name=id;}tag.position.y=SHOP[w.hat]?.tag||{light:3.5,straw:2.95,helmet:2.95,cap:2.8,captain:2.8}[w.hat]||2.6;hero.add(tag);K?.setHero(me);}
