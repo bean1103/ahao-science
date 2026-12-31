@@ -75,6 +75,8 @@ label{display:block;font-size:15px}
 #login input,#login select{width:100%;min-height:46px;border:2px solid #a9cfca;border-radius:12px;background:#fff;padding:6px 12px;font-size:17px;font-family:inherit;user-select:text;-webkit-user-select:text}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.seg button{border:3px solid transparent;background:#e3f2ee;padding:6px}
 .go{display:block;width:100%;background:var(--sun);font-size:20px;min-height:52px;box-shadow:0 5px 0 #c08a00;margin-top:14px}.go:disabled{background:#d6dfd9;box-shadow:none}
+.seg.two{grid-template-columns:1fr 1fr;margin-bottom:12px}#login .seg.two small{margin:0;font-size:13px}#ident[hidden]{display:none}
+#how [data-v="1"]{background:#ffb48f;color:#5a1f08}#how [data-v="1"][aria-checked=true]{background:#ff9463;border-color:#a83f16}#how [aria-checked=true]::before{content:"✓ ";font-weight:700}
 #back{display:inline-flex;align-items:center;min-height:44px;color:var(--sea);text-decoration:none}#back[hidden]{display:none}
 #login #nmErr{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#ffe3da;color:#8c2a14;font-size:16px;line-height:1.4}#nm[aria-invalid]{border-color:#c4492d!important}
 #login small{display:block;margin-top:14px;font-size:13px;line-height:1.45}
