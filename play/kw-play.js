@@ -734,6 +734,104 @@
       });
     } },
 
+    /* 水分恆定：喝水、流汗，看尿量和顏色 */
+    'g7_k62-4': { q: '尿的顏色，為什麼會變深？', wide: true, start(k){
+      const I = k.images('g7-6', ['drink', 'sweat']); let f = 0, sweat = false, w = .5, tw = .5, pee = .45, tp = .45, dark = .4, td = .4, t = 0, brain = 0; const S = [...Array(9)].map(() => [rnd(410, 620), rnd(0, 1), rnd(.7, 1.3)]);
+      const drink = () => { k.buttons([]); tw = .92; k.say('血液裡的水變多了'); k.later(2300, () => k.pick('這時候，尿會怎麼樣？', '變多變淡', [['變多變淡'], ['變少變濃', '水太多，要排出去']], () => { brain = 1; tp = .95; td = .05; tw = .55; k.buttons([]); k.say('對！腦叫腎臟多排一點水', 'ok'); k.later(3600, () => { brain = 0; k.say('接著去跑操場'); k.buttons([['🏃 跑步流汗', run]]); }); })); };
+      const run = () => { k.buttons([]); sweat = true; tw = .12; k.say('流好多汗，血液的水變少'); k.later(2700, () => k.pick('這時候，尿會怎麼樣？', '變少變濃', [['變多變淡', '身體缺水，要省著用'], ['變少變濃']], () => { brain = 1; tp = .16; td = 1; k.buttons([]); k.say('對！還會口渴，想喝水', 'ok');
+        k.later(3400, () => { brain = 0; k.pick('誰在偵測血液的水分？', '腦', [['腦'], ['膀胱', '膀胱只負責存尿']], () => k.pick('冬天很少流汗，尿會？', '變多', [['變少', '不流汗，水就從尿排出'], ['變多']], () => k.win('對！喝多排多，缺水就省'))); }); })); };
+      k.say('喝下一大瓶水'); k.buttons([['🥤 大口喝水', drink]]);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; const m = Math.min(1, dt * 1.7); f = clamp(f + (sweat ? dt : -dt) * 1.8, 0, 1); w += (tw - w) * m; pee += (tp - pee) * m; dark += (td - dark) * m;
+        x.drawImage(I.drink, 0, 0, W, H); x.globalAlpha = f; x.drawImage(I.sweat, 0, 0, W, H); x.globalAlpha = 1;
+        if(f === 1) S.forEach(([a, d, v]) => { const u = (t * .5 * v + d) % 1, px = a * PX, py = 52 + u * 110; x.globalAlpha = Math.min(u, 1 - u) * 4 > .85 ? .85 : Math.min(u, 1 - u) * 4; x.fillStyle = '#bfe4fb'; x.strokeStyle = '#5ba7d8'; x.lineWidth = .7; x.beginPath(); x.moveTo(px, py - 5); x.quadraticCurveTo(px + 4, py + 1, px, py + 3); x.quadraticCurveTo(px - 4, py + 1, px, py - 5); x.fill(); x.stroke(); x.globalAlpha = 1; });
+        // 右邊：血液水分和尿杯
+        x.fillStyle = 'rgba(255,255,255,.93)'; rr(x, 258, 8, 76, 180, 10); x.fill(); txt(x, '血液水分', 296, 20, 12.5); x.fillStyle = '#e4ddd0'; rr(x, 267, 30, 58, 9, 4.5); x.fill(); x.fillStyle = 'rgba(60,170,100,.4)'; x.fillRect(267 + 58 * .34, 28, 58 * .34, 13); const ok = w > .32 && w < .7; dot(x, 270 + 52 * w, 34.5, 5.5, ok ? '#2f9d5c' : '#d8402c', '#fff'); txt(x, w >= .7 ? '太多' : ok ? '剛好' : '太少', 296, 52, 12.5, ok ? '#2f7d4c' : '#c0392b');
+        txt(x, '尿', 296, 74, 12.5); const c = [255 - 55 * dark, 238 - 98 * dark, 160 - 130 * dark].map(Math.round), top = 170 - 78 * pee; x.save(); x.beginPath(); x.moveTo(272, 86); x.lineTo(320, 86); x.lineTo(314, 172); x.lineTo(278, 172); x.closePath(); x.save(); x.clip(); const g = x.createLinearGradient(272, 0, 320, 0), rgb = q => 'rgb(' + c.map(v => clamp(Math.round(v * q), 0, 255)) + ')'; g.addColorStop(0, rgb(.93)); g.addColorStop(.35, rgb(1.06)); g.addColorStop(1, rgb(.86)); x.fillStyle = g; x.fillRect(268, top, 56, 90); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(268, top, 56, 2.5); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(281, 88, 4, 82); x.restore(); x.strokeStyle = 'rgba(90,110,120,.7)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(271, 85); x.lineTo(278, 172); x.lineTo(314, 172); x.lineTo(321, 85); x.stroke(); x.restore();
+        if(brain) { const p = [(f > .5 ? 545 : 560) * PX, 22]; ring(x, p[0], p[1] + 14, t, 13); label(x, '腦下命令', 60, 24, p[0], p[1] + 14); }
+      });
+    } },
+
+    /* 泌液和防水：找水珠從哪裡冒出來 */
+    'g7_k62-5': { q: '早上葉緣的水珠，哪來的？', wide: true, start(k){
+      const I = k.images('g7-6', ['leaf', 'leaf-drops', 'n-frog', 'n-beetle']), TIP = [[326,140],[383,105],[444,87],[511,84],[578,94],[639,116],[697,148],[748,193],[790,242],[814,295],[827,340],[817,371],[792,399],[757,429],[711,459],[658,482],[599,500],[534,511],[471,507],[411,490],[357,468],[307,435],[270,393]], B = TIP.map(([a, b], i) => { const mx = Math.max(290, a - 210); return { p: [[185, 312], [256, 299], [mx, 299 + (mx - 256) * .072], [a, b]], d: i * .37 % 1 }; });
+      let on = false, f = 0, t = 0, t0 = 0, cards = 0, picked = -1; const hint = () => k.say('晚上水太多，會從哪裡出來？'); hint();
+      k.tap((px, py) => { if(cards === 1){ const h = px < W / 2 ? 0 : 1; if(h) { picked = 1; return k.say('獨角仙有外骨骼，能防水', 'no'); } cards = 2; picked = 0; k.say('對！青蛙要住在潮溼的地方', 'ok'); return k.later(2400, () => k.win('角質層、外骨骼、鱗片能防水')); }
+        if(on) return; const p = [px / PX, py / PX], d = Math.min(...TIP.map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))); if(d > 78) return k.say(p[0] > 270 && p[0] < 800 && p[1] > 90 && p[1] < 500 ? '不是中間，點葉子邊緣' : '點在葉子上', 'no');
+        on = true; t0 = t; k.say('水沿著葉脈跑到葉緣', 'ok'); k.later(4800, () => k.pick('這些水珠是什麼？', '液態的水', [['水蒸氣', '水蒸氣看不見，從氣孔跑掉'], ['液態的水']], () => { cards = 1; k.buttons([]); k.say('誰的皮膚不能防水？點牠'); })); });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; const s = t - t0; if(on) f = clamp((s - 1.9) / 1.8, 0, 1);
+        if(cards){ x.fillStyle = '#efe6d6'; x.fillRect(0, 0, W, H); [['n-frog', '青蛙'], ['n-beetle', '獨角仙']].forEach(([n, m], i) => { const cx = i ? 254 : 86, w = 156, h = w * 540 / 640; x.save(); x.shadowColor = 'rgba(70,45,20,.3)'; x.shadowBlur = 6; x.shadowOffsetY = 2; x.fillStyle = picked === i ? (i ? '#d8402c' : '#2f9d5c') : '#fff'; rr(x, cx - w / 2 - 3, 22, w + 6, h + 6, 8); x.fill(); x.shadowColor = 'transparent'; rr(x, cx - w / 2, 25, w, h, 6); x.clip(); x.drawImage(I[n], cx - w / 2, 25, w, h); x.restore(); txt(x, m, cx, 176, 15); }); return; }
+        x.drawImage(I.leaf, 0, 0, W, H); x.globalAlpha = f; x.drawImage(I['leaf-drops'], 0, 0, W, H); x.globalAlpha = 1;
+        if(!on) [[520, 205], [697, 150], [560, 455]].forEach((p, i) => ring(x, p[0] * PX, p[1] * PX, t + i, 13)); else if(s < 6) B.forEach(b => { for(let j = 0; j < 2; j++){ const u = (s / 2.2 + b.d + j / 2); if(u < b.d + .02) continue; const w = u % 1; if(s / 2.2 + j / 2 < w && s < 1) continue; bead(x, along(b.p, w), '#35a3ef', 2, Math.min(w, 1 - w) * 6); } });
+        if(on && s > 3){ label(x, '葉脈', 60, 40, 390 * PX, 306 * PX); label(x, '葉緣水珠', 292, 34, 729 * PX, 205 * PX); }
+      });
+    } },
+
+    /* 體溫恆定：調氣溫，看皮膚怎麼變 */
+    'g7_k63-2': { q: '天冷為什麼會起雞皮疙瘩？', wide: true, start(k){
+      const I = k.images('g7-6', ['skin-hot', 'skin-cold']); let v = .5, s = .5, seen = '', hot = false, cold = false, t = 0, done = false;
+      const again = () => { k.say(!hot ? '往右拉，把天氣變熱' : '往左拉，把天氣變冷'); };
+      again(); k.slider(['❄️ 冷', '熱 ☀️'], 50, n => { v = n / 100; if(done) return;
+        if(v > .9 && !hot){ hot = true; k.say('血管變粗、流汗，幫忙散熱', 'ok'); k.later(2800, () => { if(!cold) again(); else quiz(); }); }
+        if(v < .1 && !cold){ cold = true; k.say('血管變細、毛站起來，保溫', 'ok'); k.later(2800, () => { if(!hot) again(); else quiz(); }); } });
+      const quiz = () => { if(done) return; done = true; k.pick('天熱時血管變粗，是為了？', '散熱', [['散熱'], ['保溫', '血多流到皮膚，熱才散得掉']], () => k.pick('天冷會發抖，是為了？', '產生熱', [['產生熱'], ['排出水', '肌肉抖動會產生熱']], () => k.pick('誰在控制體溫？', '腦', [['皮膚', '皮膚只是聽命令'], ['腦']], () => k.win('對！體溫維持在 37℃ 左右')))); };
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; s += (v - s) * Math.min(1, dt * 6); const e = clamp((s - .15) / .7, 0, 1);
+        x.drawImage(I['skin-cold'], 0, 0, W, H); x.globalAlpha = e; x.drawImage(I['skin-hot'], 0, 0, W, H); x.globalAlpha = 1; x.fillStyle = s > .5 ? 'rgba(255,120,40,' + (s - .5) * .22 + ')' : 'rgba(60,130,230,' + (.5 - s) * .26 + ')'; x.fillRect(0, 0, W, H);
+        if(e > .55) for(let i = 0; i < 5; i++){ const u = (t / 1.6 + i / 5) % 1, px = (380 + i * 62) * PX, py = (175 - u * 130) * PX; x.globalAlpha = Math.min(u, 1 - u) * 3 * (e - .55) * 2; x.strokeStyle = '#ef5a24'; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); for(let j = 0; j <= 8; j++) x.lineTo(px + Math.sin(j * .9 + t * 4) * 2.4, py - j * 2.2); x.stroke(); x.globalAlpha = 1; }
+        const T = Math.round(5 + s * 32); [['氣溫 ' + T + '℃', 8, s > .5 ? '#c4461c' : '#2468c4'], ['體溫 37℃', 34, '#2f7d4c']].forEach(([a, y, c]) => { x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 8, y, 82, 22, 11); x.fill(); txt(x, a, 49, y + 11.5, 12.5, c); });
+        if(e > .8){ label(x, '血管變粗', 46, 150, 287 * PX, 384 * PX); label(x, '汗腺流汗', 294, 150, 476 * PX, 413 * PX); } else if(e < .2){ label(x, '血管變細', 46, 150, 287 * PX, 386 * PX); label(x, '毛豎立', 296, 40, 530 * PX, 100 * PX); label(x, '立毛肌收縮', 290, 150, 407 * PX, 339 * PX); }
+      });
+    } },
+
+    /* 內溫和外溫：改變氣溫，畫出體溫線 */
+    'g7_k63-1': { q: '天氣變冷，誰的體溫會變？', wide: true, start(k){
+      const I = k.images('g7-6', ['fox-lizard']); let v = .5, s = .5, lo = .5, hi = .5, done = false, t = 0; k.say('左右拉，看牠們的體溫'); 
+      k.slider(['❄️ 冷', '熱 ☀️'], 50, n => { v = n / 100; });
+      const quiz = () => { done = true; k.say('看圖上的兩條線', 'ok'); k.later(1700, () => k.pick('哪一條是狐狸的體溫？', '水平的線', [['水平的線'], ['往上斜的線', '那條跟著氣溫跑，是蜥蜴']], () => k.pick('狐狸的熱從哪裡來？', '自己產生', [['曬太陽', '那是蜥蜴的方法'], ['自己產生']], () => k.pick('還有誰也是內溫動物？', '麻雀', [['麻雀'], ['青蛙', '只有鳥類和哺乳類是內溫']], () => k.win('對！內溫靠自己，外溫靠環境'))))); };
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; s += (v - s) * Math.min(1, dt * 5); lo = Math.min(lo, s); hi = Math.max(hi, s); if(!done && lo < .1 && hi > .9) quiz(); const T = q => 8 + q * 30, fox = 38;
+        x.drawImage(I['fox-lizard'], 0, 0, W, H); x.fillStyle = s > .5 ? 'rgba(255,130,40,' + (s - .5) * .24 + ')' : 'rgba(60,130,230,' + (.5 - s) * .3 + ')'; x.fillRect(0, 0, W, H);
+        const gx = 198, gy = 10, gw = 134, gh = 82, X = q => gx + 24 + q * (gw - 34), Y = c => gy + gh - 16 - (c - 5) / 38 * (gh - 26); x.save(); x.shadowColor = 'rgba(70,45,20,.25)'; x.shadowBlur = 6; x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, gx, gy, gw, gh, 8); x.fill(); x.restore();
+        x.strokeStyle = 'rgba(59,42,30,.7)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(X(0) - 3, gy + 8); x.lineTo(X(0) - 3, gy + gh - 14); x.lineTo(gx + gw - 6, gy + gh - 14); x.stroke(); txt(x, '體', gx + 11, gy + 24, 11); txt(x, '溫', gx + 11, gy + 37, 11); txt(x, '氣溫 →', gx + gw - 28, gy + gh - 6.5, 10.5);
+        x.lineWidth = 2.6; x.lineCap = 'round'; x.strokeStyle = '#d9641c'; x.beginPath(); x.moveTo(X(lo), Y(fox)); x.lineTo(X(hi), Y(fox)); x.stroke(); x.strokeStyle = '#4f8a35'; x.beginPath(); x.moveTo(X(lo), Y(T(lo))); x.lineTo(X(hi), Y(T(hi))); x.stroke(); dot(x, X(s), Y(fox), 3.8, '#d9641c', '#fff'); dot(x, X(s), Y(T(s)), 3.8, '#4f8a35', '#fff');
+        [['狐狸 38℃', 40, 24, '#b34c0f'], ['蜥蜴 ' + Math.round(T(s)) + '℃', 252, 150, '#3b6d26']].forEach(([a, px, py, c]) => { x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, px - 34, py - 11, 72, 22, 11); x.fill(); txt(x, a, px + 2, py + .5, 12.5, c); }); x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 134, 170, 72, 21, 10.5); x.fill(); txt(x, '氣溫 ' + Math.round(T(s)) + '℃', 170, 181, 12.5);
+      });
+    } },
+
+    /* 登山：遇到狀況，拿對裝備 */
+    'g7_k63-6': { q: '爬高山，背包要帶什麼？', wide: true, start(k){
+      const I = k.images('g7-6', ['gear']), G = [['糖果', 199, 160], ['溫水', 335, 165], ['羽絨衣', 239, 397], ['防風外套', 515, 299], ['排汗衣', 765, 193], ['頭燈', 769, 425]], B = ['水分', '血糖', '體溫', '氣體'];
+      const Q = [['要流汗了，貼身穿哪一件？', 4, '排汗衣讓汗快點乾', -1], ['口渴了，拿哪一個？', 1, '少量多次喝，維持水分', 0], ['走到沒有力氣，拿哪一個？', 0, '糖果補充血糖', 1], ['突然下雨又颳風，穿哪件？', 3, '擋風擋雨，才不會失溫', -1], ['晚上好冷，再加哪一件？', 2, '羽絨衣保暖，維持體溫', 2]];
+      let step = 0, ok = -1, miss = -1, t = 0; const lit = new Set(), used = new Set(), ask = () => k.say(Q[step][0]); ask();
+      k.tap((px, py) => { if(ok >= 0 || step >= Q.length) return; let h = 0, b = 1e9; G.forEach((g, i) => { const d = Math.hypot(g[1] * PX - px, (g[2] * PX - py) * .8); if(d < b){ b = d; h = i; } }); if(b > 52) return; const q = Q[step];
+        if(h !== q[1]){ miss = h; return k.say('這是' + G[h][0] + '，再找找', 'no'); } miss = -1; ok = h; used.add(h); if(q[3] >= 0) lit.add(q[3]); k.say(q[2], 'ok');
+        k.later(2300, () => { ok = -1; step++; if(step < Q.length) return ask(); k.pick('空氣變薄好喘，怎麼辦？', '放慢、深呼吸', [['放慢、深呼吸'], ['跑快一點', '那會更喘、更缺氧']], () => { lit.add(3); k.pick('故意深呼吸，是誰控制的？', '大腦', [['大腦'], ['腦幹', '自動變喘才是腦幹管的']], () => k.win('對！登山要守住四種恆定')); }); }); });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.drawImage(I.gear, 0, 0, W, H);
+        G.forEach((g, i) => { const px = g[1] * PX, py = g[2] * PX; if(i === ok) ring(x, px, py, t, 26); if(i === miss){ x.strokeStyle = '#d8402c'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 24, 0, 7); x.stroke(); } if(used.has(i)){ dot(x, px + 16, py - 16, 8, '#2f9d5c', '#fff'); x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(px + 12, py - 16); x.lineTo(px + 15, py - 12.5); x.lineTo(px + 20, py - 19.5); x.stroke(); } if(i === ok || i === miss || used.has(i)) { const w = g[0].length * 13 + 12; x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, px - w / 2, py + 14, w, 19, 9.5); x.fill(); txt(x, g[0], px, py + 24, 12.5); } });
+        B.forEach((n, i) => { const g = lit.has(i), px = 6 + i * 0, py = 32 + i * 25; x.fillStyle = g ? '#2f9d5c' : 'rgba(255,255,255,.85)'; rr(x, px, py, 38, 20, 10); x.fill(); txt(x, n, px + 19, py + 10.5, 12, g ? '#fff' : '#8a7a68'); });
+      });
+    } },
+
+    /* 五大系統：一站一站接力 */
+    'g7_k63-5': { q: '吃一口飯，全身誰在忙？', wide: true, start(k){
+      const I = k.images('g7-6', ['body']), HT = [510, 262], N = [['消化系統', 56, 150, 500, 440, '#a86a00'], ['呼吸系統', 56, 62, 452, 250, '#c0506a'], ['心血管系統', 282, 74, 512, 268, '#c0302a'], ['泌尿系統', 284, 136, 541, 385, '#3f7a52'], ['協調系統', 284, 22, 510, 58, '#6b52a8']];
+      const LIMB = [[HT, [540, 200], [612, 250], [640, 420], [668, 500]], [HT, [470, 200], [388, 250], [360, 420], [332, 500]], [HT, [500, 150], [500, 60]], [HT, [500, 380], [440, 470], [440, 570]], [HT, [500, 380], [560, 470], [560, 570]]], back = L => [...L].reverse();
+      const Q = [['飯裡的養分，誰吸收？', 0, '小腸把養分送進血液', [[[[500, 440], [500, 350], HT], '#f2a71b']]], ['細胞還要氧氣，誰負責？', 1, '肺把氧氣送進血液', [[[[500, 100], [500, 190], [455, 250], HT], '#2f7de0'], [[[500, 100], [500, 190], [548, 250], HT], '#2f7de0']]], ['誰把它們送到全身？', 2, '心臟把血液送到全身', LIMB.flatMap(L => [[L, '#f2a71b'], [L, '#2f7de0', .5]])], ['細胞的二氧化碳，誰排出？', 1, '血液送到肺，再呼出去', LIMB.slice(0, 2).map(L => [[...back(L), [455, 250], [500, 190], [500, 100], [500, 90]], '#6b6460'])], ['尿素和多的水，誰排出？', 3, '腎臟濾出來，變成尿', [[[HT, [500, 330], [458, 385], [478, 420], [500, 483]], '#ffd21f'], [[HT, [505, 330], [541, 385], [522, 420], [500, 483]], '#ffd21f']]], ['誰在指揮大家合作？', 4, '腦和激素一起協調', null]];
+      let step = 0, on = false, bad = -1, t = 0; const done = new Set(), ask = () => k.say(Q[step][0]); ask();
+      k.tap((px, py) => { if(on || step >= 6) return; let h = -1, b = 26; N.forEach((n, i) => { const d = Math.min(Math.hypot(Math.max(0, Math.abs(px - n[1]) - 34), py - n[2]), Math.hypot(px - n[3] * PX, py - n[4] * PX) + 4); if(d < b){ b = d; h = i; } }); if(h < 0) return;
+        if(h !== Q[step][1]){ bad = h; return k.say('不是' + N[h][0] + '，再想想', 'no'); } bad = -1; on = true; t = 0; done.add(h); k.say(Q[step][2], 'ok');
+        k.later(3600, () => { step++; on = false; if(step < 6) return ask(); k.pick('細胞在哪裡用養分產生能量？', '粒線體', [['粒線體'], ['細胞核', '細胞核存放遺傳物質']], () => k.win('對！五大系統一起合作')); }); });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.drawImage(I.body, 0, 0, W, H);
+        if(on){ const n = N[Q[step][1]]; ring(x, n[3] * PX, n[4] * PX, t, 14); const F = Q[step][3]; if(F) F.forEach(([L, c, o]) => { for(let i = 0; i < 4; i++){ const u = t / 1.9 + (o || 0) * .25 - i * .25; if(u < 0) continue; const w = u % 1; bead(x, along(L, w), c, 3, Math.min(w, 1 - w) * 7); } }); else [[452, 250], [512, 268], [500, 440], [458, 385], [541, 385]].forEach((p, i) => spark(x, along([[500, 58], [500, 190], p], (t / 1.3 + i * .2) % 1))); }
+        N.forEach((n, i) => { label(x, n[0], n[1], n[2], n[3] * PX, n[4] * PX); const c = i === bad ? '#d8402c' : done.has(i) ? '#2f9d5c' : ''; if(c){ const w = n[0].length * 13 + 20; x.strokeStyle = c; x.lineWidth = 2; rr(x, n[1] - w / 2, n[2] - 12, w, 24, 12); x.stroke(); } });
+        x.fillStyle = 'rgba(255,255,255,.9)'; rr(x, 8, 8, 36, 19, 9.5); x.fill(); txt(x, Math.min(6, step + 1) + '/6', 26, 18, 12);
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
