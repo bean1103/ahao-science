@@ -718,6 +718,22 @@
       });
     } },
 
+    /* 含氮廢物：六種動物排哪一種 */
+    'g7_k62-2': { q: '雞為什麼不用尿尿？', wide: true, start(k){
+      const K = ['氨', '尿素', '尿酸'], C = ['#2468c4', '#95650a', '#6f5a92'], D = [['n-fish', '吳郭魚排出什麼？', 0, '水裡水多，直接排就好', '對！魚用大量的水沖淡'], ['n-pig', '豬排出什麼？', 1, '哺乳類都排同一種', '對！哺乳類排尿素'], ['n-hen', '雞排出什麼？', 2, '牠要省水，排得很濃', '對！鳥糞白白的就是尿酸'], ['n-whale', '鯨魚排出什麼？', 1, '鯨魚是哺乳類，不是魚', '對！牠住海裡也是哺乳類'], ['n-beetle', '獨角仙排出什麼？', 2, '昆蟲也很省水', '對！昆蟲也排尿酸'], ['n-frog', '長大的青蛙排出什麼？', 1, '成蛙和哺乳類一樣', '對！成蛙排尿素']];
+      const I = k.images('g7-6', D.map(d => d[0])), put = [[], [], []]; let i = 0, fly = false, u = 0, t = 0;
+      const ask = () => { k.say(D[i][1]); k.buttons(K.map((n, j) => [n, b => { if(fly) return; const d = D[i]; if(j !== d[2]){ b.classList.add('off'); b.disabled = true; return k.say(d[3], 'no'); } fly = true; u = 0; k.buttons([]); k.say(d[4], 'ok');
+        k.later(2300, () => { put[j].push(i); fly = false; i++; t = 0; if(i < 6) return ask(); k.pick('哪一種的毒性最強？', '氨', [['氨'], ['尿酸', '尿酸的毒性最小']], () => k.pick('哪一種最省水？', '尿酸', [['氨', '氨要用很多水沖淡'], ['尿酸']], () => k.win('對！毒性愈小，愈省水'))); }); }])); }; ask();
+      const card = (x, im, cx, cy, w) => { const h = w * 540 / 640; x.save(); x.shadowColor = 'rgba(70,45,20,.28)'; x.shadowBlur = 5; x.shadowOffsetY = 2; x.fillStyle = '#fff'; const m = w > 60 ? 2 : 1; rr(x, cx - w / 2 - m, cy - h / 2 - m, w + 2 * m, h + 2 * m, 5); x.fill(); x.shadowColor = 'transparent'; rr(x, cx - w / 2, cy - h / 2, w, h, 4); x.clip(); x.drawImage(im, cx - w / 2, cy - h / 2, w, h); x.restore(); };
+      const slot = (j, n) => i < 6 ? [236 + n * 40, 48 + j * 63] : [158 + n * 66, 36 + j * 63];
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; u += dt; x.fillStyle = '#efe6d6'; x.fillRect(0, 0, W, H); const end = i > 5;
+        K.forEach((n, j) => { const y = 5 + j * 63, l = end ? 6 : 212; x.save(); x.globalAlpha = .16; x.fillStyle = C[j]; rr(x, l, y, W - l - 6, 59, 8); x.fill(); x.restore(); if(end){ txt(x, n, 62, y + (k.won ? 20 : 30), 17, C[j]); if(k.won) txt(x, ['毒性大・很耗水', '毒性中・用水中', '毒性小・最省水'][j], 62, y + 44, 11.5, C[j]); } else txt(x, n, 220, y + 10, 12.5, C[j], 'left'); put[j].forEach((q, r) => card(x, I[D[q][0]], ...slot(j, r), end ? 58 : 36)); });
+        if(!end){ const im = I[D[i][0]]; let e = 0; if(fly){ const v = clamp((u - 1.5) / .7, 0, 1); e = v * v * (3 - 2 * v); } const j = D[i][2], [sx, sy] = slot(j, put[j].length); card(x, im, 105 + (sx - 105) * e, H / 2 + (sy - H / 2) * e, 194 + (36 - 194) * e);
+          if(fly && e < .1){ x.fillStyle = C[j]; rr(x, 14, 20, 58, 27, 13.5); x.fill(); txt(x, K[j], 43, 34, 16, '#fff'); const n = [9, 5, 1][j]; for(let q = 0; q < n; q++){ const w = (u * .9 + q / n) % 1, dx = 26 + (q % 9) * 19.5, dy = 128 + w * 38; x.globalAlpha = Math.min(w, 1 - w) * 5 > 1 ? 1 : Math.min(w, 1 - w) * 5; x.fillStyle = '#4aa3ea'; x.beginPath(); x.moveTo(dx, dy - 7); x.quadraticCurveTo(dx + 6, dy + 1, dx, dy + 4); x.quadraticCurveTo(dx - 6, dy + 1, dx, dy - 7); x.fill(); x.globalAlpha = 1; } } }
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
