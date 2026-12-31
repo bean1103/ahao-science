@@ -169,16 +169,17 @@ function map(pano,pl){const d=S(),ks=Object.keys(POINTS),pc=(x,z,y)=>{const p=pa
  const tk=G.tgt?.key.startsWith('p:')&&G.tgt.key.slice(2);if(tk)b.querySelector(`.pin[data-p=${tk}]`).classList.add('tgt');}
 // ---- 班級排行榜 ----
 let rankNo=0;
-async function rank(){const d=S(),no=++rankNo;UI.panel(`${d.cls} 排行榜`,'<p class="center" id="rk">正在整理名次…</p>');const r=await Save.rank();
+async function rank(){const d=S(),no=++rankNo;UI.panel(Save.isGuest?'排行榜':`${d.cls} 排行榜`,'<p class="center" id="rk">正在整理名次…</p>');const r=await Save.rank();
  if(no!==rankNo||!UI.open||!$('#rk'))return; // 等待時已經關掉或打開別的視窗
+ if(r.from==='guest'){$('#rk').textContent='遊客試玩不會上排行榜。想和同學比，請到選單按「結束試玩」，再用班級和名字登入。';return;}
  if(r.from==='off'){$('#rk').textContent='老師目前沒有開放排行榜。';return;}
  const m=r.me,row=x=>`<li class="${x.name===d.name?'mine':''}"><b class="r${x.rank}">${x.rank}</b><span>${esc(x.name)}${x.name===d.name?'<small>你</small>':''}</span><em>${x.score} 分</em></li>`;
  const msg=!m?'':!m.score?'完成第一個任務就能上榜':m.rank===1?(r.total>1?'你目前是第一名':'目前只有你上榜'):`再 ${m.gap} 分就能追上第 ${m.next} 名`;
  UI.panel(`${d.cls} 排行榜`,`${m?`<div class="myrank"><div><small>我的名次</small><b>${m.score?`第 ${m.rank} 名`:'還沒上榜'}</b></div><div><small>探險積分</small><b>${m.score} 分</b></div><p>${msg}</p></div>`:''}
  ${r.from==='device'?'<p class="hint">目前只比這台裝置上玩過的人。老師接上 Google 試算表後，就能跟全班比。</p>':r.from==='offline'?'<p class="hint">現在連不上網路，先顯示這台裝置上的名次。</p>':''}
  <ol class="rank">${r.top.filter(x=>x.score).map(row).join('')}</ol>${m&&m.score&&!r.top.some(x=>x.name===d.name)?`<ol class="rank own">${row(m)}</ol>`:''}
- <h3>積分怎麼算</h3><p class="hint">第一次答對一題 10 分，完成現象點 20 分，做完一個實驗 20 分，一塊墊腳石 5 分，一張卡片 5 分，海岸徽章 100 分。同一題重複答對不會再加分，花金幣也不會扣分。</p>`);}
-function menu(){const d=S();const b=UI.panel('選單',`<p><b>${esc(d.cls)}　${esc(d.name)}</b></p><h3>年級模式</h3><div class="two three">${[7,8,9].map(n=>`<button data-g="${n}" class="${d.grade===n?'on':''}">${GRADES[n]}</button>`).join('')}</div><p class="hint">七年級只出七年級的題目；八年級混七、八年級；九年級混三年。各模式的任務進度分開計算。</p><h3>操作</h3><p class="hint">電腦：WASD 或方向鍵走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。<br>手機、平板：左邊搖桿走路，右邊按鈕跳躍和互動，點右上角看地圖，滑動畫面轉視角。</p><div class="two"><button data-a="home">回實驗室</button><button data-a="out">換人登入</button></div>${CONFIG.HOME?'<p class="center"><button data-a="site">← 阿豪自然</button></p>':''}`);
+ <h3>積分怎麼算</h3><p class="hint">第一次答對一題 10 分，完成一個現象點 20 分（海岸、天空之城、火山島都算），做完一個實驗 20 分，一塊墊腳石 5 分，一張卡片 5 分，海岸徽章 100 分。同一題重複答對不會再加分，花金幣也不會扣分。</p>`);}
+function menu(){const d=S();const b=UI.panel('選單',`<p><b>${Save.isGuest?'遊客試玩（不會保存進度）':`${esc(d.cls)}　${esc(d.name)}`}</b></p><h3>年級模式</h3><div class="two three">${[7,8,9].map(n=>`<button data-g="${n}" class="${d.grade===n?'on':''}">${GRADES[n]}</button>`).join('')}</div><p class="hint">七年級只出七年級的題目；八年級混七、八年級；九年級混三年。各模式的任務進度分開計算。</p><h3>操作</h3><p class="hint">電腦：WASD 或方向鍵走路，空白鍵跳，E 互動，M 看地圖，拖曳畫面轉視角。<br>手機、平板：左邊搖桿走路，右邊按鈕跳躍和互動，點右上角看地圖，滑動畫面轉視角。</p><div class="two"><button data-a="home">回實驗室</button><button data-a="out">${Save.isGuest?'結束試玩':'換人登入'}</button></div>${CONFIG.HOME?'<p class="center"><button data-a="site">← 阿豪自然</button></p>':''}`);
  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{d.grade=+x.dataset.g;save();menu();});b.querySelector('[data-a=home]').onclick=()=>{G.home();UI.close();};b.querySelector('[data-a=out]').onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.reload();};
  const site=b.querySelector('[data-a=site]');if(site)site.onclick=async()=>{Save.write();await Promise.race([Save.sync(),new Promise(r=>setTimeout(r,3000))]);location.href=CONFIG.HOME;};}
 window.Tasks=Object.assign(G,{sets,setShow,look,stage,cardsOf,refresh,point,shelf,bench,shop,book,npc,stone,chest,rank,menu,map,target,showGoal,skyLeft,skyOpen,skyTarget,skyDone,skyPoint,skyMap,skyGift,volcOpen,volcShow,volcLeft,volcDone,volcTarget,volcPoint,volcMap,card,codex,coins,save,done});

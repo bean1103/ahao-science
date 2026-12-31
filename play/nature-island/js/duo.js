@@ -5,7 +5,7 @@ const {esc,$}=UI,local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),btn=
 if(!(DUO.live||local)||!('BroadcastChannel' in window)){btn.remove();return;}btn.hidden=false;document.body.classList.add('duo');
 const T={ask:20,ready:60,quiz:60,read:30,put:45,next:30,quiet:6,lost:30,cool:300},PRIZE={win:20,tie:10,lose:5,day:5,same:2}; // 秒；金幣與每日上限
 const me=Date.now().toString(36)+Math.random().toString(36).slice(2,8),peers=new Map(),cool={};let X=null,old=null;
-const now=()=>Date.now(),cur=()=>Save.cur,ready=()=>!!cur()&&!$('#hud').hidden,busy=()=>!!X||UI.open||!window.Game||Game.busy||document.body.classList.contains('duel');
+const now=()=>Date.now(),cur=()=>Save.cur,ready=()=>!!cur()&&!Save.isGuest&&!$('#hud').hidden,busy=()=>!!X||UI.open||!window.Game||Game.busy||document.body.classList.contains('duel');
 const say=(t,k)=>UI.toast(t,k);
 // ---- 連線 ----
 const ch=new BroadcastChannel('island1:duo');let cut=false;
