@@ -294,7 +294,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
     /* 7-1 光年、銀河系、小天體 */
     'g9_k71-2': { q: '陽光到地球，要多久？', wide: true, start(k){
       const I = k.images('g9-7', ['sun', 'earth', 'galaxy', 'comet', 'asteroid', 'meteor']); let stage = 'light', u = -1, t = 0, home = 0; const ok = {};
-      const HOME = [660, 330], CORE = [500, 288]; // 銀河系圖上的位置（1000 寬）
+      const HOME = [294, 397], CORE = [493, 289]; // 銀河系圖上的位置（1000 寬）
       let ask = '彗星', T = ['comet', 'asteroid', 'meteor'];
       k.say('讓一道光從太陽出發'); k.buttons([['光，出發！', () => { u = 0; k.buttons([]); k.say('光是世界上跑最快的'); }]]);
       function arrive(){ k.say('大約 8 分鐘才到地球', 'ok'); k.later(2200, () => k.pick('到最近的另一顆恆星呢？', '約 4 年', [['約 4 小時', '遠得多了'], ['約 4 年']], () => { k.say('所以說它離我們 4 光年', 'ok'); k.buttons([]);
@@ -312,7 +312,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
           x.setLineDash([3, 5]); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(82, 98); x.lineTo(292, 98); x.stroke(); x.setLineDash([]);
           if(u >= 0){ const was = u; u = Math.min(1, u + dt / 4.5); const px = 80 + 214 * u; for(let i = 0; i < 12; i++) dot(x, px - i * 4 * Math.min(1, u * 8), 98, 4 - i * .3, 'rgba(255,240,170,' + (1 - i / 12) + ')'); pill(x, (8.3 * u).toFixed(1) + ' 分鐘', W / 2, 40, INK, 14); if(u === 1 && was < 1) arrive(); }
           txt(x, '太陽', 44, 150, 12, '#fff'); txt(x, '地球', 306, 124, 12, '#fff'); }
-        else if(stage === 'galaxy'){ x.drawImage(I.galaxy, 0, 0, W, H); if(!home) [HOME, CORE].forEach((p, i) => ring(x, p[0] * PX, p[1] * PX, t + i)); else { dot(x, HOME[0] * PX, HOME[1] * PX, 4, '#ffe15a', '#fff'); label(x, '太陽系', 284, 160, HOME[0] * PX, HOME[1] * PX); } }
+        else if(stage === 'galaxy'){ x.drawImage(I.galaxy, 0, 0, W, H); if(!home) [HOME, CORE].forEach((p, i) => ring(x, p[0] * PX, p[1] * PX, t + i)); else { dot(x, HOME[0] * PX, HOME[1] * PX, 4, '#ffe15a', '#fff'); label(x, '太陽系', 52, 176, HOME[0] * PX, HOME[1] * PX); } }
         else { space(x, 0, 0, W, H); T.forEach((n, i) => { const im = I[n], cw = W / 3, s = Math.max(cw / im.width, H / im.height), fit = i < 2; x.save(); x.beginPath(); x.rect(i * cw + 1, 0, cw - 2, H); x.clip();
             if(fit){ const w = cw * .92, h = w * im.height / im.width; x.globalCompositeOperation = 'lighter'; x.drawImage(im, i * cw + (cw - w) / 2, (H - h) / 2, w, h); } else x.drawImage(im, i * cw + (cw - im.width * s) / 2, 0, im.width * s, im.height * s); x.restore();
             if(ok[i]) pill(x, ['彗星', '小行星', '流星'][i], (i + .5) * cw, 176); if(i){ x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(i * cw - .5, 0, 1, H); } }); }
