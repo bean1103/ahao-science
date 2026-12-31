@@ -896,6 +896,7 @@ details.more p{margin:6px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
 <script src="../paper-cars.js"></script>
+<script src="../kw-play.js"></script>
 <script>
 (function(){
   'use strict';
@@ -10256,7 +10257,7 @@ details.more p{margin:6px 0}
       html += '</div></article>';
     });
 
-    html += '<div class="sec-head" id="sec-keywords"><h2>🔑 課本關鍵字 <span class="hl yellow">點字看說明</span></h2>'
+    html += '<div class="sec-head" id="sec-keywords"><h2>🔑 課本關鍵字 <span class="hl yellow">' + (st.keywords.some(k => KW_PLAY.has(k.id)) ? '動手玩，點亮它' : '點字看說明') + '</span></h2>'
       + '<span class="sec-sub">' + tbLabel + ch.code.toUpperCase() + ' · 共 ' + st.keywords.length + ' 個</span></div><div class="kw-grid">';
     st.keywords.forEach(k=>{
       const seen = !!state.seenKw[k.id], opened = focusKwId === k.id;
@@ -10265,8 +10266,8 @@ details.more p{margin:6px 0}
         + '<div class="kw-left"><span class="kw-term">' + escapeHtml(k.term) + '</span>'
         + '<span class="hl ' + k.hl + '">' + escapeHtml(k.tag) + '</span>'
         + '<span class="kw-page">' + escapeHtml(k.page) + '</span></div>'
-        + '<div class="kw-right">' + (seen ? '<span class="kw-seen">已閱</span>' : '') + '<span>▾</span></div></button>'
-        + '<div class="kw-body"><p class="kw-def"><b>📖 定義：</b>' + escapeHtml(k.ds || k.def) + '</p>'
+        + '<div class="kw-right">' + (seen ? '<span class="kw-seen">' + (KW_PLAY.has(k.id) ? '已點亮' : '已閱') + '</span>' : '') + '<span>▾</span></div></button>'
+        + '<div class="kw-body"><div class="kw-note"><p class="kw-def"><b>📖 定義：</b>' + escapeHtml(k.ds || k.def) + '</p>'
         + '<div class="kw-ex"><b>🌿 舉例：</b>' + escapeHtml(k.es || k.example) + '</div>'
         + '<div class="kw-tip"><b>📌 提醒：</b>' + escapeHtml(k.ts || k.tip) + '</div>';
       if(k.table){
@@ -10276,7 +10277,7 @@ details.more p{margin:6px 0}
       if(k.ds){
         html += '<details class="more"><summary>看完整說明</summary><p><b>📖 課本定義：</b>' + escapeHtml(k.def) + '</p><p><b>🌿 舉例與對照：</b>' + escapeHtml(k.example) + '</p><p><b>📌 重點提醒：</b>' + escapeHtml(k.tip) + '</p></details>';
       }
-      html += '</div></article>';
+      html += '</div></div></article>';
     });
     html += '</div><div class="drawer-nav-row">';
     if(idx > 0) html += '<button type="button" class="nav-pill-btn" id="btn-prev-st">← 回上一站 ' + ch.stations[idx-1].code + '</button>';
@@ -10294,7 +10295,7 @@ details.more p{margin:6px 0}
     document.getElementById('study-drawer').classList.add('open');
     updateProgressBadges();
     if(focusKwId){
-      state.seenKw[focusKwId] = true; saveState();
+      if(!KW_PLAY.has(focusKwId)){ state.seenKw[focusKwId] = true; saveState(); }
       setTimeout(()=>{ const t = document.getElementById('kw-' + focusKwId); if(t) t.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120);
       setActiveTab('tab-kw');
     } else {
@@ -10345,14 +10346,21 @@ details.more p{margin:6px 0}
     });
     body.querySelectorAll('.kw-card').forEach(card=>{
       const kid = card.dataset.kwId, btn = card.querySelector('.kw-btn');
+      // 有小互動的關鍵字：玩過關才算點亮
+      const playable = KW_PLAY.has(kid);
+      const markSeen = label => {
+        state.seenKw[kid] = true; saveState();
+        const right = btn.querySelector('.kw-right');
+        if(!right.querySelector('.kw-seen')) right.insertAdjacentHTML('afterbegin', '<span class="kw-seen">' + label + '</span>');
+      };
+      if(playable) KW_PLAY.mount(card, st.keywords.find(k => k.id === kid), {
+        solved: !!state.seenKw[kid], reveal: card.classList.contains('opened'), onSolve: () => markSeen('已點亮')
+      });
       btn.addEventListener('click', ()=>{
         const opened = card.classList.toggle('opened');
         btn.setAttribute('aria-expanded', String(opened));
-        if(opened && !state.seenKw[kid]){
-          state.seenKw[kid] = true; saveState();
-          const right = btn.querySelector('.kw-right');
-          if(!right.querySelector('.kw-seen')) right.insertAdjacentHTML('afterbegin', '<span class="kw-seen">已閱</span>');
-        }
+        if(playable){ if(opened) card.kwpOpen(); }
+        else if(opened && !state.seenKw[kid]) markSeen('已閱');
       });
     });
     const prevBtn = body.querySelector('#btn-prev-st');
