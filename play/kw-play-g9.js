@@ -266,7 +266,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
     /* 7-1 類地行星、類木行星：排順序，再分兩類 */
     'g9_k71-1': { q: '八顆行星，誰離太陽最近？', wide: true, start(k){
       const EN = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'], NAME = ['水星', '金星', '地球', '火星', '木星', '土星', '天王星', '海王星'];
-      const R = [10, 13, 14, 11, 21, 16, 14, 14], I = k.images('g9-7', ['sun', ...EN]), MIX = [4, 1, 7, 2, 0, 5, 3, 6];
+      const R = [9, 13, 14, 11, 21, 15, 13, 13], I = k.images('g9-7', ['sun', ...EN]), MIX = [4, 1, 7, 2, 0, 5, 3, 6];
       const P = EN.map((_, i) => { const m = MIX.indexOf(i); return { x: 75 + (m % 4) * 70, y: m < 4 ? 104 : 158, u: 0 }; }), slot = [57, 86, 118, 148, 186, 238, 284, 321];
       let n = 0, stage = 'order', got = {}, t = 0;
       k.say('照順序點，從最靠近太陽的');
@@ -283,7 +283,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
         sunGlow(x, 0, 40, 26); globe(x, I.sun, 0, 40, 30); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 1; x.beginPath(); x.moveTo(34, 40); x.lineTo(W, 40); x.stroke();
         EN.forEach((e, i) => {
           const p = P[i]; if(p.u) p.u = Math.min(1, p.u + dt / .6); const q = ease(p.u), fy = p.fy = (p.fy || 40) + ((down || got[i] ? (i < 4 ? 92 : 120) : 40) - (p.fy || 40)) * Math.min(1, dt * 4), px = p.x + (slot[i] - p.x) * q, py = p.y + (fy - p.y) * q, r = R[i];
-          if(e === 'saturn'){ const w = r * 4.4; x.drawImage(I[e], px - w / 2, py - w / 2 * I[e].height / I[e].width, w, w * I[e].height / I[e].width); } else globe(x, I[e], px, py, r);
+          if(e === 'saturn'){ const w = r * 4.7, h = w * I[e].height / I[e].width; x.globalCompositeOperation = 'lighter'; x.drawImage(I[e], px - w / 2, py - h / 2, w, h); x.globalCompositeOperation = 'source-over'; } else globe(x, I[e], px, py, r);
           if(p.u === 1) txt(x, NAME[i], px, py + 28, 11, '#fff'); else if(!p.u && stage === 'order') { x.strokeStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.arc(px, py, 25, 0, 7); x.stroke(); }
           if(i >= n) dot(x, slot[i], 40, 2, 'rgba(255,255,255,.4)');
         });
