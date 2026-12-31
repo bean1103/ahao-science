@@ -1,7 +1,7 @@
 /* 九上第四章、第七章的課本關鍵字小互動。共用工具和卡片外殼在 kw-play.js。
    圖片（kw-art/g9-4、g9-7）只有物品和星球；電子、指針、晝夜、月相、影子都在這裡計算。 */
 KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) => {
-  const MEADOW = .4; // 草地圓盤中心在圖上的高度比例
+  const MEADOW = .441; // 草地圓盤中心在圖上的高度比例
   const NEG = '#2f6fd0', POS = '#d8483b', RAD = Math.PI / 180;
   const ease = u => u * u * (3 - 2 * u);
 
@@ -321,8 +321,8 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
 
     /* 7-2 四季：左邊是太空看地球，右邊是嘉義看太陽 */
     'g9_k72-1': { q: '為什麼夏天的影子比較短？', wide: true, start(k){
-      const I = k.images('g9-7', ['earth', 'meadow']), PHI = 23.5 * RAD, G = { x: 246, y: 134, r: 66 }; // 草地圓盤的中心和半徑
-      const AZ = 20 * RAD, EL = 30 * RAD; let v = 0, stage = 0, hold = 0;
+      const I = k.images('g9-7', ['earth', 'meadow', 'pole']), PHI = 23.5 * RAD, G = { x: 243, y: 136, r: 74 }; // 草地圓盤的中心和半徑
+      const AZ = 20 * RAD, EL = 23 * RAD; let v = 0, stage = 0, hold = 0;
       // 從西南西邊的斜上方看：右邊是南、左邊是北、遠的是東
       const pr = (e, n, z) => { const rx = -n * Math.cos(AZ) + e * Math.sin(AZ), dp = e * Math.cos(AZ) + n * Math.sin(AZ); return [G.x + rx * G.r, G.y - (dp * Math.sin(EL) + z * Math.cos(EL)) * G.r]; };
       const sky = (d, h) => [-Math.cos(d) * Math.sin(h), Math.sin(d) * Math.cos(PHI) - Math.cos(d) * Math.cos(h) * Math.sin(PHI), Math.sin(d) * Math.sin(PHI) + Math.cos(d) * Math.cos(h) * Math.cos(PHI)];
@@ -336,12 +336,12 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
         [[0, '#fff'], [23.5, '#ff9c6b'], [-23.5, '#ff9c6b']].forEach(([l, c]) => { const y = -Math.sin(l * RAD) * r, w = Math.cos(l * RAD) * r; x.strokeStyle = c; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-w, y); x.lineTo(w, y); x.stroke(); }); x.restore();
         pill(x, Math.abs(deg) < 3 ? '直射赤道' : deg > 21.5 ? '直射北回歸線' : deg < -21.5 ? '直射南回歸線' : deg > 0 ? '直射北半球' : '直射南半球', 71, 178, INK, 12);
         // 地面：太陽一天的路徑和正午的竿影
-        const w = G.r * 2.12, h = w * I.meadow.height / I.meadow.width; x.drawImage(I.meadow, G.x - w / 2, G.y - h * MEADOW, w, h);
+        const w = G.r * 2.04, h = w * I.meadow.height / I.meadow.width; x.drawImage(I.meadow, G.x - w / 2, G.y - h * MEADOW, w, h);
         const h0 = Math.acos(clamp(-Math.tan(PHI) * Math.tan(d), -1, 1)); x.setLineDash([4, 4]); x.strokeStyle = '#e08a1e'; x.lineWidth = 2; x.beginPath(); for(let i = 0; i <= 40; i++){ const p = pr(...sky(d, -h0 + h0 * 2 * i / 40)); i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } x.stroke(); x.setLineDash([]);
         const s = sky(d, 0), pole = .34, tip = pr(-s[0] / s[2] * pole, -s[1] / s[2] * pole, 0), base = pr(0, 0, 0), top = pr(0, 0, pole), sun = pr(...s);
-        x.lineCap = 'round'; x.strokeStyle = 'rgba(25,35,20,.65)'; x.lineWidth = 5; x.beginPath(); x.moveTo(base[0], base[1]); x.lineTo(tip[0], tip[1]); x.stroke(); x.strokeStyle = '#8a5a33'; x.lineWidth = 4; x.beginPath(); x.moveTo(base[0], base[1]); x.lineTo(top[0], top[1]); x.stroke(); x.lineCap = 'butt';
+        x.lineCap = 'round'; x.strokeStyle = 'rgba(25,35,20,.65)'; x.lineWidth = 5; x.beginPath(); x.moveTo(base[0], base[1]); x.lineTo(tip[0], tip[1]); x.stroke(); x.lineCap = 'butt'; x.drawImage(I.pole, base[0] - 2.2, top[1], 4.4, base[1] - top[1]);
         sunGlow(x, sun[0], sun[1], 10); dot(x, sun[0], sun[1], 8, '#ffd84d', '#f0a020');
-        [['北', 0, 1.12], ['南', 0, -1.12], ['東', 1.25, 0], ['西', -1.25, 0]].forEach(([n, e, m]) => { const p = pr(e, m, 0); txt(x, n, p[0], p[1], 12); });
+        [['北', 0, 1.12], ['南', 0, -1.12], ['東', 1.25, 0], ['西', -1.25, 0]].forEach(([n, e, m]) => { const p = pr(e, m, 0); dot(x, p[0], p[1], 8, 'rgba(255,255,255,.9)'); txt(x, n, p[0], p[1] + .5, 12); });
         pill(x, '嘉義正午', 310, 14, INK, 11);
         const near = (a, b) => Math.abs(v - a) < b; hold = (stage === 0 && near(.25, .045)) || (stage === 1 && near(.75, .045)) ? hold + dt : 0;
         if(hold > .7){ hold = 0; const st = stage; stage = 9; v = st ? .75 : .25; k.buttons([]); k.say(st ? '冬至：太陽低，影子最長' : '夏至：太陽在頭頂', 'ok');
