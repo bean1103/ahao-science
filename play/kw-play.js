@@ -1033,6 +1033,8 @@
   }
 
   window.KW_PLAY = {
+    // 其他檔案的關鍵字從這裡加進來（九上：kw-play-g9.js），make 會拿到畫圖小工具
+    add: make => Object.assign(GAMES, make({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring, along })),
     has: id => Object.prototype.hasOwnProperty.call(GAMES, id),
     // opt: solved 已經點亮、reveal 直接看說明（從搜尋進來）、onSolve 第一次點亮
     mount(card, kw, opt){
