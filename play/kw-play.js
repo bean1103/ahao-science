@@ -88,6 +88,9 @@
     x.fillStyle = 'rgba(255,255,255,.94)'; rr(x, lx - w / 2, ly - 10, w, 20, 10); x.fill(); txt(x, s, lx, ly, 13);
   }
   function ring(x, px, py, t, r){ x.beginPath(); x.arc(px, py, (r || 13) + Math.sin(t * 5) * 1.6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#e06d47'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#fff'; x.stroke(); }
+  // 沿著折線走到 u（0～1）的位置；spark 是發光的訊息
+  function along(ps, u){ const l = ps.slice(1).map((p, i) => Math.hypot(p[0] - ps[i][0], p[1] - ps[i][1])); let d = clamp(u, 0, 1) * l.reduce((a, b) => a + b, 0), i = 0; while(i < l.length - 1 && d > l[i]) d -= l[i++]; const q = Math.min(1, d / l[i]); return [ps[i][0] + (ps[i + 1][0] - ps[i][0]) * q, ps[i][1] + (ps[i + 1][1] - ps[i][1]) * q]; }
+  function spark(x, p){ const a = p[0] * PX, b = p[1] * PX, g = x.createRadialGradient(a, b, 0, a, b, 9); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#ffe15a'); g.addColorStop(.6, 'rgba(255,150,30,.55)'); g.addColorStop(1, 'rgba(255,150,30,0)'); x.fillStyle = g; x.fillRect(a - 9, b - 9, 18, 18); }
   const PX = W / 1000; // 底圖一律 1000 寬，乘上去就是畫面座標
 
   const GAMES = {
@@ -184,6 +187,68 @@
         if(step === 0 && d > .93){ step = 1; k.say('瞳孔放大，多收一點光', 'ok'); k.later(2000, () => { if(step === 1) k.say('再往右拉，把燈調亮'); }); }
         else if(step === 1 && d < .06){ step = 2; k.say('瞳孔縮小，保護眼睛', 'ok');
           k.later(2000, () => k.pick('不用想就會變，誰在控制？', '腦幹', [['大腦', '大腦負責思考，這不用想'], ['腦幹'], ['小腦', '小腦負責平衡']], () => k.win('對！瞳孔由腦幹控制'))); }
+      });
+    } },
+
+    /* 神經元與神經：找出兩個部分，再送出訊息 */
+    'g7_k52-1': { q: '神經細胞長什麼樣子？', wide: true, start(k){
+      const I = k.images('g7-5', ['neuron']), P = [[278, 290], [580, 291]], ASK = ['點出細胞本體，裡面有細胞核', '點出長長的神經纖維'];
+      const MAIN = [[278, 290], [366, 303], [432, 314], [509, 312], [580, 291], [653, 273], [729, 275], [778, 283]], B1 = [[778, 283], [835, 258], [908, 268]], B2 = [[778, 283], [819, 321], [863, 332], [911, 325]]; let step = 0, t = 0, go = 0;
+      k.say(ASK[0]);
+      k.tap((px, py) => {
+        if(step > 1) return; const x = px / PX, y = py / PX, i = x < 385 && y > 190 && y < 370 && x > 200 ? 0 : x > 385 && x < 800 && y > 230 && y < 350 ? 1 : -1;
+        if(i < 0 || i < step) return;
+        if(i !== step){ k.say('那是神經纖維，找有細胞核的', 'no'); k.later(1600, () => { if(!step) k.say(ASK[0]); }); return; }
+        step++; if(step === 1) k.say(ASK[1]); else { k.say('兩部分都找到了！', 'ok'); k.buttons([['⚡ 傳送訊息', () => { go = .001; k.buttons([]); k.say('看訊息沿著神經纖維跑');
+          k.later(4200, () => k.pick('很多神經纖維集合成一束叫？', '神經', [['神經元', '神經元是一個細胞'], ['神經'], ['脊髓', '脊髓是中樞，不是一束纖維']], () => k.win('對！一束纖維就是神經'))); }]]); }
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; if(go) go += dt; x.drawImage(I.neuron, 0, 0, W, H);
+        if(step < 2) P.forEach((p, i) => { if(i >= step) ring(x, p[0] * PX, p[1] * PX, t + i); });
+        if(step > 0) label(x, '細胞本體', 50, 20, P[0][0] * PX, P[0][1] * PX);
+        if(step > 1) label(x, '神經纖維', 210, 60, P[1][0] * PX, P[1][1] * PX - 6);
+        if(go) for(let i = 0; i < 3; i++){ const u = (go / 2.2 + i / 3) % 1; if(go / 2.2 + i / 3 < 1 && i) continue;
+          if(u < .75) spark(x, along(MAIN, u / .75)); else { spark(x, along(B1, (u - .75) / .25)); spark(x, along(B2, (u - .75) / .25)); } }
+      });
+    } },
+
+    /* 四大中樞：看情境，點出是誰在管 */
+    'g7_k52-2': { q: '腦的每個部分，各管什麼？', wide: true, start(k){
+      const I = k.images('g7-5', ['brain']), N = ['大腦', '小腦', '腦幹', '脊髓'], P = [[512, 149], [610, 318], [529, 348], [560, 452]];
+      const AT = [[62, 40], [292, 92], [62, 118], [292, 152]], JOB = ['大腦負責思考、感覺', '小腦負責平衡', '腦幹負責心跳、呼吸', '脊髓負責頸部以下的反射'];
+      const Q = [['算數學題，靠哪裡思考？', 0], ['走平衡木不跌倒，靠哪裡？', 1], ['睡著時心跳不停，靠哪裡？', 2], ['手燙到立刻縮回，靠哪裡？', 3]];
+      let step = 0, t = 0, busy = false; const lit = []; const ask = () => { busy = false; k.say(Q[step][0]); }; ask();
+      k.tap((px, py) => {
+        if(busy || step > 3) return; const d = P.map(p => Math.hypot(p[0] * PX - px, p[1] * PX - py)); d[0] = Math.max(0, d[0] - 34); const i = d.indexOf(Math.min(...d)); if(d[i] > 30) return;
+        busy = true; if(i !== Q[step][1]){ k.say(JOB[i], 'no'); k.later(1700, ask); return; }
+        lit.push(i); step++; k.say('對！' + JOB[i], 'ok');
+        k.later(1700, () => { if(step < 4) ask(); else k.win('四個中樞都找到了！'); });
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.drawImage(I.brain, 0, 0, W, H);
+        P.forEach((p, i) => { if(!lit.includes(i)) ring(x, p[0] * PX, p[1] * PX, t + i, 8); });
+        lit.forEach(i => label(x, N[i], AT[i][0], AT[i][1], P[i][0] * PX, P[i][1] * PX));
+      });
+    } },
+
+    /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
+    'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
+      const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
+      const ASK = ['點出中樞神經：腦或脊髓', '點出周圍神經：藍色的神經']; k.say(ASK[0]);
+      k.tap((px, py) => {
+        if(step > 1) return; const x = px / PX, y = py / PX, dx = Math.abs(x - CN[0]); if(dx > 130 || y < 20 || y > 540) return;
+        const mid = (y < 90 && dx < 34) || (y >= 90 && y < 220 && dx < 13);
+        if(step === 0){ if(mid){ step = 1; k.say(ASK[1]); } else { k.say('那是周圍神經，再往中間找', 'no'); k.later(1600, () => { if(!step) k.say(ASK[0]); }); } }
+        else if(!mid){ step = 2; t = 0; k.say('看手的訊息，一路傳到腦', 'ok');
+          k.later(4500, () => k.pick('周圍神經負責做什麼？', '傳遞訊息', [['發出命令', '發命令的是腦和脊髓'], ['傳遞訊息']], () => { k.say('對！它像身體的電線', 'ok'); k.buttons([]);
+            k.later(1700, () => k.pick('從腦發出的神經有幾對？', '12 對', [['12 對'], ['31 對', '31 對是脊髓發出的脊神經']], () => k.win('對！腦 12 對，脊髓 31 對'))); })); }
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; const z = 1.18; x.save(); x.translate(W / 2 - CN[0] * PX * z, 0); x.scale(z, z); x.drawImage(I.nerves, 0, 0, W, H);
+        if(step >= 2) for(let i = 0; i < 3; i++){ const u = t / 2.6 - i / 3; if(u > 0) spark(x, along(ARM, u % 1)); } x.restore();
+        const at = p => [W / 2 + (p[0] - CN[0]) * PX * z, p[1] * PX * z];
+        if(step < 1) ring(x, ...at(CN), t, 9); if(step < 2) ring(x, ...at(PN), t + 1, 9);
+        if(step > 0) label(x, '中樞神經', 62, 46, ...at(CN)); if(step > 1) label(x, '周圍神經', 280, 70, ...at(PN));
       });
     } },
 
