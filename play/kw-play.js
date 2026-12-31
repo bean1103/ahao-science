@@ -27,6 +27,8 @@
 .kwp-ctl button.off{background:#3a3a3a;color:#aaa;box-shadow:none}
 .kwp-ctl button:disabled{opacity:.45;cursor:default}
 .kwp-ctl button:focus-visible,.kwp-next:focus-visible,.kwp-peek:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kwp-range{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
+.kwp-range input{flex:1;min-width:0;height:48px;margin:0;accent-color:var(--gold);cursor:pointer}
 .kwp-peek{min-height:44px;width:100%;margin-top:8px;background:transparent;border:0;color:var(--muted);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .kwp-next{width:100%;margin-top:12px;background:transparent;border:1px solid var(--line-hover);color:#fff}
 .kwp .kw-note[hidden],.kwp [hidden]{display:none!important}
@@ -79,7 +81,67 @@
     x.stroke();
   }
 
+  // 有白底的標籤，加一條指示線
+  function label(x, s, lx, ly, tx, ty){
+    x.strokeStyle = 'rgba(59,42,30,.75)'; x.lineWidth = 1; x.beginPath(); x.moveTo(lx, ly); x.lineTo(tx, ty); x.stroke(); dot(x, tx, ty, 1.8, INK);
+    x.font = '700 13px ' + FONT; const w = x.measureText(s).width + 14;
+    x.fillStyle = 'rgba(255,255,255,.94)'; rr(x, lx - w / 2, ly - 10, w, 20, 10); x.fill(); txt(x, s, lx, ly, 13);
+  }
+  function ring(x, px, py, t, r){ x.beginPath(); x.arc(px, py, (r || 13) + Math.sin(t * 5) * 1.6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#e06d47'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#fff'; x.stroke(); }
+  const PX = W / 1000; // 底圖一律 1000 寬，乘上去就是畫面座標
+
   const GAMES = {
+    /* 刺激、受器與動器：被蚊子叮 */
+    'g7_k51-1': { q: '蚊子叮你，身體怎麼反應？', wide: true, start(k){
+      const I = k.images('g7-5', ['bite', 'slap']), P = [[519, 327], [436, 423], [426, 180]];
+      const ASK = ['點出「刺激」：發生什麼事？', '點出「受器」：誰感覺到了？', '點出「動器」：誰來反應？'];
+      const TAG = ['刺激：蚊子叮', '受器：皮膚', '動器：手臂肌肉'], AT = [[262, 92], [62, 172], [62, 26]];
+      const NO = [['', '皮膚是感覺到的地方', '手還沒開始動'], ['蚊子是外來的刺激', '', '不是這隻手被叮'], ['蚊子是外來的刺激', '皮膚只負責感覺', '']];
+      let step = 0, t = 0, hit = 0;
+      k.say(ASK[0]);
+      k.tap((px, py) => {
+        if(step > 2 || !I.ok) return;
+        const d = P.map(p => Math.hypot(p[0] * PX - px, p[1] * PX - py)), i = d.indexOf(Math.min(...d)); if(d[i] > 34) return;
+        if(i < step) return;
+        if(i !== step){ k.say(NO[step][i], 'no'); k.later(1500, () => { if(step < 3) k.say(ASK[step]); }); return; }
+        step++; if(step < 3) k.say(ASK[step]);
+        else { hit = .001; k.say('啪！手臂肌肉收縮，拍下去', 'ok');
+          k.later(2600, () => k.pick('聞到香味流口水，動器是誰？', '唾腺', [['鼻子', '鼻子是受器，負責聞'], ['唾腺'], ['食物', '食物的香味是刺激']], () => k.win('對！腺體也是動器'))); }
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; if(hit) hit += dt;
+        const u = clamp((hit - .05) / .12, 0, 1), shake = hit > .12 && hit < .45 ? Math.sin(hit * 70) * (0.45 - hit) * 8 : 0;
+        x.save(); x.translate(shake, 0); const z = 1 + (shake ? .02 : 0); x.translate(W / 2, H / 2); x.scale(z, z); x.translate(-W / 2, -H / 2);
+        x.drawImage(I.bite, 0, 0, W, H); if(u > 0){ x.globalAlpha = u; x.drawImage(I.slap, 0, 0, W, H); x.globalAlpha = 1; } x.restore();
+        if(step < 3) P.forEach((p, i) => { if(i >= step) ring(x, p[0] * PX, p[1] * PX, t + i); });
+        for(let i = 0; i < Math.min(step, 3); i++){ if(hit && i === 0) continue; const q = hit && i === 2 ? [476, 246] : P[i]; label(x, TAG[i], AT[i][0], AT[i][1], q[0] * PX, q[1] * PX); }
+      });
+    } },
+
+    /* 瞳孔調節：調燈光看貓眼 */
+    'g7_k51-4': { q: '貓的眼睛為什麼會變？', wide: true, start(k){
+      const I = k.images('g7-5', ['cat-light', 'cat-dark']), EYE = [[394, 297], [606, 297]], PU = [[396, 296], [603, 296]], HI = [[416, 283], [619, 281]];
+      let want = 0, d = 0, step = 0;
+      k.say('往左拉，把燈關暗');
+      k.slider(['🌙 暗', '亮 ☀️'], 100, v => { want = 1 - v / 100; });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; d += (want - d) * Math.min(1, dt * 3.2); if(Math.abs(want - d) < .004) d = want;
+        const eyes = () => { EYE.forEach(e => { x.moveTo((e[0] + 45) * PX, e[1] * PX); x.ellipse(e[0] * PX, e[1] * PX, 45 * PX, 39 * PX, 0, 0, 7); }); };
+        x.drawImage(I['cat-light'], 0, 0, W, H);
+        x.save(); x.beginPath(); x.rect(0, 0, W, H); eyes(); x.clip('evenodd'); x.globalAlpha = d; x.drawImage(I['cat-dark'], 0, 0, W, H); x.restore();
+        if(d > .01){ // 中間的大小由程式畫，兩端用原圖
+          x.save(); x.beginPath(); eyes(); x.clip(); x.fillStyle = 'rgba(30,18,4,' + d * .22 + ')'; x.fillRect(0, 0, W, H);
+          PU.forEach((p, i) => { x.beginPath(); x.ellipse(p[0] * PX, p[1] * PX, (10.5 + 20 * d) * PX, (27 + 6 * d) * PX, 0, 0, 7); x.shadowColor = '#0b0d10'; x.shadowBlur = 3; x.fillStyle = '#0b0d10'; x.fill(); x.shadowBlur = 0;
+            const h = HI[i], g = x.createRadialGradient(h[0] * PX, h[1] * PX, 0, h[0] * PX, h[1] * PX, 8 * PX); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect((h[0] - 9) * PX, (h[1] - 9) * PX, 18 * PX, 18 * PX); });
+          if(d > .9){ x.globalAlpha = (d - .9) / .1; x.drawImage(I['cat-dark'], 0, 0, W, H); }
+          x.restore(); x.globalAlpha = 1;
+        }
+        if(step === 0 && d > .93){ step = 1; k.say('瞳孔放大，多收一點光', 'ok'); k.later(2000, () => { if(step === 1) k.say('再往右拉，把燈調亮'); }); }
+        else if(step === 1 && d < .06){ step = 2; k.say('瞳孔縮小，保護眼睛', 'ok');
+          k.later(2000, () => k.pick('不用想就會變，誰在控制？', '腦幹', [['大腦', '大腦負責思考，這不用想'], ['腦幹'], ['小腦', '小腦負責平衡']], () => k.win('對！瞳孔由腦幹控制'))); }
+      });
+    } },
+
     /* 擴散作用：打開香水 */
     'g7_k23-1': { q: '打開香水，香味跑去哪？', start(k){
       const ps = Array.from({ length: 84 }, () => mote(rnd(27, 53), rnd(126, 158), 0));
@@ -189,10 +251,6 @@
         g.addColorStop(0, '#e9f8ff'); g.addColorStop(.35, '#5db4ea'); g.addColorStop(1, '#1a6fb0');
         x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = g; x.fill();
       }
-      function label(x, s, lx, ly, tx, ty){
-        x.strokeStyle = 'rgba(59,42,30,.75)'; x.lineWidth = 1; x.beginPath(); x.moveTo(lx, ly + 9); x.lineTo(tx, ty); x.stroke(); dot(x, tx, ty, 1.8, INK);
-        x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, lx - s.length * 7.5, ly - 10, s.length * 15, 20, 10); x.fill(); txt(x, s, lx, ly, 13);
-      }
       // 把蘿蔔那一帶往下彎：盤子不動，只移動中間一條
       const pad = document.createElement('canvas'), pc = pad.getContext('2d');
       function bent(x, im, off, alpha){
@@ -272,7 +330,7 @@
         }); }
       }
       k.draw((x, dt) => {
-        if(!I.ok){ txt(x, I.bad ? '圖片載入失敗，請重新整理' : '圖片載入中…', W / 2, H / 2, 15); return; }
+        if(!k.ready(I)) return;
         if(stage === 'zoom'){ // 鏡頭往蘿蔔裡面推進去
           t += dt; const q = clamp(t / 1.1, 0, 1), z = 1 + q * q * 7;
           x.save(); x.translate(X(600), Y(330)); x.scale(z, z); x.translate(-X(600), -Y(330)); dish(x, 0); x.restore();
@@ -398,6 +456,13 @@
         const set = { ok: false }; let left = names.length;
         names.forEach(n => { const im = new Image(); im.onload = () => { if(!--left) set.ok = true; }; im.onerror = () => { set.bad = true; }; im.src = ART + dir + '/' + n + '.webp'; set[n] = im; });
         return set;
+      },
+      ready(set){ if(!set.ok) txt(x, set.bad ? '圖片載入失敗，請重新整理' : '圖片載入中…', W / 2, H / 2, 15); return set.ok; },
+      tap(fn){ cv.style.cursor = 'pointer'; cv.onclick = e => { const b = cv.getBoundingClientRect(); if(!k.won) fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); }; },
+      slider(ends, value, fn){
+        const w = document.createElement('label'), a = document.createElement('span'), b = document.createElement('span'), i = document.createElement('input');
+        w.className = 'kwp-range'; a.textContent = ends[0]; b.textContent = ends[1]; i.type = 'range'; i.min = 0; i.max = 100; i.value = value; i.setAttribute('aria-label', ends.join('到')); i.oninput = () => fn(+i.value);
+        w.append(a, i, b); ctl.replaceChildren(w);
       },
       // 手指或滑鼠在圖上滑動；傳 null 就把滑動還給頁面捲動
       pointer(fn){
