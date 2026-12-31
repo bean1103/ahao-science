@@ -701,6 +701,23 @@
       });
     } },
 
+    /* 排泄和排遺：找出排代謝廢物的三個器官 */
+    'g7_k62-1': { q: '上大號，也算排泄嗎？', wide: true, start(k){
+      const D = [['o-lung', '肺', '呼出二氧化碳和水氣', [[500, 100], [500, 30]], ['CO₂', '水', 'CO₂']], ['o-kidney', '腎臟', '排出水和尿素', [[443, 300], [443, 560]], ['尿素', '水', '尿素']], ['o-skin', '皮膚', '流汗排出水和尿素', [[427, 185], [427, 50]], ['水', '尿素', '水']], ['o-colon', '大腸', '糞便是食物殘渣，叫排遺', [[498, 500], [498, 640]], []]];
+      const I = k.images('g7-6', D.map(d => d[0])), got = new Set(); let z = 0, on = -1, last = 0, t = 0, end = false; const left = () => k.say('找出排泄廢物的器官（' + [...got].filter(i => i < 3).length + '/3）'); left();
+      const go = i => { if(on >= 0 || end || got.has(i)) return; on = last = i; t = 0; got.add(i); k.say(i < 3 ? D[i][1] + D[i][2] : D[i][2], i < 3 ? 'ok' : 'no');
+        k.later(3300, () => { on = -1; if([0, 1, 2].every(j => got.has(j))){ end = true; k.later(600, () => k.pick('糞便為什麼不算排泄？', '不是細胞的廢物', [['不是細胞的廢物'], ['因為太臭了', '和味道沒有關係']], () => k.win('對！排泄排的是代謝廢物'))); } else left(); }); };
+      k.tap((px, py) => go((px > W / 2 ? 1 : 0) + (py > H / 2 ? 2 : 0)));
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; z = clamp(z + (on >= 0 ? dt : -dt) * 2.8, 0, 1); const e = z * z * (3 - 2 * z), cell = i => [i % 2 * (W / 2 + 1), Math.floor(i / 2) * (H / 2 + 1), W / 2 - 1, H / 2 - 1];
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        D.forEach((d, i) => { const [a, b, w, h] = cell(i); x.drawImage(I[d[0]], a, b, w, h); const g = got.has(i), c = i < 3 ? '#2f9d5c' : '#d8402c'; x.fillStyle = g ? c : 'rgba(255,255,255,.92)'; const s = g ? (i < 3 ? '✓ ' : '✗ ') + d[1] : d[1], sw = s.length * 11 + 16; rr(x, a + 6, b + 6, sw, 19, 9.5); x.fill(); txt(x, s, a + 6 + sw / 2, b + 16, 12.5, g ? '#fff' : INK); });
+        if(e > 0){ const d = D[last], [a, b, w, h] = cell(last), l = a * (1 - e), tp = b * (1 - e), ww = w + (W - w) * e, hh = h + (H - h) * e; x.drawImage(I[d[0]], l, tp, ww, hh);
+          if(z === 1){ const P = d[3]; for(let i = 0; i < 6; i++){ const w2 = (t / 1.9 + i / 6) % 1, p = along(P, w2), sx = (i % 3 - 1) * [270, 60, 190, 0][last] * w2; if(d[4].length){ const s = d[4][i % 3], q = [p[0] + sx + (last === 1 && i % 2 ? 114 - sx * 2 : 0), p[1]], a2 = Math.min(w2, 1 - w2) * 6; if(s === 'CO₂') gas(x, q, s, a2); else { x.globalAlpha = clamp(a2, 0, 1); const c = s === '水' ? '#2f7de0' : '#c98a00', bw = s.length * 12 + 12; x.fillStyle = c; rr(x, q[0] * PX - bw / 2, q[1] * PX - 8, bw, 16, 8); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.stroke(); txt(x, s, q[0] * PX, q[1] * PX + .5, 11, '#fff'); x.globalAlpha = 1; } } }
+            const s = last < 3 ? '排泄' : '排遺', c = last < 3 ? '#2f9d5c' : '#d8402c'; x.fillStyle = c; rr(x, 10, 10, 56, 26, 13); x.fill(); txt(x, s, 38, 23.5, 15, '#fff'); } }
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
