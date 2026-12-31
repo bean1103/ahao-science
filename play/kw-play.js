@@ -231,6 +231,117 @@
       });
     } },
 
+    /* 意識行為：真的接一次尺，再看訊息經過大腦 */
+    'g7_k52-4': { q: '你的反應有多快？來接尺', wide: true, start(k){
+      const I = k.images('g7-5', ['hand-open', 'hand-pinch', 'path']), THUMB = { 'hand-open': [[370, 356], [371, 339], [380, 325], [399, 316], [399, 388], [380, 374], [372, 364]], 'hand-pinch': [[351, 325], [353, 312], [360, 299], [375, 290], [399, 286], [399, 366], [375, 356], [358, 343]] };
+      const EYE = [[388, 146], [352, 128], [311, 108]], OUT = [[311, 108], [308, 156], [296, 193], [285, 266], [303, 258], [344, 287], [392, 307], [449, 336], [523, 344], [604, 336], [661, 311], [743, 287], [800, 262]], CM = 4.6, FY = 106; // 夾尺的高度；尺用慢動作掉，0.5 秒掉完 30 公分
+      let mode = 'idle', from = 0, wait = 0, fall = 0, t = 0; const log = [];
+      const ready = () => { mode = 'wait'; fall = 0; from = performance.now(); wait = rnd(1300, 3200); k.say('尺一掉就夾住！'); k.buttons([['✋ 夾住！', grab, true]]); };
+      const again = m => { mode = 'idle'; k.say(m, 'no'); k.buttons([['再試一次', ready]]); };
+      function grab(){
+        if(mode === 'wait') return again('太早了，等尺掉下來'); if(mode !== 'drop') return;
+        const sec = (performance.now() - from) / 1000; mode = 'held'; log.push(sec); k.say('反應時間 ' + sec.toFixed(2) + ' 秒', 'ok');
+        if(log.length < 3) k.buttons([['再接一次（' + log.length + '/3）', ready]]);
+        else { k.buttons([]); k.later(2000, () => k.pick('接尺前，要先用大腦判斷嗎？', '要', [['要'], ['不用', '要先看到，再決定夾住']], () => {
+          mode = 'path'; t = 0; k.say('眼睛→大腦→脊髓→手'); k.buttons([]);
+          k.later(6500, () => k.pick('多練習，反應會變快嗎？', '會', [['會'], ['不會', '打球練習久了會變快']], () => k.win('對！意識行為可以練習'))); })); }
+      }
+      k.say('尺掉下來時，馬上夾住'); k.buttons([['開始', ready]]);
+      k.down(() => { if(mode === 'wait' || mode === 'drop') grab(); });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; const now = performance.now();
+        if(mode === 'path'){ x.drawImage(I.path, 0, 0, W, H); const a = t % 6;
+          if(a < 1.4) spark(x, along(EYE, a / 1.4)); else if(a < 5) spark(x, along(OUT, (a - 1.4) / 3.6));
+          label(x, '眼睛看到', 252, 22, EYE[0][0] * PX, EYE[0][1] * PX); label(x, '大腦判斷', 52, 26, 306 * PX, 100 * PX); label(x, '脊髓', 44, 96, 282 * PX, 265 * PX); label(x, '手部肌肉', 270, 136, 798 * PX, 262 * PX); return; }
+        if(mode === 'wait' && now - from > wait){ mode = 'drop'; from = now; }
+        if(mode === 'drop'){ const s = (now - from) / 1000; fall = 120 * s * s; if(s > .56) again('掉下去了，再專心一點'); }
+        const im = mode === 'held' ? 'hand-pinch' : 'hand-open'; x.drawImage(I[im], 0, 0, W, H);
+        // 尺：0 在下面；掉了幾公分，手指就夾在幾公分
+        const rx = 425 * .8147 * PX - 8, rw = 24, by = FY + 4 + fall * CM, top = by - 31 * CM; 
+        x.save(); x.shadowColor = 'rgba(60,40,20,.3)'; x.shadowBlur = 5; x.shadowOffsetX = 2; const g = x.createLinearGradient(rx, 0, rx + rw, 0); g.addColorStop(0, '#f6d98a'); g.addColorStop(.5, '#ffeeb8'); g.addColorStop(1, '#e8c36a'); x.fillStyle = g; rr(x, rx, top, rw, 31 * CM, 2); x.fill(); x.restore();
+        x.strokeStyle = '#6b4a14'; for(let i = 0; i <= 30; i++){ const y = by - 4 - i * CM; if(y < -4 || y > H + 4) continue; x.lineWidth = i % 5 ? .7 : 1.1; x.beginPath(); x.moveTo(rx, y); x.lineTo(rx + (i % 5 ? 6 : 10), y); x.stroke(); if(i % 5 === 0) txt(x, i, rx + 17, y, 8, '#6b4a14'); }
+        x.save(); x.beginPath(); THUMB[im].forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0] * PX, p[1] * PX)); x.closePath(); x.clip(); x.drawImage(I[im], 0, 0, W, H); x.restore();
+        log.forEach((s, i) => { x.fillStyle = 'rgba(255,255,255,.94)'; rr(x, 8, 10 + i * 24, 84, 20, 10); x.fill(); txt(x, '第 ' + (i + 1) + ' 次 ' + s.toFixed(2), 50, 20 + i * 24, 12); });
+      });
+    } },
+
+    /* 反射作用：碰熱水壺，比較脊髓和大腦哪個快 */
+    'g7_k52-5': { q: '碰到熱壺，手為什麼縮好快？', wide: true, start(k){
+      const I = k.images('g7-5', ['kettle-touch', 'kettle-away', 'path']), IN = [[800, 262], [743, 287], [661, 311], [604, 336], [523, 344], [449, 336], [392, 307], [344, 287], [303, 258], [285, 266]], UP = [[285, 266], [296, 193], [308, 156], [311, 108]], BACK = [[285, 266], [303, 258], [344, 287], [392, 307], [449, 336], [515, 317]];
+      let mode = 'near', t = 0; k.say('摸摸看熱水壺');
+      const touch = () => { if(mode !== 'near') return; mode = 'away'; t = 0; k.buttons([]); k.say('還沒想，手就縮回來了！', 'ok'); k.later(2000, () => k.buttons([['🔍 看訊息怎麼走', () => { mode = 'path'; t = 0; k.buttons([]); k.say('看誰先到：手，還是大腦？');
+        k.later(7500, () => k.pick('讓手縮回來的命令，誰發的？', '脊髓', [['大腦', '大腦比較晚才知道'], ['脊髓']], () => { k.say('對！脊髓直接下命令', 'ok'); k.buttons([]);
+          k.later(1800, () => k.pick('反射可以靠練習變快嗎？', '不行', [['可以', '反射不用想，練習沒有用'], ['不行']], () => k.win('對！反射天生就這麼快'))); })); }]])); };
+      k.buttons([['伸手摸', touch]]); k.tap(touch);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt;
+        if(mode === 'path'){ x.drawImage(I.path, 0, 0, W, H); const a = t % 7.5;
+          if(a < 2) spark(x, along(IN, a / 2)); else { if(a < 3.4) spark(x, along(BACK, (a - 2) / 1.4)); if(a < 4.8) spark(x, along(UP, (a - 2) / 2.8)); }
+          label(x, '皮膚受器', 296, 46, IN[0][0] * PX, IN[0][1] * PX); label(x, '脊髓', 44, 104, 290 * PX, 268 * PX);
+          if(a > 3.4) label(x, '① 肌肉收縮，縮手', 254, 168, BACK[BACK.length - 1][0] * PX, BACK[BACK.length - 1][1] * PX);
+          if(a > 4.8) label(x, '② 大腦覺得痛', 56, 14, 306 * PX, 100 * PX); return; }
+        x.drawImage(I['kettle-touch'], 0, 0, W, H); const u = mode === 'away' ? clamp(t / .1, 0, 1) : 0; if(u){ x.globalAlpha = u; x.drawImage(I['kettle-away'], 0, 0, W, H); x.globalAlpha = 1; }
+        if(mode === 'near') ring(x, 466 * PX, 312 * PX, t); else if(t < 1.2) txt(x, '燙！', 222, 40, 26, '#d8402c');
+      });
+    } },
+
+    /* 制約反應：搖鈴、給食物，再只搖鈴 */
+    'g7_k52-6': { q: '狗聽到鈴聲會流口水嗎？', wide: true, start(k){
+      const I = k.images('g7-5', ['dog', 'dog-food', 'dog-bell']), BELL = [246, 474], MOUTH = [537, 226];
+      let pic = 'dog', prev = 'dog', fade = 1, ringT = 9, n = 0, t = 0;
+      const show = p => { if(p !== pic){ prev = pic; pic = p; fade = 0; } }, bell = () => { ringT = 0; };
+      const pair = () => { k.buttons([]); bell(); k.say('搖鈴，馬上給食物'); k.later(700, () => show('dog-food')); k.later(2100, () => { show('dog'); n++; 
+        if(n < 3){ k.say('已經一起出現 ' + n + ' 次'); k.buttons([['🔔＋🍖 再一次（' + n + '/3）', pair]]); }
+        else { k.say('這次只搖鈴，會怎樣？'); k.buttons([['🔔 只搖鈴', () => { k.buttons([]); bell(); k.later(700, () => { show('dog-bell'); k.say('沒有食物，也流口水了！', 'ok'); });
+          k.later(3000, () => k.pick('聽鈴聲流口水，是天生的嗎？', '學來的', [['天生的', '第一次搖鈴時沒流口水'], ['學來的']], () => { k.say('對！這叫制約反應', 'ok'); k.buttons([]);
+            k.later(1800, () => k.pick('哪個也是學來的？', '望梅止渴', [['吃到飯流口水', '食物進嘴巴，是天生反射'], ['望梅止渴']], () => k.win('對！吃過酸梅才會這樣'))); })); }]]); } }); };
+      k.say('先搖搖看鈴鐺'); const first = () => { if(ringT < 9 || n || pic !== 'dog') return; k.buttons([]); bell(); k.later(900, () => k.say('只有鈴聲，沒有流口水'));
+        k.later(2300, () => k.buttons([['🍖 給食物', () => { k.buttons([]); show('dog-food'); k.say('看到食物，流口水了', 'ok'); k.later(2300, () => { show('dog'); k.say('如果每次都一起出現呢？'); k.buttons([['🔔＋🍖 一起給', pair]]); }); }]])); };
+      let started = false; const go = () => { if(!started){ started = true; first(); } }; k.buttons([['🔔 搖鈴', go]]);
+      k.tap((x, y) => { if(Math.hypot(x - BELL[0] * PX, y - BELL[1] * PX) < 45) go(); });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; ringT += dt; fade = Math.min(1, fade + dt * 4);
+        x.drawImage(I[prev], 0, 0, W, H); x.globalAlpha = fade; x.drawImage(I[pic], 0, 0, W, H); x.globalAlpha = 1;
+        const bx = BELL[0] * PX, by = BELL[1] * PX;
+        if(!started) ring(x, bx, by, t, 16);
+        if(ringT < 1.3){ x.strokeStyle = '#d99a1c'; x.lineWidth = 2.4; x.lineCap = 'round';
+          for(let i = 0; i < 3; i++){ const r = 24 + i * 8 + Math.sin(ringT * 30) * 1.5; x.globalAlpha = clamp(1.3 - ringT, 0, 1) * (1 - i * .25); for(const s of [0, Math.PI]){ x.beginPath(); x.arc(bx, by, r, s - .5, s + .5); x.stroke(); } } x.globalAlpha = 1; txt(x, '叮鈴！', bx, by - 72, 17, '#a86a00'); }
+        if(pic !== 'dog' && fade === 1) label(x, '流口水', 262, 52, MOUTH[0] * PX, MOUTH[1] * PX);
+      });
+    } },
+
+    /* 激素：隨血液走，只有目標細胞接得到 */
+    'g7_k53-1': { q: '激素送到全身，誰會收到？', wide: true, start(k){
+      const I = k.images('g7-5', ['vessel']), CX = [93, 194, 297, 398, 500, 602, 703, 804, 906], IN = [164, 195], END = 836, TOP = 387, NUC = 442, hit = i => i % 3 === 1;
+      let go = false, t = 0, seen = -1;
+      const tri = (x, px, py, r, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(px, py + r); x.lineTo(px - r, py - r * .8); x.lineTo(px + r, py - r * .8); x.closePath(); x.fill(); };
+      k.say('▼ 激素來了，點會收到的細胞');
+      k.tap((px, py) => {
+        if(go || py < TOP * PX - 14) return; let i = 0; CX.forEach((c, j) => { if(Math.abs(c * PX - px) < Math.abs(CX[i] * PX - px)) i = j; }); seen = i;
+        if(!hit(i)) return k.say('接口形狀不合，再找找', 'no');
+        go = true; t = 0; k.say('對！看激素怎麼走', 'ok');
+        k.later(3800, () => k.say('只有目標細胞有反應', 'ok'));
+        k.later(6200, () => k.pick('激素靠什麼送到全身？', '血液', [['血液'], ['導管', '內分泌腺沒有導管']], () => { k.say('對！隨血液流到全身', 'ok'); k.buttons([]);
+          k.later(1700, () => k.pick('需要很多激素才有用嗎？', '一點點就夠', [['要很多', '剛剛只有幾顆就有反應'], ['一點點就夠']], () => k.win('對！量很少，作用很大'))); }));
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.drawImage(I.vessel, 0, 0, W, H);
+        const top = TOP * PX, y0 = IN[1] * PX;
+        CX.forEach((c, i) => { const px = c * PX, on = go && hit(i) ? clamp((t - 2.6 - i * .12) * 2, 0, 1) : 0;
+          if(on){ const r = 21 + Math.sin(t * 5) * 1.5, g = x.createRadialGradient(px, NUC * PX, 2, px, NUC * PX, r); g.addColorStop(0, 'rgba(255,190,40,' + .85 * on + ')'); g.addColorStop(1, 'rgba(255,170,30,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, NUC * PX, r, 0, 7); x.fill(); }
+          // 細胞表面的接口：缺口是 ▼ 或 ●
+          x.fillStyle = hit(i) ? '#6d4bb8' : '#5d8f8a'; rr(x, px - 8, top - 5, 16, 12, 3); x.fill(); x.save(); x.beginPath(); x.rect(px - 9, top - 6, 18, 14); x.clip();
+          if(hit(i)) tri(x, px, top - 1, 5.5, '#f8ead6'); else { x.fillStyle = '#f8ead6'; x.beginPath(); x.arc(px, top - 4, 5, 0, 7); x.fill(); } x.restore();
+          if(!go && seen === i && !hit(i)) { x.strokeStyle = '#d8402c'; x.lineWidth = 2; x.beginPath(); x.arc(px, NUC * PX, 18, 0, 7); x.stroke(); } });
+        const drop = (px, py, a = 1) => { x.globalAlpha = clamp(a, 0, 1); tri(x, px, py, 6.4, '#fff'); tri(x, px, py, 5, '#7a3fe0'); x.globalAlpha = 1; };
+        if(!go) for(let i = 0; i < 3; i++) drop((IN[0] + 40 + i * 60) * PX, y0 + Math.sin(t * 2 + i * 2) * 5);
+        else CX.forEach((c, i) => { const px = c * PX, x0 = (IN[0] + 40 + i % 3 * 60) * PX, d = i * .12, stop = clamp(px, (IN[0] + 20) * PX, (END - 20) * PX), a = clamp((t - d) / 1.5, 0, 1), b = clamp((t - d - 1.5) / 1.1, 0, 1);
+          if(hit(i)) drop(b ? stop + (px - stop) * b : x0 + (stop - x0) * a, y0 + (top - 1 - y0) * b); 
+          else if(i % 3 === 0){ const u = (t * .32 + i / 9) % 1; drop((IN[0] + (END - IN[0]) * u) * PX, y0 + Math.sin(t * 2 + i) * 8, Math.min(u, 1 - u) * 8); } });
+        label(x, '血管', 34, 18, 60, 48 ); if(go && t > 3.2) label(x, '目標細胞', 292, 184, CX[7] * PX, NUC * PX);
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
@@ -555,7 +666,7 @@
     const k = {
       won: false,
       say(m, cls){ say.textContent = m; say.className = 'kwp-say' + (cls ? ' ' + cls : ''); },
-      buttons(list){ ctl.replaceChildren(...list.map(([label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => fn(b); return b; })); },
+      buttons(list){ ctl.replaceChildren(...list.map(([label, fn, press]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = e => { if(!press || !e.detail) fn(b); }; if(press) b.onpointerdown = () => fn(b); return b; })); },
       mark(i){ [...ctl.children].forEach((b, n) => b.classList.toggle('on', n === i)); },
       later(ms, fn){ timers.push(setTimeout(() => { if(!stop && !k.won) fn(); }, ms)); },
       draw(fn){ paint = fn; },
@@ -570,6 +681,7 @@
         return set;
       },
       ready(set){ if(!set.ok) txt(x, set.bad ? '圖片載入失敗，請重新整理' : '圖片載入中…', W / 2, H / 2, 15); return set.ok; },
+      down(fn){ cv.onpointerdown = () => { if(!k.won) fn(); }; }, // 一按就算，用在計時
       tap(fn){ cv.style.cursor = 'pointer'; cv.onclick = e => { const b = cv.getBoundingClientRect(); if(!k.won) fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); }; },
       slider(ends, value, fn){
         const w = document.createElement('label'), a = document.createElement('span'), b = document.createElement('span'), i = document.createElement('input');
