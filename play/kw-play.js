@@ -342,6 +342,74 @@
       });
     } },
 
+    /* 內分泌腺：看症狀找腺體 */
+    'g7_k53-2': { q: '身體怪怪的，是哪個腺體？', wide: true, start(k){
+      const I = k.images('g7-5', ['glands', 'parathyroid']);
+      const G = [['腦垂腺', 262, 26, 500, 119], ['甲狀腺', 72, 62, 484, 240], ['副甲狀腺', 270, 84, 516, 240], ['腎上腺', 62, 150, 456, 490], ['胰島', 276, 140, 545, 452]];
+      const Q = [['長得特別高大，誰分泌太多？', 0, '生長激素太多，叫巨人症'], ['心跳快又變瘦，誰太活躍？', 1, '甲狀腺素太多，代謝太快'], ['血鈣太低一直抽筋，誰太少？', 2, '它有四顆，負責調節血鈣'], ['尿裡有糖，誰出了問題？', 4, '胰島素不足，就是糖尿病'], ['遇到危險心跳加快，是誰？', 3, '腎上腺在腎臟的上面']];
+      let step = 0, zoom = 0, on = -1, t = 0, bad = -1, last = 0; const ask = () => k.say(Q[step][0]); ask();
+      k.tap((px, py) => {
+        if(on >= 0 || step >= Q.length) return; let hit = -1, best = 30;
+        G.forEach((g, i) => { const d = Math.min(Math.hypot(Math.max(0, Math.abs(px - g[1]) - 30), py - g[2]), i === 1 || i === 2 ? 99 : Math.hypot(px - g[3] * PX, py - g[4] * PX)); if(d < best){ best = d; hit = i; } });
+        if(hit < 0) return; const s = step;
+        if(hit !== Q[s][1]){ bad = hit; k.say('不是' + G[hit][0] + '，再想想', 'no'); k.later(1500, () => { if(step === s && on < 0){ bad = -1; ask(); } }); return; }
+        bad = -1; on = hit; k.say(Q[s][2], 'ok');
+        k.later(3000, () => { on = -1; step++; if(step < Q.length) return ask();
+          k.pick('長鬍子、變聲，是誰管的？', '性腺', [['性腺'], ['腦垂腺', '它是主宰，但不直接管這個']], () => k.win('對！六大腺體都找到了')); });
+      });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; zoom = clamp(zoom + (on >= 0 ? dt : -dt) * 2.2, 0, 1); const e = zoom * zoom * (3 - 2 * zoom), g = G[on >= 0 ? on : last]; if(on >= 0) last = on;
+        const z = 1 + 1.9 * e, cx = W / 2 + (g[3] * PX - W / 2) * e, cy = H / 2 + (g[4] * PX - H / 2) * e, tx = clamp(W / 2 - cx * z, W - W * z, 0), ty = clamp(H / 2 - cy * z, H - H * z, 0);
+        x.save(); x.translate(tx, ty); x.scale(z, z); x.drawImage(I.glands, 0, 0, W, H); x.restore();
+        if(last === 2 && e > .5){ x.globalAlpha = (e - .5) * 2; x.drawImage(I.parathyroid, 0, 0, W, H); x.globalAlpha = 1; if(e === 1){ [[375, 239], [617, 238], [396, 384], [598, 384]].forEach(p => ring(x, p[0] * PX, p[1] * PX, t, 11)); label(x, '副甲狀腺', 52, 30, 375 * PX, 239 * PX); } }
+        else if(e === 1){ const px = g[3] * PX * z + tx, py = g[4] * PX * z + ty; ring(x, px, py, t, 18); label(x, g[0], px > W / 2 + 20 ? 60 : 280, 30, px, py); }
+        if(zoom === 0) G.forEach((q, i) => { label(x, q[0], q[1], q[2], q[3] * PX, q[4] * PX); if(i === bad){ x.strokeStyle = '#d8402c'; x.lineWidth = 2; rr(x, q[1] - 34, q[2] - 13, 68, 26, 13); x.stroke(); } });
+      });
+    } },
+
+    /* 神經和激素：嚇一跳時同時出發，比快慢和長短 */
+    'g7_k53-4': { q: '嚇一跳！神經和激素誰快？', wide: true, start(k){
+      const I = k.images('g7-5', ['nerves', 'glands']), MID = W / 2, LIMB = [[[499, 60], [499, 120], [456, 140], [433, 218], [407, 303]], [[499, 60], [499, 120], [542, 140], [565, 218], [591, 303]]];
+      let go = false, t = 0; const R = [...Array(26)].map(() => { const a = rnd(-1, 1), up = Math.random() < .55; return [500 + a * (up ? 110 : 150), up ? rnd(60, 330) : rnd(330, 540), rnd(0, 1), Math.random() < .5 ? 456 : 545]; });
+      k.say('衝出一隻松鼠！'); k.buttons([['🐿️ 嚇一跳！', () => { if(go) return; go = true; t = 0; k.buttons([]); k.say('看左右兩邊，誰先到？');
+        k.later(3000, () => k.say('激素還在全身作用'));
+        k.later(6500, () => k.pick('馬上踩煞車，靠誰？', '神經', [['激素', '激素走血液，比較慢'], ['神經']], () => k.pick('心跳一直很快，是誰的作用？', '激素', [['激素'], ['神經', '神經很快就結束了']], () => k.win('對！神經快，激素久')))); }]]);
+      const half = (x, im, left, cx) => { x.save(); x.beginPath(); x.rect(left, 0, MID, H); x.clip(); x.translate(left + MID / 2 - cx * PX, 0); x.drawImage(im, 0, 0, W, H); };
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt;
+        half(x, I.nerves, 0, 499); if(go && t < .7) LIMB.forEach(L => spark(x, along(L, t / .7))); 
+        if(go && t >= .7 && t < 1.5) LIMB.forEach(L => ring(x, L[4][0] * PX, L[4][1] * PX, t, 10)); x.restore();
+        half(x, I.glands, MID, 500); if(!go) ring(x, 456 * PX, 490 * PX, t, 8);
+        if(go) R.forEach(([ex, ey, d, sx]) => { const u = clamp((t - .3 - d * 1.2) / 2.2, 0, 1); if(!u) return; const e = u * (2 - u), px = (sx + (ex - sx) * e) * PX + (u === 1 ? Math.sin(t * 2 + d * 9) * 2 : 0), py = (490 + (ey - 490) * e) * PX; x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 3.6, 0, 7); x.fill(); x.fillStyle = '#7a3fe0'; x.beginPath(); x.arc(px, py, 2.7, 0, 7); x.fill(); }); x.restore();
+        x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(MID - 1, 0, 2, H);
+        [['神經', 0, go && t >= .7 ? (t < 1.5 ? '到了！' : '結束了') : ''], ['激素', MID, go && t > 3 ? '還在作用' : '']].forEach(([n, l, s]) => { [n, s].forEach((v, r) => { if(!v) return; const w = 16 + v.length * 13; x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, l + 6, 7 + r * 25, w, 21, 10); x.fill(); txt(x, v, l + 6 + w / 2, 18 + r * 25, 12.5, r ? '#c0392b' : undefined); }); });
+        if(!go) label(x, '腎上腺', MID + 32, 120, MID + MID / 2 + (456 - 500) * PX, 490 * PX);
+      });
+    } },
+
+    /* 褪黑激素：把手機調暗，看分泌量變化 */
+    'g7_k53-5': { q: '睡前滑手機，為什麼睡不著？', wide: true, start(k){
+      const I = k.images('g7-5', ['phone', 'sleep']); let v = 0, amt = .08, asleep = false, f = 0, t = 0, seen = 0; const P = [];
+      k.say('把手機光關掉看看'); k.slider(['📱 亮', '關 🌙'], 0, n => { v = n / 100; });
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; amt += (Math.max(.08, v) - amt) * Math.min(1, dt * 1.3);
+        if(!asleep){ const s = v > .97 ? 3 : v > .4 ? 2 : v > .1 ? 1 : 0; if(s !== seen){ seen = s; k.say(['把手機光關掉看看', '光變弱，激素變多了', '再暗一點', '全黑了，分泌愈來愈多'][s]); }
+          if(amt > .93){ asleep = true; k.buttons([]); k.say('睡著了！這是褪黑激素', 'ok');
+            k.later(2800, () => k.pick('眼睛照到光，褪黑激素會？', '變少', [['變多', '剛剛手機愈亮，它愈少'], ['變少']], () => k.pick('什麼時候分泌最多？', '半夜', [['半夜'], ['中午', '中午很亮，分泌很少']], () => k.win('對！關燈，睡前不滑手機')))); } }
+        f = clamp(f + (asleep ? dt : 0) * 1.4, 0, 1);
+        x.drawImage(I.phone, 0, 0, W, H);
+        const L = 1 - v; if(L > 0){ const g = x.createRadialGradient(505 * PX, 230 * PX, 3, 440 * PX, 240 * PX, 85); g.addColorStop(0, 'rgba(205,228,255,' + .62 * L + ')'); g.addColorStop(1, 'rgba(160,200,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+        x.fillStyle = 'rgba(6,12,30,' + .42 * v + ')'; x.fillRect(0, 0, W, H);
+        if(f){ x.globalAlpha = f; x.drawImage(I.sleep, 0, 0, W, H); x.globalAlpha = 1; }
+        // 從腦部分泌出來的褪黑激素
+        if(Math.random() < dt * amt * 16) P.push([rnd(230, 330) * PX, rnd(165, 215) * PX, 0, rnd(-5, 5)]);
+        for(let i = P.length; i--;){ const p = P[i]; p[2] += dt / 2.4; if(p[2] > 1){ P.splice(i, 1); continue; } const a = Math.sin(p[2] * Math.PI); x.fillStyle = 'rgba(186,160,255,' + .3 * a + ')'; x.beginPath(); x.arc(p[0] + p[3] * p[2] * 3, p[1] - p[2] * 42, 6, 0, 7); x.fill(); x.fillStyle = 'rgba(240,230,255,' + a + ')'; x.beginPath(); x.arc(p[0] + p[3] * p[2] * 3, p[1] - p[2] * 42, 2.4, 0, 7); x.fill(); }
+        // 分泌量
+        x.fillStyle = 'rgba(8,14,34,.72)'; rr(x, 254, 8, 78, 40, 9); x.fill(); txt(x, '褪黑激素', 293, 20, 12.5, '#fff'); x.fillStyle = 'rgba(255,255,255,.2)'; rr(x, 262, 32, 62, 8, 4); x.fill(); x.fillStyle = '#b79bff'; rr(x, 262, 32, Math.max(8, 62 * amt), 8, 4); x.fill();
+        if(asleep && f === 1) for(let i = 0; i < 3; i++){ const u = (t * .35 + i / 3) % 1; x.globalAlpha = Math.sin(u * Math.PI); txt(x, 'Z', 176 + u * 34, 78 - u * 46, 11 + u * 8, '#fff'); x.globalAlpha = 1; }
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
