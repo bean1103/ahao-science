@@ -26,17 +26,19 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
   }
   // 沿線跑的電子；u 是 0～1 的進度
   function flow(x, ps, u, n){ const q = ps.map(p => [p[0], p[1]]); for(let i = 0; i < n; i++){ const p = along(q, (u + i / n) % 1); sign(x, p[0], p[1], false, 4.2); } }
-  // 電表：表面空白，刻度、指針由程式畫。FACE 是圖上扇形視窗的位置（佔圖寬、圖高的比例）
-  const FACE = { x: .5, y: .5, r: .34 };
+  // 電表：刻度、數字、指針由程式畫在空白視窗裡。指針的軸在視窗下方（圖寬 .5、圖高 .74 的地方）
+  const TERM = [[-.33, .34], [.32, .34]]; // 黑、紅接線柱離中心多遠（以圖寬計）
   function meter(x, im, cx, cy, w, v, max, unit, nums){
-    const h = put(x, im, cx, cy, w), px = cx - w / 2 + w * FACE.x, py = cy - h / 2 + h * FACE.y, r = w * FACE.r, at = q => (-150 + 120 * q) * RAD;
-    x.strokeStyle = INK; x.lineWidth = 1; for(let i = 0; i <= 10; i++){ const a = at(i / 10), l = i % 5 ? 4 : 7; x.beginPath(); x.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); x.lineTo(px + Math.cos(a) * (r - l), py + Math.sin(a) * (r - l)); x.stroke(); }
-    nums.forEach((s, i) => { const a = at(i / (nums.length - 1)); txt(x, s, px + Math.cos(a) * (r - 14), py + Math.sin(a) * (r - 14) + 1, 10); });
-    txt(x, unit, px, py + 15, 13); const a = at(clamp(v / max, -.12, 1.05)); x.strokeStyle = POS; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * r * .95, py + Math.sin(a) * r * .95); x.stroke(); dot(x, px, py, 3.5, INK);
+    put(x, im, cx, cy, w); const py = cy + w * .24, at = q => (-123 + 66 * q) * RAD, on = (q, l) => [cx + Math.cos(at(q)) * w * l, py + Math.sin(at(q)) * w * l];
+    x.strokeStyle = INK; x.lineWidth = 1; for(let i = 0; i <= 10; i++){ const a = on(i / 10, .59), b = on(i / 10, i % 5 ? .56 : .54); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
+    nums.forEach((s, i) => txt(x, s, ...on(i / (nums.length - 1), .48), 10)); txt(x, unit, cx, py - w * .33, 13);
+    const q = clamp(v / max, -.11, 1.05); x.strokeStyle = POS; x.lineWidth = 2; x.beginPath(); x.moveTo(...on(q, .27)); x.lineTo(...on(q, .57)); x.stroke();
   }
-  function bulb(x, I, cx, cy, w, lit){
-    if(lit > 0){ const g = x.createRadialGradient(cx, cy - w * .2, 0, cx, cy - w * .2, w * 1.1); g.addColorStop(0, 'rgba(255,214,90,' + .75 * lit + ')'); g.addColorStop(1, 'rgba(255,214,90,0)'); x.fillStyle = g; x.fillRect(cx - w * 1.2, cy - w * 1.4, w * 2.4, w * 2.4); }
-    put(x, I['bulb-off'], cx, cy, w); if(lit > 0) put(x, I['bulb-on'], cx, cy, w, { alpha: lit, shadow: false });
+  // 燈泡：wy 是電線的高度，燈座的接線柱剛好在線上
+  function bulb(x, I, cx, wy, w, lit){
+    const cy = wy - w * .37, gy = wy - w * .72;
+    if(lit > 0){ const g = x.createRadialGradient(cx, gy, 0, cx, gy, w * 1.1); g.addColorStop(0, 'rgba(255,205,80,' + .85 * lit + ')'); g.addColorStop(1, 'rgba(255,205,80,0)'); x.fillStyle = g; x.fillRect(cx - w * 1.2, gy - w * 1.2, w * 2.4, w * 2.4); }
+    put(x, I['bulb-off'], cx, cy, w); if(lit > 0) put(x, I['bulb-on'], cx, cy, w, { alpha: Math.min(1, lit * 1.3), shadow: false });
   }
 
   /* ---------- 天文共用 ---------- */
@@ -60,11 +62,11 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
     /* 4-1 三種起電：摩擦 → 接觸 → 感應 */
     'g9_k41-1': { q: '東西怎麼會帶電？', wide: true, start(k){
       const I = k.images('g9-4', ['rod', 'fur', 'ball', 'finger']);
-      const B = { x: 235, y: 58, r: 24 }; // 金屬球在畫面上的位置
-      let stage = 'rub', rub = 0, fx = 190, t = 0, rod = 0, near = 0, fin = 0, touched = false, lost = 0, cut = false, gone = false;
-      const spot = i => [64 + i * 17, 118 + (i % 2 ? 4 : -4)];
+      const B = { x: 235, y: 50, r: 22 }; // 金屬球在畫面上的位置
+      let stage = 'rub', rub = 0, fx = 200, t = 0, rod = 0, near = 0, fin = 0, touched = false, lost = 0, cut = false, gone = false;
+      const spot = i => [86 + i * 21, 112 + (i % 2 ? 5 : -5)];
       k.say('拿毛皮來回摩擦塑膠棒');
-      k.pointer((px, py, d) => { if(stage !== 'rub' || !I.ok || !d) return; const n = clamp(px, 60, 220); rub += Math.min(40, Math.abs(n - fx)) / 700; fx = n;
+      k.pointer((px, py, d) => { if(stage !== 'rub' || !I.ok || !d) return; const n = clamp(px, 168, 300); rub += Math.min(40, Math.abs(n - fx)) / 600; fx = n;
         if(rub >= 1){ stage = 'ask'; k.pointer(null); k.pick('藍色的電子跑去哪裡？', '塑膠棒', [['毛皮', '看藍點停在哪裡'], ['塑膠棒']], () => {
           k.say('得到電子，塑膠棒帶負電', 'ok'); k.buttons([]); k.later(2200, () => { stage = 'touch'; t = 0; k.say('再來，用棒子碰金屬球'); k.buttons([['碰一下金屬球', () => { touched = true; k.buttons([]); k.later(1900, () => k.pick('碰過以後，球帶什麼電？', '負電', [['負電'], ['正電', '電子跑到球上了']], () => { k.say('接觸起電，帶同性電', 'ok'); k.buttons([]); k.later(2200, induce); })); }]]); }); }); } });
       function induce(){
@@ -78,16 +80,16 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x);
         if(stage === 'rub' || stage === 'ask'){
-          put(x, I.rod, 130, 118, 200); if(stage === 'ask') fx += (270 - fx) * Math.min(1, dt * 4);
-          put(x, I.fur, fx + 42, 104, 150); const n = Math.floor(clamp(rub, 0, 1) * 8);
-          for(let i = 0; i < 8; i++){ const s = spot(i); if(i < n) sign(x, s[0], s[1], false); else sign(x, fx - 14 + (i % 4) * 12, 96 + (i > 3 ? 13 : 0), false); }
-          if(stage === 'ask'){ pill(x, '負電', 130, 150, NEG); pill(x, '正電', fx + 10, 60, POS); }
+          put(x, I.rod, 190, 112, 240); if(stage === 'ask') fx += (338 - fx) * Math.min(1, dt * 4);
+          put(x, I.fur, fx + 57, 106, 230); const n = Math.floor(clamp(rub, 0, 1) * 8);
+          for(let i = 0; i < 8; i++){ const s = spot(i); if(i < n) sign(x, s[0], s[1], false); else sign(x, fx - 36 + (i % 4) * 14, 82 + (i > 3 ? 14 : 0), false); }
+          if(stage === 'ask'){ pill(x, '負電', 160, 146, NEG); pill(x, '正電', 256, 52, POS); }
           return;
         }
         const ind = stage === 'induce'; rod += ((gone ? -1 : ind ? .82 : touched ? 1 : .55) - rod) * Math.min(1, dt * 3.4); near += ((ind && !gone ? 1 : 0) - near) * Math.min(1, dt * 3);
         fin += ((ind && touched && !cut ? 1 : 0) - fin) * Math.min(1, dt * 4);
-        const hb = 150 * I.ball.width / I.ball.height; put(x, I.ball, B.x, B.y - B.r + 75, hb);
-        const end = 211 * rod - (ind ? 6 : 0); put(x, I.rod, end - 90, B.y, 180); if(fin > .02) put(x, I.finger, B.x + B.r + 46 + (1 - fin) * 90, B.y + 6, 92);
+        const hb = B.r / .141; put(x, I.ball, B.x, B.y - B.r + hb / 2, hb * I.ball.width / I.ball.height); // 球的半徑是整張圖高的 0.141
+        const end = 213 * rod - (ind ? 6 : 0); put(x, I.rod, end - 90, B.y, 180); if(fin > .02) put(x, I.finger, B.x + B.r + 60 + (1 - fin) * 110, B.y + 12, 130);
         if(ind){ if(touched) lost = Math.min(1, lost + dt / 1.2); } else if(touched && rod > .96) lost = Math.min(1, lost + dt / 1.2);
         const e = ease(lost), on = ind ? 0 : Math.round(e * 4);
         for(let i = 0; i < 8 - on; i++) sign(x, end - 24 - i * 18, B.y + (i % 2 ? 4 : -4), false);
@@ -117,7 +119,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
           return;
         }
         gap += (want - gap) * Math.min(1, dt * 5);
-        const r = Math.max(gap + 2 * d, R * 2 + 6); F = 30000 / (r * r) * (same ? 1 : -1); // 力和距離平方成反比
+        const r = Math.max(gap + 2 * d, R * 2 + 6); F = 45000 / (r * r) * (same ? 1 : -1); // 力和距離平方成反比
         v += (F * 22 - d * 26 - v * 5) * dt; d += v * dt; d = clamp(d, -(gap - R * 2 - 6) / 2, 60);
         [-1, 1].forEach(s => { const px = W / 2 + s * gap / 2, bx = W / 2 + s * (gap / 2 + d), by = TOP + Math.sqrt(LEN * LEN - d * d);
           x.strokeStyle = '#7b6a58'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px, TOP); x.lineTo(bx, by - R); x.stroke(); put(x, I.foil, bx, by, R * 2);
@@ -135,23 +137,24 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
     /* 4-2 電流與電子流 */
     'g9_k42-1': { q: '開關一按，誰在跑？', wide: true, start(k){
       const I = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'switch-open', 'switch-shut']);
-      const LOOP = [[125, 160], [36, 160], [36, 62], [304, 62], [304, 160], [215, 160]]; let on = false, u = 0, lit = 0, cur = 0;
+      const Y = 74, A = [[125, 160], [36, 160], [36, Y], [74, Y]], Z = [[136, Y], [304, Y], [304, 160], [215, 160]], LOOP = [...A, [89, Y], [89, Y - 9], [121, Y - 9], [121, Y], ...Z]; let on = false, u = 0, lit = 0, cur = 0;
       k.say('按開關，看藍色的電子'); k.buttons([['閉合開關', () => { on = true; k.say('燈亮了！看電子往哪跑'); k.buttons([]);
         k.later(3200, () => k.pick('電子從電池哪一端出來？', '負極', [['正極', '看電池左邊的藍點'], ['負極']], () => { cur = 1; k.say('紅色箭頭是電流方向', 'ok'); k.buttons([]);
           k.later(2400, () => k.pick('電流和電子，方向一樣嗎？', '相反', [['一樣', '比一比箭頭和藍點'], ['相反']], () => { k.say('電流從正極流向負極', 'ok'); k.buttons([]);
             k.later(2200, () => k.pick('3 秒流過 6 庫侖，電流是？', '2 安培', [['18 安培', '是電量除以時間'], ['2 安培'], ['0.5 安培', '反了，6 除以 3']], () => k.win('對！電流是每秒的電量'))); })); })); }]]);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; ground(x); lit += ((on ? 1 : 0) - lit) * Math.min(1, dt * 6); if(on) u = (u + dt * .09) % 1;
-        cable(x, LOOP); flow(x, LOOP, u, 22);
-        put(x, on ? I['switch-shut'] : I['switch-open'], 105, on ? 56 : 50, 74); bulb(x, I, 222, 44, 62, lit); put(x, I.battery, 170, 160, 100);
+        cable(x, A); cable(x, Z); const sw = on ? I['switch-shut'] : I['switch-open']; put(x, sw, 105, Y + 15 - 40 * sw.height / sw.width, 80);
+        if(on) flow(x, LOOP, u, 22); else { flow(x, A, 0, 8); flow(x, Z, .05, 13); }
+        bulb(x, I, 222, Y, 66, lit); put(x, I.battery, 170, 160, 100);
         pill(x, '負極', 100, 184, NEG, 12); pill(x, '正極', 240, 184, POS, 12);
-        if(cur){ arrow(x, 324, 146, 324, 84, 6, POS); arrow(x, 16, 84, 16, 146, 6, POS); }
+        if(cur){ arrow(x, 324, 148, 324, 88, 6, POS); arrow(x, 16, 88, 16, 148, 6, POS); }
       });
     } },
 
     /* 4-2 安培計：量兩條支路，再猜總電流 */
     'g9_k42-2': { q: '兩條路的電流，會相加嗎？', wide: true, start(k){
-      const I = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'meter']), P = [[174, 38, .3], [174, 102, .5], [174, 164, .8]];
+      const I = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'meter']), P = [[168, 48, .3], [168, 108, .5], [168, 168, .8]];
       let at = -1, seen = {}, n = 0, open = 2, t = 0, u = 0, back = false;
       k.say('點圈圈，把安培計串進去');
       k.tap((px, py) => { const i = P.findIndex(p => Math.hypot(p[0] - px, p[1] - py) < 24); if(i < 0 || i > open) return; if(i === 2 && !seen.ask){ k.say('先量上面兩條支路', 'no'); return; }
@@ -160,12 +163,12 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; u = (u + dt * .16) % 1; ground(x);
         n += ((at < 0 ? 0 : back ? -.12 : P[at][2]) - n) * Math.min(1, dt * 6);
-        const M = [[60, 164], [20, 164], [20, 102]], N = [[200, 102], [200, 164], [130, 164]];
-        cable(x, [[20, 102], [20, 38], [200, 38], [200, 102]]); cable(x, [...M, ...N]);
-        flow(x, [[20, 102], [20, 38], [200, 38], [200, 102]], u, 3); flow(x, [[20, 102], [200, 102]], u, 5); flow(x, M, u, 8); flow(x, N, u, 8);
-        bulb(x, I, 95, 28, 44, .6); bulb(x, I, 95, 92, 44, 1); put(x, I.battery, 95, 164, 76);
+        const M = [[60, 168], [20, 168], [20, 108]], N = [[200, 108], [200, 168], [130, 168]];
+        cable(x, [[20, 108], [20, 48], [200, 48], [200, 108]]); cable(x, [...M, ...N]);
+        flow(x, [[20, 108], [20, 48], [200, 48], [200, 108]], u, 3); flow(x, [[20, 108], [200, 108]], u, 5); flow(x, M, u, 8); flow(x, N, u, 8);
+        bulb(x, I, 90, 108, 42, 1); bulb(x, I, 90, 48, 42, .6); put(x, I.battery, 95, 168, 76);
         P.forEach((p, i) => { if(i === at){ dot(x, p[0], p[1], 13, '#fff', INK); txt(x, 'A', p[0], p[1], 14); } else if(i <= open){ dot(x, p[0], p[1], 11, 'rgba(255,255,255,.75)'); ring(x, p[0], p[1], t + i, 11); } });
-        meter(x, I.meter, 276, 98, 116, n, 1, 'A', ['0', '0.5', '1']); if(at >= 0 && !back) pill(x, P[at][2] + ' A', 276, 180, POS, 14);
+        meter(x, I.meter, 272, 84, 124, n, 1, 'A', ['0', '0.5', '1']); if(at >= 0 && !back) pill(x, P[at][2] + ' A', 272, 168, POS, 14);
       });
     } },
 
@@ -173,7 +176,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
     'g9_k43-1': { q: '燈泡分到幾伏特？', wide: true, start(k){
       const I = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'meter']);
       let stage = 0, red = false, black = false, n = 0, par = false, sel = -1, off = false, t = 0, u = 0; const seen = {};
-      const spots = () => par ? [[95, 26], [95, 90]] : [[62, 56], [142, 56]];
+      const spots = () => par ? [[101, 48], [101, 108]] : [[60, 78], [142, 78]]; // 燈泡的位置，y 是電線高度
       const kinds = () => k.buttons([['串聯', () => kind(false)], ['並聯', () => kind(true)]]);
       const kind = p => { par = p; sel = -1; k.mark(p ? 1 : 0); k.say('點一顆燈泡，量它的電壓'); };
       k.say('紅線接正極，點電池哪端？');
@@ -182,7 +185,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
         if(stage === 0){ if(Math.abs(py - 100) > 40 || px > 205) return; const right = px > 105;
           if(!red){ if(right){ red = true; k.say('對！再點另一端接黑線'); } else k.say('凸起來的那端才是正極', 'no'); }
           else if(!black && !right){ black = true; k.say('一顆電池大約 1.5 V', 'ok'); k.later(2200, () => { stage = 1; k.say('兩顆電池共 3 V，接燈泡'); kinds(); kind(false); }); } return; }
-        if(stage !== 1) return; const i = spots().findIndex(p => Math.hypot(p[0] - px, p[1] - py) < 36); if(i < 0) return;
+        if(stage !== 1) return; const i = spots().findIndex(p => Math.hypot(p[0] - px, p[1] - 14 - py) < 38); if(i < 0) return;
         sel = i; seen[par] = 1; k.say(par ? '並聯，每顆都是 3 V' : '串聯，每顆只分到 1.5 V', 'ok');
         if(seen[true] && seen[false]){ stage = 2; k.buttons([]); k.later(2200, () => { sel = -1; pull(false); }); } else k.later(1900, () => { if(stage === 1) k.say(par ? '再按「串聯」比較' : '再按「並聯」比較'); });
       });
@@ -193,20 +196,22 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       }
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x); const v = stage === 0 ? (red && black ? 1.5 : 0) : sel < 0 ? 0 : par ? 3 : 1.5; n += (v - n) * Math.min(1, dt * 6);
-        const mx = 276, probe = (a, b, c, e) => { x.save(); x.lineWidth = 3; x.lineCap = 'round'; x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.bezierCurveTo(a, 190, e, 200, e, 128); x.stroke(); x.restore(); dot(x, a, b, 4.5, c, '#fff'); };
+        const mx = 272, my = 78, mw = 118, probe = (a, b, c, n) => { const e = mx + TERM[n][0] * mw, f = my + TERM[n][1] * mw; x.save(); x.lineWidth = 3; x.lineCap = 'round'; x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.bezierCurveTo(a, 190, e, 205, e, f); x.stroke(); x.restore(); dot(x, a, b, 4.5, c, '#fff'); dot(x, e, f, 4, c, '#fff'); };
+        meter(x, I.meter, mx, my, mw, n, 3, 'V', ['0', '1.5', '3']);
         if(stage === 0){
           put(x, I.battery, 105, 100, 150); pill(x, '負極', 40, 66, NEG, 12); pill(x, '正極', 170, 66, POS, 12); if(!red) ring(x, 180, 100, t); if(!black) ring(x, 30, 100, t + 1);
         } else {
           u = (u + dt * (par ? .16 : .08)) % 1; const live = !(off && !par);
-          if(par){ cable(x, [[14, 100], [14, 36], [188, 36], [188, 100]]); cable(x, [[60, 164], [14, 164], [14, 100], [188, 100], [188, 164], [140, 164]]); if(!off) flow(x, [[14, 100], [14, 36], [188, 36], [188, 100]], u, 5); flow(x, [[14, 100], [188, 100]], u, 5); { const m = off ? 5 : 10; flow(x, [[60, 164], [14, 164], [14, 100]], u, m); flow(x, [[188, 100], [188, 164], [140, 164]], u, m); } }
-          else { const L = [[60, 164], [14, 164], [14, 68], [188, 68], [188, 164], [140, 164]]; cable(x, L); if(live) flow(x, L, u, 12); }
-          spots().forEach((p, i) => { const out = off && (par ? i === 0 : i === 1); if(out) return; bulb(x, I, p[0], p[1], 46, live ? par ? 1 : .4 : 0); if(stage === 1 && i !== sel) ring(x, p[0], p[1], t + i, 26); });
-          put(x, I.battery, 62, 164, 74); put(x, I.battery, 136, 164, 74); pill(x, par ? '並聯' : '串聯', 101, 130, INK, 13);
-          if(off){ const p = spots()[par ? 0 : 1]; x.fillStyle = '#efe7d8'; x.fillRect(p[0] - 17, p[1] + 5, 34, 12); }
+          if(par){ const up = [[14, 108], [14, 48], [188, 48], [188, 108]], m = off ? 5 : 10;
+            if(off){ cable(x, [[14, 108], [14, 48], [84, 48]]); cable(x, [[118, 48], [188, 48], [188, 108]]); } else { cable(x, up); flow(x, up, u, 5); }
+            cable(x, [[60, 168], [14, 168], [14, 108], [188, 108], [188, 168], [140, 168]]); flow(x, [[14, 108], [188, 108]], u, 5); flow(x, [[60, 168], [14, 168], [14, 108]], u, m); flow(x, [[188, 108], [188, 168], [140, 168]], u, m); }
+          else { const L = [[60, 168], [14, 168], [14, 78], [188, 78], [188, 168], [140, 168]]; if(off){ cable(x, [...L.slice(0, 3), [125, 78]]); cable(x, [[159, 78], ...L.slice(3)]); } else { cable(x, L); flow(x, L, u, 12); } }
+          [1, 0].forEach(i => { const p = spots()[i], out = off && (par ? i === 0 : i === 1); if(out) return; bulb(x, I, p[0], p[1], 44, live ? par ? 1 : .4 : 0); if(stage === 1 && i !== sel) ring(x, p[0], p[1] - 18, t + i, 28); });
+          put(x, I.battery, 64, 168, 74); put(x, I.battery, 137, 168, 74); pill(x, par ? '並聯' : '串聯', 178, 18, INK, 13);
         }
-        if(stage === 0){ if(black) probe(30, 100, '#222', mx - 22); if(red) probe(180, 100, POS, mx + 22); }
-        else if(sel >= 0){ const p = spots()[sel]; probe(p[0] - 22, p[1] + 11, '#222', mx - 22); probe(p[0] + 22, p[1] + 11, POS, mx + 22); }
-        meter(x, I.meter, mx, 88, 116, n, 3, 'V', ['0', '1.5', '3']); if(v) pill(x, v + ' V', mx, 176, POS, 14);
+        if(stage === 0){ if(black) probe(30, 100, '#222', 0); if(red) probe(180, 100, POS, 1); }
+        else if(sel >= 0){ const p = spots()[sel]; probe(p[0] - 16, p[1], '#222', 0); probe(p[0] + 16, p[1], POS, 1); }
+        if(v) pill(x, v + ' V', mx, 184, POS, 14);
       });
     } },
 
@@ -222,9 +227,10 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       k.buttons([['＋ 加一顆電池', add]]);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; ground(x); t += dt; u = (u + dt * .06 * n) % 1; if(line) line = Math.min(1, line + dt / .8); if(go) led = Math.min(1, led + dt / 1.8);
-        const L = [[22, 150], [14, 150], [14, 52], [160, 52], [160, 150], [152, 150]]; cable(x, L); if(n && !go) flow(x, L, u, 12);
-        if(go) put(x, I.led, 87, 44, 34); else put(x, I.coil, 87, 52, 96);
-        for(let i = 0; i < 4; i++) put(x, I.battery, 36 + i * 34, 150, 34, i < (go ? 2 : n) ? {} : { alpha: .18, shadow: false });
+        const ty = go ? 108 : 52, la = go ? 79 : 44, lb = go ? 95 : 130, L = [[22, 150], [14, 150], [14, ty], [160, ty], [160, 150], [152, 150]]; cable(x, [...L.slice(0, 3), [la, ty], ...(go ? [[la, 96]] : [])]); if(go) cable(x, [[84, 150], [160, 150]]); cable(x, [[lb, ty], ...L.slice(3)]);
+        if(go){ const g = x.createRadialGradient(87, 34, 0, 87, 34, 44); g.addColorStop(0, 'rgba(255,60,40,.55)'); g.addColorStop(1, 'rgba(255,60,40,0)'); x.fillStyle = g; x.fillRect(40, 0, 94, 80); put(x, I.led, 87, 58, 37, { flip: true }); } // 長腳接正極
+        else put(x, I.coil, 87, 49, 96); if(n && !go) flow(x, L, u, 12);
+        for(let i = 0; i < 4; i++) if(!go || i < 2) put(x, I.battery, 36 + i * 34, 150, 34, i < n ? {} : { alpha: .18, shadow: false });
         if(n && !go) pill(x, 1.5 * n + ' V', 87, 178, INK);
         x.fillStyle = 'rgba(255,255,255,.9)'; rr(x, 172, 8, 162, 180, 10); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.6; x.beginPath(); x.moveTo(O[0], 34); x.lineTo(O[0], O[1]); x.lineTo(326, O[1]); x.stroke();
         txt(x, '電流 A', 212, 22, 11); txt(x, '電壓 V', 250, 181, 11);
@@ -251,7 +257,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
         x.save(); x.shadowColor = 'rgba(60,45,30,.35)'; x.shadowBlur = 6; x.shadowOffsetY = 4; x.drawImage(C.ni ? I.nichrome : I.copper, a, cy - th / 2, len, th); x.restore();
         [a, b].forEach(p => { x.fillStyle = '#4d5560'; rr(x, p - 5, cy - 16, 10, 32, 3); x.fill(); });
         for(let i = 0; i < 7; i++) sign(x, a + 8 + (len - 16) * ((u + i / 7) % 1), cy + (C.thin ? 0 : (i % 3 - 1) * 7), false, C.thin ? 3 : 3.6);
-        put(x, I.battery, 110, by, 92); bulb(x, I, 240, by - 26, 74, cur < .1 ? .06 : Math.pow(cur, .7));
+        put(x, I.battery, 110, by, 92); bulb(x, I, 240, by, 74, cur < .1 ? .06 : Math.pow(cur, .7));
         txt(x, '電流', 62, 98, 13); x.fillStyle = '#d9ccb6'; rr(x, 82, 92, 90, 12, 6); x.fill(); x.fillStyle = '#e06d47'; rr(x, 82, 92, Math.max(12, 90 * cur), 12, 6); x.fill();
         if(mix){ x.save(); x.globalAlpha = mix; ground(x); put(x, I.cord, 92, 92, 128); put(x, I.heater, 250, 88, 112); pill(x, '銅線', 92, 176); pill(x, '鎳鉻絲', 250, 176); x.restore(); }
       });
