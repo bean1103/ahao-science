@@ -410,6 +410,124 @@
       });
     } },
 
+    /* 血糖：高了放胰島素，低了放升糖素 */
+    'g7_k53-3': { q: '血糖忽高忽低，誰來調？', wide: true, start(k){
+      const I = k.images('g7-5', ['sugar']), LV = [[235, 190], [330, 275], [330, 420]], PN = [[620, 240], [690, 290], [690, 420]], S = [], M = []; let t = 0, out = 9, col = '#2f7de0', from = PN;
+      const spot = () => [rnd(265, 750), rnd(414, 462)], count = () => S.filter(s => s.m === 0).length;
+      const add = () => S.push({ p: spot(), m: 0, u: 0, d: rnd(0, 6) }); for(let i = 0; i < 9; i++) add();
+      const hex = (x, px, py, a) => { x.globalAlpha = clamp(a, 0, 1); x.fillStyle = '#fff'; x.beginPath(); for(let i = 0; i < 6; i++) x.lineTo(px + 6 * Math.cos(i * Math.PI / 3), py + 6 * Math.sin(i * Math.PI / 3)); x.fill(); x.fillStyle = '#f2a71b'; x.beginPath(); for(let i = 0; i < 6; i++) x.lineTo(px + 4.6 * Math.cos(i * Math.PI / 3), py + 4.6 * Math.sin(i * Math.PI / 3)); x.fill(); x.globalAlpha = 1; };
+      const send = (c, path) => { col = c; from = path; for(let i = 0; i < 9; i++) M.push({ u: -i * .12, y: rnd(-18, 18) }); };
+      const up = n => { for(let i = 0; i < n; i++) k.later(i * 170, () => S.push({ p: spot(), m: 2, u: 0, d: rnd(0, 6) })); }, down = n => { let c = 0; S.forEach(s => { if(s.m === 0 && c < n){ const w = c++ * 170; k.later(w, () => { s.m = 1; s.u = 0; }); } }); };
+      const one = () => { k.buttons([]); k.say('吃飽了，血糖升高'); for(let i = 0; i < 9; i++) k.later(i * 110, add);
+        k.later(2200, () => k.pick('血糖太高，放出哪個激素？', '胰島素', [['升糖素', '它會讓血糖更高'], ['胰島素']], () => { k.buttons([]); send('#2f7de0', PN); k.say('糖存進肝臟，血糖下降', 'ok'); k.later(2300, () => down(9)); k.later(6200, two); })); };
+      const two = () => { k.say('好久沒吃東西了'); k.later(500, () => { let c = 0; S.forEach(s => { if(s.m === 0 && c < 6){ c++; s.m = 3; s.u = 0; } }); });
+        k.later(2400, () => k.pick('血糖太低，放出哪個激素？', '升糖素', [['胰島素', '它會讓血糖更低'], ['升糖素']], () => { k.buttons([]); send('#1f9d63', PN); k.say('肝臟放出糖，血糖回升', 'ok'); k.later(2300, () => up(6)); k.later(6000, three); })); };
+      const three = () => k.pick('有狗追你！哪個激素幫忙？', '腎上腺素', [['腎上腺素'], ['胰島素', '逃跑要用糖，不能降']], () => { k.buttons([]); send('#d9428a', [[130, 438], [200, 438], [260, 438]]); k.say('肝臟快放糖，有力氣跑', 'ok'); k.later(1800, () => up(7)); k.later(5000, () => k.win('對！一個降，兩個升')); });
+      k.say('現在血糖剛剛好'); k.buttons([['🍚 吃一碗飯', one]]);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; x.drawImage(I.sugar, 0, 0, W, H);
+        for(let i = S.length; i--;){ const s = S[i]; if(s.m){ s.u += dt / 1.5; if(s.u >= 1){ if(s.m === 2){ s.m = 0; s.u = 0; } else { S.splice(i, 1); continue; } } }
+          let p = s.p, a = 1; const bob = [Math.sin(t * 1.4 + s.d) * 5, Math.cos(t * 1.7 + s.d) * 3];
+          if(s.m === 1) { p = along([s.p, LV[2], LV[1], LV[0]], s.u); a = (1 - s.u) * 5; } else if(s.m === 2){ p = along([...LV, s.p], s.u); a = s.u * 5; } else if(s.m === 3){ p = [s.p[0] + s.u * 30, s.p[1]]; a = 1 - s.u; } else p = [p[0] + bob[0], p[1] + bob[1]];
+          hex(x, p[0] * PX, p[1] * PX, a); }
+        for(let i = M.length; i--;){ const m = M[i]; m.u += dt / 2.2; if(m.u >= 1){ M.splice(i, 1); continue; } if(m.u < 0) continue; const p = along([...from, [330, 438], [330, 330], [280, 230]], m.u), a = clamp(Math.min(m.u, 1 - m.u) * 8, 0, 1), py = (p[1] + (p[1] > 415 ? m.y : 0)) * PX; x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0] * PX, py, 4.6, 0, 7); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(p[0] * PX, py, 3.5, 0, 7); x.fill(); x.globalAlpha = 1; }
+        label(x, '肝臟', 26, 18, 180 * PX, 150 * PX); label(x, '胰臟', 312, 24, 800 * PX, 165 * PX);
+        // 血糖高低
+        out += (count() - out) * Math.min(1, dt * 4); const c = clamp(out / 20, .03, 1), ok = out > 6 && out < 13; x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 70, 172, 200, 20, 10); x.fill(); txt(x, '血糖', 90, 182.5, 12.5); const bx = 110, bw = 112;
+        x.fillStyle = '#e4ddd0'; rr(x, bx, 178, bw, 8, 4); x.fill(); x.fillStyle = 'rgba(60,170,100,.4)'; x.fillRect(bx + bw * .3, 176, bw * .35, 12); x.fillStyle = ok ? '#2f9d5c' : '#d8402c'; x.beginPath(); x.arc(bx + bw * c, 182, 6, 0, 7); x.fill(); txt(x, ok ? '正常' : out >= 13 ? '太高' : '太低', 246, 182.5, 12.5, ok ? '#2f7d4c' : '#c0392b');
+      });
+    } },
+
+    /* 向性：選光從哪邊來，看豆苗彎 */
+    'g7_k54-3': { q: '豆苗會往哪邊彎？', wide: true, start(k){
+      const I = k.images('g7-5', ['sprout', 'sprout-bent']); let side = 0, b = 0, t = 0, zoom = 0, look = false;
+      const STEM = [[499, 290], [504, 240], [525, 194], [550, 168]], pad = document.createElement('canvas'); pad.width = 1000; pad.height = 576;
+      const light = s => { if(side) return; side = s; t = 0; k.buttons([]); k.say('等幾天看看');
+        k.later(4300, () => k.say('莖彎向有光的那邊', 'ok')); k.later(6200, () => { look = true; k.say('紫點是生長素，看在哪邊'); });
+        k.later(8600, () => k.pick('哪一側長得比較快？', '背光側', [['向光側', '生長素多的那側長得快'], ['背光側']], () => { k.say('對！背光側長得快就彎了', 'ok'); k.buttons([]); k.later(1900, () => { look = false; 
+          k.pick('彎掉的莖，能馬上變直嗎？', '不能', [['能', '它是長出來的，不能馬上變'], ['不能']], () => k.pick('根會朝哪裡長？', '向下', [['向下'], ['向上', '根要往土裡吸水']], () => k.win('對！根向地，莖背地'))); }); })); };
+      k.say('要從哪一邊照光？'); k.buttons([['← 左邊照光', () => light(-1)], ['右邊照光 →', () => light(1)]]); k.tap(px => light(px < W / 2 ? -1 : 1));
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; if(side) b = clamp((t - .4) / 3.4, 0, 1); zoom = clamp(zoom + (look ? dt : -dt) * 1.6, 0, 1);
+        const e = zoom * zoom * (3 - 2 * zoom), z = 1 + 1.5 * e, fx = (500 + side * 22) * PX, fy = 215 * PX; x.save(); x.translate(W / 2 * e, H / 2 * e); x.scale(z, z); x.translate(-fx * e, -fy * e); 
+        x.drawImage(I.sprout, 0, 0, W, H);
+        if(b > 0){ // 莖慢慢彎：上面的每一列往旁邊推，最後換成真的彎莖
+          const c = pad.getContext('2d'), s = b * b * (3 - 2 * b); c.clearRect(0, 0, 1000, 300); for(let y = 0; y < 296; y += 2){ const h = clamp((292 - y) / 145, 0, 1.6), d = Math.round(side * s * 58 * h * h); c.drawImage(I.sprout, 0, y, 1000, 2, d, y, 1000, 2); if(d > 0) c.drawImage(I.sprout, 0, y, 1, 2, 0, y, d, 2); if(d < 0) c.drawImage(I.sprout, 999, y, 1, 2, 1000 + d, y, -d, 2); }
+          x.save(); x.beginPath(); x.rect(0, 0, W, 296 * PX); x.clip(); x.drawImage(pad, 0, 0, W, H);
+          const f = clamp((b - .72) / .28, 0, 1); if(f){ x.globalAlpha = f; if(side < 0){ x.translate(W, 0); x.scale(-1, 1); } x.drawImage(I['sprout-bent'], 0, 0, W, H); x.globalAlpha = 1; } x.restore(); }
+        if(side < 0 && zoom > 0){ x.save(); x.globalAlpha = Math.min(1, zoom * 3); x.translate(W, 0); x.scale(-1, 1); x.drawImage(I['sprout-bent'], 0, 0, W, H); x.restore(); }
+        if(zoom > .5) for(let i = 0; i < 22; i++){ const far = i % 11 < 8, p = along(STEM, .08 + (i * .618 % 1) * .84), q = [p[0] + (far ? -5.5 : 3.5) + (i % 3) * 1.4, p[1] + (far ? -2 : 2)], px = (side < 0 ? 1000 - q[0] : q[0]) * PX; x.globalAlpha = (zoom - .5) * 2; x.fillStyle = '#7a3fe0'; x.beginPath(); x.arc(px, q[1] * PX, 1.25, 0, 7); x.fill(); x.globalAlpha = 1; }
+        x.restore();
+        if(side){ const g = x.createRadialGradient(side < 0 ? 0 : W, 30, 4, side < 0 ? 0 : W, 30, 230), a = clamp(t * 3, 0, 1) * (1 - .35 * e); g.addColorStop(0, 'rgba(255,244,190,' + .95 * a + ')'); g.addColorStop(.25, 'rgba(255,226,130,' + .55 * a + ')'); g.addColorStop(1, 'rgba(255,220,120,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+          const sh = x.createLinearGradient(side < 0 ? W : 0, 0, W / 2, 0); sh.addColorStop(0, 'rgba(40,34,30,' + .3 * a + ')'); sh.addColorStop(1, 'rgba(40,34,30,0)'); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+          if(!look && zoom === 0 && t < 6.2) { x.fillStyle = 'rgba(255,255,255,.95)'; const lx = side < 0 ? 262 : 14; rr(x, lx, 10, 64, 22, 11); x.fill(); txt(x, '第 ' + (1 + Math.floor(b * 3.99)) + ' 天', lx + 32, 21.5, 13); }
+          if(zoom === 1) { const p = [500 + side * -1 * 7, 235], X = (p[0] * PX - fx) * z + W / 2, Y = (p[1] * PX - fy) * z + H / 2; label(x, '背光側', side > 0 ? 62 : 278, 96, X, Y); label(x, '向光側', side > 0 ? 282 : 58, 130, X + side * 16, Y - 3); } }
+      });
+    } },
+
+    /* 趨性：開燈看飛蛾和蟑螂往哪走 */
+    'g7_k54-2': { q: '開燈後，牠們會往哪裡跑？', wide: true, start(k){
+      const I = k.images('g7-5', ['corner', 'moth', 'roach']), LAMP = [104, 60], BOX = [[572, 372], [700, 345], [890, 368], [890, 520], [800, 541], [572, 503]];
+      const moth = { x: 232, y: 56, a: .3 }, roach = { x: 120, y: 176, a: 1.2 }; let on = 0, lit = false, t = 0, t0 = 0;
+      const light = () => { if(lit) return; lit = true; t0 = t; k.buttons([]); k.say('開燈了！'); k.later(3400, () => k.say('一個撲向光，一個躲起來', 'ok'));
+        k.later(5400, () => k.pick('蟑螂躲光，是哪一種？', '負趨光性', [['正趨光性', '正，是朝著光過去'], ['負趨光性']], () => { k.say('對！飛蛾是正趨光性', 'ok'); k.buttons([]);
+          k.later(1900, () => k.pick('豆苗向光彎，也叫趨性嗎？', '不是，叫向性', [['是', '豆苗不會走動，只是彎曲'], ['不是，叫向性']], () => k.win('對！動物趨性，植物向性'))); })); };
+      const ask = () => { k.say('點壁燈，看對不對'); k.buttons([['💡 打開壁燈', light]]); k.tap(light); };
+      k.say('猜猜看，誰會飛向光？'); k.buttons([['飛蛾', ask], ['蟑螂', ask]]);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; on = clamp(on + (lit ? dt * 5 : 0), 0, 1); const s = t - t0;
+        x.drawImage(I.corner, 0, 0, W, H); x.fillStyle = 'rgba(4,8,26,' + (.34 - .22 * on) + ')'; x.fillRect(0, 0, W, H);
+        if(on){ const fl = on * (.96 + Math.sin(t * 17) * .02); x.save(); x.globalCompositeOperation = 'lighter'; let g = x.createRadialGradient(...LAMP, 4, ...LAMP, 170); g.addColorStop(0, 'rgba(255,214,130,' + .8 * fl + ')'); g.addColorStop(.3, 'rgba(255,186,96,' + .36 * fl + ')'); g.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); g = x.createRadialGradient(LAMP[0], 56, 1, LAMP[0], 56, 18); g.addColorStop(0, 'rgba(255,250,220,' + fl + ')'); g.addColorStop(1, 'rgba(255,230,160,0)'); x.fillStyle = g; x.fillRect(80, 36, 48, 44); x.restore(); }
+        // 蟑螂：燈一亮就鑽到木箱後面
+        let rx = roach.x + (lit ? 0 : Math.sin(t * .7) * 14), ry = roach.y + (lit ? 0 : Math.cos(t * .9) * 4), ra = Math.cos(t * .7) > 0 ? 1.45 : -1.45;
+        if(lit){ const u = clamp((s - .35) / 1.5, 0, 1); rx = roach.x + (226 - roach.x) * u; ry = roach.y + (163 - roach.y) * u; ra = 1.42; }
+        x.save(); x.beginPath(); x.rect(0, 0, W, H); BOX.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0] * PX, p[1] * PX)); x.closePath(); x.clip('evenodd');
+        const run = lit && s > .35 && s < 1.9 ? Math.sin(t * 50) * .07 : 0; x.translate(rx, ry); x.scale(1, .55); x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(1, 4, 21, 8, 0, 0, 7); x.fill(); x.rotate(ra + run); x.drawImage(I.roach, -15.5, -21, 31, 42); x.restore();
+        // 飛蛾：停在牆上，燈亮了繞著燈飛
+        let mx = moth.x, my = moth.y, ma = moth.a, flap = .92 + Math.sin(t * 1.6) * .05;
+        if(lit && s > .5){ const u = clamp((s - .5) / 1.7, 0, 1), e = u * u * (3 - 2 * u), w = s * 2.6, ox = LAMP[0] + Math.cos(w) * 34, oy = LAMP[1] + 12 + Math.sin(w * 1.3) * 19; mx += (ox - mx) * e; my += (oy - my) * e - Math.sin(e * Math.PI) * 16; ma = u < 1 ? -1.2 : Math.sin(w) * .8; flap = .62 + .38 * Math.sin(t * 38); }
+        x.save(); x.translate(mx, my); x.rotate(ma); x.scale(flap, 1); x.drawImage(I.moth, -24, -13.5, 48, 27); x.restore();
+        if(!lit){ label(x, '飛蛾', 292, 24, moth.x + 8, moth.y - 4); label(x, '蟑螂', 34, 134, rx - 14, ry); }
+        else if(s > 3.4){ label(x, '飛蛾', 200, 20, mx, my); label(x, '躲在這裡', 290, 98, 230, 150); }
+      });
+    } },
+
+    /* 快速感應：碰含羞草 */
+    'g7_k54-4': { q: '碰含羞草，會怎樣？', wide: true, start(k){
+      const I = k.images('g7-5', ['mimosa', 'mimosa-shut']); let shut = false, f = 0, t = 0, n = 0, busy = false, cap = '', hit = null, ht = 9;
+      const touch = (px, py) => { if(busy) return; if(px < 95) return k.say('點葉子，不是莖', 'no'); busy = true; shut = true; n++; hit = [px, py]; ht = 0; k.buttons([]); k.say('一下子就合起來了！', 'ok');
+        k.later(2300, () => { cap = '過了十幾分鐘'; k.say('等等看，會打開嗎？'); }); k.later(4300, () => { shut = false; cap = ''; k.say('又張開了，可以恢復', 'ok'); });
+        k.later(6300, () => { if(n < 2){ busy = false; k.say('再碰一次看看'); k.buttons([['👆 碰葉子', () => touch(200, 85)]]); return; }
+          k.pick('為什麼能動這麼快？', '細胞水分改變', [['細胞長大', '長大很慢，也變不回來'], ['細胞水分改變']], () => k.pick('誰也是這種快速感應？', '捕蠅草夾蟲', [['捕蠅草夾蟲'], ['豆苗向光彎', '那是慢慢長出來的']], () => k.win('對！反應快，又能恢復'))); }); };
+      k.say('用手指碰碰葉子'); k.tap(touch);
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; ht += dt; f = clamp(f + (shut ? dt / .32 : -dt / .9), 0, 1); const e = f * f * (3 - 2 * f);
+        // 沒閉合前先整片往下轉一點，看起來是葉子在動
+        x.drawImage(I['mimosa-shut'], 0, 0, W, H); if(e < 1){ const hx = 290 * PX, hy = 385 * PX; x.globalAlpha = 1 - e; x.drawImage(I.mimosa, 0, 0, W, H); x.globalAlpha = 1; if(e > 0){ x.save(); x.beginPath(); x.rect(hx, 0, W, H); x.clip(); x.translate(hx, hy); x.rotate(e * .3); x.translate(-hx, -hy); x.globalAlpha = (1 - e) * .5; x.drawImage(I.mimosa, 0, 0, W, H); x.restore(); } }
+        if(!busy) ring(x, 200, 85, t, 15); if(ht < .6 && hit){ x.strokeStyle = 'rgba(216,64,44,' + (1 - ht / .6) + ')'; x.lineWidth = 2.5; x.beginPath(); x.arc(hit[0], hit[1], 6 + ht * 50, 0, 7); x.stroke(); }
+        if(cap){ x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 206, 12, 118, 24, 12); x.fill(); txt(x, cap, 265, 24.5, 13); }
+      });
+    } },
+
+    /* 本能和學習：六種行為分兩邊 */
+    'g7_k54-1': { q: '這是天生的，還是學來的？', wide: true, start(k){
+      const D = [['b-dolphin', '海豚跳圈表演', 1, '要人訓練才會表演'], ['b-spider', '蜘蛛結網', 0, '沒人教，牠也會結網'], ['b-guide', '導盲犬帶路', 1, '要受訓很久才會帶路'], ['b-butterfly', '蝴蝶成群遷徙', 0, '生下來就會跟著遷徙'], ['b-parrot', '鸚鵡學說話', 1, '聽人說很多次才會'], ['b-peacock', '孔雀開屏求偶', 0, '沒人教，牠也會開屏']];
+      const I = k.images('g7-5', D.map(d => d[0])), put = [[], []]; let i = 0, u = 1, fly = -1, t = 0, done = false;
+      const ask = () => { k.say(D[i][1]); k.buttons([['天生就會', b => pick(0, b)], ['學來的', b => pick(1, b)]]); };
+      const pick = (side, b) => { if(fly >= 0) return; const d = D[i]; if(side !== d[2]){ b.classList.add('off'); b.disabled = true; return k.say(d[3], 'no'); }
+        fly = i; u = 0; k.buttons([]); k.say(side ? '對！這是學習行為' : '對！這是本能行為', 'ok');
+        k.later(1300, () => { put[side].push(i); fly = -1; i++; t = 0; if(i < D.length) return ask(); done = true;
+          k.pick('哪種動物通常比較會學？', '大腦發達的', [['大腦發達的'], ['身體大的', '和身體大小沒有關係']], () => k.win('對！本能天生，學習靠經驗')); }); };
+      ask(); const card = (x, im, cx, cy, w, a = 1) => { const h = w * 540 / 640; x.save(); x.globalAlpha = a; x.shadowColor = 'rgba(70,45,20,.28)'; x.shadowBlur = 6; x.shadowOffsetY = 2; x.fillStyle = '#fff'; rr(x, cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4, 7); x.fill(); x.shadowColor = 'transparent'; rr(x, cx - w / 2, cy - h / 2, w, h, 5); x.clip(); x.drawImage(im, cx - w / 2, cy - h / 2, w, h); x.restore(); };
+      const slot = (side, n) => done ? [side ? 256 : 84, 52 + n * 56] : [side ? 308 : 32, 46 + n * 52];
+      k.draw((x, dt) => {
+        if(!k.ready(I)) return; t += dt; u = Math.min(1, u + dt / .9); x.fillStyle = '#efe6d6'; x.fillRect(0, 0, W, H);
+        [[0, '本能', '#2f7d6a'], [1, '學習', '#b4622a']].forEach(([s, n, c]) => { const cx = done ? (s ? 256 : 84) : (s ? 308 : 32), w = done ? 150 : 60; x.fillStyle = s ? 'rgba(216,140,80,.2)' : 'rgba(70,150,125,.18)'; rr(x, cx - w / 2, 3, w, H - 6, 9); x.fill(); txt(x, n, cx, 13, 13, c); put[s].forEach((j, r) => { const [px, py] = slot(s, r); card(x, I[D[j][0]], done ? px - 38 : px, py, done ? 58 : 50); if(done) txt(x, ['海豚表演', '蜘蛛結網', '導盲犬', '蝴蝶遷徙', '鸚鵡說話', '孔雀開屏'][j], px + 32, py, 11.5, c); }); });
+        if(i < D.length){ const im = I[D[i][0]]; if(fly < 0) card(x, im, W / 2, H / 2 + Math.sin(t * 1.6) * 1.2, 208 * (.94 + .06 * clamp(t * 5, 0, 1)), clamp(t * 5, 0, 1));
+          else { const v = clamp((u - .35) / .65, 0, 1), e = v * v * (3 - 2 * v), [sx, sy] = slot(D[i][2], put[D[i][2]].length); card(x, im, W / 2 + (sx - W / 2) * e, H / 2 + (sy - H / 2) * e, 208 + (50 - 208) * e); } }
+      });
+    } },
+
     /* 周圍神經系統：分出中樞和周圍，再看訊息怎麼跑 */
     'g7_k52-3': { q: '身體的訊息，怎麼傳到腦？', wide: true, start(k){
       const I = k.images('g7-5', ['nerves']), CN = [499, 160], PN = [574, 234], ARM = [[407, 303], [433, 218], [456, 140], [499, 120], [499, 79], [499, 50]]; let step = 0, t = 0;
@@ -428,84 +546,6 @@
         const at = p => [W / 2 + (p[0] - CN[0]) * PX * z, p[1] * PX * z];
         if(step < 1) ring(x, ...at(CN), t, 9); if(step < 2) ring(x, ...at(PN), t + 1, 9);
         if(step > 0) label(x, '中樞神經', 62, 46, ...at(CN)); if(step > 1) label(x, '周圍神經', 280, 70, ...at(PN));
-      });
-    } },
-
-    /* 擴散作用：打開香水 */
-    'g7_k23-1': { q: '打開香水，香味跑去哪？', start(k){
-      const ps = Array.from({ length: 84 }, () => mote(rnd(27, 53), rnd(126, 158), 0));
-      const kids = [128, 206, 284]; let open = 0, asked = false, happy = 0;
-      k.say('香味都還在瓶子裡');
-      k.buttons([['打開瓶蓋', () => {
-        open = 0.001; ps.forEach(p => { p.v = rnd(130, 200); }); k.buttons([]); k.say('看紫色的香味分子');
-      }]]);
-      k.draw((x, dt) => {
-        if(open) open += dt;
-        x.fillStyle = '#e8d9bb'; x.fillRect(0, 172, W, 24);
-        happy = 0;
-        kids.forEach(kx => {
-          const near = ps.filter(p => Math.abs(p.x - kx) < 34).length;
-          x.fillStyle = '#8fb8d6'; rr(x, kx - 16, 142, 32, 30, 8); x.fill(); if(near > 8) happy++; face(x, kx, 130, near > 8);
-          x.fillStyle = '#b98a5a'; x.fillRect(kx - 26, 158, 52, 8); x.fillRect(kx - 22, 166, 5, 18); x.fillRect(kx + 17, 166, 5, 18);
-        });
-        x.fillStyle = 'rgba(200,170,235,.45)'; rr(x, 20, 120, 40, 52, 8); x.fill(); x.strokeStyle = '#7d5aa8'; x.lineWidth = 2; x.stroke();
-        x.fillStyle = PAPER; x.fillRect(32, 106, 16, 15); x.strokeRect(32, 106, 16, 15);
-        if(open){ x.fillStyle = PAPER; x.fillRect(33, 104, 14, 5); }
-        x.fillStyle = '#7d5aa8'; const lift = Math.min(open * 60, 26);
-        rr(x, 28 - lift * .6, 95 - lift, 24, 13, 4); x.fill();
-        ps.forEach((p, i) => {
-          // 分批從瓶口跑出來
-          if(open && !p.out && open > i * 0.035){ p.out = true; p.x = 40; p.y = 100; p.dy = -Math.abs(p.dy); }
-          if(p.out){ drift(p, dt); box(p, 6, 6, W - 6, 168); }
-          dot(x, p.x, p.y, 2.8, '#8e4fd0');
-        });
-        if((open > 6 && happy === 3 || open > 14) && !asked){ asked = true;
-          k.guess('從多的地方往少的地方散開', '擴散作用', [['擴散作用'], ['滲透作用', '滲透是水通過細胞膜'], ['蒸散作用', '蒸散是葉子散失水氣']]);
-        }
-      });
-    } },
-
-    /* 物質通過細胞膜的方式：幫物質選路 */
-    'g7_k23-2': { q: '誰能穿過細胞膜？', start(k){
-      const L = [
-        { n: '氧氣', f: 'O₂', r: 9, c: '#e8553d', ok: [0], hit: '小分子，直接穿過！', no: ['', '它很小，不用通道', '它很小，過得去'] },
-        { n: '葡萄糖', f: '葡萄糖', r: 17, c: '#f0a030', ok: [1], hit: '通道蛋白質幫它過去！', no: ['它要有人幫忙才能過', '', '走對路就過得去'] },
-        { n: '澱粉', f: '澱粉', r: 34, c: '#b98a5a', ok: [2], hit: '分子太大，要先分解', no: ['太大了，擠不過去', '太大了，通道也塞不下', ''] },
-        { n: '水', f: 'H₂O', r: 10, c: WATER, ok: [0, 1], hit: '水走兩種方式都可以！', no: ['', '', '細胞每天都要喝水喔'] }
-      ];
-      let i = 0, t = 0, mode = -1, good = false, busy = false;
-      const ask = () => { mode = -1; t = 0; busy = false; k.say(L[i].n + '要怎麼進細胞？（' + (i + 1) + '/4）'); };
-      const go = m => {
-        if(busy) return; busy = true; mode = m; t = 0; good = L[i].ok.includes(m);
-        k.say(good ? L[i].hit : L[i].no[m], good ? 'ok' : 'no');
-      };
-      k.buttons([['直接穿過', () => go(0)], ['走通道', () => go(1)], ['過不去', () => go(2)]]); ask();
-      k.draw((x, dt) => {
-        x.fillStyle = '#dcefff'; x.fillRect(0, 0, 160, H); x.fillStyle = '#ffe9d6'; x.fillRect(184, 0, W - 184, H);
-        txt(x, '細胞外', 34, 16, 13, '#33658c'); txt(x, '細胞內', W - 34, 16, 13, '#a35a2a');
-        for(let y = 6; y < H; y += 13){ if(y > 116 && y < 172) continue;
-          x.strokeStyle = '#c98b3a'; x.lineWidth = 2; x.beginPath(); x.moveTo(166, y); x.lineTo(178, y); x.stroke();
-          dot(x, 163, y, 5, '#f2c14e', '#a8761c'); dot(x, 181, y, 5, '#f2c14e', '#a8761c'); }
-        x.fillStyle = '#8f6bd0'; rr(x, 154, 114, 36, 13, 6); x.fill(); rr(x, 154, 161, 36, 13, 6); x.fill();
-        txt(x, '通道', 210, 144, 13, '#5d3fa0');
-        const o = L[i]; let px = 80, py = 98;
-        if(mode >= 0){
-          t += dt; const y = mode === 1 ? 144 : mode === 0 ? 62 : 98, u = clamp(t / 1.5, 0, 1);
-          py = 98 + (y - 98) * clamp(u * 3, 0, 1);
-          if(mode === 2 && good) px = 80 + Math.sin(clamp(t / 1.2, 0, 1) * Math.PI) * 38;
-          else if(mode === 2) px = 80 + Math.sin(t * 22) * 4 * Math.max(0, 1 - t);
-          else if(good) px = 80 + 185 * u; else { const reach = 152 - o.r - 80; px = 80 + reach * Math.sin(Math.min(t / 1.2, 1) * Math.PI); }
-          if(t > (good ? 2.3 : 1.6)){
-            if(!good){ mode = -1; busy = false; }
-            else if(i < 3){ i++; ask(); return; }
-            else if(!k.won){ k.win('細胞膜會挑選物質！'); }
-          }
-        }
-        if(k.won) px = 265;
-        if(o.r > 30){ // 澱粉：很多葡萄糖串成一長串
-          for(let n = 0; n < 7; n++) dot(x, px - 36 + n * 12, py + Math.sin(n * 1.4) * 14, 9, '#f0a030', '#9a6212');
-          txt(x, o.f, px, py + 36, 13);
-        } else { dot(x, px, py, o.r, o.c, INK); txt(x, o.f, px, py + o.r + 11, 13); }
       });
     } },
 
@@ -629,99 +669,6 @@
       });
     } },
 
-    /* 不同濃度溶液對細胞的影響：換三種水，完成任務 */
-    'g7_k23-4': { q: '細胞泡在不同的水會怎樣？', start(k){
-      const T = ['讓紅血球脹破', '讓細胞膜離開細胞壁', '讓兩個細胞都不變形'], SOL = ['純水', '生理食鹽水', '濃食鹽水'];
-      const AN = [1.42, 1, .68], PL = [1.05, 1, .7], WANT = [0, 2, 1];
-      const HINT = [['', '進出一樣多，不會破', '水跑出去，縮小了'], ['有細胞壁，不會破', '進出一樣多，沒變形', ''], ['水跑進去，脹大了', '', '水跑出去，縮小了']];
-      let sol = -1, t = 0, a = 1, p = 1, burst = 0, step = 0, judged = true;
-      const task = () => k.say('任務 ' + (step + 1) + '/3：' + T[step]);
-      const pick = i => { if(k.won || !judged) return; sol = i; t = 0; judged = false; if(burst || a > 1.2) a = 1; burst = 0; k.mark(i); };
-      k.buttons(SOL.map((s, i) => [s, () => pick(i)])); task();
-      k.draw((x, dt) => {
-        t += dt; const bg = ['#e6f5ff', '#f1f1e4', '#ffe9c4'][sol] || '#f6f1e2';
-        x.fillStyle = bg; x.fillRect(0, 0, W, H);
-        if(sol > 0) for(let i = 0; i < (sol === 1 ? 10 : 42); i++){ x.fillStyle = '#fff'; x.strokeStyle = '#a8946c'; x.lineWidth = 1; const sx = (i * 73.7) % W, sy = 24 + (i * 41.3) % 166; x.fillRect(sx, sy, 5, 5); x.strokeRect(sx, sy, 5, 5); }
-        if(sol >= 0){ a += (AN[sol] - a) * Math.min(1, dt * 1.6); p += (PL[sol] - p) * Math.min(1, dt * 1.6); }
-        if(a > 1.36 && !burst) burst = .001; if(burst) burst += dt;
-        // 紅血球
-        const ax = 88, ay = 104, r = 42 * a;
-        if(!burst){ dot(x, ax, ay, r, '#e2574c', '#8f2a22'); dot(x, ax, ay, r * .5, a < .85 ? '#a8322a' : '#ee7f74');
-          if(a < .85){ x.strokeStyle = '#8f2a22'; x.lineWidth = 2; for(let i = 0; i < 9; i++){ const g = i / 9 * 6.28; x.beginPath(); x.moveTo(ax + Math.cos(g) * r * .7, ay + Math.sin(g) * r * .7); x.lineTo(ax + Math.cos(g) * r * 1.12, ay + Math.sin(g) * r * 1.12); x.stroke(); } } }
-        else { const u = Math.min(burst * 1.5, 1); x.strokeStyle = '#8f2a22'; x.lineWidth = 4; for(let i = 0; i < 6; i++){ const g = i / 6 * 6.28 + .2; x.beginPath(); x.arc(ax + Math.cos(g) * u * 12, ay + Math.sin(g) * u * 12, 56, g, g + .75); x.stroke(); }
-          for(let i = 0; i < 26; i++){ const g = i * 2.4; dot(x, ax + Math.cos(g) * u * (18 + i * 1.7), ay + Math.sin(g) * u * (18 + i * 1.7), 3, '#e2574c'); } }
-        // 植物細胞：外面的細胞壁大小幾乎不變，裡面的膜會縮
-        const ex = 252, ey = 104, sw = p > 1 ? (p - 1) * 50 : 0;
-        x.fillStyle = '#fffdf2'; rr(x, ex - 54 - sw, ey - 42 - sw, 108 + sw * 2, 84 + sw * 2, 10); x.fill(); x.strokeStyle = '#6f8f3a'; x.lineWidth = 7; x.stroke();
-        const m = Math.min(p, 1), mw = 100 * m + sw * 2, mh = 76 * m + sw * 2;
-        x.fillStyle = '#bfe29a'; rr(x, ex - mw / 2, ey - mh / 2, mw, mh, 8 + (1 - m) * 60); x.fill(); x.strokeStyle = '#c98b3a'; x.lineWidth = 2.5; x.stroke();
-        dot(x, ex - 14 * m, ey - (1 - m) * 30, 9, '#7a5aa8');
-        if(p < .8){ txt(x, '細胞膜', ex, ey + 14, 12, '#7a4d10'); }
-        txt(x, '紅血球', ax, 14, 13); txt(x, '植物細胞', ex, 14, 13);
-        // 水進出的箭頭：粗細代表多少，等濃度時也還是有進有出
-        if(sol >= 0 && !burst){ const wi = [9, 6, 3][sol], wo = [3, 6, 9][sol], wob = Math.sin(t * 5) * 3;
-          [ax, ex].forEach(c => { arrow(x, c - 14, 190 + wob * .3, c - 14, 138 + wob, wi, WATER); arrow(x, c + 14, 138 - wob, c + 14, 190 - wob * .3, wo, '#1f5f96'); }); }
-        if(!judged && t > (sol === 0 ? 2.4 : 2.2)){ judged = true;
-          if(sol === WANT[step]){ step++;
-            if(step === 3) k.win('水有進有出，一樣多！'); else { k.say('成功！', 'ok'); k.later(1100, task); } }
-          else { k.say(HINT[step][sol], 'no'); k.later(1700, task); } }
-      });
-    } },
-
-    /* 生理食鹽水：沖眼睛 */
-    'g7_k23-5': { q: '眼睛進沙，用哪種水沖？', start(k){
-      const N = ['清水', '生理食鹽水', '濃食鹽水'], C = ['#bfe3fb', '#d6ecd2', '#ffe2a8']; let s = -1, t = 0;
-      const M = ['細胞吸水脹大，會刺痛', '', '細胞失水縮小，會刺痛'];
-      k.say('選一瓶，幫阿豪沖眼睛');
-      k.buttons(N.map((n, i) => [n, () => { if(k.won || (s >= 0 && t < 1.6)) return; s = i; t = 0; k.mark(i); k.say('沖水中…'); }]));
-      let told = -1;
-      k.draw((x, dt) => {
-        t += dt; const pain = s === 0 || s === 2, u = s < 0 ? 0 : clamp((t - .5) / .9, 0, 1), hurt = pain ? u : 0;
-        x.fillStyle = '#ffe0bd'; x.fillRect(0, 0, 220, H);
-        if(pain && u > 0){ x.fillStyle = 'rgba(225,85,70,' + u * .28 + ')'; x.fillRect(0, 0, 220, H); }
-        const open = s === 1 ? 34 : 30 - hurt * 20, ey = 104;
-        x.save(); x.beginPath(); x.moveTo(30, ey); x.quadraticCurveTo(110, ey - open * 2, 190, ey); x.quadraticCurveTo(110, ey + open * 2, 30, ey); x.closePath();
-        x.fillStyle = '#fff'; x.fill(); x.save(); x.clip(); dot(x, 110, ey, 27, '#6b4326'); dot(x, 110, ey, 12, '#1d120a'); dot(x, 101, ey - 9, 5, '#fff');
-        x.strokeStyle = 'rgba(214,60,50,' + (s === 1 ? .15 : .35 + hurt * .5) + ')'; x.lineWidth = 1.6;
-        [[38, -6], [44, 8], [176, -8], [180, 6]].forEach(([a, b]) => { x.beginPath(); x.moveTo(a, ey + b * .4); x.lineTo(a + (a < 110 ? 26 : -26), ey + b); x.stroke(); });
-        if(!(s === 1 && u > .4)) [[74, 10], [82, -8], [146, 9]].forEach(([a, b]) => dot(x, a, ey + b, 2.6, '#a07a40'));
-        x.restore(); x.strokeStyle = INK; x.lineWidth = 3; x.stroke(); x.restore();
-        x.strokeStyle = INK; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.moveTo(44, 46 + hurt * 4); x.quadraticCurveTo(110, 22 + hurt * 22, 180, 46 + hurt * 12); x.stroke();
-        if(s >= 0 && t < 1.4){ x.fillStyle = C[s]; for(let i = 0; i < 16; i++){ const f = (t * 1.6 + i / 16) % 1; dot(x, 70 + i * 5.4 + Math.sin(i * 9) * 4, 8 + f * 140, 4.5, C[s], WATER); } }
-        // 右邊：眼睛表面的一個細胞
-        x.fillStyle = s < 0 ? '#f3efe2' : C[s]; x.fillRect(222, 0, W - 222, H); txt(x, '放大看細胞', 281, 16, 13);
-        const sz = s === 0 ? 34 + 15 * u : s === 2 ? 34 - 12 * u : 34;
-        dot(x, 281, 100, sz, '#f7b7a3', '#a8503c'); dot(x, 281, 100, 10, '#a8503c');
-        txt(x, s < 0 || u < .5 ? '' : ['脹大', '剛剛好', '縮小'][s], 281, 168, 15);
-        if(s >= 0 && t > 1.6 && told !== s){ told = s; if(s === 1) k.win('不痛！和體液濃度相近'); else k.say(M[s], 'no'); }
-        if(t < 1) told = -1;
-      });
-    } },
-
-    /* 分子與原子：拼分子 */
-    'g7_k23-6': { q: '水分子是什麼拼成的？', start(k){
-      const A = { H: ['#ffffff', 15, '氫'], O: ['#e8553d', 21, '氧'], C: ['#4a4a4a', 20, '碳'] };
-      const LV = [{ n: '水 H₂O', w: 'HHO', at: { O: [[170, 92]], H: [[142, 122], [198, 122]] }, ok: '2 個氫＋1 個氧！' },
-        { n: '二氧化碳 CO₂', w: 'COO', at: { C: [[170, 104]], O: [[130, 104], [210, 104]] }, ok: '1 個碳＋2 個氧！' }];
-      let lv = 0, on = [], made = 0;
-      const ask = () => { on = []; made = 0; k.say('拼出' + LV[lv].n); };
-      const add = e => { if(made || k.won) return; if(on.length >= 3) return;
-        on.push({ e, x: 40 + 'HOC'.indexOf(e) * 130, y: 210 });
-        if(on.length < 3) return;
-        if(on.map(o => o.e).sort().join('') === LV[lv].w){ made = .001; k.say(LV[lv].ok, 'ok'); }
-        else { k.say('不對喔，看右下角的小數字', 'no'); k.later(1300, () => { if(!made){ on = []; } }); } };
-      k.buttons([['＋氫 H', () => add('H')], ['＋氧 O', () => add('O')], ['＋碳 C', () => add('C')], ['清空', () => { if(!made) ask(); }]]); ask();
-      k.draw((x, dt) => {
-        txt(x, LV[lv].n, W / 2, 22, 18);
-        const used = {};
-        if(!made) for(let i = 0; i < 3; i++){ x.setLineDash([5, 5]); x.strokeStyle = '#b9a27c'; x.lineWidth = 2; x.beginPath(); x.arc(110 + i * 60, 104, 24, 0, 7); x.stroke(); x.setLineDash([]); }
-        on.forEach((o, i) => { let to = [110 + i * 60, 104]; if(made){ used[o.e] = used[o.e] || 0; to = LV[lv].at[o.e][used[o.e]++]; }
-          const s = Math.min(1, dt * 9); o.x += (to[0] - o.x) * s; o.y += (to[1] - o.y) * s; });
-        on.slice().sort((a, b) => A[a.e][1] - A[b.e][1]).forEach(o => { dot(x, o.x, o.y, A[o.e][1], A[o.e][0], INK); txt(x, o.e, o.x, o.y, 17, o.e === 'H' ? INK : '#fff'); });
-        txt(x, made ? '拼好了，這是 1 個分子' : '每一顆球是 1 個原子', W / 2, 172, 14, '#7a5a34');
-        if(made){ made += dt; if(made > 2.2 && !k.won){ if(lv === 0){ lv = 1; ask(); } else k.win('分子由原子組成！'); } }
-      });
-    } }
   };
 
   /* ---------- 把一張關鍵字卡變成可以玩的 ---------- */
