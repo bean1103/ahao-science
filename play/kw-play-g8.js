@@ -70,7 +70,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
   const BULB = { x: .5, top: .06, low: .86, w: .22 };    // 空白溫度計的細管
   const CLOTH = { x: .5, top: .16, low: .64, w: .1 };   // 包布溫度計露出來的細管
   const FLAME = .285;                                     // 酒精燈的火焰佔圖上方多少
-  const WELL = [[.5, .17], [.81, .4], [.69, .77], [.31, .77], [.19, .4]]; // 梅花盤外圈五格
+  const WELL = [[.5, .21], [.815, .43], [.675, .785], [.327, .785], [.19, .43]]; // 梅花盤外圈五格
   // 在圖的細管裡畫液柱，u 是 0～1 的高度
   function column(x, im, cx, cy, h, G, u, color){ const w = h * im.width / im.height, a = cx + (G.x - .5) * w, y0 = cy - h / 2 + (G.low || G.mid) * h, y1 = cy - h / 2 + G.top * h, y = mixN(y0, y1, clamp(u, 0, 1)), q = Math.max(2.4, G.w * w); x.fillStyle = color || HOT; rr(x, a - q / 2, y, q, Math.max(q, y0 - y + 2), q / 2); x.fill(); return [a, y]; }
 
@@ -463,7 +463,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       const I = k.images('g8-6', ['na-oil', 'sodium', 'fire']), J = k.images('g8-5', ['basin']), N = { x: 126, y: 140, want: 'w', say: '哇！鈉燒起來了' }; let t = 0, u = 0;
       k.draw((x, dt) => {
         if(!k.ready(I) || !k.ready(J)) return; t += dt; glide([N], dt); ground(x); put(x, I['na-oil'], 50, 92, 122); put(x, J.basin, 242, 130, 92); pill(x, '水', 242, 184, COLD, 13); pill(x, '礦物油', 50, 170, INK, 12);
-        if(N.ok) u = Math.min(1, u + dt / 5); if(u && u < 1){ const px = 242 + Math.sin(t * 2.6) * 42, py = 96 + Math.cos(t * 3.7) * 5, s = 1 - u * .85; put(x, I.sodium, px, py, 20 * s + 3, { shadow: false }); glow(x, px, py - 10, 50 * s + 14, '255,190,60', .8); put(x, I.fire, px, py - 24 * s, 44 * s + Math.sin(t * 20) * 3, { shadow: false }); for(let i = 0; i < 7; i++){ const q = (t * .9 + i / 7) % 1; x.globalAlpha = 1 - q; dot(x, px + Math.sin(i * 2.3) * 22, py - q * 56, 3, '#fff'); } x.globalAlpha = 1; pill(x, 'H₂', px + 40, 40, INK, 12); }
+        if(N.ok) u = Math.min(1, u + dt / 5); if(u && u < 1){ const px = 242 + Math.sin(t * 2.6) * 42, py = 96 + Math.cos(t * 3.7) * 5, s = 1 - u * .85; put(x, I.sodium, px, py, 20 * s + 3, { shadow: false }); glow(x, px, py - 10, 50 * s + 14, '255,190,60', .8); put(x, I.fire, px, py - 24 * s, 44 * s + Math.sin(t * 20) * 3, { shadow: false }); for(let i = 0; i < 7; i++){ const q = (t * .9 + i / 7) % 1; x.globalAlpha = 1 - q; dot(x, px + Math.sin(i * 2.3) * 22, py - q * 56, 3, '#fff'); } x.globalAlpha = 1; pill(x, 'H₂', Math.min(316, px + 40), 40, INK, 12); }
         else if(!N.ok) put(x, I.sodium, N.x, N.y, 30); if(u === 1) pill(x, '水變成鹼性', 242, 40, '#8a3fb0', 14);
       });
       k.say('把一小塊鈉拖進水裡'); await f.place([N], [{ id: 'w', x: 242, y: 112, w: 120, h: 90, at: () => [242, 96] }]); await f.until(() => u === 1); await f.ask('冒出來的是什麼氣體？', '氫氣', [['氧氣', '會燒起來的是它自己'], ['氫氣']]);
@@ -475,7 +475,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       const at = i => { const w = P.h * (I.palette.width / I.palette.height); return [P.x + (WELL[i][0] - .5) * w, P.y + (WELL[i][1] - .5) * P.h]; }, L = [[250, 14], [290, 78], [272, 168], [68, 168], [50, 78]];
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x); put(x, I.palette, P.x, P.y, P.h);
-        S.forEach(([s, y], i) => { const p = at(i); if(done[i]){ done[i] = Math.min(1, done[i] + dt / 1.4); if(y) for(let j = 0; j < 9; j++){ const a = j * 2.4; glow(x, p[0] + Math.cos(a) * 9, p[1] + Math.sin(a) * 9, 15, '255,255,255', done[i] * .95); } if(y){ x.globalAlpha = done[i]; dot(x, p[0], p[1], 15, 'rgba(246,246,242,.85)'); x.globalAlpha = 1; } } else if(!drop) ring(x, p[0], p[1], t + i, 17); pill(x, s, L[i][0], L[i][1], done[i] && y ? HOT : INK, 12); });
+        S.forEach(([s, y], i) => { const p = at(i); const wt = x.createRadialGradient(p[0], p[1], 6, p[0], p[1], 23); wt.addColorStop(0, 'rgba(86,152,188,.34)'); wt.addColorStop(.8, 'rgba(86,152,188,.28)'); wt.addColorStop(1, 'rgba(86,152,188,0)'); x.fillStyle = wt; x.beginPath(); x.arc(p[0], p[1], 23, 0, 7); x.fill(); if(done[i]){ done[i] = Math.min(1, done[i] + dt / 1.4); if(y) for(let j = 0; j < 9; j++){ const a = j * 2.4; glow(x, p[0] + Math.cos(a) * 11, p[1] + Math.sin(a) * 11, 14, '255,255,255', done[i] * .95); } if(y){ x.globalAlpha = done[i]; dot(x, p[0], p[1], 15, 'rgba(246,246,242,.85)'); x.globalAlpha = 1; } } else if(!drop) ring(x, p[0], p[1], t + i, 17); pill(x, s, L[i][0], L[i][1], done[i] && y ? HOT : INK, 12); });
         if(drop){ drop.u += dt / .8; const p = at(drop.i); put(x, I.dropper, p[0], p[1] - 58, 84); if(drop.u < 1) dot(x, p[0], p[1] - 16 + drop.u * 16, 3.5, '#8cc8ee', '#fff'); else { const i = drop.i; drop = null; done[i] = .01; k.say(S[i][1] ? S[i][0] + '：白色沉澱' : S[i][0] + '：沒有變化', S[i][1] ? 'ok' : ''); } }
       });
       k.say('點圓格，滴入碳酸鈉溶液'); k.tap((px, py) => { if(!I.ok || drop) return; const i = S.findIndex((_, j) => { const p = at(j); return Math.hypot(p[0] - px, p[1] - py) < 24; }); if(i >= 0 && !done[i]) drop = { i, u: 0 }; });
@@ -484,7 +484,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
 
     'g8_k64-4': game('哪些元素最懶得反應？', async (k, f) => {
       const I = k.images('g8-6', ['chlorine', 'bromine', 'iodine', 'balloon', 'neon']), its = [['balloon', '氦', 'n', 66, '氦很安定，不會燒'], ['chlorine', '氯', 'h', 54, '氯能殺菌，很活潑'], ['iodine', '碘', 'h', 54, '碘做的碘酒能殺菌'], ['neon', '氖', 'n', 9, '氖很安定，做成燈管'], ['bromine', '溴', 'h', 54, '溴有毒，也很活潑']].map(([im, s, want, h, say], i) => ({ im, s, want, h, say, no: say, x: 36 + i * 67, y: 144 }));
-      const Z = [{ id: 'h', x: 86, y: 48, w: 156, h: 82, at: n => [36 + n * 50, 46] }, { id: 'n', x: 254, y: 48, w: 156, h: 82, at: (n, i) => i.im === 'neon' ? [284, 46] : [210, 46] }]; let on = 0, t = 0;
+      const Z = [{ id: 'h', x: 86, y: 48, w: 156, h: 82, at: n => [36 + n * 50, 40] }, { id: 'n', x: 254, y: 48, w: 156, h: 82, at: (n, i) => i.im === 'neon' ? [284, 40] : [210, 40] }]; let on = 0, t = 0;
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; glide(its, dt); ground(x);
         if(on){ x.fillStyle = '#17141f'; x.fillRect(0, 0, W, H); const a = on > 1 ? .85 + Math.sin(t * 30) * .04 : 0; for(let i = 0; i < 7; i++) glow(x, 80 + i * 30, 92, 62, '255,70,40', a * .5); put(x, I.neon, 170, 92, 30, { shadow: false }); if(a) for(const w of [18, 9]){ x.fillStyle = w > 9 ? 'rgba(255,80,50,.75)' : 'rgba(255,215,190,.9)'; rr(x, 76, 92 - w / 2, 188, w, w / 2); x.fill(); } return; }
