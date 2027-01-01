@@ -43,8 +43,8 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
   const STOMA = { x: .503, y: .511, rx: .137, ry: .265 }; // 兩個保衛細胞合起來的範圍
   const GUARD = [.503, .511, .34];     // 裁小卡：兩個保衛細胞
   const ONION = [.5, .5, .42];                            // 裁小卡：洋蔥表皮
-  const CHAN = .67, MEM = [.38, .62];                    // 細胞膜通道的 x，膜的上下緣
-  const SAND = [[.4, .56], [.46, .62], [.57, .6]];       // 沙子在眼睛上的位置
+  const CHAN = .497, MEM = [.28, .74];                   // 細胞膜通道的 x，膜的上下緣
+  const SAND = [[.385, .59], [.425, .645], [.625, .62]];       // 沙子在眼睛上的位置
   const PLANT = { all: [.5, .5, .56], vac: [.465, .485], nuc: [.583, .425], mito: [.655, .565], chl: [.39, .63] }; // g7-6/cell 的構造
 
   // 沒有細胞核的動物細胞，加上細胞核
@@ -230,10 +230,10 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
     }),
 
     'g7_k23-2': game('誰能穿過細胞膜？', async (k, f) => {
-      const I = k.images(D, ['membrane']), cx = CHAN * W, y0 = MEM[0] * H, y1 = MEM[1] * H, home = [120, 34]; let cur = null, path = null, u = 0, t = 0; const done = [];
+      const I = k.images(D, ['membrane']), cx = CHAN * W, y0 = MEM[0] * H, y1 = MEM[1] * H, home = [84, 28]; let cur = null, path = null, u = 0, t = 0; const done = [];
       const mol = (x, n, a, b) => { if(n === '氧氣') o2(x, a, b, 8); else if(n === '水') water(x, a, b, 7); else if(n === '葡萄糖') sugar(x, a, b, 9); else for(let i = 0; i < 9; i++) sugar(x, a + (i - 4) * 14, b + Math.sin(i * 1.3) * 6, 8.5); };
-      k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; scene(x, I.membrane); pill(x, '細胞外', 36, 16, INK, 12); pill(x, '細胞內', 36, 180, INK, 12); done.forEach(([n, a]) => mol(x, n, a, 168 + Math.sin(t * 2 + a) * 2)); if(cur){ let p = home; if(path){ u = Math.min(1, u + dt / 1.8); const q = u * (path.length - 1), i = Math.min(path.length - 2, q | 0); p = [mixN(path[i][0], path[i + 1][0], q - i), mixN(path[i][1], path[i + 1][1], q - i)]; } mol(x, cur, p[0], p[1] + Math.sin(t * 3) * 2); if(!path) txt(x, cur, home[0], 62, 13); } });
-      const D1 = a => [home, [120, y0], [120, y1], [a, 168]], D2 = a => [home, [cx, y0 - 14], [cx, y1 + 10], [a, 168]], NO = [home, [120, y0 - 10], [120, y0 - 24], [150, y0 - 10], [120, 34]], N = { 直接穿過: 0, 走通道: 1, 過不去: 2 };
+      k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; scene(x, I.membrane); pill(x, '細胞外', 306, 16, INK, 12); pill(x, '細胞內', 306, 180, INK, 12); done.forEach(([n, a]) => mol(x, n, a, 168 + Math.sin(t * 2 + a) * 2)); if(cur){ let p = home; if(path){ u = Math.min(1, u + dt / 1.8); const q = u * (path.length - 1), i = Math.min(path.length - 2, q | 0); p = [mixN(path[i][0], path[i + 1][0], q - i), mixN(path[i][1], path[i + 1][1], q - i)]; } mol(x, cur, p[0], p[1] + Math.sin(t * 3) * 2); if(!path) pill(x, cur, 196, 28, INK, 14); } });
+      const D1 = a => [home, [84, y0], [84, y1], [a, 168]], D2 = a => [home, [cx, y0 - 14], [cx, y1 + 10], [a, 168]], NO = [home, [84, y0 - 10], [84, y0 - 24], [112, y0 - 10], [84, 28]], N = { 直接穿過: 0, 走通道: 1, 過不去: 2 };
       const go = async (p, m, n, a) => { path = p; u = 0; k.say(m, 'ok'); k.buttons([]); await f.until(() => u === 1); if(a) done.push([n, a]); cur = path = null; await f.wait(500); };
       const Q = [['氧氣', 90, '直接穿過', '小小的氣體直接過', { 走通道: '它很小，不用走通道', 過不去: '細胞要靠它呼吸喔' }], ['葡萄糖', 130, '走通道', '要靠特殊的蛋白質', { 直接穿過: '它太大，穿不過去', 過不去: '細胞要靠它產生能量' }], ['澱粉', 0, '過不去', '太大了，進不去！', { 直接穿過: '它是一長串葡萄糖', 走通道: '通道太窄，擠不進去' }]];
       for(const [n, a, ans, m, why] of Q){ cur = n; await f.ask(n + '要怎麼進細胞？', ans, Object.keys(N).map(s => [s, why[s]])); await go([D1, D2, () => NO][N[ans]](a), m, n, a); }
