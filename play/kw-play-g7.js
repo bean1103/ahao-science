@@ -40,9 +40,9 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
   }
 
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
-  const STOMA = { x: .5, y: .5, rx: .16, ry: .36 };      // 兩個保衛細胞合起來的範圍
-  const GUARD = [.5, .5, .36], EPI = [.16, .3, .26];     // 裁小卡：保衛細胞、表皮細胞
-  const ONION = [.5, .5, .4];                            // 裁小卡：洋蔥表皮
+  const STOMA = { x: .503, y: .511, rx: .137, ry: .265 }; // 兩個保衛細胞合起來的範圍
+  const GUARD = [.503, .511, .34];     // 裁小卡：兩個保衛細胞
+  const ONION = [.5, .5, .42];                            // 裁小卡：洋蔥表皮
   const CHAN = .67, MEM = [.38, .62];                    // 細胞膜通道的 x，膜的上下緣
   const SAND = [[.4, .56], [.46, .62], [.57, .6]];       // 沙子在眼睛上的位置
   const PLANT = { all: [.5, .5, .56], vac: [.465, .485], nuc: [.583, .425], mito: [.655, .565], chl: [.39, .63] }; // g7-6/cell 的構造
@@ -87,7 +87,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; u += (want - u) * Math.min(1, dt * 4); morph(x, I['stoma-open'], I['stoma-closed'], u);
         if(step > 0) label(x, '保衛細胞', 48, 24, (STOMA.x - STOMA.rx * .6) * W, STOMA.y * H); if(step > 1) label(x, '表皮細胞', 292, 24, .84 * W, .36 * H);
-        if(free && u < .5) [['O₂', 1], ['CO₂', -1]].forEach(([s, d], j) => { for(let i = 0; i < 3; i++){ const q = (t * .4 + i / 3 + j * .16) % 1, a = (i * 2.1 + j) * 1.3, r = d > 0 ? q * 74 : (1 - q) * 74; x.globalAlpha = Math.sin(q * Math.PI); chip(x, s, 170 + Math.cos(a) * r * 1.5, 98 + Math.sin(a) * r, j ? '#6b6460' : '#2f7de0'); } x.globalAlpha = 1; });
+        if(free && u < .5) [['O₂', 1], ['CO₂', -1]].forEach(([s, d], j) => { for(let i = 0; i < 2; i++){ const q = (t * .35 + i / 2 + j * .25) % 1, a = i * Math.PI + (j ? .5 : -.5), r = d > 0 ? q * 84 : (1 - q) * 84; x.globalAlpha = Math.sin(q * Math.PI); chip(x, s, 170 + Math.cos(a) * r * 1.5, 98 + Math.sin(a) * r, j ? '#6b6460' : '#2f7de0'); } x.globalAlpha = 1; });
       });
       const find = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(in2(px, py) === ok){ step++; k.tap(() => {}); r(); } else k.say(no, 'no'); }); });
       await find('點出綠色的保衛細胞', true, '找綠色、半月形的'); await f.say('半月形，兩個一組', 1700); await find('點出透明的表皮細胞', false, '這是綠色的保衛細胞'); await f.say('扁平又緊密，保護葉片', 1800);
@@ -291,8 +291,8 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
     }),
 
     'g7_k24-3': game('植物的層次，和人一樣多嗎？', async (k, f) => {
-      const I = k.images(D, ['stoma-open', 'pot-fresh']), J = k.images('g7-6', ['leaf']);
-      k.say('由小到大，拖進格子排好'); await board(k, f, [I, J], [{ im: () => I['stoma-open'], c: EPI, s: '表皮細胞', want: 'a', no: '最小的，只看一個', say: '對！最小的是細胞' }, { im: () => I['stoma-open'], c: [.5, .5, .57], s: '表皮組織', want: 'b', no: '很多細胞排在一起', say: '對！相似細胞在一起' }, { im: () => J.leaf, c: [.52, .5, .54], s: '葉', want: 'c', no: '由不同組織組成', say: '對！葉是器官' }, { im: () => I['pot-fresh'], s: '整棵植物', want: 'd', no: '全部合起來', say: '對！這就是個體' }],
+      const I = k.images(D, ['stoma-open', 'guard', 'pot-fresh']), J = k.images('g7-6', ['leaf']);
+      k.say('由小到大，拖進格子排好'); await board(k, f, [I, J], [{ im: () => I.guard, s: '保衛細胞', want: 'a', no: '最小的，只看一個', say: '對！最小的是細胞' }, { im: () => I['stoma-open'], c: [.5, .5, .57], s: '表皮組織', want: 'b', no: '很多細胞排在一起', say: '對！相似細胞在一起' }, { im: () => J.leaf, c: [.52, .5, .54], s: '葉', want: 'c', no: '由不同組織組成', say: '對！葉是器官' }, { im: () => I['pot-fresh'], s: '整棵植物', want: 'd', no: '全部合起來', say: '對！這就是個體' }],
         [['a', '細胞'], ['b', '組織'], ['c', '器官'], ['d', '個體']].map(([id, s]) => ({ id, s, one: true })), { order: true, mix: [2, 0, 3, 1] });
       await f.ask('和動物比，少了哪一層？', '器官系統', [['器官', '葉就是器官'], ['器官系統']]); await f.ask('葉的表皮是哪一層？', '組織', [['組織'], ['器官', '皮膚是器官，葉表皮不是']]); await f.ask('維管束是哪一層？', '組織', [['器官', '它是輸導組織'], ['組織']]); k.win('動物五層，植物四層');
     }),
