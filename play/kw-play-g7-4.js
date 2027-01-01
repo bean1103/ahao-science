@@ -8,7 +8,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
   const BUN = { x: .2, c: .52, p: .77 };                                    // 維管束：木質部、形成層、韌皮部
   const LOG = { c: [.5, .5], r: [.112, .19, .28, .354, .432] };                   // 年輪：中心、五圈的半徑（佔高度）
   const TRUNK = [[.5, .92], [.5, .53]];                                      // 樹幹的下端和上端
-  const HEART = { 右心房: [.3, .36], 右心室: [.38, .66], 左心房: [.68, .34], 左心室: [.64, .62] };
+  const HEART = { 右心房: [.24, .51], 右心室: [.46, .74], 左心房: [.72, .45], 左心室: [.77, .72] };
   const FIN = { 小動脈: [.17, .36], 微血管: [.46, .5], 小靜脈: [.84, .6] };
   const TIS = { cap: [[.0, .17], [.3, .14], [.5, .17], [.72, .21], [1, .15]], mid: .5, lym: [[.58, .81], [.66, .84], [.82, .87], [1, .83]] };   // 微血管、組織間隙、淋巴管
   const ROOT = [[.5, .24], [.5, .44], [.5, .64]];                           // 根毛吸水後進到根裡的位置
@@ -137,7 +137,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     /* ===== 4-4 人體的循環系統 ===== */
     'g7_k44-1': game('一滴血要繞幾圈才回家？', async (k, f) => {
       const I = k.images(D, ['lungs', 'heartcut']), J = k.images('g7-2', ['person']); let leg = 0, u = 1; const c = 170, LEG = [[[c, 170], [60, 160], [52, 108], [c - 16, 92]], [[c - 16, 92], [c - 16, 108], [70, 76], [84, 34], [c, 34]], [[c, 34], [256, 34], [270, 76], [c + 16, 92]], [[c + 16, 92], [c + 16, 110], [288, 116], [280, 160], [c, 170]]], col = q => q < 2 ? BLUE : RED;
-      stage(k, [I, J], (x, dt) => { u = Math.min(1, u + dt / 2.2); LEG.forEach((L, i) => { x.strokeStyle = '#fff'; x.lineJoin = 'round'; [['rgba(255,255,255,.9)', 9], [col(i), i < leg ? 5 : 2.5]].forEach(([a, w]) => { x.strokeStyle = a; x.lineWidth = w; x.globalAlpha = i < leg ? 1 : .45; x.beginPath(); L.forEach(p => x.lineTo(...p)); x.stroke(); }); x.globalAlpha = 1; }); put(x, I.lungs, c, 32, 62); put(x, I.heartcut, c, 100, 66); put(x, J.person, c, 166, 60); txt(x, '肺', c + 50, 14, 13); txt(x, '全身', c + 42, 186, 13); txt(x, '右心', 112, 112, 12, BLUE); txt(x, '左心', 226, 112, 12, RED); const i = Math.max(0, leg - 1), p = leg ? along(LEG[i], u) : LEG[0][0]; cell(x, p[0], p[1], 9, col(leg === 2 && u > .96 || leg > 2 && !(leg === 4 && u > .96) ? 3 : 0)); });
+      stage(k, [I, J], (x, dt) => { u = Math.min(1, u + dt / 2.2); LEG.forEach((L, i) => { x.strokeStyle = '#fff'; x.lineJoin = 'round'; [['rgba(255,255,255,.9)', 9], [col(i), i < leg ? 5 : 2.5]].forEach(([a, w]) => { x.strokeStyle = a; x.lineWidth = w; x.globalAlpha = i < leg ? 1 : .45; x.beginPath(); L.forEach(p => x.lineTo(...p)); x.stroke(); }); x.globalAlpha = 1; }); put(x, I.lungs, c, 32, 62); put(x, I.heartcut, c, 100, 66); put(x, J.person, c, 166, 60); txt(x, '肺', c + 50, 14, 13); txt(x, '全身', c + 42, 186, 13); txt(x, '右心', 116, 122, 13, BLUE); txt(x, '左心', 226, 129, 13, RED); const i = Math.max(0, leg - 1), p = leg ? along(LEG[i], u) : LEG[0][0]; cell(x, p[0], p[1], 9, col(leg === 2 && u > .96 || leg > 2 && !(leg === 4 && u > .96) ? 3 : 0)); });
       const go = async m => { leg++; u = 0; await f.until(() => u === 1); await f.say(m, 1700); };
       await f.press('血在全身給出氧氣，變暗紅', '▶ 回心臟'); await go('先回到右心房'); await f.ask('右心室把血送去哪裡？', '肺', [['全身', '這滴血缺少氧氣'], ['肺']]); await go('在肺裡換到氧氣，變鮮紅'); await f.press('帶著氧氣', '▶ 回心臟'); await go('回到左心房'); await f.ask('左心室把血送去哪裡？', '全身', [['全身'], ['肺', '它剛從肺回來']]); await go('送出氧氣，又變暗紅');
       await f.ask('心臟到肺再回來，叫？', '肺循環', [['體循環', '那是繞全身'], ['肺循環']]); await f.ask('肺靜脈裡的血，氧氣？', '很多', [['很多'], ['很少', '它剛從肺出來']]); k.win('肺循環換氣，體循環送氧');
