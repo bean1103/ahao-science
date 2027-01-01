@@ -52,6 +52,9 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
           if(!z) return; if(z.id !== i.want){ k.say((z.no && z.no(i)) || i.no || '不是這裡，再想想', 'no'); return; }
           const n = z.n = (z.n || 0) + 1, p = z.at ? z.at(n - 1, i) : [z.x, z.y]; z.full = true; i.ok = z; i.tx = p[0]; i.ty = p[1]; if(done) done(i, z); else if(i.say) k.say(i.say, 'ok');
           if(items.every(q => q.ok)){ k.pointer(null); k.later(900, r); }
+        }, n => { // 示範：抓起一個往框的方向拖；有好幾個框時只到中間，不洩漏答案
+          const L = items.filter(i => !i.ok && !i.held), Z = zones.filter(z => !(z.one && z.full)); if(!L.length || !Z.length) return null;
+          const i = L[n % L.length], m = q => Z.reduce((a, z) => a + z[q], 0) / Z.length; return [[i.x, i.y], [clamp(m('x'), 16, W - 16), clamp(m('y'), 16, H - 24)]];
         });
       }),
     };
@@ -222,7 +225,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
           pill(x, '各 100 g，都升 10℃', 200, 14, INK, 12);
         }
       });
-      const grab = () => k.pointer((px, py, on) => { held = on; m = clamp((px - O[0]) / C, 1, 15); d = clamp((O[1] - py) / C, 1, 8); if(!on){ m = Math.round(m); d = Math.round(d); } });
+      const grab = () => k.pointer((px, py, on) => { held = on; m = clamp((px - O[0]) / C, 1, 15); d = clamp((O[1] - py) / C, 1, 8); if(!on){ m = Math.round(m); d = Math.round(d); } }, () => { const p = [O[0] + m * C, O[1] - d * C]; return [p, [clamp(p[0] + 62, 90, 310), clamp(p[1] - 42, 44, 150)], p]; });
       const make = async (s, v) => { k.say(s); grab(); await f.until(() => !held && Math.round(m) * Math.round(d) === v); k.pointer(null); };
       await make('拉圓點，做出 50 卡', 50); await f.say('質量 × 溫度差 ＝ 熱量', 2200); await make('再拉出 24 卡', 24); await f.say('水的比熱是 1，直接相乘', 2300);
       stage = 2; await f.say('換成別的物質呢？', 2400, ''); await f.ask('為什麼銅要的熱最少？', '比熱最小', [['質量最小', '三個都是 100 g'], ['比熱最小']]); await f.ask('50 g 鋁升 20℃，幾卡？', '217 卡', [['1000 卡', '要再乘鋁的比熱 0.217'], ['217 卡']]); k.win('熱量＝質量×比熱×溫差');
@@ -504,7 +507,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
         if(!stage){ glide(A, dt); A.forEach((a, i) => { const w = a.p ? 0 : Math.sin(t * 2 + i) * 3; if(i === sel) ring(x, a.x, a.y + w, t, 31); atom(x, 'O', a.x, a.y + w, 25); }); if(pairs) pill(x, '氧分子 ' + pairs + ' 個', 170, 180, INK, 13); return; }
         ['甲', '乙', '丙'].forEach((s, i) => { const a = 6 + i * 112; panel(x, a, 8, 104, 152); pill(x, s, a + 52, 176, INK, 13); const at = j => [a + 30 + (j % 2) * 46 + Math.sin(t * 1.3 + j * 2) * 3, 36 + Math.floor(j / 2) * 46 + Math.cos(t * 1.7 + j) * 3]; for(let j = 0; j < 6; j++){ const p = at(j), o = i === 0 || i === 2 && j % 3 === 0; if(i === 1) water(x, p[0], p[1] - 4, 10); else ['a', 'b'].forEach((_, q) => atom(x, o ? 'O' : 'N', p[0] - 8 + q * 16, p[1], 11)); } });
       });
-      k.say('點兩顆氧原子，讓它們牽手'); await new Promise(r => k.tap((px, py) => { if(stage) return; const i = A.findIndex(a => !a.p && Math.hypot(a.x - px, a.y - py) < 32); if(i < 0) return; if(sel < 0 || sel === i){ sel = i; return; } const a = A[sel], b = A[i]; sel = -1; a.p = b.p = 1; const c = pairs ? 244 : 96; pairs++; a.tx = c - 19; b.tx = c + 19; a.ty = b.ty = 92; k.say(pairs < 2 ? '再配一對' : '兩個兩個結合，才穩定', 'ok'); if(pairs === 2) k.later(2000, r); }));
+      k.say('點兩顆氧原子，讓它們牽手'); await new Promise(r => k.tap((px, py) => { if(stage) return; const i = A.findIndex(a => !a.p && Math.hypot(a.x - px, a.y - py) < 32); if(i < 0) return; if(sel < 0 || sel === i){ sel = i; return; } const a = A[sel], b = A[i]; sel = -1; a.p = b.p = 1; const c = pairs ? 244 : 96; pairs++; a.tx = c - 19; b.tx = c + 19; a.ty = b.ty = 92; k.say(pairs < 2 ? '再配一對' : '兩個兩個結合，才穩定', 'ok'); if(pairs === 2) k.later(2000, r); }, () => stage ? [] : A.filter((a, i) => !a.p && i !== sel).map(a => [a.x, a.y])));
       stage = 1; const letters = a => a.map(s => [s, '數一數有幾種分子']); await f.ask('哪一格是混合物？', '丙', letters(['甲', '乙', '丙'])); await f.say('丙有兩種分子混在一起', 2000); await f.ask('哪一格是化合物？', '乙', [['甲', '甲只有一種原子'], ['乙']]); await f.ask('氦氣的分子有幾個原子？', '1 個', [['1 個'], ['2 個', '氦自己一個就很穩定']]); k.win('表現物質特性的最小單位');
     }),
 

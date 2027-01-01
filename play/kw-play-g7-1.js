@@ -63,7 +63,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
     'g7_k11-4': game('植物不會走，會動嗎？', async (k, f) => {
       const I = k.images('g7-5', ['mimosa', 'mimosa-shut', 'sprout', 'sprout-bent']); let st = 0, go = 0, u = 0, t = 0;
       k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; if(go) u = Math.min(1, u + dt / (st ? 3 : 1)); if(!st){ morph(x, I.mimosa, I['mimosa-shut'], ease(u)); if(!go) ring(x, 215, 62, t, 12); } else { morph(x, I.sprout, I['sprout-bent'], ease(u)); if(go) glow(x, 335, 40, 150, '255,214,90', .75); } });
-      await new Promise(r => { k.say('點一下含羞草的葉子'); k.tap((px) => { if(px < 110 || go) return; go = 1; k.tap(() => {}); r(); }); }); await f.say('葉子合起來了！', 2200); st = 1; go = u = 0;
+      await new Promise(r => { k.say('點一下含羞草的葉子'); k.tap((px) => { if(px < 110 || go) return; go = 1; k.tap(() => {}); r(); }, [[215, 62]]); }); await f.say('葉子合起來了！', 2200); st = 1; go = u = 0;
       await f.press('把燈放在豆苗的右邊', '💡 開燈'); go = 1; k.say('等幾天看看'); await f.until(() => u === 1); await f.say('豆苗彎向有光的地方', 2000);
       await f.ask('豆苗感應到什麼？', '光', [['聲音', '燈在右邊，它往右彎'], ['光']]); await f.ask('植物會感應環境嗎？', '會', [['會'], ['不會', '想想剛剛的含羞草']]); k.win('察覺變化，做出反應');
     }),
@@ -130,7 +130,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
     'g7_k12-5': game('這個實驗，哪裡不公平？', async (k, f) => {
       const I = k.images(D, ['toast0', 'brown', 'spray']), P = [[262, 76, 40], [318, 60, 24], [262, 146, 26]], M = ['吐司換成同一種', '不要只有一邊噴水', '天數也要一樣']; const ok = new Set(); let t = 0;
       k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; ground(x); x.strokeStyle = 'rgba(59,42,30,.3)'; x.lineWidth = 2; x.beginPath(); x.moveTo(170, 20); x.lineTo(170, 180); x.stroke(); put(x, I.toast0, 84, 76, 88); if(ok.has(0)) put(x, I.toast0, 254, 76, 88); else put(x, I.brown, 254, 76, 104); if(!ok.has(1)) put(x, I.spray, 318, 62, 66); pill(x, '放 10 天', 84, 146, INK, 14); pill(x, ok.has(2) ? '放 10 天' : '放 3 天', 254, 146, ok.has(2) ? GREEN : INK, 14); pill(x, '4℃', 84, 176, COLD, 14); pill(x, '25℃', 254, 176, HOT, 14); });
-      await new Promise(r => { k.say('點出 3 個不公平的地方'); k.tap((px, py) => { if(ok.size > 2) return; if(py > 163){ k.say('點別的，溫度是故意改的', 'no'); return; } const i = P.findIndex((p, j) => !ok.has(j) && Math.hypot(px - p[0], py - p[1]) < p[2]); if(i < 0) return; ok.add(i); k.say('點對了！' + M[i], 'ok'); if(ok.size > 2){ k.tap(() => {}); r(); } }); });
+      await new Promise(r => { k.say('點出 3 個不公平的地方'); k.tap((px, py) => { if(ok.size > 2) return; if(py > 163){ k.say('點別的，溫度是故意改的', 'no'); return; } const i = P.findIndex((p, j) => !ok.has(j) && Math.hypot(px - p[0], py - p[1]) < p[2]); if(i < 0) return; ok.add(i); k.say('點對了！' + M[i], 'ok'); if(ok.size > 2){ k.tap(() => {}); r(); } }, () => [...P.map((p, j) => j === 2 ? [284, 146] : p).filter((_, j) => !ok.has(j)), [278, 176], [118, 146], [84, 76]]); });
       await f.wait(1900); await f.ask('現在兩邊只差什麼？', '溫度', [['溫度'], ['吐司的大小', '已經換成一樣的了']]); await f.ask('保持相同的條件，叫？', '控制變因', [['操作變因', '操作變因是故意改的'], ['控制變因']]); await f.ask('為什麼要保持相同？', '才能公平比較', [['才能公平比較'], ['比較好看', '想想剛剛哪裡不公平']]); k.win('其他條件，全部都一樣');
     }),
 
@@ -156,7 +156,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
       k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; t += dt; if(go) u = Math.min(1, u + dt / .8); ground(x); bench(x, 96); const q = ease(u);
         if(!st){ put(x, I.spill, 104, 112, 112); if(u < .9){ const p = at(I.spill, 104, 112, 112, FIRE); glow(x, p[0], p[1], 66 + Math.sin(t * 9) * 8, '255,140,40', .55 * (1 - q)); } } else { const on = u < .8; if(on){ glow(x, 104, 46, 50, '255,190,80', .6); put(x, J.lamp, 104, 104, 134); } else { x.save(); x.beginPath(); x.rect(0, 74, 200, 120); x.clip(); put(x, J.lamp, 104, 104, 134); x.restore(); } }
         S.forEach(([n, s], i) => { const use = go && i === st, a = use ? mixN(276, 104, q) : 276, b = use ? mixN(34 + i * 58, st ? 62 : 104, q) : 34 + i * 58; put(x, I[n], a, b, use ? mixN(40, st ? 54 : 96, q) : 40); if(!use) txt(x, s, 276, 60 + i * 58, 12); }); });
-      const tap = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(px < 210 || go) return; const i = clamp(Math.floor((py - 6) / 58), 0, 2); if(i === ok){ go = true; k.tap(() => {}); r(); } else k.say('點別的，' + no[i], 'no'); }); });
+      const tap = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(px < 210 || go) return; const i = clamp(Math.floor((py - 6) / 58), 0, 2); if(i === ok){ go = true; k.tap(() => {}); r(); } else k.say('點別的，' + no[i], 'no'); }, [[276, 34], [276, 92], [276, 150]]); });
       await tap('點一樣東西，把火滅掉', 0, { 1: '燈罩太小了', 2: '它保護眼睛' }); await f.say('溼抹布蓋住，火熄了', 2200); st = 1; u = 0; go = false; await tap('點一樣東西，把燈熄掉', 1, { 0: '燈沒有翻倒', 2: '它保護眼睛' }); await f.say('平常熄燈，用燈罩蓋', 2200);
       await f.ask('手被燙到，第一步？', '沖冷水', [['擦牙膏', '先沖、再脫泡蓋送'], ['沖冷水']]); await f.ask('長頭髮做實驗要？', '綁起來', [['綁起來'], ['放下來', '頭髮可能會燒到']]); await f.ask('實驗室可以喝飲料嗎？', '不可以', [['可以', '可能會喝到藥品'], ['不可以']]); k.win('先安全，再做實驗');
     }),
@@ -176,7 +176,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
       const I = k.images(D, ['scope']); const P = ['目鏡', '物鏡', '載物臺', '調節輪'], S = ['眼睛從這裡看', '靠近標本的鏡頭', '標本放在這上面', '轉它，讓影像清楚'], h = 186, c = [112, 98]; let n = 0, t = 0; const xy = s => at(I.scope, c[0], c[1], h, SCOPE[s]);
       k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; ground(x); put(x, I.scope, c[0], c[1], h); P.forEach((s, i) => { const on = i < n; x.fillStyle = on ? '#2f9e5f' : 'rgba(255,255,255,.75)'; rr(x, 232, 16 + i * 43, 98, 32, 9); x.fill(); txt(x, s, 281, 32 + i * 43, 14, on ? '#fff' : INK); if(on){ const p = xy(s); x.strokeStyle = 'rgba(47,158,95,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(232, 32 + i * 43); x.lineTo(p[0], p[1]); x.stroke(); dot(x, p[0], p[1], 5, '#2f9e5f', '#fff'); } }); });
       await f.until(() => k.ready(I));
-      for(const [i, s] of P.entries()) { await new Promise(r => { k.say('點出' + s); let bad = 0; k.tap((px, py) => { const p = xy(s); if(px > 226) return; if(Math.hypot(px - p[0], py - p[1]) < 24){ n++; k.tap(() => {}); r(); } else if(++bad) k.say('點別的地方找' + s, 'no'); }); }); await f.say(S[i], 1700); }
+      for(const [i, s] of P.entries()) { await new Promise(r => { k.say('點出' + s); let bad = 0; k.tap((px, py) => { const p = xy(s); if(px > 226) return; if(Math.hypot(px - p[0], py - p[1]) < 24){ n++; k.tap(() => {}); r(); } else if(++bad) k.say('點別的地方找' + s, 'no'); }, P.map(xy)); }); await f.say(S[i], 1700); }
       await f.ask('它適合看什麼？', '薄又透明的標本', [['薄又透明的標本'], ['整隻甲蟲', '光線穿不過去']]); await f.ask('鏡頭髒了，用什麼擦？', '拭鏡紙', [['衛生紙', '會刮傷鏡頭'], ['拭鏡紙']]); await f.ask('用完要換回哪支物鏡？', '低倍', [['低倍'], ['高倍', '高倍比較長，會碰到玻片']]); k.win('複式顯微鏡，看玻片標本');
     }),
 

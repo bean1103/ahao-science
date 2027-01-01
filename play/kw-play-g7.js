@@ -94,7 +94,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
         if(step > 0) label(x, '保衛細胞', 48, 24, (STOMA.x - STOMA.rx * .6) * W, STOMA.y * H); if(step > 1) label(x, '表皮細胞', 292, 24, .84 * W, .36 * H);
         if(free && u < .5) [['O₂', 1], ['CO₂', -1]].forEach(([s, d], j) => { for(let i = 0; i < 2; i++){ const q = (t * .35 + i / 2 + j * .25) % 1, a = i * Math.PI + (j ? .5 : -.5), r = d > 0 ? q * 84 : (1 - q) * 84; x.globalAlpha = Math.sin(q * Math.PI); chip(x, s, 170 + Math.cos(a) * r * 1.5, 98 + Math.sin(a) * r, j ? '#6b6460' : '#2f7de0'); } x.globalAlpha = 1; });
       });
-      const find = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(in2(px, py) === ok){ step++; k.tap(() => {}); r(); } else k.say(no, 'no'); }); });
+      const find = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(in2(px, py) === ok){ step++; k.tap(() => {}); r(); } else k.say(no, 'no'); }, [[(STOMA.x - STOMA.rx * .72) * W, STOMA.y * H], [.84 * W, .36 * H]]); });
       await find('點出綠色的保衛細胞', true, '找綠色、半月形的'); await f.say('半月形，兩個一組', 1700); await find('點出透明的表皮細胞', false, '這是綠色的保衛細胞'); await f.say('扁平又緊密，保護葉片', 1800);
       free = true; k.say('往右拉，把氣孔關起來'); k.slider(['打開', '關上'], 0, v => { want = v / 100; }); await f.until(() => u > .9); k.say('關上了，氣體出不來', 'ok'); await f.wait(1400); k.say('再打開看看'); await f.until(() => u < .12); want = 0; await f.say('打開了，氣體可以進出', 1900);
       await f.ask('誰在控制氣孔開關？', '保衛細胞', [['表皮細胞', '表皮細胞負責保護'], ['保衛細胞']]); await f.ask('這兩種細胞，誰有葉綠體？', '保衛細胞', [['保衛細胞'], ['表皮細胞', '表皮細胞是透明的']]); k.win('形狀不同，功能也不同');
@@ -149,7 +149,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
       const MANY = { mito: [[.655, .565], [.43, .29], [.64, .31], [.345, .47], [.47, .7]], chl: [[.39, .63], [.37, .36], [.55, .27], [.66, .44], [.6, .64]] };
       const near = (px, py) => { let b = null, m = 26; Q.forEach(([id]) => (MANY[id] || [PLANT[id]]).forEach(p => { const d = Math.hypot(p[0] * W - px, p[1] * H - py); if(d < m){ m = d; b = id; } })); return b; };
       k.draw((x, dt) => { if(!k.ready(I)) return; t += dt; scene(x, I.cell); if(wash){ wash = Math.min(1, wash + dt); x.strokeStyle = 'rgba(224,109,71,' + wash * (.6 + .3 * Math.sin(t * 4)) + ')'; x.lineWidth = 5; x.beginPath(); x.ellipse(.5 * W, .49 * H, 58, 50, 0, 0, 7); x.stroke(); label(x, '細胞質', 290, 26, .6 * W, .22 * H); } Q.slice(0, step).forEach(([id, s, , a]) => label(x, s, a[0], a[1], PLANT[id][0] * W, PLANT[id][1] * H)); });
-      for(const [id, s, m] of Q){ await new Promise(r => { k.say(m); k.tap((px, py) => { const g = near(px, py); if(g === id){ k.tap(() => {}); step++; r(); } else if(g) k.say('那是' + Q.find(q => q[0] === g)[1] + '，再找找', 'no'); }); }); await f.say('對！這是' + s, 1200); }
+      for(const [id, s, m] of Q){ await new Promise(r => { k.say(m); k.tap((px, py) => { const g = near(px, py); if(g === id){ k.tap(() => {}); step++; r(); } else if(g) k.say('那是' + Q.find(q => q[0] === g)[1] + '，再找找', 'no'); }, Q.map(([q]) => [PLANT[q][0] * W, PLANT[q][1] * H])); }); await f.say('對！這是' + s, 1200); }
       wash = .01; await f.say('它們都泡在細胞質裡', 2000); await f.ask('這些小構造，合起來叫？', '胞器', [['器官', '器官是由組織組成的'], ['胞器']]); await f.ask('細胞質負責什麼？', '進行代謝', [['進行代謝'], ['控制代謝', '控制代謝的是細胞核']]); k.win('核負責控制，質負責進行');
     }),
 

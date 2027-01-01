@@ -23,7 +23,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
   // 一個畫面上點出一個一個構造
   async function findParts(k, f, names, notes, xy, n){
     for(const [i, s] of names.entries()){
-      await new Promise(r => { k.say('點出' + s); k.tap((px, py) => { const p = xy(s); if(px > 232) return; if(Math.hypot(px - p[0], py - p[1]) < 25){ n(i + 1); k.tap(() => {}); r(); } else k.say('點別的地方找' + s, 'no'); }); }); await f.say(notes[i], 1700);
+      await new Promise(r => { k.say('點出' + s); k.tap((px, py) => { const p = xy(s); if(px > 232) return; if(Math.hypot(px - p[0], py - p[1]) < 25){ n(i + 1); k.tap(() => {}); r(); } else k.say('點別的地方找' + s, 'no'); }, names.map(xy)); }); await f.say(notes[i], 1700);
     }
   }
   function tags(x, names, n, xy){ const s = Math.min(43, 176 / names.length); names.forEach((m, i) => { const y = 32 + i * s, on = i < n; if(on){ const p = xy(m); x.strokeStyle = 'rgba(47,158,95,.85)'; x.lineWidth = 2; x.beginPath(); x.moveTo(242, y); x.lineTo(p[0], p[1]); x.stroke(); dot(x, p[0], p[1], 5, OK, '#fff'); } x.fillStyle = on ? OK : 'rgba(255,255,255,.85)'; rr(x, 242, y - 15, 90, 30, 9); x.fill(); txt(x, m, 287, y, 14, on ? '#fff' : INK); }); }
