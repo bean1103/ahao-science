@@ -34,6 +34,8 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     x.save(); x.globalAlpha = b; x.shadowColor = 'rgba(60,45,30,.3)'; x.shadowBlur = 6; x.shadowOffsetY = 3; x.drawImage(im, 0, 0, im.width / 2, im.height, p[0] - bw / 2 - gap, y - bh / 2, bw / 2, bh); x.drawImage(im, im.width / 2, 0, im.width / 2, im.height, p[0] + gap, y - bh / 2, bw / 2, bh); x.restore();
   }
 
+  Object.assign(KW_PLAY.kit, { at, stage, choose, findParts, tags, ramp });
+
   return {
     /* ===== 3-1 食物中的養分 ===== */
     'g7_k31-1': game('哪些食物給你熱量？', async (k, f) => {
