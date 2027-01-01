@@ -68,7 +68,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
   const TUBE = { x: .503, top: .02, mid: .3, w: .05 };    // 錐形瓶上的細玻璃管
   const BULB = { x: .5, top: .06, low: .86, w: .22 };    // 空白溫度計的細管
-  const CLOTH = { x: .5, top: .05, low: .68, w: .16 };   // 包布溫度計露出來的細管
+  const CLOTH = { x: .5, top: .16, low: .64, w: .1 };   // 包布溫度計露出來的細管
   const FLAME = .285;                                     // 酒精燈的火焰佔圖上方多少
   const WELL = [[.5, .17], [.81, .4], [.69, .77], [.31, .77], [.19, .4]]; // 梅花盤外圈五格
   // 在圖的細管裡畫液柱，u 是 0～1 的高度
@@ -276,7 +276,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       const its = [2, 0, 3, 1].map((n, i) => ({ s: N[n], want: C[n][2], x: i % 2 ? 252 : 88, y: i < 2 ? 152 : 182, no: ['衣服不用滾，也會乾', '沸騰時，裡面也有泡', '衣服上沒有滾燙的水', '衣服上沒有冒泡'][n] }));
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x); glide(its, dt); put(x, I.shirt, 88, 78, 100); put(x, I['b-boil'], 252, 78, 100);
-        for(let i = 0; i < 9; i++){ const q = (t * .22 + i / 9) % 1; x.globalAlpha = Math.sin(q * Math.PI) * .9; dot(x, 52 + i * 9 + Math.sin(t + i) * 4, 96 - q * 90, 2.6, '#5db4ea', '#fff'); const r = (t * .9 + i / 9) % 1; x.globalAlpha = Math.sin(r * Math.PI); dot(x, 218 + i * 8.5 + Math.sin(t * 3 + i) * 5, 46 - r * 46, 3.2, '#5db4ea', '#fff'); } x.globalAlpha = 1;
+        for(let i = 0; i < 9; i++){ const q = (t * .22 + i * 4 / 9) % 1; x.globalAlpha = Math.sin(q * Math.PI) * .9; dot(x, 52 + i * 9 + Math.sin(t + i) * 4, 96 - q * 90, 2.6, '#5db4ea', '#fff'); const r = (t * .9 + i * 4 / 9) % 1; x.globalAlpha = Math.sin(r * Math.PI); dot(x, 218 + i * 8.5 + Math.sin(t * 3 + i) * 5, 46 - r * 46, 3.2, '#5db4ea', '#fff'); } x.globalAlpha = 1;
         if(on){ hole(x, 24, 4, 128, 128); hole(x, 188, 4, 128, 128); pill(x, '蒸發', 88, 120, COLD, 13); pill(x, '沸騰', 252, 120, HOT, 13); } if(on) its.forEach(i => chip(x, i.s, i.x, i.y));
       });
       await f.ask('兩邊的水，都變成了什麼？', '水蒸氣', [['水蒸氣'], ['不見了', '只是變成看不見的氣體']]); on = true; k.say('把卡片拖到對的那一邊'); const at = a => n => [a, 22 + n * 32];
@@ -289,7 +289,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       const Q = [[0, 1, '冰變成水，熱往哪跑？', '吸熱', '熔化'], [1, 2, '水變成水蒸氣呢？', '吸熱', '汽化'], [2, 1, '水蒸氣變回水呢？', '放熱', '凝結'], [1, 0, '水結成冰呢？', '放熱', '凝固']];
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x); [['b-ice', '固態'], ['b-water', '液態'], ['b-boil', '氣態']].forEach(([n, s], i) => { put(x, I[n], X[i], 98, 70); pill(x, s, X[i], 146, INK, 12); });
-        for(let i = 0; i < 8; i++){ const q = (t * .3 + i / 8) % 1; x.globalAlpha = Math.sin(q * Math.PI); dot(x, 262 + i * 6.5 + Math.sin(t * 2 + i) * 5, 62 - q * 40, 2.8, '#5db4ea', '#fff'); } x.globalAlpha = 1;
+        for(let i = 0; i < 8; i++){ const q = (t * .3 + i * 3 / 8) % 1; x.globalAlpha = Math.sin(q * Math.PI); dot(x, 262 + i * 6.5 + Math.sin(t * 2 + i) * 5, 62 - q * 40, 2.8, '#5db4ea', '#fff'); } x.globalAlpha = 1;
         Q.forEach((q, i) => { if(i > cur && !done[i]) return; const up = i < 2, y = up ? 30 : 162, a = X[q[0]] + (q[1] > q[0] ? 20 : -20), b = X[q[1]] + (q[1] > q[0] ? -20 : 20), c = done[i] ? up ? HOT : COLD : '#9a8d7c'; arrow(x, a, y, b, y, 6, c); pill(x, q[4] + (done[i] ? '：' + q[3] : ''), (a + b) / 2, y + (up ? -16 : 20), c, 12); });
         if(cur < 4 && done[cur]){ const q = Q[cur], m = (X[q[0]] + X[q[1]]) / 2; if(cur < 2) heat(x, t, [m, 84], [X[q[0]] + (m - X[q[0]]) * .4, 100], 5, 10); else heat(x, t, [X[q[0]], 100], [m, 84], 5, 10); }
       });
@@ -317,7 +317,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; ground(x);
         if(ac){ u = Math.min(1, u + dt / 1); const hi = ac === 2; x.fillStyle = '#efe7d8'; x.fillRect(0, 0, W, H); put(x, I.aircon, 92, hi ? 36 : 158, 46); for(let i = 0; i < 16; i++){ const q = (t * .22 + i / 16) % 1, a = q * 2 * Math.PI, px = 190 + Math.cos(a + Math.PI) * 110, py = hi ? 108 - Math.sin(a) * -58 : 172 + Math.sin(a * 2) * 9; dot(x, px, py, 4, hi && py < 90 && px > 150 ? '#e8743b' : '#4a94e8', '#fff'); } return; }
-        if(at) u = Math.min(1, u + dt / 5); put(x, I.tube, TX, 84, 150); const low = at === 1, y0 = 44, y1 = low || !at ? 146 : 84, sp = at ? .3 + u * .25 : 0;
+        if(at) u = Math.min(1, u + dt / 5); put(x, I.tube, TX, 84, 150); const low = at === 1, y0 = 59, y1 = low || !at ? 146 : 92, sp = at ? .3 + u * .25 : 0;
         bits.forEach((b, i) => { b.a = (b.a + dt * sp) % 1; let px, py; if(!at || (at === 2 && i % 2)){ px = TX - 8 + (i * 5 % 17); py = 142 - (i % 4) * 3; } else { const q = b.a * 2 * Math.PI, m = (y0 + y1) / 2; px = TX + Math.cos(q) * 9 * b.r; py = m - Math.sin(q) * (y1 - y0) / 2 * (.6 + b.r * .4); } dot(x, px, py, 2.4, ['#e0468a', '#f2a71b', '#3f9e5b'][i % 3]); });
         if(at) put(x, I.lamp, low ? TX : TX + 46, low ? 174 : 104, 44); const top = at ? 25 + 75 * Math.min(1, u * (low ? 1 : 2)) : 25, bot = at === 1 ? 25 + 75 * Math.min(1, u * 1.1) : 25 + 5 * u;
         pill(x, '上面 ' + Math.round(top) + '℃', 250, 50, top > 60 ? HOT : COLD, 14); pill(x, '底部 ' + Math.round(bot) + '℃', 250, 136, bot > 60 ? HOT : COLD, 14);
@@ -333,7 +333,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       const I = k.images('g8-5', ['cloth-black', 'cloth-white', 'lamp']), S = k.images('g9-7', ['sun', 'earth']); let u = 0, go = false, t = 0, sp = 0;
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; if(go) u = Math.min(1, u + dt / 4.5);
-        if(sp){ x.fillStyle = '#070b18'; x.fillRect(0, 0, W, H); for(let i = 0; i < 40; i++){ x.fillStyle = 'rgba(255,255,255,' + (.25 + (i * 37 % 50) / 100) + ')'; x.fillRect((i * 97.3) % W, (i * 61.7) % H, 1.2, 1.2); } glow(x, 20, 98, 110, '255,180,60', 1); if(k.ready(S)){ x.drawImage(S.sun, -24, 54, 88, 88); x.drawImage(S.earth, 284, 82, 32, 32); } for(let i = 0; i < 5; i++){ const q = (t * .35 + i / 5) % 1; x.globalAlpha = Math.sin(q * Math.PI); arrow(x, 76 + q * 170, 98, 104 + q * 170, 98, 5, '#ffcd5a'); } x.globalAlpha = 1; txt(x, '太陽', 84, 170, 12, '#fff'); txt(x, '地球', 300, 128, 12, '#fff'); txt(x, '真空', 185, 66, 13, '#fff'); return; }
+        if(sp){ x.fillStyle = '#070b18'; x.fillRect(0, 0, W, H); for(let i = 0; i < 40; i++){ x.fillStyle = 'rgba(255,255,255,' + (.25 + (i * 37 % 50) / 100) + ')'; x.fillRect((i * 97.3) % W, (i * 61.7) % H, 1.2, 1.2); } glow(x, 20, 98, 110, '255,180,60', 1); if(k.ready(S)){ [[S.sun, 20, 44], [S.earth, 300, 16]].forEach(([m, a, q]) => { x.save(); x.beginPath(); x.arc(a, 98, q, 0, 7); x.clip(); x.drawImage(m, a - q, 98 - q, q * 2, q * 2); x.restore(); }); } for(let i = 0; i < 5; i++){ const q = (t * .35 + i / 5) % 1; x.globalAlpha = Math.sin(q * Math.PI); arrow(x, 76 + q * 170, 98, 104 + q * 170, 98, 5, '#ffcd5a'); } x.globalAlpha = 1; txt(x, '太陽', 84, 170, 12, '#fff'); txt(x, '地球', 300, 128, 12, '#fff'); txt(x, '真空', 185, 66, 13, '#fff'); return; }
         ground(x); const on = go && u < 1; glow(x, 170, 92, 80, '255,150,50', go ? .5 : .15); lampAt(x, I.lamp, 170, 126, 92, go);
         [[66, 'cloth-black', 17], [274, 'cloth-white', 7]].forEach(([a, n, d], i) => { put(x, I[n], a, 88, 158); column(x, I[n], a, 88, 158, CLOTH, .28 + d * u / 30); pill(x, (25 + d * u).toFixed(0) + '℃', a + (i ? 40 : -38), 30, HOT, 14); pill(x, i ? '白布' : '黑布', a, 182, INK, 12); if(on) heat(x, t, [170, 88], [a, 130], 6, 6); });
       });
