@@ -54,6 +54,9 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
   // 植物細胞：外面是細胞壁，裡面 s 倍大
   const walled = (x, J, cx, cy, h, s) => { put(x, J.wall, cx, cy, h); put(x, J.body, cx, cy, h * s, { shadow: false }); };
 
+  // 第一、三、四章也用這幾個畫法
+  Object.assign(KW_PLAY.kit, { scene, morph, pic, board, drop, sugar, spark });
+
   return {
     /* ===== 2-1 細胞的發現、形態與功能 ===== */
     'g7_k21-1': game('把軟木栓放大，會看到什麼？', async (k, f) => {
