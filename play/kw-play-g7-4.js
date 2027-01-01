@@ -6,8 +6,8 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
 
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
   const BUN = { x: .25, c: .5, p: .76 };                                    // 維管束：木質部、形成層、韌皮部
-  const LOG = { c: [.5, .5], r: [.14, .22, .3, .38, .45] };                   // 年輪：中心、五圈的半徑（佔高度）
-  const TRUNK = [[.5, .9], [.5, .45]];                                      // 樹幹的下端和上端
+  const LOG = { c: [.5, .5], r: [.112, .19, .28, .354, .432] };                   // 年輪：中心、五圈的半徑（佔高度）
+  const TRUNK = [[.5, .92], [.5, .53]];                                      // 樹幹的下端和上端
   const HEART = { 右心房: [.3, .36], 右心室: [.38, .66], 左心房: [.68, .34], 左心室: [.64, .62] };
   const FIN = { 小動脈: [.2, .3], 微血管: [.5, .5], 小靜脈: [.2, .7] };
   const TIS = { cap: [[.05, .3], [.5, .3], [.95, .3]], mid: .55, lym: [[.5, .78], [.95, .72]] };   // 微血管、組織間隙、淋巴管
@@ -42,7 +42,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     'g7_k41-3': game('樹幹怎麼越長越粗？', async (k, f) => {
       const I = k.images(D, ['bundle', 'log']); let n = 0, u = 0, v = 0, s = 0, st = 0; const cx = 120, h = 170, X = q => at(I.bundle, cx, 98, h, [q, .5])[0], C = [];
       stage(k, [I], (x, dt, t) => { if(!st){ put(x, I.bundle, cx, 98, h); glow(x, X(BUN.c), 98, 46, '110,220,90', .5 + .2 * Math.sin(t * 5)); C.forEach(c => { c.u = Math.min(1, c.u + dt * 1.2); const q = ease(c.u); cell(x, mixN(X(BUN.c), c.x, q), c.y, 7, c.w ? '#6ea4e4' : '#f0a055'); }); pill(x, '形成層', X(BUN.c), 186, GREEN, 13); txt(x, '← 內側', 30, 20, 12); txt(x, '外側 →', 214, 20, 12); pill(x, '新木質部 ' + C.filter(c => c.w).length, 286, 70, XY, 13); pill(x, '新韌皮部 ' + C.filter(c => !c.w).length, 286, 106, PH, 13); return; }
-        s += (v - s) * Math.min(1, dt * 5); put(x, I.log, 170, 98, mixN(60, 178, s)); pill(x, '第 ' + Math.round(1 + s * 4) + ' 年', 300, 24, INK, 14); });
+        s += (v - s) * Math.min(1, dt * 5); { const R = LOG.r, q = s * 4, i = Math.min(3, Math.floor(q)), r = mixN(R[i], R[i + 1], q - i), c = at(I.log, 170, 98, 178, LOG.c); put(x, I.log, 170, 98, 178 * r / R[4]); x.save(); x.beginPath(); x.arc(c[0], c[1], r * 178, 0, 6.3); x.clip(); put(x, I.log, 170, 98, 178, { shadow: false }); x.restore(); } pill(x, '第 ' + Math.round(1 + s * 4) + ' 年', 300, 24, INK, 14); });
       const add = () => { for(let i = 0; i < 4; i++) C.push({ u: 0, w: 1, x: X(BUN.c) - 15 - n * 14, y: 38 + i * 38 + rnd(-4, 4) }); C.push({ u: 0, w: 0, x: X(BUN.c) + 15 + n * 14, y: 60 + n * 34 }); n++; };
       await f.until(() => k.ready(I)); for(const m of ['綠色那層細胞會分裂', '再分裂一次', '再一次']){ await f.press(m, '✨ 分裂'); add(); await f.say('往內多，往外少', 1200, ''); }
       await f.ask('往內側長出的是？', '木質部', [['木質部'], ['韌皮部', '看看藍色那一邊']]); await f.ask('哪裡的細胞最年輕？', '靠近形成層', [['樹幹最中央', '新細胞從哪裡生出來？'], ['靠近形成層']]); st = 1; k.say('往右拉，過五年'); k.slider(['第 1 年', '第 5 年'], 0, q => { v = q / 100; }); await f.until(() => s > .96); v = 1; k.win('形成層分裂，莖就變粗');
@@ -50,21 +50,21 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
 
     'g7_k41-4': game('樹皮被剝一圈，樹會怎樣？', async (k, f) => {
       const I = k.images(D, ['tree-ok', 'tree-ring', 'tree-dead', 'tree-hollow']); let a = 'tree-ok', b = '', u = 1; const to = n => { b = a; a = n; u = 0; };
-      stage(k, [I], (x, dt, t) => { u = Math.min(1, u + dt / 1.4); if(u < 1 && b) put(x, I[b], 170, 98, 184, { alpha: 1 - u }); put(x, I[a], 170, 98, 184, { alpha: u || .001 }); if(a === 'tree-ok' || a === 'tree-ring') for(let i = 0; i < 4; i++){ const q = (t * .25 + i / 4) % 1, c = a === 'tree-ok' ? 1 : .42; if(q < c){ const p = LX(TRUNK[1], TRUNK[0], q), z = at(I[a], 170, 98, 184, p); sugar(x, z[0] + 9, z[1], 5); } } if(a !== 'tree-hollow' && a !== 'tree-dead') pill(x, '養分往下送', 284, 110, PH, 13); });
+      stage(k, [I], (x, dt, t) => { u = Math.min(1, u + dt / 1.4); const T = (n, al) => put(x, I[n], n === 'tree-dead' ? 168 : 170, n === 'tree-dead' ? 102 : 98, n === 'tree-dead' ? 176 : 184, { alpha: al }); if(u < 1 && b) T(b, 1 - u); T(a, u || .001); if(a === 'tree-ok' || a === 'tree-ring') for(let i = 0; i < 4; i++){ const q = (t * .25 + i / 4) % 1, c = a === 'tree-ok' ? 1 : .5; if(q < c){ const p = LX(TRUNK[1], TRUNK[0], q), z = at(I[a], 170, 98, 184, p); sugar(x, z[0] + 9, z[1], 5); } } if(a !== 'tree-hollow' && a !== 'tree-dead') pill(x, '養分往下送', 284, 110, PH, 13); });
       await f.press('養分走樹皮往下送到根', '🔪 剝掉一圈'); to('tree-ring'); await f.say('養分被擋在上面了', 2200, 'no'); await f.ask('哪裡最先餓死？', '根', [['葉子', '葉子自己會做養分'], ['根']]); await f.press('根死了，就不能吸水', '⏩ 過幾個月'); to('tree-dead'); await f.say('葉子枯了，整棵樹死掉', 2400, 'no');
       to('tree-hollow'); await f.ask('樹幹中間空了，會死嗎？', '還能活', [['還能活'], ['會死', '外圍的管子還在']]); await f.ask('木材主要是哪一部分？', '木質部', [['韌皮部', '韌皮部在樹皮裡'], ['木質部']]); k.win('剝皮：根先死，葉後枯');
     }),
 
     'g7_k41-5': game('怎麼看出一棵樹幾歲？', async (k, f) => {
       const I = k.images(D, ['log']); let n = 0, hi = ''; const cx = 120, h = 184, lab = (x, s, r, y, c) => { const p = at(I.log, cx, 98, h, LOG.c); x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.moveTo(246, y); x.lineTo(p[0] + Math.sqrt(Math.max(0, r * r - (y - p[1]) * (y - p[1]))), y); x.stroke(); pill(x, s, 286, y, c, 13); };
-      stage(k, [I], x => { put(x, I.log, cx, 98, h); const p = at(I.log, cx, 98, h, LOG.c); for(let i = 0; i < n; i++){ x.strokeStyle = 'rgba(47,158,95,.95)'; x.lineWidth = 2.6; x.beginPath(); x.arc(p[0], p[1], LOG.r[i] * h, 0, 6.3); x.stroke(); } if(!hi) pill(x, n + ' 圈', 286, 98, n ? GREEN : INK, 17); else { lab(x, '淺：春夏', (LOG.r[3] + LOG.r[4]) / 2 * h, 72, HOT); lab(x, '深：秋冬', LOG.r[4] * h, 124, COLD); } });
+      stage(k, [I], x => { put(x, I.log, cx, 98, h); const p = at(I.log, cx, 98, h, LOG.c); for(let i = 0; i < n; i++){ x.strokeStyle = 'rgba(47,158,95,.95)'; x.lineWidth = 2.6; x.beginPath(); x.arc(p[0], p[1], LOG.r[i] * h, 0, 6.3); x.stroke(); } if(!hi) pill(x, n + ' 圈', 286, 98, n ? GREEN : INK, 17); else { lab(x, '淺：春夏', (LOG.r[3] + LOG.r[4]) / 2 * h, 72, HOT); lab(x, '深：秋冬', LOG.r[3] * h, 124, COLD); } });
       await new Promise(r => { k.say('點年輪，一圈一圈數'); k.tap(px => { if(px > 232) return; n++; k.say(n < 5 ? '點下一圈。現在 ' + n + ' 圈' : '一共 5 圈', 'ok'); if(n > 4){ k.tap(() => {}); r(); } }); }); await f.wait(1300);
       await f.ask('這棵樹大約幾歲？', '5 歲', [['10 歲', '一淺加一深才是一年'], ['5 歲']]); n = 0; hi = 1; await f.ask('哪個季節長得快？', '春夏', [['春夏'], ['秋冬', '寒冷又少雨']]); await f.ask('長得快的木材，顏色？', '比較淺', [['比較深', '細胞大，顏色就淺'], ['比較淺']]); await f.ask('熱帶的樹，年輪明顯嗎？', '不明顯', [['不明顯'], ['很明顯', '那裡四季都差不多']]); k.win('一淺一深，就是一年');
     }),
 
     /* ===== 4-2 植物的運輸作用 ===== */
     'g7_k42-1': game('水和養分，走同一個方向嗎？', async (k, f) => {
-      const I = k.images(D, ['tree-ok']); let w = 0, s = 0; const P = (q, d) => { const z = at(I['tree-ok'], 170, 98, 186, LX(TRUNK[0], TRUNK[1], q)); return [z[0] + d, z[1]]; };
+      const I = k.images(D, ['tree-ok']); let w = 0, s = 0; const P = (q, d) => { const z = at(I['tree-ok'], 170, 98, 186, LX(TRUNK[0], [.5, .3], q)); return [z[0] + d, z[1]]; };
       stage(k, [I], (x, dt, t) => { put(x, I['tree-ok'], 170, 98, 186); for(let i = 0; i < 4; i++){ const q = (t * .3 + i / 4) % 1; if(w) drop(x, ...P(q, -9), 5); if(s && (s > 1 ? i % 2 : true)) sugar(x, ...P(1 - q, 9), 5); if(s > 1 && i % 2 === 0) sugar(x, ...P(q, 9), 5); } if(w){ pill(x, '水', 40, 116, XY, 15); arrow(x, 74, 138, 74, 96, 4, XY); } if(s){ pill(x, '養分', 302, 116, PH, 15); arrow(x, 262, 96, 262, 138, 4, PH); if(s > 1) arrow(x, 274, 138, 274, 96, 4, PH); } });
       await f.ask('根吸到的水，往哪走？', '往上', [['往下', '葉子需要水'], ['往上']]); w = 1; await f.say('水在木質部只往上', 1900); await f.ask('葉子做的糖，怎麼送到根？', '往下', [['往下'], ['往上', '根在葉子的下面']]); s = 1; await f.say('養分走韌皮部', 1700);
       await f.ask('樹頂的嫩芽也要養分呢？', '也往上送', [['不理它', '嫩芽也要長大'], ['也往上送']]); s = 2; await f.say('誰需要就送給誰', 1900); await f.ask('哪一種是單向的？', '水', [['水'], ['養分', '養分可以上也可以下']]); k.win('水單向往上，養分雙向');
@@ -78,7 +78,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
 
     'g7_k42-3': game('花垂頭了，怎麼救？', async (k, f) => {
       const I = k.images(D, ['flower-up', 'flower-down']); let up = 1, g = 1, gap = 0;
-      stage(k, [I], (x, dt, t) => { g += (up - g) * Math.min(1, dt * 2); if(g > .01) put(x, I['flower-up'], 108, 98, 186, { alpha: g }); if(g < .99) put(x, I['flower-down'], 108, 98, 186, { alpha: 1 - g }); if(up) for(let i = 0; i < 6; i++){ const q = (t * .35 + i / 6) % 1; x.globalAlpha = 1 - q; drop(x, 108 + Math.sin(i * 2.4) * 34, 74 - q * 62, 3.4); x.globalAlpha = 1; }
+      stage(k, [I], (x, dt, t) => { g += (up - g) * Math.min(1, dt * 2); if(g > .01) put(x, I['flower-up'], 108, 98, 186, { alpha: g }); if(g < .99) put(x, I['flower-down'], 122, 117, 147, { alpha: 1 - g }); if(up) for(let i = 0; i < 6; i++){ const q = (t * .35 + i / 6) % 1; x.globalAlpha = 1 - q; drop(x, 116 + Math.sin(i * 2.4) * 34, 70 - q * 60, 3.4); x.globalAlpha = 1; }
         txt(x, '莖裡的水管', 262, 16, 13); const G = x.createLinearGradient(238, 0, 286, 0); G.addColorStop(0, '#c9dfb2'); G.addColorStop(.3, '#f4fbea'); G.addColorStop(1, '#a8c48c'); x.fillStyle = G; rr(x, 238, 28, 48, 156, 14); x.fill(); const wat = (a, b) => { const c = x.createLinearGradient(248, 0, 276, 0); c.addColorStop(0, '#5a9fe0'); c.addColorStop(.35, '#bfe0fa'); c.addColorStop(1, '#3f80c4'); x.fillStyle = c; rr(x, 248, a, 28, b - a, 8); x.fill(); }; if(gap){ wat(34, 88); wat(128, 178); txt(x, '氣泡', 262, 108, 12, HOT); } else { wat(34, 178); if(up) for(let i = 0; i < 4; i++){ const y = 172 - ((t * 26 + i * 36) % 134); arrow(x, 262, y + 6, 262, y - 6, 2.2, '#fff'); } } });
       await f.say('水從葉和花散出去', 2100, ''); await f.ask('水散失，會把下面的水？', '往上拉', [['往上拉'], ['往下推', '像用吸管喝水']]); await f.press('剪下來，放在桌上一陣子', '✂️ 剪下來'); gap = 1; up = 0; await f.say('空氣跑進去，水柱斷了', 2400, 'no');
       for(let ok = false; !ok;){ ok = await choose(k, '怎麼救它？', [['在水裡再剪一次', true], ['多曬太陽', false]]); if(!ok) await f.say('水散得更快，更垂了', 1700, 'no'); } gap = 0; up = 1; await f.say('水柱接起來，花挺起來了', 2400); await f.ask('水變水蒸氣散出去，叫？', '蒸散作用', [['光合作用', '那是製造養分'], ['蒸散作用']]); k.win('蒸散作用把水往上拉');
