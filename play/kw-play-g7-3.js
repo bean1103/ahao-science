@@ -6,7 +6,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
 
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
   const SLOT = { x: .502, y: .285, h: .215 };                 // 酵素凹槽：放進去的積木中心和高度
-  const LEAF = { 表皮: [.5, .17], 葉肉: [.28, .4], 葉脈: [.68, .5], 氣孔: [.5, .86] };
+  const LEAF = { 表皮: [.5, .24], 葉肉: [.46, .4], 葉脈: [.2, .575], 氣孔: [.5, .82] };
   const TRACT = { 口腔: [.32, .12], 食道: [.5, .32], 胃: [.6, .5], 小腸: [.5, .75], 大腸: [.28, .7] };
   const COLON = [[.385, .73], [.35, .45], [.36, .24], [.51, .17], [.665, .22], [.67, .45], [.655, .62], [.52, .68], [.5, .88]];
   const LIQ = .3;                                         // 試管的液面（從上面算）
@@ -148,9 +148,9 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     'g7_k33-2': game('植物用什麼做出糖？', async (k, f) => {
       const I = k.images(D, ['leafcut']); let st = 0, u = 0; const A = [{ n: '水', x: 60, y: 164, want: 'l' }, { n: 'CO₂', x: 170, y: 164, want: 'l' }, { n: '陽光', x: 280, y: 164, want: 'l' }]; A.forEach(a => { a.no = '拖到綠色的葉肉'; a.say = { 水: '水從根部送上來', 'CO₂': '二氧化碳從氣孔進來', 陽光: '葉綠素吸收光能' }[a.n]; });
       const one = (x, a) => { if(a.n === '水') water(x, a.x, a.y - 4, 10); else if(a.n === 'CO₂'){ atom(x, 'O', a.x - 15, a.y - 2, 9); atom(x, 'O', a.x + 15, a.y - 2, 9); atom(x, 'C', a.x, a.y - 2, 9); } else spark(x, a.x, a.y - 2, 15); };
-      stage(k, [I], (x, dt) => { scene(x, I.leafcut); if(st) u = Math.min(1, u + dt / 2.4); if(!st){ hole(x, 60, 48, 220, 66, false); txt(x, '葉綠體', 170, 60, 12); } glide(A, dt); if(!st || u < .4) A.forEach(a => { if(!a.ok && !st){ x.fillStyle = 'rgba(255,255,255,.88)'; rr(x, a.x - 36, a.y - 24, 72, 50, 10); x.fill(); txt(x, a.n, a.x, a.y + 18, 12); } x.globalAlpha = st ? 1 - u * 2.5 : 1; one(x, a); x.globalAlpha = 1; });
-        if(st && u > .35){ const q = ease((u - .35) / .65); for(let i = 0; i < 3; i++) sugar(x, mixN(170, 78 + i * 30, q), mixN(84, 82, q), 13); for(let i = 0; i < 2; i++){ const a = mixN(170, 160 + i * 34, q), b = mixN(84, 176, q); atom(x, 'O', a - 7, b, 8); atom(x, 'O', a + 7, b, 8); } if(q > .8){ pill(x, '葡萄糖', 108, 110, INK, 13); pill(x, '氧氣', 244, 176, INK, 13); } } }, true);
-      k.say('把三樣材料拖進葉肉'); await f.place(A, [{ id: 'l', x: 170, y: 84, w: 220, h: 72, at: i => [100 + i * 70, 88] }]); await f.press('材料到齊了', '☀️ 開始做'); st = 1; k.say('變成葡萄糖和氧氣！', 'ok'); await f.until(() => u === 1); await f.wait(1700);
+      stage(k, [I], (x, dt) => { scene(x, I.leafcut); if(st) u = Math.min(1, u + dt / 2.4); if(!st){ hole(x, 98, 50, 206, 58, false); txt(x, '葉綠體', 200, 60, 12); } glide(A, dt); if(!st || u < .4) A.forEach(a => { if(!a.ok && !st){ x.fillStyle = 'rgba(255,255,255,.88)'; rr(x, a.x - 36, a.y - 24, 72, 50, 10); x.fill(); txt(x, a.n, a.x, a.y + 18, 12); } x.globalAlpha = st ? 1 - u * 2.5 : 1; one(x, a); x.globalAlpha = 1; });
+        if(st && u > .35){ const q = ease((u - .35) / .65); for(let i = 0; i < 3; i++) sugar(x, mixN(170, 140 + i * 30, q), mixN(84, 82, q), 13); for(let i = 0; i < 2; i++){ const a = mixN(170, 160 + i * 34, q), b = mixN(84, 176, q); atom(x, 'O', a - 7, b, 8); atom(x, 'O', a + 7, b, 8); } if(q > .8){ pill(x, '葡萄糖', 170, 110, INK, 13); pill(x, '氧氣', 244, 176, INK, 13); } } }, true);
+      k.say('把三樣材料拖進葉肉'); await f.place(A, [{ id: 'l', x: 170, y: 84, w: 220, h: 72, at: i => [136 + i * 64, 88] }]); await f.press('材料到齊了', '☀️ 開始做'); st = 1; k.say('變成葡萄糖和氧氣！', 'ok'); await f.until(() => u === 1); await f.wait(1700);
       await f.ask('氧氣從哪裡離開？', '氣孔', [['葉脈', '葉脈送水和養分'], ['氣孔']]); await f.ask('水是誰吸進來的？', '根', [['根'], ['氣孔', '氣孔進來的是氣體']]); await f.ask('光能變成了什麼？', '化學能，存在糖裡', [['聲音', '想想葡萄糖能做什麼'], ['化學能，存在糖裡']]); k.win('水＋CO₂＋光，做出糖和氧');
     }),
 
@@ -205,7 +205,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
 
     'g7_k34-4': game('小腸裡面，為什麼毛毛的？', async (k, f) => {
       const I = k.images(D, ['flat', 'villi']); let mode = '', t0 = 0, n = 0; const res = {}, P = [];
-      stage(k, [I], (x, dt, t) => { scene(x, mode === 'villi' ? I.villi : I.flat); if(mode && t0 > 0){ t0 -= dt; if(P.length < 46) P.push({ x: rnd(10, 330), y: rnd(-20, 30), w: rnd(0, 6) }); P.forEach(p => { if(p.in != null){ p.in += dt; } else { p.y += 44 * dt; p.x += 26 * dt; const top = mode === 'villi' ? 62 + 46 * Math.abs(Math.sin(p.x / 15)) : 112, good = mode === 'villi' ? .8 : .022; if(p.y > top){ if(Math.random() < good * dt * 9){ p.in = 0; n++; } else p.y = top; } if(p.x > 346){ p.x = -6; } } }); res[mode] = n; }
+      stage(k, [I], (x, dt, t) => { scene(x, mode === 'villi' ? I.villi : I.flat); if(mode && t0 > 0){ t0 -= dt; if(P.length < 46) P.push({ x: rnd(10, 330), y: rnd(-20, 30), w: rnd(0, 6) }); P.forEach(p => { if(p.in != null){ p.in += dt; } else { p.y += 44 * dt; p.x += 26 * dt; const top = mode === 'villi' ? 64 + 58 * Math.abs(Math.sin((p.x - 19) * Math.PI / 51)) : 118, good = mode === 'villi' ? .8 : .022; if(p.y > top){ if(Math.random() < good * dt * 9){ p.in = 0; n++; } else p.y = top; } if(p.x > 346){ p.x = -6; } } }); res[mode] = n; }
         P.forEach(p => { if(p.in != null){ if(t0 <= 0) p.in += dt; x.globalAlpha = Math.max(0, 1 - p.in * 1.5); } sugar(x, p.x, p.y + (p.in ? p.in * 30 : 0), 5); x.globalAlpha = 1; }); [['flat', '平平的', 64], ['villi', '有絨毛', 276]].forEach(([m, s, a]) => { if(res[m] != null) pill(x, s + ' ' + res[m] + ' 個', a, 18, m === 'villi' ? GREEN : INK, 13); }); }, true);
       const run = async (m, s) => { await f.press(s, '🍚 食物流過'); mode = m; n = 0; P.length = 0; t0 = 5; k.say('數數看，吸收了幾個糖'); await f.until(() => t0 <= 0); }; await run('flat', '如果內壁是平的'); await f.say('只吸收了一點點', 1600, ''); mode = ''; P.length = 0; await f.wait(300); await run('villi', '換成有絨毛的小腸'); await f.say('吸收得多很多！', 2000);
       await f.ask('絨毛增加了什麼？', '吸收的面積', [['食物的味道', '比比平的和凸的'], ['吸收的面積']]); await f.ask('養分進到絨毛的哪裡？', '微血管', [['微血管'], ['骨頭', '看看裡面紅紅的線']]); k.win('小腸絨毛讓吸收更多');

@@ -11,7 +11,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
   const HEART = { 右心房: [.3, .36], 右心室: [.38, .66], 左心房: [.68, .34], 左心室: [.64, .62] };
   const FIN = { 小動脈: [.2, .3], 微血管: [.5, .5], 小靜脈: [.2, .7] };
   const TIS = { cap: [[.05, .3], [.5, .3], [.95, .3]], mid: .55, lym: [[.5, .78], [.95, .72]] };   // 微血管、組織間隙、淋巴管
-  const ROOT = [[.34, .3], [.34, .5], [.34, .7]];                           // 根毛吸水後進到根裡的位置
+  const ROOT = [[.5, .24], [.5, .44], [.5, .64]];                           // 根毛吸水後進到根裡的位置
 
   const LX = (a, b, u) => [mixN(a[0], b[0], u), mixN(a[1], b[1], u)];
   const along = (P, u) => { const q = clamp(u, 0, .9999) * (P.length - 1), i = Math.floor(q); return LX(P[i], P[i + 1], q - i); };
@@ -71,9 +71,9 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     }),
 
     'g7_k42-2': game('根上的細毛有什麼用？', async (k, f) => {
-      const I = k.images('g7-3', ['roothair']); const A = [0, 1, 2].map(i => ({ x: 286, y: 44 + i * 52, want: 'r', i, say: ['根毛把水吸進去了', '再吸一滴', '水進到根裡面'][i], no: '拖到根毛上' })); let n = 0, st = 0;
-      stage(k, [I], (x, dt, t) => { scene(x, I.roothair); glide(A, dt); A.forEach(a => { if(!a.ok) ring(x, a.x, a.y, t + a.i, 16); drop(x, a.x, a.y, 9); }); if(st){ x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, 176, 12, 156, 74, 10); x.fill(); [['沒有根毛', 24, INK], ['有根毛', 128, GREEN]].forEach(([s, w, c], i) => { txt(x, s, 184, 32 + i * 32, 12, INK, 'left'); x.fillStyle = c; rr(x, 242, 24 + i * 32, w * .64, 16, 5); x.fill(); }); } }, true);
-      k.say('把水滴拖到左邊的根'); await f.place(A, [{ id: 'r', x: 130, y: 98, w: 200, h: 190, size: 3, at: i => sc(ROOT[i]) }]); st = 1; await f.say('有根毛，吸水面積大很多', 2200); await f.ask('它和誰的設計很像？', '小腸絨毛', [['小腸絨毛'], ['頭髮', '想想誰也要增加面積']]); await f.ask('搬樹時，根旁的土要留嗎？', '要留', [['洗乾淨', '根毛很容易斷掉'], ['要留']]); await f.ask('肥料加太濃，會怎樣？', '根反而失水', [['長得更快', '想想蘿蔔撒鹽'], ['根反而失水']]); k.win('根毛增加吸水的面積');
+      const I = k.images('g7-3', ['roothair']); const A = [0, 1, 2].map(i => ({ x: 304, y: 44 + i * 52, want: 'r', i, say: ['根毛把水吸進去了', '再吸一滴', '水進到根裡面'][i], no: '拖到根毛上' })); let n = 0, st = 0;
+      stage(k, [I], (x, dt, t) => { scene(x, I.roothair); glide(A, dt); A.forEach(a => { if(!a.ok) ring(x, a.x, a.y, t + a.i, 16); drop(x, a.x, a.y, 9); }); if(st){ x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, 208, 12, 126, 74, 10); x.fill(); [['沒有根毛', 24, INK], ['有根毛', 128, GREEN]].forEach(([s, w, c], i) => { txt(x, s, 214, 32 + i * 32, 12, INK, 'left'); x.fillStyle = c; rr(x, 266, 24 + i * 32, w * .48, 16, 5); x.fill(); }); } }, true);
+      k.say('把水滴拖到中間的根'); await f.place(A, [{ id: 'r', x: 160, y: 98, w: 190, h: 190, size: 3, at: i => sc(ROOT[i]) }]); st = 1; await f.say('有根毛，吸水面積大很多', 2200); await f.ask('它和誰的設計很像？', '小腸絨毛', [['小腸絨毛'], ['頭髮', '想想誰也要增加面積']]); await f.ask('搬樹時，根旁的土要留嗎？', '要留', [['洗乾淨', '根毛很容易斷掉'], ['要留']]); await f.ask('肥料加太濃，會怎樣？', '根反而失水', [['長得更快', '想想蘿蔔撒鹽'], ['根反而失水']]); k.win('根毛增加吸水的面積');
     }),
 
     'g7_k42-3': game('花垂頭了，怎麼救？', async (k, f) => {
