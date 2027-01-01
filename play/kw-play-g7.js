@@ -47,7 +47,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
   const SAND = [[.385, .59], [.425, .645], [.625, .62]];       // 沙子在眼睛上的位置
   const PLANT = { all: [.5, .5, .56], vac: [.465, .485], nuc: [.583, .425], mito: [.655, .565], chl: [.39, .63] }; // g7-6/cell 的構造
 
-  const NUC = [.008, -.077, .34];                        // 動物細胞圖上放細胞核的位置和大小（細胞高度的幾倍）
+  const NUC = [0, -.06, .34]    ;                        // 動物細胞圖上放細胞核的位置和大小（細胞高度的幾倍）
 
   // 沒有細胞核的動物細胞，加上細胞核
   const animal = (x, I, cx, cy, h, n) => { put(x, I.animal, cx, cy, h); if(n !== 0) put(x, I.nucleus, cx + NUC[0] * h, cy + NUC[1] * h, h * NUC[2], { shadow: false }); };
@@ -132,7 +132,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
 
     /* ===== 2-2 細胞的構造 ===== */
     'g7_k22-1': game('拿走細胞核，細胞會怎樣？', async (k, f) => {
-      const I = k.images(D, ['animal', 'nucleus']), N = { x: 125, y: 85, want: 'o' }; let go = false, u = 0, grey, t = 0;
+      const I = k.images(D, ['animal', 'nucleus']), N = { x: 124, y: 88, want: 'o' }; let go = false, u = 0, grey, t = 0;
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; if(go) u = Math.min(1, u + dt / 4); ground(x); glide([N], dt); grey = grey || flat(I.animal, 'rgba(120,112,104,.72)'); const h = mixN(168, 118, ease(u)) * (1 + Math.sin(t * 2) * .008 * (1 - u));
         put(x, I.animal, 124, 98, h); put(x, grey, 124, 98, h, { alpha: u, shadow: false }); if(!N.ok && !go) hole(x, 236, 62, 84, 76, false); put(x, I.nucleus, N.x, N.y, 57, { shadow: !!(N.held || N.ok) }); txt(x, '細胞核', N.x, N.y + 40, 12); if(go) pill(x, '過了 ' + Math.round(u * 5) + ' 天', 278, 24, INK, 13);
