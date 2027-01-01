@@ -5,7 +5,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
   const D = 'g7-3', GREEN = '#3f8f3a', OK = '#2f9e5f';
 
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
-  const SLOT = { x: .5, y: .17, h: .34 };                 // 酵素凹槽：放進去的積木中心和高度
+  const SLOT = { x: .502, y: .285, h: .215 };                 // 酵素凹槽：放進去的積木中心和高度
   const LEAF = { 表皮: [.5, .17], 葉肉: [.28, .4], 葉脈: [.68, .5], 氣孔: [.5, .86] };
   const TRACT = { 口腔: [.32, .12], 食道: [.5, .32], 胃: [.6, .5], 小腸: [.5, .75], 大腸: [.28, .7] };
   const COLON = [[.385, .73], [.35, .45], [.36, .24], [.51, .17], [.665, .22], [.67, .45], [.655, .62], [.52, .68], [.5, .88]];
@@ -73,7 +73,7 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     'g7_k31-5': game('餅乾和泡麵，誰比較鹹？', async (k, f) => {
       const I = k.images(D, ['cookie', 'noodle']); let n = 0, bar = 0;
       const lab = (x, a, rows) => { x.fillStyle = '#fff'; x.strokeStyle = INK; x.lineWidth = 1.2; rr(x, a - 52, 96, 104, 88, 4); x.fill(); x.stroke(); txt(x, '營養標示', a, 107, 11); rows.forEach((r, i) => { const y = 124 + i * 17; x.fillStyle = 'rgba(59,42,30,.25)'; x.fillRect(a - 48, y - 9, 96, .8); txt(x, r[0], a - 47, y, 11, INK, 'left'); txt(x, r[1], a + 47, y, 11, i === 3 ? HOT : INK, 'right'); }); };
-      stage(k, [I], (x, dt) => { if(!n){ put(x, I.cookie, 92, 50, 82); put(x, I.noodle, 248, 50, 82); lab(x, 92, [['熱量', '150 大卡'], ['蛋白質', '2 公克'], ['脂肪', '7 公克'], ['鈉', '120 毫克']]); lab(x, 248, [['熱量', '450 大卡'], ['蛋白質', '9 公克'], ['脂肪', '20 公克'], ['鈉', '1800 毫克']]); return; }
+      stage(k, [I], (x, dt) => { if(!n){ put(x, I.cookie, 92, 50, 62); put(x, I.noodle, 248, 50, 82); lab(x, 92, [['熱量', '150 大卡'], ['蛋白質', '2 公克'], ['脂肪', '7 公克'], ['鈉', '120 毫克']]); lab(x, 248, [['熱量', '450 大卡'], ['蛋白質', '9 公克'], ['脂肪', '20 公克'], ['鈉', '1800 毫克']]); return; }
         bar += (n * 1800 - bar) * Math.min(1, dt * 4); for(let i = 0; i < n; i++) put(x, I.noodle, 120 + i * 100, 52, 84); x.fillStyle = 'rgba(255,255,255,.9)'; rr(x, 20, 118, 300, 30, 8); x.fill(); x.fillStyle = bar > 2400 ? HOT : '#e9a13c'; rr(x, 20, 118, bar / 4000 * 300, 30, 8); x.fill(); x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(200, 108); x.lineTo(200, 156); x.stroke(); txt(x, '一天上限 2400', 200, 168, 13); txt(x, '鈉 ' + Math.round(bar / 10) * 10 + ' 毫克', 80, 133, 13); });
       await f.ask('哪一個的鈉比較多？', '泡麵', [['餅乾', '看最下面那一行'], ['泡麵']]); await f.ask('1800 毫克是多少？', '1.8 公克', [['1.8 公克'], ['18 公克', '1000 毫克是 1 公克']]); n = 1; await f.say('一碗就快到上限了', 2000); await f.press('如果一天吃兩碗呢？', '🍜 再吃一碗'); n = 2; await f.say('超過上限了！', 2100, 'no');
       await f.ask('鈉吃太多，容易怎樣？', '血壓升高', [['長高', '鹽吃太多對血管不好'], ['血壓升高']]); await f.ask('鈉有熱量嗎？', '沒有', [['沒有'], ['有', '它是礦物質']]); k.win('看標示，算熱量也看鈉');
@@ -94,8 +94,8 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
     /* ===== 3-2 酵素 ===== */
     'g7_k32-1': game('大東西怎麼變成小東西？', async (k, f) => {
       const I = k.images(D, ['enzyme', 'block']), B = { x: 282, y: 60, want: 'e', no: '放進上面的凹槽' }; let u = 0, go = 0;
-      stage(k, [I], (x, dt) => { if(go) u = clamp(u + go * dt / 1.8, 0, 1); glide([B], dt); if(!go && !B.ok || B.ok && !go && u === 0){ enzyme(x, I, 150, 124, 124, 0, 0, 0); put(x, I.block, B.x, B.y, 42); } else enzyme(x, I, 150, 124, 124, Math.sin(Math.min(1, u) * 1.57) * 34, u * 52, 1); pill(x, '酵素', 150, 180, INK, 13); if(u > .9) pill(x, '兩個小分子', 276, 50, INK, 13); });
-      k.say('把橘色積木放進酵素'); await f.place([B], [{ id: 'e', x: 150, y: 90, w: 130, h: 130, at: () => at(I.enzyme, 150, 124, 124, [SLOT.x, SLOT.y]) }]); go = 1; k.say('一塊變成兩塊了！', 'ok'); await f.until(() => u === 1); await f.wait(900); await f.ask('大分子變小分子，叫？', '分解', [['合成', '合成是小的變大'], ['分解']]);
+      stage(k, [I], (x, dt) => { if(go) u = clamp(u + go * dt / 1.8, 0, 1); glide([B], dt); if(!go && !B.ok || B.ok && !go && u === 0){ enzyme(x, I, 150, 110, 150, 0, 0, 0); put(x, I.block, B.x, B.y, 32); } else enzyme(x, I, 150, 110, 150, Math.sin(Math.min(1, u) * 1.57) * 34, u * 52, 1); pill(x, '酵素', 150, 180, INK, 13); if(u > .9) pill(x, '兩個小分子', 276, 50, INK, 13); });
+      k.say('把橘色積木放進酵素'); await f.place([B], [{ id: 'e', x: 150, y: 90, w: 130, h: 130, at: () => at(I.enzyme, 150, 110, 150, [SLOT.x, SLOT.y]) }]); go = 1; k.say('一塊變成兩塊了！', 'ok'); await f.until(() => u === 1); await f.wait(900); await f.ask('大分子變小分子，叫？', '分解', [['合成', '合成是小的變大'], ['分解']]);
       await f.press('反過來，把它接回去', '🧩 接起來'); go = -1; k.say('兩塊變回一塊', 'ok'); await f.until(() => u === 0); await f.wait(900); await f.ask('小分子變大分子，叫？', '合成', [['合成'], ['分解', '分解是大的變小']]); await f.ask('反應完，酵素變了嗎？', '沒有變', [['變小了', '看看紫色的球'], ['沒有變']]); k.win('酵素能加快代謝反應');
     }),
 
@@ -103,14 +103,14 @@ KW_PLAY.add(({ W, H, INK, clamp, rnd, dot, rr, txt, arrow, ring }) => {
       const I = k.images(D, ['pineapple', 'jelly', 'jelly-melt', 'agar', 'enzyme', 'block', 'wedge']); let st = 0, u = 0;
       stage(k, [I], (x, dt) => { if(st === 1) u = Math.min(1, u + dt / 3.4);
         if(st < 2){ put(x, I.jelly, 92, 116, 78, { alpha: 1 - clamp((u - .3) * 1.8, 0, 1) }); if(u > .3) put(x, I['jelly-melt'], 92, 122, 66, { alpha: clamp((u - .3) * 1.8, 0, 1), shadow: false }); put(x, I.agar, 248, 116, 78); if(st){ const q = ease(clamp(u * 4, 0, 1)); put(x, I.pineapple, 92, mixN(20, 66, q) + u * 22, 50); put(x, I.pineapple, 248, mixN(20, 66, q), 50); } else put(x, I.pineapple, 170, 42, 58); txt(x, '吉利丁凍（蛋白質）', 92, 176, 13); txt(x, '洋菜凍（醣類）', 248, 176, 13); return; }
-        enzyme(x, I, 104, 112, 138, 0, 0, st === 3 ? 1 : 0); if(st === 2){ put(x, I.block, 222, 92, 46); txt(x, '橘色', 222, 136, 13); } put(x, I.wedge, 294, 92, 50); txt(x, '綠色', 294, 136, 13); pill(x, '酵素', 104, 182, INK, 13); });
+        enzyme(x, I, 104, 106, 150, 0, 0, st === 3 ? 1 : 0); if(st === 2){ put(x, I.block, 222, 100, 32); txt(x, '橘色', 222, 136, 13); } put(x, I.wedge, 294, 94, 46); txt(x, '綠色', 294, 136, 13); pill(x, '酵素', 104, 182, INK, 13); });
       await f.press('兩種凍都放鳳梨', '🍍 放上去'); st = 1; k.say('看看誰會融化'); await f.until(() => u === 1); await f.say('只有吉利丁凍融化了', 2200); await f.ask('鳳梨的酵素分解誰？', '蛋白質', [['醣類', '洋菜凍沒有變'], ['蛋白質']]); await f.ask('那舌頭為什麼會刺痛？', '表面蛋白質被分解', [['表面蛋白質被分解'], ['鳳梨有刺', '果肉沒有刺喔']]);
       st = 2; await f.ask('哪一塊放得進酵素？', '橘色', [['綠色', '形狀和凹槽不合'], ['橘色']]); st = 3; await f.say('形狀剛好才有作用', 1900); await f.ask('一種酵素只配一種，叫？', '專一性', [['專一性'], ['多樣性', '它只認得一種']]); k.win('被酵素作用的，叫受質');
     }),
 
     'g7_k32-3': game('一個酵素，能用幾次？', async (k, f) => {
       const I = k.images(D, ['enzyme', 'block']); let n = 0, u = 0, go = false, same = false;
-      stage(k, [I], (x, dt) => { if(go) u = Math.min(1, u + dt / 1.9); const d = clamp(u * 2.2, 0, 1), s = clamp((u - .5) * 2, 0, 1); enzyme(x, I, 118, 122, 124, go ? s ? Math.sin(s * 1.57) * 44 : 80 * (1 - ease(d)) : 0, s * 56, go ? 1 - clamp((s - .7) * 3.3, 0, 1) * .99 : 0); const c = go && u < 1 ? n - 1 : n, bw = 30 * I.block.width / I.block.height; for(let i = 0; i < c * 2; i++){ const a = 224 + (i % 2) * 54 + (i % 2 ? 4 : 0), b = 46 + (i >> 1) * 42; x.drawImage(I.block, i % 2 ? I.block.width / 2 : 0, 0, I.block.width / 2, I.block.height, a, b - 15, bw / 2, 30); } txt(x, '分解了 ' + c + ' 塊', 268, 180, 14); pill(x, same ? '還是原來的酵素' : '酵素', 118, 182, INK, 13); });
+      stage(k, [I], (x, dt) => { if(go) u = Math.min(1, u + dt / 1.9); const d = clamp(u * 2.2, 0, 1), s = clamp((u - .5) * 2, 0, 1); enzyme(x, I, 118, 108, 148, go ? s ? Math.sin(s * 1.57) * 44 : 80 * (1 - ease(d)) : 0, s * 56, go ? 1 - clamp((s - .7) * 3.3, 0, 1) * .99 : 0); const c = go && u < 1 ? n - 1 : n, bw = 30 * I.block.width / I.block.height; for(let i = 0; i < c * 2; i++){ const a = 224 + (i % 2) * 54 + (i % 2 ? 4 : 0), b = 46 + (i >> 1) * 42; x.drawImage(I.block, i % 2 ? I.block.width / 2 : 0, 0, I.block.width / 2, I.block.height, a, b - 15, bw / 2, 30); } txt(x, '分解了 ' + c + ' 塊', 268, 180, 14); pill(x, same ? '還是原來的酵素' : '酵素', 118, 182, INK, 13); });
       for(const m of ['放一塊進去', '同一個酵素，再放一塊', '還可以再用嗎？']){ await f.press(m, '🟧 放一塊'); n++; u = 0; go = true; k.say('分解中'); await f.until(() => u === 1); go = false; await f.say(['分成兩半了', '又分成兩半了', '還是可以用！'][n - 1], 1300); } same = true;
       await f.ask('酵素被用掉了嗎？', '沒有', [['用掉了', '看看紫色的球，還在'], ['沒有']]); await f.ask('身體需要很多酵素嗎？', '少量就夠', [['少量就夠'], ['越多越好', '它可以一直重複用']]); k.win('酵素不變，可以重複使用');
     }),
