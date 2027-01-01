@@ -98,6 +98,9 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
     for(let i = 0; i < e; i++){ const q = i < 2 ? 0 : 1, m = q ? Math.min(8, e - 2) : Math.min(2, e), a = t * (q ? .7 : 1.1) + (q ? i - 2 : i) * 2 * Math.PI / m, r = q ? 78 : 46; ball(x, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 6, '#2f6fd0', '－'); }
   }
 
+  // 七上第一到四章（kw-play-g7.js）也用這套工具
+  KW_PLAY.kit = { HOT, COLD, ease, mixN, ground, put, pill, glow, tinted, flat, ball, atom, water, panel, chip, hole, stove, glide, heat, game };
+
   return {
     /* ===== 5-1 溫度與溫度計 ===== */
     'g8_k51-1': game('同一盆水，兩手感覺一樣？', async (k, f) => {
