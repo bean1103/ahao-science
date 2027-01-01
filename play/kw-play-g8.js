@@ -231,7 +231,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; x.drawImage(I['beach-night'], 0, 0, W, H); x.globalAlpha = day(h); x.drawImage(I['beach-day'], 0, 0, W, H); x.globalAlpha = 1;
         if(h > 5.5 && h < 18.5){ const q = (h - 6) / 12, sx = 30 + 280 * q, sy = 56 - Math.sin(q * Math.PI) * 38; glow(x, sx, sy, 34, '255,225,120', .9); dot(x, sx, sy, 10, '#ffe57a', '#fff'); }
-        const q = heatOf(h), sand = Math.round(27 + (q > 0 ? 24 : 6) * q), sea = Math.round(27 + 1.5 * q); pill(x, '海水 ' + sea + '℃', 76, 176, COLD, 14); pill(x, '沙灘 ' + sand + '℃', 262, 176, HOT, 14); pill(x, Math.floor(h % 24) + ' 點', 170, 16, INK, 14);
+        const q = heatOf(h), sand = Math.round(27 + (q > 0 ? 24 : 6) * q), sea = Math.round(27 + 1.5 * q); pill(x, '海水 ' + sea + '℃', 76, 176, COLD, 14); pill(x, '沙灘 ' + sand + '℃', 262, 176, HOT, 14); pill(x, Math.floor(h % 24) + ' 點', 36, 16, INK, 14);
         if(wind){ const s = q > 0 ? 1 : -1; for(let i = 0; i < 3; i++){ const a = (t * .5 + i / 3) % 1, px = 170 + s * (a - .5) * 190; x.globalAlpha = Math.sin(a * Math.PI); arrow(x, px - s * 20, 92 + i * 14, px + s * 20, 92 + i * 14, 5, '#fff'); } x.globalAlpha = 1; }
       });
       const go = (m, a) => { k.say(m); k.slider(['早上', '半夜'], a, s => { h = 6 + s * .2; }); };
