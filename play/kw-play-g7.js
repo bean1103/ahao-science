@@ -165,7 +165,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, rnd, dot, rr, txt, arrow, label, ring }) =>
     'g7_k22-4': game('盆栽垂頭了，水去哪裡補？', async (k, f) => {
       const I = k.images(D, ['pot-wilt', 'pot-fresh']), J = k.images('osmosis', ['wall', 'body']); let goal = 0, u = 0, t = 0;
       k.draw((x, dt) => {
-        if(!k.ready(I) || !k.ready(J)) return; t += dt; u += clamp(goal - u, -dt * .4, dt * .4); ground(x); put(x, I['pot-wilt'], 84, 96, 160, { alpha: 1 - clamp(u * 1.6 - .5, 0, 1) }); put(x, I['pot-fresh'], 84, 96, 160, { alpha: clamp(u * 1.6 - .2, 0, 1) });
+        if(!k.ready(I) || !k.ready(J)) return; t += dt; u += clamp(goal - u, -dt * .4, dt * .4); ground(x); put(x, I['pot-wilt'], 91, 100, 152, { alpha: 1 - clamp(u * 1.6 - .5, 0, 1) }); put(x, I['pot-fresh'], 84, 96, 160, { alpha: clamp(u * 1.6 - .2, 0, 1) });
         const moving = goal - u > .01; if(moving) for(let i = 0; i < 7; i++){ const q = (t * 1.3 + i / 7) % 1; x.globalAlpha = 1 - q; drop(x, 52 + i * 11, 84 + q * 46, 3.4); } x.globalAlpha = 1;
         walled(x, J, 250, 92, 148, mixN(.68, .98, ease(u))); if(moving) flowDrops(x, t, 250, 92, 8, 0, 60, 92); label(x, '液胞', 250, 92, 264, 112); txt(x, '放大一個葉子的細胞', 250, 182, 12);
       });
