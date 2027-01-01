@@ -82,7 +82,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
       if(!act || act === 'hit'){ const blow = act ? Math.abs(Math.sin(clamp(u, 0, 1) * Math.PI * 3)) : 0; if(u > .5) hit = true; const q = hit ? O.broken : O.block; x.fillStyle = '#8d969f'; rr(x, 90, 150, 160, 16, 4); x.fill(); put(x, q[0][q[1]], 170, 152 - q[2] / 2, q[2]); if(act && u < 1) put(x, I.hammer, 214, 84 - blow * 44, 46, { rot: blow * .5 }); pill(x, O.name, 170, 180, INK, 13); return; }
       const rod = O.rod[0][O.rod[1]], rh = Math.min(24, LEN * rod.height / rod.width * 1.1) , on = act === 'power' && u > .25;
       if(act === 'power'){ const Y = 62; x.strokeStyle = '#39424d'; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); x.moveTo(120, 156); x.lineTo(30, 156); x.lineTo(30, Y); x.lineTo(68, Y); x.moveTo(160, Y); x.lineTo(310, Y); x.lineTo(310, 156); x.lineTo(220, 156); x.stroke();
-        x.drawImage(rod, 114 - LEN / 2, Y - (rod.width / rod.height > 2 ? rh / 2 : 26), LEN, rod.width / rod.height > 2 ? rh : 52); put(x, E.battery, 170, 156, 42); const lit = on && O.lit; if(lit) glow(x, 246, Y - 30, 60, '255,205,80', .9); put(x, E['bulb-off'], 246, Y - 22, 62); if(lit) put(x, E['bulb-on'], 246, Y - 22, 62, { shadow: false });
+        if(rod.width / rod.height > 2) x.drawImage(rod, 114 - LEN / 2, Y - rh / 2, LEN, rh); else { x.beginPath(); x.moveTo(60, Y); x.lineTo(168, Y); x.stroke(); put(x, rod, 114, Y, 50); } put(x, E.battery, 170, 156, 42); const lit = on && O.lit; if(lit) glow(x, 246, Y - 30, 60, '255,205,80', .9); put(x, E['bulb-off'], 246, Y - 22, 62); if(lit) put(x, E['bulb-on'], 246, Y - 22, 62, { shadow: false });
         if(lit) for(let i = 0; i < 9; i++){ const a = (t * .25 + i / 9) % 1, L = [[310, 156], [310, Y], [30, Y], [30, 156], [310, 156]], d = a * 748, p = d < 94 ? [310, 156 - d] : d < 374 ? [310 - (d - 94), Y] : d < 468 ? [30, Y + d - 374] : [30 + d - 468, 156]; if(!(p[1] === 156 && p[0] > 120 && p[0] < 220)) dot(x, p[0], p[1], 3.6, COLD, '#fff'); }
         pill(x, O.name, 114, Y + 38, INK, 13); return; }
       x.drawImage(rod, 70, 74, 220, 20); const g = x.createLinearGradient(70, 0, 70 + 260 * u, 0); g.addColorStop(0, 'rgba(255,60,10,.85)'); g.addColorStop(1, 'rgba(255,140,40,0)'); x.fillStyle = g; x.fillRect(70, 75, 220 * u, 18); put(x, J.lamp, 84, 130, 78); pill(x, Math.round(25 + 60 * u * u) + '℃', 270, 46, u > .6 ? HOT : INK, 14); pill(x, O.name, 180, 116, INK, 13);
@@ -366,7 +366,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
     }),
 
     'g8_k61-3': game('看名字，能猜出它是氣體嗎？', async (k, f) => {
-      const I = k.images('g8-6', ['copper-flat', 'sulfur', 'bromine', 'chlorine']); const its = [['氯', 'chlorine', 'g', '「气」部是氣體', 44], ['銅', 'copper-flat', 's', '「金」部是固體', 34], ['溴', 'bromine', 'l', '「水」部是液體', 44], ['硫', 'sulfur', 's', '「石」部是固體', 36]].map(([s, im, want, why, h], i) => ({ s, im, want, h, no: '看部首，' + why, say: why, x: 44 + i * 84, y: 146 }));
+      const I = k.images('g8-6', ['copper-flat', 'sulfur', 'bromine', 'chlorine']); const its = [['氯', 'chlorine', 'g', '「气」部是氣體', 44], ['銅', 'copper-flat', 's', '「金」部是固體', 21], ['溴', 'bromine', 'l', '「水」部是液體', 44], ['硫', 'sulfur', 's', '「石」部是固體', 36]].map(([s, im, want, why, h], i) => ({ s, im, want, h, no: '看部首，' + why, say: why, x: 44 + i * 84, y: 146 }));
       const Z = [['s', '固體', 60], ['l', '液體', 170], ['g', '氣體', 280]].map(([id, s, x]) => ({ id, s, x, y: 50, w: 98, h: 84, at: n => [id === 's' ? 38 + n * 46 : x, 52] })); let big = '';
       k.draw((x, dt) => { if(!k.ready(I)) return; glide(its, dt); ground(x); if(big){ txt(x, big, 170, 92, 72); return; } Z.forEach(z => { hole(x, z.x - 49, 8, 98, 84, z.n); pill(x, z.s, z.x, 102, INK, 12); }); its.forEach(i => { put(x, I[i.im], i.x, i.y - 10, i.h); chip(x, i.s, i.x, i.y + 24, '#4a5b6c'); }); });
       k.say('看部首，拖到常溫的狀態'); await f.place(its, Z); big = '鈷'; await f.ask('鈷的符號，哪個才對？', 'Co', [['CO', '這是一氧化碳'], ['Co']]); big = 'Co'; await f.say('大小寫不同，意思就不同', 2000); big = '鈣';
@@ -375,7 +375,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
 
     /* ===== 6-2 生活中常見的元素 ===== */
     'g8_k62-1': game('銅塊敲下去，會碎掉嗎？', async (k, f) => {
-      const I = k.images('g8-6', ['hammer', 'copper-flat']), J = k.images('g8-5', ['copper', 'lamp']), E = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'copper']), B = bench(k, I, J, E, { name: '銅', block: [J, 'copper', 50], broken: [I, 'copper-flat', 62], rod: [E, 'copper'], lit: 1, heat: 1 });
+      const I = k.images('g8-6', ['hammer', 'copper-flat']), J = k.images('g8-5', ['copper', 'lamp']), E = k.images('g9-4', ['battery', 'bulb-off', 'bulb-on', 'copper']), B = bench(k, I, J, E, { name: '銅', block: [J, 'copper', 50], broken: [I, 'copper-flat', 46], rod: [E, 'copper'], lit: 1, heat: 1 });
       const todo = { hit: ['🔨 用力敲', '沒有碎，被敲成薄片！'], power: ['⚡ 接上電', '燈亮了，銅會導電'], warm: ['🔥 燒一端', '熱很快傳到另一端'] };
       for(let n = 0; n < 3; n++){ k.say(n ? '再做別的測試' : '選一個測試，試試銅'); const a = await new Promise(r => k.buttons(Object.keys(todo).map(q => [todo[q][0], () => { k.buttons([]); r(q); }]))); const m = todo[a][1]; delete todo[a]; await B(a); await f.say(m, 2000); }
       await f.ask('敲成薄片、拉成絲，叫？', '延展性', [['導電性', '那是能不能通電'], ['延展性']]); await f.ask('常溫下唯一的液態金屬？', '汞', [['汞'], ['鈉', '鈉很軟，但還是固體']]); k.win('有光澤、能延展、會導電');
@@ -389,9 +389,9 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring, rnd }) => {
     }),
 
     'g8_k62-3': game('飛機、電線，各用哪種金屬？', async (k, f) => {
-      const I = k.images('g8-6', ['can', 'hip', 'gold']), E = k.images('g9-4', ['cord']), C = [['cu', E, 'cord', '電線', 78], ['al', I, 'can', '鋁罐、飛機', 78], ['ti', I, 'hip', '人工關節', 82], ['au', I, 'gold', '飾品、晶片', 48]];
+      const I = k.images('g8-6', ['can', 'hip', 'gold']), E = k.images('g9-4', ['cord']), C = [['cu', E, 'cord', '電線', 78], ['al', I, 'can', '鋁罐、飛機', 72], ['ti', I, 'hip', '人工關節', 72], ['au', I, 'gold', '飾品、晶片', 48]];
       const Z = C.map((c, i) => ({ id: c[0], x: 44 + i * 84, y: 70, w: 78, h: 120, at: () => [44 + i * 84, 118] })), its = [['ti', '鈦', '鈦輕又堅固，不易腐蝕'], ['cu', '銅', '銅容易導電又便宜'], ['au', '金', '金很安定，不會生鏽'], ['al', '鋁', '鋁很輕，適合做飛機']].map(([want, s, say], i) => ({ want, s, say, no: say, x: 44 + i * 84, y: 172 }));
-      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(E)) return; glide(its, dt); ground(x); Z.forEach((z, i) => { const c = C[i]; hole(x, z.x - 39, 8, 78, 128, z.n); let h = c[4]; const im = c[1][c[2]], w = h * im.width / im.height; if(w > 68) h *= 68 / w; put(x, im, z.x, 58, h); txt(x, c[3], z.x, z.n ? 20 : 118, 11); }); its.forEach(i => chip(x, i.s, i.x, i.y, '#4a5b6c')); });
+      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(E)) return; glide(its, dt); ground(x); Z.forEach((z, i) => { const c = C[i]; hole(x, z.x - 39, 8, 78, 128, z.n); let h = c[4]; const im = c[1][c[2]], w = h * im.width / im.height; if(w > 68) h *= 68 / w; put(x, im, z.x, z.n ? 65 : 56, h); txt(x, c[3], z.x, z.n ? 19 : 118, 11); }); its.forEach(i => chip(x, i.s, i.x, i.y, '#4a5b6c')); });
       k.say('把金屬拖到它的用途'); await f.place(its, Z); await f.ask('導電性最好的金屬是？', '銀', [['銅', '銅是第二名'], ['銀'], ['金', '金是延展性最好']]); await f.ask('鋁的表面生鏽後，會？', '保護裡面', [['保護裡面'], ['一直爛下去', '那是鐵鏽，很疏鬆']]); k.win('金屬特性不同，用途不同');
     }),
 
