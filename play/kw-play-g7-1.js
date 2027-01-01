@@ -5,10 +5,10 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
   const D = 'g7-1', GREEN = '#3f8f3a';
 
   /* 圖上固定的位置（佔整張圖的比例），換圖時只改這裡 */
-  const SHELF = [.5, .5];                                 // 冰箱裡放吐司的位置
-  const CYL = { top: .12, low: .9, level: .5 };           // 量筒裡水的上下範圍和水面
-  const FIRE = [.6, .35];                                 // 翻倒的酒精燈，火的中心
-  const SCOPE = { 目鏡: [.3, .06], 物鏡: [.3, .48], 載物臺: [.35, .62], 調節輪: [.68, .7] }; // 複式顯微鏡的零件
+  const SHELF = [.285, .78];                                // 冰箱裡放吐司的位置
+  const CYL = { level: .455 };                            // 量筒的水面（凹面最低的地方）
+  const FIRE = [.72, .42];                                // 翻倒的酒精燈，火的中心
+  const SCOPE = { 目鏡: [.2, .05], 物鏡: [.64, .47], 載物臺: [.64, .58], 調節輪: [.18, .67], 細: [.37, .745] }; // 複式顯微鏡的零件
 
   const at = (im, cx, cy, h, p) => [cx + (p[0] - .5) * h * im.width / im.height, cy + (p[1] - .5) * h];
   // 顯微鏡裡看到的圓形視野；paint 在圓裡面畫
@@ -17,6 +17,16 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
   const fill = (x, im, cx, cy, r, z, p) => { const h = r * 2.1 * z, w = h * im.width / im.height, q = Math.max(1, r * 2.1 / w); const m = p ? 1 - 1 / z : 0, a = p ? (p[0] - .5) * m : 0, b = p ? (p[1] - .5) * m : 0; x.drawImage(im, cx - w * q * (.5 + a), cy - h * q * (.5 + b), w * q, h * q); };
   // 照順序慢慢換圖：v 是 0 到 n-1
   function steps(x, ims, v, cx, cy, h){ const i = clamp(Math.floor(v), 0, ims.length - 1), u = v - i; put(x, ims[i], cx, cy, h); if(u > 0 && ims[i + 1]) put(x, ims[i + 1], cx, cy, h, { alpha: clamp(u, 0, 1), shadow: false }); }
+  // 實驗桌：淺色石面
+  const bench = (x, y) => { const g = x.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#eeeeec'); g.addColorStop(1, '#dcdcd8'); x.fillStyle = g; x.fillRect(0, y, W, H - y); x.fillStyle = 'rgba(90,80,70,.25)'; x.fillRect(0, y, W, 1); };
+  // 倒扣的紙箱：用打開的紙箱圖上的紙板當材質，拼出正面和上面
+  function carton(x, im, cx, by, w, h){
+    const a = cx - w / 2, b = by - h, d = 20, T = [.2, .025, .6, .16].map((v, i) => v * (i % 2 ? im.height : im.width));
+    x.save(); x.shadowColor = 'rgba(40,25,10,.45)'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.fillStyle = '#b98a58'; x.fillRect(a, b, w, h); x.restore();
+    x.drawImage(im, ...T, a, b, w, h); const g = x.createLinearGradient(a, b, a, by); g.addColorStop(0, 'rgba(255,235,205,.12)'); g.addColorStop(1, 'rgba(70,40,10,.28)'); x.fillStyle = g; x.fillRect(a, b, w, h);
+    x.save(); x.beginPath(); x.moveTo(a, b); x.lineTo(a + 12, b - d); x.lineTo(a + w - 12, b - d); x.lineTo(a + w, b); x.clip(); x.drawImage(im, ...T, a, b - d, w, d); x.fillStyle = 'rgba(255,240,215,.3)'; x.fillRect(a, b - d, w, d); x.restore();
+    x.fillStyle = 'rgba(235,215,175,.75)'; x.fillRect(cx - 9, b - d, 18, d + 26); x.strokeStyle = 'rgba(90,55,20,.45)'; x.lineWidth = 1; x.beginPath(); x.moveTo(a, b); x.lineTo(a + w, b); x.stroke();
+  }
   const table = (x, y) => { const g = x.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#c99a67'); g.addColorStop(1, '#a87646'); x.fillStyle = g; x.fillRect(0, y, W, H - y); };
   const choose = (k, m, bs) => new Promise(r => { k.say(m); k.buttons(bs.map(([s, v]) => [s, () => { k.buttons([]); r(v); }])); });
 
@@ -87,7 +97,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
     /* ===== 1-2 探究自然的科學方法 ===== */
     'g7_k12-1': game('吐司發霉，科學家怎麼查？', async (k, f) => {
       const I = k.images(D, ['fridge', 'toast0', 'toast2']), N = ['觀察', '提出問題', '查資料', '形成假說', '做實驗', '分析結果', '提出結論']; let n = 0, note = '';
-      k.draw(x => { if(!k.ready(I)) return; ground(x); put(x, I.fridge, 64, 60, 112); const p = at(I.fridge, 64, 60, 112, SHELF); put(x, I.toast0, p[0], p[1], 34); put(x, I.toast2, 166, 66, 74); txt(x, '冰箱 4℃', 64, 124, 11); txt(x, '室溫 25℃', 166, 124, 11); if(note){ x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, 214, 26, 120, 70, 10); x.fill(); note.split('\n').forEach((s, i, a) => txt(x, s, 274, 61 + (i - (a.length - 1) / 2) * 20, 13)); }
+      k.draw(x => { if(!k.ready(I)) return; ground(x); put(x, I.fridge, 64, 60, 112); const p = at(I.fridge, 64, 60, 112, SHELF); put(x, I.toast0, p[0], p[1], 27, { shadow: false }); put(x, I.toast2, 166, 66, 74); txt(x, '冰箱 4℃', 64, 124, 11); txt(x, '室溫 25℃', 166, 124, 11); if(note){ x.fillStyle = 'rgba(255,255,255,.92)'; rr(x, 214, 26, 120, 70, 10); x.fill(); note.split('\n').forEach((s, i, a) => txt(x, s, 274, 61 + (i - (a.length - 1) / 2) * 20, 13)); }
         N.forEach((s, i) => { const r = i > 3, a = r ? 76 + (i - 4) * 94 : 44 + i * 84, b = r ? 181 : 151; x.globalAlpha = i < n ? 1 : .35; x.fillStyle = i < n ? '#2f9e5f' : '#8a8071'; rr(x, a - 39, b - 12, 78, 24, 12); x.fill(); txt(x, i < n ? (i + 1) + ' ' + s : String(i + 1), a, b, 12, '#fff'); x.globalAlpha = 1; }); });
       const Q = [['一開始，先做什麼？', '直接下結論', '還沒看清楚呢', '只有室溫的\n發霉了'], ['觀察完，接著？', '提出結論', '先問一個問題', '發霉和溫度\n有關嗎？'], ['有了問題，接著？', '分析結果', '還沒有結果呢', '書上說黴菌\n喜歡溫暖'], ['查完資料，接著？', '提出結論', '先有一個推測', '低溫可能\n不易發霉'], ['有了假說，接著？', '直接相信它', '假說要驗證', '兩種溫度\n各放 10 天'], ['實驗做完，接著？', '重新許願', '看看數據說什麼', '室溫的\n霉比較多'], ['最後一步是？', '再買吐司', '把答案說出來', '低溫能減慢\n吐司發霉']];
       for(let i = 0; i < 7; i++){ const [q, bad, why, s] = Q[i]; await f.ask(q, N[i], i % 2 ? [[N[i]], [bad, why]] : [[bad, why], [N[i]]]); n++; note = s; await f.say('對！第 ' + n + ' 步', 1700); } k.win('從觀察開始，一共七步');
@@ -103,8 +113,8 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
 
     'g7_k12-3': game('怎麼知道是冰箱的功勞？', async (k, f) => {
       const I = k.images(D, ['fridge', 'toast0', 'toast1', 'toast2']), A = { x: 146, y: 166, want: 'a', no: '一片放冰箱，一片放外面' }, B = { x: 194, y: 166, want: 'a', no: '一片放冰箱，一片放外面' }; let go = 0, tag = 0;
-      k.draw((x, dt) => { if(!k.ready(I)) return; if(go) go = Math.min(1, go + dt / 3.4); ground(x); put(x, I.fridge, 84, 82, 150); if(!B.ok || !A.ok) hole(x, 214, 40, 90, 92, false); glide([A, B], dt); [A, B].forEach(i => { const cold = i.ok && i.tx < 170, h = i.ok ? cold ? 46 : 84 : 50; if(go && !cold) steps(x, [I.toast0, I.toast1, I.toast2], ease(go) * 2, i.x, i.y, h); else put(x, I.toast0, i.x, i.y, h); }); txt(x, '冰箱 4℃', 84, 168, 12); txt(x, '室溫 25℃', 259, 146, 12); if(go) pill(x, '第 ' + Math.round(go * 10) + ' 天', 170, 20, INK, 13); if(tag){ pill(x, '實驗組', 84, 186, HOT, 13); pill(x, '對照組', 259, 168, COLD, 13); } });
-      const p = () => at(I.fridge, 84, 82, 150, SHELF);
+      k.draw((x, dt) => { if(!k.ready(I)) return; if(go) go = Math.min(1, go + dt / 3.4); ground(x); put(x, I.fridge, 84, 78, 156); if(!B.ok || !A.ok) hole(x, 214, 40, 90, 92, false); glide([A, B], dt); [A, B].forEach(i => { const cold = i.ok && i.tx < 170, h = i.ok ? cold ? 37 : 84 : 50; if(go && !cold) steps(x, [I.toast0, I.toast1, I.toast2], ease(go) * 2, i.x, i.y, h); else put(x, I.toast0, i.x, i.y, h); }); txt(x, '冰箱 4℃', 84, 168, 12); txt(x, '室溫 25℃', 259, 146, 12); if(go) pill(x, '第 ' + Math.round(go * 10) + ' 天', 170, 20, INK, 13); if(tag){ pill(x, '實驗組', 84, 186, HOT, 13); pill(x, '對照組', 259, 168, COLD, 13); } });
+      const p = () => at(I.fridge, 84, 78, 156, SHELF);
       k.say('兩片吐司，要怎麼放？'); await f.place([A, B], [{ id: 'a', one: true, x: 84, y: 82, w: 110, h: 140, at: p }, { id: 'a', one: true, x: 259, y: 86, w: 110, h: 110 }], () => k.say('另一片放別的地方', 'ok'));
       await f.press('其他條件都一樣', '⏩ 過 10 天'); go = .01; k.say('看哪一片會發霉'); await f.until(() => go === 1); await f.say('冰箱那片沒發霉', 2000); await f.ask('只放冰箱一片，可以嗎？', '不行，沒得比', [['可以', '怎麼知道差在哪裡？'], ['不行，沒得比']]); tag = 1;
       await f.ask('接受低溫處理的，叫？', '實驗組', [['實驗組'], ['對照組', '對照組維持平常的樣子']]); await f.ask('放室溫的用來做什麼？', '比較', [['拿來吃', '發霉了不能吃喔'], ['比較']]); k.win('有對照組，才能比較');
@@ -112,7 +122,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
 
     'g7_k12-4': game('種子發芽，需要光嗎？', async (k, f) => {
       const I = k.images(D, ['dish0', 'dish1', 'carton']); let box = 0, want = 0, day = 0, go = false;
-      k.draw((x, dt) => { if(!k.ready(I)) return; box += (want - box) * Math.min(1, dt * 4); if(go) day = Math.min(1, day + dt / 3.2); ground(x); table(x, 150); glow(x, 340, 0, 150, '255,220,120', .8); [[92], [250]].forEach(([a]) => { put(x, I.dish0, a, 122, 74, { alpha: 1 }); if(day) put(x, I.dish1, a, 122, 74, { alpha: ease(day), shadow: false }); }); if(box > .01){ x.globalAlpha = Math.min(1, box * 1.6); put(x, I.carton, 92, mixN(-20, 104, box), 138); x.globalAlpha = 1; } txt(x, box > .5 || want ? '沒有光' : '第一盤', 92, 184, 13, '#fff'); txt(x, '有光', 250, 184, 13, '#fff'); if(go) pill(x, '第 ' + Math.round(day * 7) + ' 天', 170, 20, INK, 13); });
+      k.draw((x, dt) => { if(!k.ready(I)) return; box += (want - box) * Math.min(1, dt * 4); if(go) day = Math.min(1, day + dt / 3.2); ground(x); table(x, 150); glow(x, 340, 0, 150, '255,220,120', .8); [[92], [250]].forEach(([a]) => { put(x, I.dish0, a, 122, 74, { alpha: 1 }); if(day) put(x, I.dish1, a, 122, 74, { alpha: ease(day), shadow: false }); }); if(box > .01){ x.globalAlpha = Math.min(1, box * 1.6); carton(x, I.carton, 92, mixN(20, 164, box), 138, 92); x.globalAlpha = 1; } txt(x, box > .5 || want ? '沒有光' : '第一盤', 92, 184, 13, '#fff'); txt(x, '有光', 250, 184, 13, '#fff'); if(go) pill(x, '第 ' + Math.round(day * 7) + ' 天', 170, 20, INK, 13); });
       await f.ask('兩盤要有幾個地方不同？', '1 個', [['1 個'], ['3 個', '那就不知道是誰造成的']]); await f.press('只改變「光」', '📦 蓋上紙箱'); want = 1; await f.say('水和溫度都一樣', 1700); await f.press('等種子發芽', '⏩ 過 7 天'); go = true; k.say('紙箱裡會發芽嗎？'); await f.until(() => day === 1); await f.press('打開看看', '📦 拿開紙箱'); want = 0; await f.wait(900); await f.say('兩盤都發芽了！', 2000);
       await f.ask('這次故意改變的是？', '光', [['水量', '兩盤的水一樣多'], ['光']]); await f.ask('綠豆發芽需要光嗎？', '不需要', [['需要', '沒有光的也發芽了'], ['不需要']]); k.win('故意改變的，只能有一個');
     }),
@@ -143,7 +153,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
     /* ===== 1-3 進入實驗室 ===== */
     'g7_k13-1': game('酒精燈翻倒了，怎麼辦？', async (k, f) => {
       const I = k.images(D, ['spill', 'rag', 'cap', 'goggles']), J = k.images('g8-5', ['lamp']); let st = 0, u = 0, go = false, t = 0; const S = [['rag', '溼抹布'], ['cap', '燈罩'], ['goggles', '護目鏡']];
-      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; t += dt; if(go) u = Math.min(1, u + dt / .8); ground(x); table(x, 168); const q = ease(u);
+      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; t += dt; if(go) u = Math.min(1, u + dt / .8); ground(x); bench(x, 96); const q = ease(u);
         if(!st){ put(x, I.spill, 104, 112, 112); if(u < .9){ const p = at(I.spill, 104, 112, 112, FIRE); glow(x, p[0], p[1], 66 + Math.sin(t * 9) * 8, '255,140,40', .55 * (1 - q)); } } else { const on = u < .8; if(on){ glow(x, 104, 46, 50, '255,190,80', .6); put(x, J.lamp, 104, 104, 134); } else { x.save(); x.beginPath(); x.rect(0, 74, 200, 120); x.clip(); put(x, J.lamp, 104, 104, 134); x.restore(); } }
         S.forEach(([n, s], i) => { const use = go && i === st, a = use ? mixN(276, 104, q) : 276, b = use ? mixN(34 + i * 58, st ? 62 : 104, q) : 34 + i * 58; put(x, I[n], a, b, use ? mixN(40, st ? 54 : 96, q) : 40); if(!use) txt(x, s, 276, 60 + i * 58, 12); }); });
       const tap = (m, ok, no) => new Promise(r => { k.say(m); k.tap((px, py) => { if(px < 210 || go) return; const i = clamp(Math.floor((py - 6) / 58), 0, 2); if(i === ok){ go = true; k.tap(() => {}); r(); } else k.say('點別的，' + no[i], 'no'); }); });
@@ -179,7 +189,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
     }),
 
     'g7_k13-5': game('哪支物鏡，放大最多倍？', async (k, f) => {
-      const I = k.images(D, ['obj4', 'obj10', 'obj40', 'eye10', 'eye15']), J = k.images('g7-2', ['onion-stain']), O = [['obj4', 4, 46], ['obj10', 10, 70], ['obj40', 40, 104]], seen = new Set(); let on = -1, z = 1, st = 0;
+      const I = k.images(D, ['obj4', 'obj10', 'obj40', 'eye10', 'eye15']), J = k.images('g7-2', ['onion-stain']), O = [['obj4', 4, 72], ['obj10', 10, 96], ['obj40', 40, 115]], seen = new Set(); let on = -1, z = 1, st = 0;
       k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; ground(x); if(st){ put(x, I.eye10, 110, 88, 128); put(x, I.eye15, 230, 88 + 20, 88); txt(x, '10×', 110, 176, 16); txt(x, '15×', 230, 176, 16); return; }
         O.forEach(([n, m, h], i) => { const a = 34 + i * 54; if(i === on){ x.fillStyle = 'rgba(47,158,95,.2)'; rr(x, a - 25, 8, 50, 164, 9); x.fill(); } put(x, I[n], a, 20 + h / 2, h); txt(x, m + '×', a, 158, 15, i === on ? GREEN : INK); }); txt(x, '物鏡', 88, 184, 13); z += ((on < 0 ? 1 : [1, 2.5, 10][on]) - z) * Math.min(1, dt * 4); lens(x, 254, 92, 74, () => { if(on >= 0) fill(x, J['onion-stain'], 254, 92, 74, z, [.546, .24]); }); if(on >= 0) pill(x, '10 × ' + O[on][1] + '＝' + O[on][1] * 10 + ' 倍', 254, 182, HOT, 13); else txt(x, '換上物鏡', 254, 92, 14); });
       while(seen.size < 3){ const i = await choose(k, seen.size ? '再換一支比比看' : '目鏡是 10×，換上物鏡', [0, 1, 2].filter(i => !seen.has(i)).map(i => [O[i][1] + '× 物鏡', i])); on = i; seen.add(i); await f.say(['看到很多小細胞', '細胞變大了', '只看得到一兩個細胞'][i], 2000); }
@@ -191,7 +201,7 @@ KW_PLAY.add(({ W, H, INK, clamp, dot, rr, txt, arrow, label, ring }) => {
       const err = () => st ? Math.min(.14, Math.abs(fs - .7) * .2) : Math.max(.14, Math.abs(cs - .6) * 1.6);
       // 模糊：先縮小再放大，越小越糊
       const blur = im => { [1, 6, 14, 30, 60, 110].forEach(b => { const q = document.createElement('canvas'); q.width = Math.max(6, im.width / b); q.height = Math.max(4, im.height / b); const g = q.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, q.width, q.height); lv.push(q); }); };
-      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; if(!lv.length) blur(J['onion-stain']); cs += (c - cs) * Math.min(1, dt * 6); fs += (fi - fs) * Math.min(1, dt * 6); ground(x); put(x, I.scope, 74, 96, 170); const p = at(I.scope, 74, 96, 170, SCOPE['調節輪']); ring(x, p[0], p[1], performance.now() / 1000, 15);
+      k.draw((x, dt) => { if(!k.ready(I) || !k.ready(J)) return; if(!lv.length) blur(J['onion-stain']); cs += (c - cs) * Math.min(1, dt * 6); fs += (fi - fs) * Math.min(1, dt * 6); ground(x); put(x, I.scope, 74, 96, 170); const p = at(I.scope, 74, 96, 170, SCOPE[st ? '細' : '調節輪']); ring(x, p[0], p[1], performance.now() / 1000, 15);
         lens(x, 248, 92, 80, () => { const e = clamp(err() * 5, 0, 5), i = Math.floor(e); x.imageSmoothingEnabled = true; fill(x, lv[i], 248, 92, 80, 1.4); if(lv[i + 1]){ x.globalAlpha = e - i; fill(x, lv[i + 1], 248, 92, 80, 1.4); x.globalAlpha = 1; } }); pill(x, st ? '細調節輪' : '粗調節輪', 74, 186, st ? GREEN : HOT, 13); });
       k.say('先轉粗調節輪，找到影像'); k.slider(['降', '升'], 0, n => { c = n / 100; }); let n = 0; await f.until(() => (n = Math.abs(cs - .6) < .07 ? n + 1 : 0) > 3); c = .6; await f.say('看到了！還有一點糊', 1900); st = 1; n = 0;
       k.say('再轉細調節輪，調清楚'); k.slider(['－', '＋'], 0, n => { fi = n / 100; }); await f.until(() => (n = Math.abs(fs - .7) < .08 ? n + 1 : 0) > 3); fi = .7; await f.say('好清楚！', 1900);
