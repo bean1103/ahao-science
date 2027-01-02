@@ -5,14 +5,19 @@
    輸出：統整圖旁邊的 g9-1-ch5-note.jpg。做好的章節要列在 play/seasons-road/index.html 的 NOTED_MAPS。
 
    {大括號} 框起來的字，在「考考自己」會先遮住；位置寫進 play/map-quiz.json，網頁照著放遮條。
+   印在圖上或寫在手寫重點裡的字，遮條列在 scripts/map-quiz/<冊>.js：
+     m＝統整圖（圖寬 2000）、n 和 n2＝手寫重點第 1、2 頁（圖寬 1400）
+     每一題是 [[外框 x1, y1, x2, y2], 遮條…]；遮條 [x1, 字的中間 y, x2]，或 [x1, y1, x2, y2]
 
    用法（座標以圖寬 2000 計算）：
      npm pack @fontsource/iansui，解開後把 package 資料夾路徑傳進來
-     node scripts/draw-map-notes.js <iansui 的 package 路徑> [g9-1-ch5 …]                     */
+     node scripts/draw-map-notes.js <iansui 的 package 路徑> [g9-1-ch5 …]
+   只改了遮條、沒改筆記時加 --quiz，就不重畫圖。                                          */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
-const [font, ...only] = process.argv.slice(2);
+const args = process.argv.slice(2), quizOnly = args.includes('--quiz');
+const [font, ...only] = args.filter(a => a !== '--quiz');
 const DIR = { g7: 'seasons-road', g8: 'summer-road', g9: 'seasons-road' };
 const COLOR = { y: '#fff6b8', p: '#ffdfe2', g: '#dff3d2', b: '#dcebfb' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -45,6 +50,17 @@ function draw(list){
 (async () => {
   const all = {};
   fs.readdirSync(path.join(__dirname, 'map-notes')).forEach(f => Object.assign(all, require('./map-notes/' + f)));
+  const printed = {};
+  fs.readdirSync(path.join(__dirname, 'map-quiz')).forEach(f => Object.assign(printed, require('./map-quiz/' + f)));
+  const mask = m => m.length === 3 ? [m[0] - 3, m[1] - 15, m[2] - m[0] + 6, 30] : [m[0], m[1], m[2] - m[0], m[3] - m[1]];
+  const card = ([[x, y, x2, y2], ...ms]) => [[x, y, x2 - x, y2 - y], ms.map(mask)];
+  // 框內若露出便利貼的遮條，就併進同一題；整張併完的便利貼不再單獨出題。順序：左頁由上到下，再右頁
+  const inside = ([x, y, w, h], m) => m[0] + m[2] / 2 > x && m[0] + m[2] / 2 < x + w && m[1] + m[3] / 2 > y && m[1] + m[3] / 2 < y + h;
+  const merge = (maps, notes) => {
+    const own = maps.map(c => [c[0], [...c[1], ...notes.flatMap(n => n[1].filter(m => inside(c[0], m)))]]);
+    return [...own, ...notes.filter(n => !n[1].every(m => maps.some(c => inside(c[0], m))))]
+      .sort((a, b) => (a[0][0] + a[0][2] / 2 > 1090) - (b[0][0] + b[0][2] / 2 > 1090) || a[0][1] - b[0][1]);
+  };
   const keys = Object.keys(all).filter(k => !only.length || only.includes(k));
   const css = pathToFileURL(path.resolve(font, 'index.css')).href, tmp = path.join(require('os').tmpdir(), 'map-note.html');
   const quizFile = path.join(ROOT, 'play/map-quiz.json');
@@ -68,8 +84,10 @@ body{margin:0;width:2000px;position:relative;font-family:Iansui}img{display:bloc
       const r = e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
       return [...document.querySelectorAll('.s,.r')].filter(e => e.querySelector('i')).map(e => [r(e), [...e.querySelectorAll('i')].map(r)]);
     });
-    if(cards.length) quiz[k] = cards; else delete quiz[k];
-    await page.screenshot({ path: path.join(dir, k + '-note.jpg'), type: 'jpeg', quality: 84, clip: { x: 0, y: 0, width: 2000, height: h } });
+    const p = printed[k] || {}, q = { m: merge((p.m || []).map(card), cards) };
+    ['n', 'n2'].forEach(s => { if(p[s]) q[s] = p[s].map(card); });
+    quiz[k] = q;
+    if(!quizOnly) await page.screenshot({ path: path.join(dir, k + '-note.jpg'), type: 'jpeg', quality: 84, clip: { x: 0, y: 0, width: 2000, height: h } });
     await page.close();
     console.log('✓', k);
   }

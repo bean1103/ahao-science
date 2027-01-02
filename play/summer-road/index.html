@@ -503,17 +503,20 @@ a.lmap-tool{display:inline-flex;align-items:center;text-decoration:none}
 .lmap-caption{
   font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 12px;
 }
-/* 考考自己：把圖上的手寫筆記一張一張放大，重點字先遮住 */
+/* 考考自己：把統整圖和手寫重點一塊一塊放大，重點字先遮住 */
 #map-quiz{position:fixed;inset:0;z-index:2147483600;background:rgba(12,14,18,.96);display:none;flex-direction:column}
 #map-quiz.open{display:flex}
 body.quizzing #ahao-back{visibility:hidden}
-.mqz-stage{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 auto;width:100%;max-width:900px}
+.mqz-stage{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;margin:0 auto;width:100%;max-width:900px}
+.mqz-view{position:relative;flex:none;margin:auto;overflow:hidden;border-radius:10px;background:#fffefa}
 .mqz-map{position:absolute;left:0;top:0;transform-origin:0 0;width:2000px}
-.mqz-map img{display:block;width:2000px;height:auto}
+.mqz-map img{display:block;max-width:none;height:auto}
+.mqz-hint{text-align:center;color:#cfd6df;font-size:14px;padding-top:8px}
 .mqz-mask{
   position:absolute;appearance:none;cursor:pointer;padding:0;border:2px dashed #b9791a;border-radius:6px;
   background:#ffc94d;color:#5b3a06;font-family:var(--font);font-size:20px;font-weight:700;line-height:1;
 }
+.mqz-mask:disabled{background:#d9cdb4;border-color:transparent;cursor:default}
 .mqz-mask.open{background:transparent;border-color:transparent;color:transparent;pointer-events:none}
 .mqz-foot{
   display:flex;gap:10px;padding:12px 14px max(14px,env(safe-area-inset-bottom));max-width:900px;width:100%;
@@ -922,7 +925,8 @@ body.quizzing #ahao-back{visibility:hidden}
     <div class="lb-title" id="mqz-title" aria-live="polite">🙈 考考自己</div>
     <div class="lb-ctrls"><button type="button" class="lb-btn" id="mqz-close" aria-label="關閉考考自己">✕</button></div>
   </div>
-  <div class="mqz-stage" id="mqz-stage"><div class="mqz-map" id="mqz-map"><img id="mqz-img" alt="有手寫筆記的章節統整圖"></div></div>
+  <div class="mqz-stage" id="mqz-stage"><div class="mqz-view" id="mqz-view"><div class="mqz-map" id="mqz-map"><img id="mqz-img" alt="這一章的統整圖和手寫重點"></div></div></div>
+  <div class="mqz-hint" id="mqz-hint"></div>
   <div class="mqz-foot"><button type="button" id="mqz-prev">← 上一張</button><button type="button" class="primary" id="mqz-next">看答案</button></div>
 </div>
 
@@ -3131,11 +3135,12 @@ body.quizzing #ahao-back{visibility:hidden}
       };
       setPen(true);
       pen.addEventListener('click', ()=> setPen(pen.getAttribute('aria-pressed') !== 'true'));
-      if(QUIZ_TRIAL) loadMapQuiz().then(q=>{
-        const cards = q[/([^/]+)\.jpg$/.exec(imgSrc)[1]], btn = body.querySelector('#btn-map-quiz');
-        if(!cards || !btn) return;
+      if(QUIZ_TRIAL) Promise.all([loadMapQuiz(), loadNotes()]).then(([q, notes])=>{
+        const key = /([^/]+)\.jpg$/.exec(imgSrc)[1], btn = body.querySelector('#btn-map-quiz');
+        if(!q[key] || !btn) return;
+        const pages = notes[key.replace(/^g/, '').replace('ch', '')] || [];
         btn.hidden = false;
-        btn.addEventListener('click', ()=> openMapQuiz(noteSrc, cards, ch.code));
+        btn.addEventListener('click', ()=> openMapQuiz(quizDeck(q[key], noteSrc, pages), ch.code));
       });
     }
     const openFs = ()=> openMapLightbox(img.getAttribute('src'), st.mapLightboxTitle || st.title, st.mapAlt || st.title);
@@ -3190,47 +3195,85 @@ body.quizzing #ahao-back{visibility:hidden}
     return quizReq;
   }
   let mqz = null;
-  function openMapQuiz(src, cards, code){
-    mqz = { cards, code, i: 0, open: cards.map(c => c[1].map(()=> false)) };
-    document.getElementById('mqz-img').src = src;
+  // 一章的題目：先考統整圖（m，圖寬 2000），再考手寫重點第 1、2 頁（n、n2，圖寬 1400）
+  function quizDeck(q, noteSrc, pages){
+    const deck = [], add = (list, src, w, name)=> (list || []).forEach(c => deck.push({ src, w, name, box: c[0], masks: c[1], all: list, open: c[1].map(()=> false) }));
+    add(q.m, noteSrc, 2000, '統整圖');
+    ['n', 'n2'].forEach((k, i)=>{ if(pages[i]) add(q[k], '../../' + pages[i] + '.webp', 1400, '手寫重點'); });
+    return deck;
+  }
+  function openMapQuiz(cards, code){
+    mqz = { cards, code, i: 0 };
     document.getElementById('map-quiz').classList.add('open');
     document.body.classList.add('quizzing');
     showQuizCard();
     document.getElementById('mqz-next').focus({ preventScroll: true });
   }
   function closeMapQuiz(){ document.getElementById('map-quiz').classList.remove('open'); document.body.classList.remove('quizzing'); mqz = null; }
+  // 只露出這一題附近；手機上太寬的題目不縮到看不清楚，改成左右滑
   function placeQuizCard(){
     if(!mqz) return;
-    const stage = document.getElementById('mqz-stage'), [x, y, w, h] = mqz.cards[mqz.i][0];
-    const s = Math.min(stage.clientWidth / (w + 46), stage.clientHeight / (h + 150), 2.6);
-    document.getElementById('mqz-map').style.transform =
-      'translate(' + (stage.clientWidth / 2 - (x + w / 2) * s) + 'px,' + (stage.clientHeight / 2 - (y + h / 2) * s) + 'px) scale(' + s + ')';
+    const stage = document.getElementById('mqz-stage'), view = document.getElementById('mqz-view'), map = document.getElementById('mqz-map');
+    const card = mqz.cards[mqz.i], img = document.getElementById('mqz-img');
+    const imgH = img.naturalWidth ? card.w * img.naturalHeight / img.naturalWidth : 1e5;
+    const [x, y, w, h] = card.box, vw = Math.max(w + 24, 380), vh = Math.max(h + 24, 220);
+    const vx = Math.max(0, Math.min(card.w - vw, x + w / 2 - vw / 2)), vy = Math.max(0, Math.min(imgH - vh, y + h / 2 - vh / 2));
+    const fitH = (stage.clientHeight - 40) / vh, s = Math.min(Math.max((stage.clientWidth - 12) / vw, .68), fitH, 2.4);
+    view.style.width = vw * s + 'px'; view.style.height = vh * s + 'px';
+    map.style.width = img.style.width = card.w + 'px';
+    map.style.transform = 'scale(' + s + ') translate(' + -vx + 'px,' + -vy + 'px)';
+    stage.scrollLeft = 0;
+    showNextMask('auto');
+    document.getElementById('mqz-hint').textContent = card.name + (vw * s > stage.clientWidth + 1 ? '・左右滑看整張' : '・點黃色格子看答案');
+  }
+  // 下一個還沒打開的格子在畫面外時，滑過去
+  function showNextMask(behavior){
+    const stage = document.getElementById('mqz-stage'), m = stage.querySelector('.mqz-mask:not(:disabled):not(.open)');
+    if(!m) return;
+    const r = m.getBoundingClientRect(), b = stage.getBoundingClientRect();
+    // 只滑到剛好看得到，左邊的題目文字盡量留著
+    const dx = r.right > b.right - 8 ? r.right - b.right + 20 : r.left < b.left + 8 ? r.left - b.left - 20 : 0;
+    if(dx) stage.scrollTo({ left: stage.scrollLeft + dx, behavior });
   }
   function showQuizCard(){
-    const map = document.getElementById('mqz-map');
+    const map = document.getElementById('mqz-map'), img = document.getElementById('mqz-img'), card = mqz.cards[mqz.i];
+    if(img.getAttribute('src') !== card.src) img.src = card.src;
     map.querySelectorAll('.mqz-mask').forEach(m => m.remove());
-    // 旁邊的筆記也會露出來，所以每一張都要遮，只有目前這張可以點
-    mqz.cards.forEach(([, masks], c)=> masks.forEach(([x, y, w, h], k)=>{
-      const b = document.createElement('button'), open = mqz.open[c];
-      b.type = 'button'; b.className = 'mqz-mask' + (open[k] ? ' open' : ''); b.textContent = '？';
-      b.disabled = c !== mqz.i;
-      b.setAttribute('aria-label', '點開第 ' + (k + 1) + ' 個答案');
-      b.style.cssText = 'left:' + (x - 3) + 'px;top:' + (y - 2) + 'px;width:' + (w + 6) + 'px;height:' + (h + 4) + 'px';
-      b.addEventListener('click', ()=>{ open[k] = true; b.classList.add('open'); quizButtons(); });
+    const add = ([x, y, w, h], k)=>{
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mqz-mask' + (k >= 0 && card.open[k] ? ' open' : ''); if(k >= 0){ b.textContent = '？'; b.dataset.k = k; b.setAttribute('aria-label', '點開第 ' + (k + 1) + ' 個答案'); } else { b.disabled = true; b.setAttribute('aria-hidden', 'true'); }
+      b.style.cssText = 'left:' + (x - 2) + 'px;top:' + (y - 1) + 'px;width:' + (w + 4) + 'px;height:' + (h + 2) + 'px';
       map.appendChild(b);
-    }));
+    };
+    card.masks.forEach(add);
+    // 旁邊的題目也會露出來，一樣先遮住，免得提早看到答案
+    const mine = card.masks.map(String);
+    card.all.forEach(c => c[1].forEach(m => { if(!mine.includes(String(m))) add(m, -1); }));
     placeQuizCard(); quizButtons();
   }
+  // 格子在手機上可能很小，點到附近也算
+  function tapQuiz(e){
+    if(!mqz) return;
+    let best = null, dist = 30;
+    document.querySelectorAll('#mqz-map .mqz-mask:not(:disabled):not(.open)').forEach(m=>{
+      const r = m.getBoundingClientRect();
+      const d = m === e.target ? -1 : Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+      if(d < dist){ dist = d; best = m; }
+    });
+    if(!best) return;
+    mqz.cards[mqz.i].open[best.dataset.k] = true; best.classList.add('open');
+    quizButtons(); showNextMask('smooth');
+  }
   function quizButtons(){
-    const done = mqz.open[mqz.i].every(Boolean), last = mqz.i === mqz.cards.length - 1;
+    const done = mqz.cards[mqz.i].open.every(Boolean), last = mqz.i === mqz.cards.length - 1;
     document.getElementById('mqz-title').textContent = '🙈 ' + mqz.code + ' 考考自己 ' + (mqz.i + 1) + '／' + mqz.cards.length;
     document.getElementById('mqz-prev').disabled = mqz.i === 0;
     document.getElementById('mqz-next').textContent = !done ? '看答案' : last ? '🎉 完成' : '下一張 →';
   }
   function nextQuizCard(){
-    const open = mqz.open[mqz.i];
+    const open = mqz.cards[mqz.i].open;
     if(!open.every(Boolean)){ open.fill(true); showQuizCard(); return; }
-    if(mqz.i === mqz.cards.length - 1){ closeMapQuiz(); showToast('🎉 這一章的筆記都想過一遍了！'); return; }
+    if(mqz.i === mqz.cards.length - 1){ closeMapQuiz(); showToast('🎉 這一章的圖和筆記都想過一遍了！'); return; }
     mqz.i++; showQuizCard();
   }
 
@@ -3519,6 +3562,8 @@ body.quizzing #ahao-back{visibility:hidden}
   document.getElementById('mqz-close').addEventListener('click', closeMapQuiz);
   document.getElementById('mqz-next').addEventListener('click', nextQuizCard);
   document.getElementById('mqz-prev').addEventListener('click', ()=>{ if(mqz && mqz.i > 0){ mqz.i--; showQuizCard(); } });
+  document.getElementById('mqz-stage').addEventListener('click', tapQuiz);
+  document.getElementById('mqz-img').addEventListener('load', placeQuizCard);
   window.addEventListener('resize', placeQuizCard);
   document.getElementById('lb-in').addEventListener('click', ()=>{ lbScale = Math.min(2.6, lbScale + 0.4); applyLightboxZoom(); });
   document.getElementById('lb-out').addEventListener('click', ()=>{ lbScale = Math.max(1, lbScale - 0.4); applyLightboxZoom(); });
