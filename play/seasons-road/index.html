@@ -499,6 +499,12 @@ details.more p{margin:6px 0}
 .lmap-caption{
   font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 12px;
 }
+/* 手寫重點：接在統整圖下面，和會考專區用同一份圖 */
+.lmap-note{
+  display:block;width:100%;padding:0;margin-bottom:12px;appearance:none;cursor:zoom-in;
+  border:1px solid var(--line-hover);border-radius:var(--r-lg);overflow:hidden;background:#fffefa;
+}
+.lmap-note img{display:block;width:100%;height:auto}
 .lmap-quick-row{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:6px;
 }
@@ -10136,9 +10142,11 @@ details.more p{margin:6px 0}
     (st.mapZones || []).forEach(z=>{
       html += '<button type="button" class="lmap-tool" data-col="' + z.col + '" data-ratio="' + z.ratio + '">' + escapeHtml(z.label) + '</button>';
     });
+    html += '<button type="button" class="lmap-tool" id="btn-map-note" hidden>✍️ 手寫重點</button>';
     html += '<button type="button" class="lmap-tool fs" id="btn-map-fs">🔍 全螢幕放大</button></div>';
     html += '<div class="lmap-frame" id="lmap-frame"><img class="lmap-img" id="lmap-img" src="' + imgSrc + '" alt="' + escapeHtml(st.mapAlt || st.title) + '"></div>'
-      + '<div class="lmap-caption">👆 點圖片可開啟全螢幕縮放檢視；橫向滑動或點上方分區鈕可局部放大細看</div>';
+      + '<div class="lmap-caption">👆 點圖片可開啟全螢幕縮放檢視；橫向滑動或點上方分區鈕可局部放大細看</div>'
+      + '<section id="lmap-notes" hidden></section>';
     html += '<div class="lmap-quick-row">';
     ch.stations.forEach((s, si)=>{
       if(s.isSummaryMap) return;
@@ -10172,6 +10180,7 @@ details.more p{margin:6px 0}
     const openFs = ()=> openMapLightbox(imgSrc, st.mapLightboxTitle || st.title, st.mapAlt || st.title);
     img.addEventListener('click', openFs);
     body.querySelector('#btn-map-fs').addEventListener('click', openFs);
+    fillMapNotes(body, st, ch);
     body.querySelectorAll('[data-rev-st]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const stIdx = Number(btn.dataset.revSt);
@@ -10183,7 +10192,34 @@ details.more p{margin:6px 0}
     body.querySelector('#btn-next-st').addEventListener('click', ()=> returnToMainRoad(true));
   }
 
-  let lbScale = 1;
+  // 手寫重點的清單在 data/exam.json 的 notes（首頁會考專區也讀這份），沒有筆記的章節不會出現這一區
+  let notesReq = null;
+  function loadNotes(){
+    if(!notesReq) notesReq = fetch('../../data/exam.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => d.notes || {})
+      .catch(()=>{ notesReq = null; return {}; });
+    return notesReq;
+  }
+  function fillMapNotes(body, st, ch){
+    const box = body.querySelector('#lmap-notes'), jump = body.querySelector('#btn-map-note');
+    const m = /g(\d)-(\d)-ch(\d+)/.exec(st.mapImage);
+    if(!m) return;
+    loadNotes().then(notes=>{
+      const pages = notes[m[1] + '-' + m[2] + '-' + m[3]] || [];
+      if(!box.isConnected || !pages.length) return;
+      box.innerHTML = '<div class="sec-head"><h2>✍️ 手寫重點 <span class="hl green">考前快速看</span></h2>'
+        + '<span class="sec-sub">點筆記可以放大</span></div>'
+        + pages.map((p, i)=> '<button type="button" class="lmap-note" data-i="' + i + '" aria-label="放大手寫重點第 ' + (i + 1) + ' 頁">'
+          + '<img src="../../' + escapeHtml(p) + '.webp" width="1400" height="1980" loading="lazy" alt="' + escapeHtml(ch.title) + ' 手寫重點第 ' + (i + 1) + ' 頁"></button>').join('');
+      box.querySelectorAll('.lmap-note').forEach(b=> b.addEventListener('click', ()=>{
+        const i = Number(b.dataset.i);
+        openMapLightbox('../../' + pages[i] + '-full.webp', '✍️ ' + ch.code + ' 手寫重點', b.querySelector('img').alt);
+      }));
+      box.hidden = jump.hidden = false;
+      jump.addEventListener('click', ()=> box.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    });
+  }
+
+  let lbScale = 1, lbFitW = 0;
   function applyLightboxZoom(){
     const lbImg = document.getElementById('lb-img');
     const lbStage = document.getElementById('lb-stage');
@@ -10191,7 +10227,8 @@ details.more p{margin:6px 0}
       lbScale = 1; lbImg.style.width = ''; lbImg.style.maxWidth = '100%'; lbImg.style.maxHeight = '100%';
       lbStage.classList.remove('zoomed');
     } else {
-      lbImg.style.maxWidth = 'none'; lbImg.style.maxHeight = 'none'; lbImg.style.width = Math.round(lbScale * 100) + '%';
+      if(!lbStage.classList.contains('zoomed')) lbFitW = lbImg.clientWidth; // 以「符合畫面」的寬度為準，直式筆記才不會一下放太大
+      lbImg.style.maxWidth = 'none'; lbImg.style.maxHeight = 'none'; lbImg.style.width = Math.round(lbScale * lbFitW) + 'px';
       lbStage.classList.add('zoomed');
     }
   }
