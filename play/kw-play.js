@@ -3,6 +3,8 @@
    沒有的照舊顯示文字。要加新的關鍵字，在 GAMES 加一筆 'g7_kXX-N'：
      q     卡片上的問題（15 字以內）
      start(k)  畫面和按鈕，完成時呼叫 k.win(訊息) 或 k.guess(題目)
+   等學生動手時，要操作的地方會有閃動的圈圈和示範的手：按鈕、拉桿自動有；
+   k.tap(fn, 位置) 的手會輪流點那些位置，沒給就用 ring() 畫的圈；k.pointer(fn, 路線) 的手會沿路線拖。
    直接顯示的字都控制在 15 字以內。 */
 (function(){
   'use strict';
@@ -29,6 +31,21 @@
 .kwp-ctl button:focus-visible,.kwp-next:focus-visible,.kwp-peek:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .kwp-range{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
 .kwp-range input{flex:1;min-width:0;height:48px;margin:0;accent-color:var(--gold);cursor:pointer}
+.kwp-ctl{position:relative}.kwp-range{position:relative}
+.kwp-tip{position:absolute;left:0;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+.kwp-tip i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:3px solid #ff7a3c;box-shadow:0 0 0 1.5px #fff}
+.kwp-tip svg{position:absolute;left:-14px;top:-2px;width:38px;height:44px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.kwp-ctl.hint button:not(:disabled){outline:3px solid #ff7a3c;outline-offset:1px}
+.kwp-ctl .kwp-tip{opacity:0;transition:opacity .25s}.kwp-ctl.hint .kwp-tip{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+.kwp-tip i{animation:kwpRing 1.3s ease-out infinite}
+.kwp-ctl.hint button:not(:disabled){animation:kwpGlow 1.3s ease-in-out infinite}
+.kwp-tip.press svg{animation:kwpPress 1.3s ease-in-out infinite}
+.kwp-tip.slide{animation:kwpSlide 2.4s ease-in-out infinite}}
+@keyframes kwpRing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes kwpGlow{0%,100%{outline-color:rgba(255,122,60,0)}45%{outline-color:#ff7a3c}}
+@keyframes kwpPress{0%,20%,75%,100%{transform:translate(5px,9px)}42%,55%{transform:scale(.93)}}
+@keyframes kwpSlide{0%,12%{transform:none}65%,80%{transform:translateX(var(--go))}100%{transform:none}}
 .kwp-peek{min-height:44px;width:100%;margin-top:8px;background:transparent;border:0;color:var(--muted);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .kwp-next{width:100%;margin-top:12px;background:transparent;border:1px solid var(--line-hover);color:#fff}
 .kwp .kw-note[hidden],.kwp [hidden]{display:none!important}
@@ -87,10 +104,37 @@
     x.font = '700 13px ' + FONT; const w = x.measureText(s).width + 14;
     x.fillStyle = 'rgba(255,255,255,.94)'; rr(x, lx - w / 2, ly - 10, w, 20, 10); x.fill(); txt(x, s, lx, ly, 13);
   }
-  function ring(x, px, py, t, r){ x.beginPath(); x.arc(px, py, (r || 13) + Math.sin(t * 5) * 1.6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#e06d47'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#fff'; x.stroke(); }
+  // ring 畫過的位置記在 RINGS，示範的手就知道要點哪裡
+  let RINGS = [];
+  function ring(x, px, py, t, r){ const m = x.getTransform(), c = x.canvas.width / W; RINGS.push([(m.a * px + m.e) / c, (m.d * py + m.f) / c]); x.beginPath(); x.arc(px, py, (r || 13) + Math.sin(t * 5) * 1.6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#e06d47'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#fff'; x.stroke(); }
   // 沿著折線走到 u（0～1）的位置；spark 是發光的訊息
   function along(ps, u){ const l = ps.slice(1).map((p, i) => Math.hypot(p[0] - ps[i][0], p[1] - ps[i][1])); let d = clamp(u, 0, 1) * l.reduce((a, b) => a + b, 0), i = 0; while(i < l.length - 1 && d > l[i]) d -= l[i++]; const q = Math.min(1, d / l[i]); return [ps[i][0] + (ps[i + 1][0] - ps[i][0]) * q, ps[i][1] + (ps[i + 1][1] - ps[i][1]) * q]; }
   function spark(x, p){ const a = p[0] * PX, b = p[1] * PX, g = x.createRadialGradient(a, b, 0, a, b, 9); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#ffe15a'); g.addColorStop(.6, 'rgba(255,150,30,.55)'); g.addColorStop(1, 'rgba(255,150,30,0)'); x.fillStyle = g; x.fillRect(a - 9, b - 9, 18, 18); }
+  // 示範的手：食指尖在 (0, 0)
+  const HAND = 'M-4 4.2A4 4 0 0 1 4 4.2V13.5C4.4 10.6 10 10.8 10 14.2C10.5 11.9 15.6 12.3 15.6 15.6C16.2 13.9 20.8 14.5 20.8 18.2V25C20.8 32.5 16.4 37 9.6 37H6C1 37 -2.6 34.6 -5.4 30.6L-11.6 21.6C-13.8 18.2 -9.6 15.4 -7 18.2L-4 21.6Z', FOLD = 'M4 13.5V19.5M10 14.2V19.8M15.6 15.6V20.4';
+  const hand2d = new Path2D(HAND), fold2d = new Path2D(FOLD), SVG = '<i></i><svg viewBox="-14 -2 38 44" aria-hidden="true"><path d="' + HAND + '" fill="#ffe3c4" stroke="#3b2a1e" stroke-width="2.2" stroke-linejoin="round"/><path d="' + FOLD + '" fill="none" stroke="#3b2a1e" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  function hand(x, px, py, up, a){ // up：手指離開畫面多遠（0 是按著）。靠右邊、下面時把手轉開，才不會跑出畫面
+    x.save(); x.globalAlpha = a; x.translate(px + up * 5, py + up * 8); if(px > W - 34) x.scale(-1, 1); x.rotate(py > H - 42 ? -1.9 : -.3); const s = .92 + up * .06; x.scale(s, s);
+    x.shadowColor = 'rgba(40,25,10,.45)'; x.shadowBlur = 5 + up * 4; x.shadowOffsetY = 2 + up * 3; x.fillStyle = '#ffe3c4'; x.fill(hand2d); x.shadowColor = 'transparent';
+    x.lineJoin = x.lineCap = 'round'; x.strokeStyle = INK; x.lineWidth = 2.1; x.stroke(hand2d); x.lineWidth = 1.5; x.stroke(fold2d); x.restore();
+  }
+  const tag = n => [n[1] + (n[1] > W / 2 ? 1 : -1) * (n[0].length * 6.5 + 5), n[2]]; // 標籤的外側，圈圈才不會蓋住字
+  const CALM = matchMedia('(prefers-reduced-motion:reduce)');
+  const halo = (x, p, r, a) => { x.globalAlpha = clamp(a, 0, 1); x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 5; x.stroke(); x.strokeStyle = '#ff7a3c'; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1; };
+  const step01 = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+  // s 是提示出現了幾秒，n 是從第幾個位置開始
+  function showTap(x, spots, s, n){
+    if(CALM.matches){ spots.forEach(p => halo(x, p, 15, 1)); hand(x, ...spots[0], 0, 1); return; }
+    spots.forEach((p, i) => { const u = (s / 1.1 + i * .17) % 1; halo(x, p, 8 + u * 15, (1 - u) * 1.3); });
+    const L = 1.5, i = Math.floor(s / L), u = s / L - i, a = spots[(n + i) % spots.length], b = i ? spots[(n + i - 1) % spots.length] : a, q = step01(u / .4), d = step01((u - .42) / .13) * (1 - step01((u - .72) / .18));
+    hand(x, b[0] + (a[0] - b[0]) * q, b[1] + (a[1] - b[1]) * q, 1 - d, Math.min(1, s * 4));
+  }
+  function showDrag(x, path, s){
+    if(CALM.matches){ halo(x, path[0], 15, 1); hand(x, ...path[0], 0, 1); return; }
+    const u = s / 2.5 % 1, at = v => along(path, v), q = step01((u - .18) / .5), p = at(q), a = Math.min(1, u * 12, (1 - u) * 8), d = step01((u - .06) / .08) * (1 - step01((u - .78) / .1)), r = s / 1.1 % 1;
+    halo(x, path[0], 10 + r * 15, (1 - r) * 1.3); for(let i = 1; i < 9; i++){ const v = q - i * .07; if(v > 0){ const z = at(v); x.globalAlpha = a * (1 - i / 9); dot(x, z[0], z[1], 3.4 - i * .25, '#ff7a3c', '#fff'); } } x.globalAlpha = 1;
+    if(d > .5) halo(x, p, 11, a * .9); hand(x, ...p, 1 - d, a);
+  }
   const PX = W / 1000; // 底圖一律 1000 寬，乘上去就是畫面座標
   // 葡萄糖（六角形）、小圓珠、氣體；p 是底圖座標
   function sugar(x, p, a){ const hx = r => { x.beginPath(); for(let i = 0; i < 6; i++) x.lineTo(p[0] * PX + r * Math.cos(i * Math.PI / 3), p[1] * PX + r * Math.sin(i * Math.PI / 3)); x.fill(); }; x.save(); x.globalAlpha *= clamp(a ?? 1, 0, 1); x.fillStyle = '#fff'; hx(6); x.fillStyle = '#f2a71b'; hx(4.6); x.restore(); }
@@ -328,7 +372,7 @@
         k.later(3800, () => k.say('只有目標細胞有反應', 'ok'));
         k.later(6200, () => k.pick('激素靠什麼送到全身？', '血液', [['血液'], ['導管', '內分泌腺沒有導管']], () => { k.say('對！隨血液流到全身', 'ok'); k.buttons([]);
           k.later(1700, () => k.pick('需要很多激素才有用嗎？', '一點點就夠', [['要很多', '剛剛只有幾顆就有反應'], ['一點點就夠']], () => k.win('對！量很少，作用很大'))); }));
-      });
+      }, () => go ? [] : CX.map(c => [c * PX, NUC * PX]));
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; x.drawImage(I.vessel, 0, 0, W, H);
         const top = TOP * PX, y0 = IN[1] * PX;
@@ -361,7 +405,7 @@
         bad = -1; on = hit; k.say(Q[s][2], 'ok');
         k.later(3000, () => { on = -1; step++; if(step < Q.length) return ask();
           k.pick('長鬍子、變聲，是誰管的？', '性腺', [['性腺'], ['腦垂腺', '它是主宰，但不直接管這個']], () => k.win('對！六大腺體都找到了')); });
-      });
+      }, () => on < 0 && step < Q.length && zoom === 0 ? G.map(tag) : []);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; zoom = clamp(zoom + (on >= 0 ? dt : -dt) * 2.2, 0, 1); const e = zoom * zoom * (3 - 2 * zoom), g = G[on >= 0 ? on : last]; if(on >= 0) last = on;
         const z = 1 + 1.9 * e, cx = W / 2 + (g[3] * PX - W / 2) * e, cy = H / 2 + (g[4] * PX - H / 2) * e, tx = clamp(W / 2 - cx * z, W - W * z, 0), ty = clamp(H / 2 - cy * z, H - H * z, 0);
@@ -477,7 +521,7 @@
       const light = () => { if(lit) return; lit = true; t0 = t; k.buttons([]); k.say('開燈了！'); k.later(3400, () => k.say('一個撲向光，一個躲起來', 'ok'));
         k.later(5400, () => k.pick('蟑螂躲光，是哪一種？', '負趨光性', [['正趨光性', '正，是朝著光過去'], ['負趨光性']], () => { k.say('對！飛蛾是正趨光性', 'ok'); k.buttons([]);
           k.later(1900, () => k.pick('豆苗向光彎，也叫趨性嗎？', '不是，叫向性', [['是', '豆苗不會走動，只是彎曲'], ['不是，叫向性']], () => k.win('對！動物趨性，植物向性'))); })); };
-      const ask = () => { k.say('點壁燈，看對不對'); k.buttons([['💡 打開壁燈', light]]); k.tap(light); };
+      const ask = () => { k.say('點壁燈，看對不對'); k.buttons([['💡 打開壁燈', light]]); k.tap(light, () => lit ? [] : [LAMP]); };
       k.say('猜猜看，誰會飛向光？'); k.buttons([['飛蛾', ask], ['蟑螂', ask]]);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; on = clamp(on + (lit ? dt * 5 : 0), 0, 1); const s = t - t0;
@@ -585,7 +629,7 @@
       let at = -1, bad = -1, u = 1, t = 0, mode = 'path', f = 0; k.say('空氣先到哪裡？照順序點');
       k.tap((px, py) => { if(mode !== 'path' || at >= 5) return; let h = -1, b = 26; N.forEach((n, i) => { const d = Math.min(Math.hypot(Math.max(0, Math.abs(px - n[1]) - 24), py - n[2]), Math.hypot(px - n[3] * PX, py - n[4] * PX) + 6); if(d < b){ b = d; h = i; } }); if(h < 0 || h <= at) return;
         if(h !== at + 1){ bad = h; k.say('還沒到' + N[h][0] + '，看看前一站', 'no'); return; } at = h; bad = -1; u = 0; if(at < 5) return k.say('對，' + N[at][0] + '！下一站呢？', 'ok');
-        k.say('到肺了！放大看肺泡', 'ok'); k.later(2300, () => { mode = 'sac'; t = 0; k.say('氧氣進血液，二氧化碳出來'); k.later(4800, () => k.pick('氣體靠什麼穿過肺泡壁？', '擴散作用', [['擴散作用'], ['肌肉推過去', '肺泡沒有肌肉']], () => k.pick('肺泡壁有幾層細胞？', '一層', [['很多層', '太厚，氣體就很難通過'], ['一層']], () => k.win('對！壁很薄，換氣才快')))); }); });
+        k.say('到肺了！放大看肺泡', 'ok'); k.later(2300, () => { mode = 'sac'; t = 0; k.say('氧氣進血液，二氧化碳出來'); k.later(4800, () => k.pick('氣體靠什麼穿過肺泡壁？', '擴散作用', [['擴散作用'], ['肌肉推過去', '肺泡沒有肌肉']], () => k.pick('肺泡壁有幾層細胞？', '一層', [['很多層', '太厚，氣體就很難通過'], ['一層']], () => k.win('對！壁很薄，換氣才快')))); }); }, () => mode === 'path' && at < 5 ? N.slice(at + 1).map(tag) : []);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; u = Math.min(1, u + dt / .7); f = clamp(f + (mode === 'sac' ? dt * 2 : 0), 0, 1); x.drawImage(I.airway, 0, 0, W, H);
         if(at >= 0){ const p = along([PATH[at], PATH[at + 1]], u); [0, .06, .12].forEach(d => spark(x, along([PATH[at], PATH[at + 1]], u - d))); if(u === 1) ring(x, p[0] * PX, p[1] * PX, t, 6); } else spark(x, [330 + (t * 60 % 90), 165]);
@@ -602,7 +646,7 @@
       let at = -1, bad = -1, mode = 'order', t = 0, B = 0; k.say('尿先在哪裡做？照順序點');
       k.tap((px, py) => { if(mode !== 'order') return; let h = -1, b = 28; N.forEach((n, i) => { const d = Math.min(Math.hypot(Math.max(0, Math.abs(px - n[1]) - 24), py - n[2]), Math.hypot(px - n[3] * PX, py - n[4] * PX)); if(d < b){ b = d; h = i; } }); if(px > 188 && px < 232 && py < 95 && py > 20) h = 0; if(h < 0 || h <= at) return;
         if(h !== at + 1){ bad = h; return k.say('還沒到' + N[h][0], 'no'); } at = h; bad = -1; if(at < 3) return k.say(['對，腎臟！再往哪裡流？', '對，輸尿管！再來呢？', '對，膀胱存尿！從哪排出？'][at], 'ok');
-        mode = 'wait'; k.say('答對了！再看腎臟在忙什麼', 'ok'); k.later(2000, () => { mode = 'filter'; t = 0; k.say('黃點是尿素，看它去哪裡'); k.later(6500, () => k.pick('哪條血管的尿素比較少？', '腎靜脈', [['腎動脈', '它是還沒過濾的血'], ['腎靜脈']], () => { k.say('對！腎臟把尿素濾掉了', 'ok'); k.buttons([]); k.later(1800, () => k.pick('腎臟壞掉了，靠什麼幫忙？', '洗腎', [['洗腎'], ['多喝水', '水也要靠腎臟排出去']], () => k.win('對！機器代替腎臟過濾'))); })); }); });
+        mode = 'wait'; k.say('答對了！再看腎臟在忙什麼', 'ok'); k.later(2000, () => { mode = 'filter'; t = 0; k.say('黃點是尿素，看它去哪裡'); k.later(6500, () => k.pick('哪條血管的尿素比較少？', '腎靜脈', [['腎動脈', '它是還沒過濾的血'], ['腎靜脈']], () => { k.say('對！腎臟把尿素濾掉了', 'ok'); k.buttons([]); k.later(1800, () => k.pick('腎臟壞掉了，靠什麼幫忙？', '洗腎', [['洗腎'], ['多喝水', '水也要靠腎臟排出去']], () => k.win('對！機器代替腎臟過濾'))); })); }); }, () => mode === 'order' ? N.slice(at + 1).map(tag) : []);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; x.drawImage(I.urinary, 0, 0, W, H);
         if(mode === 'order' || mode === 'wait'){ if(at < 0) ring(x, 375 * PX, 170 * PX, t, 15); N.forEach((n, i) => { label(x, i <= at ? (i + 1) + ' ' + n[0] : n[0], n[1], n[2], n[3] * PX, n[4] * PX); if(i === bad || i <= at){ x.strokeStyle = i === bad ? '#d8402c' : '#2f9d5c'; x.lineWidth = 2; rr(x, n[1] - 32, n[2] - 12, 64, 24, 12); x.stroke(); } }); return; }
@@ -691,7 +735,7 @@
       const D = [['x-fish', '魚從哪裡換氣？', '魚用鰓', [[.593, .55]], .17, '找紅色、一片一片的'], ['x-worm', '蚯蚓從哪裡換氣？', '蚯蚓用溼潤的皮膚', [[.205, .64], [.31, .67], [.418, .63], [.5, .59], [.59, .565], [.7, .57], [.796, .56], [.84, .47], [.796, .4], [.68, .375], [.56, .376], [.47, .34]], .08, '點牠的身體看看'], ['x-frog', '青蛙從哪裡換氣？', '青蛙用皮膚，也用肺', [[.62, .5]], .33, '點牠的身體看看'], ['x-bird', '麻雀從哪裡換氣？', '鳥類用肺', [[.64, .5]], .19, '不是這裡，在胸口裡面'], ['x-stoma', '葉子從哪裡換氣？', '葉子用氣孔', [[.505, .51]], .1, '找中間的小開口'], ['x-bark', '樹枝從哪裡換氣？', '樹枝用皮孔', [[.465, .492], [.62, .53], [.36, .633], [.75, .397]], .085, '找樹皮上的小裂口']];
       const I = k.images('g7-6', D.map(d => d[0])), CW = 640 / 540 * H, OX = (W - CW) / 2; let i = 0, prev = 0, f = 1, ok = -1, t = 0, miss = null; const ask = () => k.say(D[i][1]); ask();
       k.tap((px, py) => { if(ok >= 0 || i >= 6) return; const u = (px - OX) / CW, v = py / H, hit = D[i][3].findIndex(p => Math.hypot(p[0] - u, (p[1] - v) * .84) < D[i][4]); if(hit < 0){ miss = [px, py, t]; return k.say(D[i][5], 'no'); } ok = hit; t = 0; miss = null; k.say('對！' + D[i][2], 'ok');
-        k.later(2800, () => { if(i === 5) return k.pick('這些構造有什麼共同點？', '溼潤、面積大', [['乾燥、很厚', '乾又厚，氣體很難通過'], ['溼潤、面積大']], () => k.pick('花盆底下為什麼要有洞？', '讓根能呼吸', [['讓根能呼吸'], ['讓蟲跑出去', '積水會讓根缺氧']], () => k.win('對！都靠擴散作用換氣'))); prev = i; i++; f = 0; ok = -1; ask(); }); });
+        k.later(2800, () => { if(i === 5) return k.pick('這些構造有什麼共同點？', '溼潤、面積大', [['乾燥、很厚', '乾又厚，氣體很難通過'], ['溼潤、面積大']], () => k.pick('花盆底下為什麼要有洞？', '讓根能呼吸', [['讓根能呼吸'], ['讓蟲跑出去', '積水會讓根缺氧']], () => k.win('對！都靠擴散作用換氣'))); prev = i; i++; f = 0; ok = -1; ask(); }); }, () => ok >= 0 ? [] : [[108, 62], [170, 104], [232, 140], [226, 58], [112, 144]]);
       const pic = (x, im) => { x.drawImage(im, 0, 0, 3, 540, 0, 0, OX + 1, H); x.drawImage(im, 637, 0, 3, 540, OX + CW - 1, 0, OX + 1, H); x.drawImage(im, OX, 0, CW, H); };
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; f = Math.min(1, f + dt * 3); pic(x, I[D[prev][0]]); x.globalAlpha = f; pic(x, I[D[i][0]]); x.globalAlpha = 1;
@@ -707,7 +751,7 @@
       const I = k.images('g7-6', D.map(d => d[0])), got = new Set(); let z = 0, on = -1, last = 0, t = 0, end = false; const left = () => k.say('找出排泄廢物的器官（' + [...got].filter(i => i < 3).length + '/3）'); left();
       const go = i => { if(on >= 0 || end || got.has(i)) return; on = last = i; t = 0; got.add(i); k.say(i < 3 ? D[i][1] + D[i][2] : D[i][2], i < 3 ? 'ok' : 'no');
         k.later(3300, () => { on = -1; if([0, 1, 2].every(j => got.has(j))){ end = true; k.later(600, () => k.pick('糞便為什麼不算排泄？', '不是細胞的廢物', [['不是細胞的廢物'], ['因為太臭了', '和味道沒有關係']], () => k.win('對！排泄排的是代謝廢物'))); } else left(); }); };
-      k.tap((px, py) => go((px > W / 2 ? 1 : 0) + (py > H / 2 ? 2 : 0)));
+      k.tap((px, py) => go((px > W / 2 ? 1 : 0) + (py > H / 2 ? 2 : 0)), () => on < 0 && !end ? [0, 1, 2, 3].filter(i => !got.has(i)).map(i => [W * (i % 2 ? .75 : .25), H * (i > 1 ? .76 : .26)]) : []);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; z = clamp(z + (on >= 0 ? dt : -dt) * 2.8, 0, 1); const e = z * z * (3 - 2 * z), cell = i => [i % 2 * (W / 2 + 1), Math.floor(i / 2) * (H / 2 + 1), W / 2 - 1, H / 2 - 1];
         x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
@@ -758,7 +802,7 @@
       let on = false, f = 0, t = 0, t0 = 0, cards = 0, picked = -1; const hint = () => k.say('晚上水太多，會從哪裡出來？'); hint();
       k.tap((px, py) => { if(cards === 1){ const h = px < W / 2 ? 0 : 1; if(h) { picked = 1; return k.say('獨角仙有外骨骼，能防水', 'no'); } cards = 2; picked = 0; k.say('對！青蛙要住在潮溼的地方', 'ok'); return k.later(2400, () => k.win('角質層、外骨骼、鱗片能防水')); }
         if(on) return; const p = [px / PX, py / PX], d = Math.min(...TIP.map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))); if(d > 78) return k.say(p[0] > 270 && p[0] < 800 && p[1] > 90 && p[1] < 500 ? '不是中間，點葉子邊緣' : '點在葉子上', 'no');
-        on = true; t0 = t; k.say('水沿著葉脈跑到葉緣', 'ok'); k.later(4800, () => k.pick('這些水珠是什麼？', '液態的水', [['水蒸氣', '水蒸氣看不見，從氣孔跑掉'], ['液態的水']], () => { cards = 1; k.buttons([]); k.say('誰的皮膚不能防水？點牠'); })); });
+        on = true; t0 = t; k.say('水沿著葉脈跑到葉緣', 'ok'); k.later(4800, () => k.pick('這些水珠是什麼？', '液態的水', [['水蒸氣', '水蒸氣看不見，從氣孔跑掉'], ['液態的水']], () => { cards = 1; k.buttons([]); k.say('誰的皮膚不能防水？點牠'); })); }, () => cards === 1 ? [[86, 92], [254, 92]] : null);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; const s = t - t0; if(on) f = clamp((s - 1.9) / 1.8, 0, 1);
         if(cards){ x.fillStyle = '#efe6d6'; x.fillRect(0, 0, W, H); [['n-frog', '青蛙'], ['n-beetle', '獨角仙']].forEach(([n, m], i) => { const cx = i ? 254 : 86, w = 156, h = w * 540 / 640; x.save(); x.shadowColor = 'rgba(70,45,20,.3)'; x.shadowBlur = 6; x.shadowOffsetY = 2; x.fillStyle = picked === i ? (i ? '#d8402c' : '#2f9d5c') : '#fff'; rr(x, cx - w / 2 - 3, 22, w + 6, h + 6, 8); x.fill(); x.shadowColor = 'transparent'; rr(x, cx - w / 2, 25, w, h, 6); x.clip(); x.drawImage(I[n], cx - w / 2, 25, w, h); x.restore(); txt(x, m, cx, 176, 15); }); return; }
@@ -807,7 +851,7 @@
       let step = 0, ok = -1, miss = -1, t = 0; const lit = new Set(), used = new Set(), ask = () => k.say(Q[step][0]); ask();
       k.tap((px, py) => { if(ok >= 0 || step >= Q.length) return; let h = 0, b = 1e9; G.forEach((g, i) => { const d = Math.hypot(g[1] * PX - px, (g[2] * PX - py) * .8); if(d < b){ b = d; h = i; } }); if(b > 52) return; const q = Q[step];
         if(h !== q[1]){ miss = h; return k.say('這是' + G[h][0] + '，再找找', 'no'); } miss = -1; ok = h; used.add(h); if(q[3] >= 0) lit.add(q[3]); k.say(q[2], 'ok');
-        k.later(2300, () => { ok = -1; step++; if(step < Q.length) return ask(); k.pick('空氣變薄好喘，怎麼辦？', '放慢、深呼吸', [['放慢、深呼吸'], ['跑快一點', '那會更喘、更缺氧']], () => { lit.add(3); k.pick('故意深呼吸，是誰控制的？', '大腦', [['大腦'], ['腦幹', '自動變喘才是腦幹管的']], () => k.win('對！登山要守住四種恆定')); }); }); });
+        k.later(2300, () => { ok = -1; step++; if(step < Q.length) return ask(); k.pick('空氣變薄好喘，怎麼辦？', '放慢、深呼吸', [['放慢、深呼吸'], ['跑快一點', '那會更喘、更缺氧']], () => { lit.add(3); k.pick('故意深呼吸，是誰控制的？', '大腦', [['大腦'], ['腦幹', '自動變喘才是腦幹管的']], () => k.win('對！登山要守住四種恆定')); }); }); }, () => ok >= 0 || step >= Q.length ? [] : G.map(g => [g[1] * PX, g[2] * PX]));
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; x.drawImage(I.gear, 0, 0, W, H);
         G.forEach((g, i) => { const px = g[1] * PX, py = g[2] * PX; if(i === ok) ring(x, px, py, t, 26); if(i === miss){ x.strokeStyle = '#d8402c'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 24, 0, 7); x.stroke(); } if(used.has(i)){ dot(x, px + 16, py - 16, 8, '#2f9d5c', '#fff'); x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(px + 12, py - 16); x.lineTo(px + 15, py - 12.5); x.lineTo(px + 20, py - 19.5); x.stroke(); } if(i === ok || i === miss || used.has(i)) { const w = g[0].length * 13 + 12; x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, px - w / 2, py + 14, w, 19, 9.5); x.fill(); txt(x, g[0], px, py + 24, 12.5); } });
@@ -823,7 +867,7 @@
       let step = 0, on = false, bad = -1, t = 0; const done = new Set(), ask = () => k.say(Q[step][0]); ask();
       k.tap((px, py) => { if(on || step >= 6) return; let h = -1, b = 26; N.forEach((n, i) => { const d = Math.min(Math.hypot(Math.max(0, Math.abs(px - n[1]) - 34), py - n[2]), Math.hypot(px - n[3] * PX, py - n[4] * PX) + 4); if(d < b){ b = d; h = i; } }); if(h < 0) return;
         if(h !== Q[step][1]){ bad = h; return k.say('不是' + N[h][0] + '，再想想', 'no'); } bad = -1; on = true; t = 0; done.add(h); k.say(Q[step][2], 'ok');
-        k.later(3600, () => { step++; on = false; if(step < 6) return ask(); k.pick('細胞在哪裡用養分產生能量？', '粒線體', [['粒線體'], ['細胞核', '細胞核存放遺傳物質']], () => k.win('對！五大系統一起合作')); }); });
+        k.later(3600, () => { step++; on = false; if(step < 6) return ask(); k.pick('細胞在哪裡用養分產生能量？', '粒線體', [['粒線體'], ['細胞核', '細胞核存放遺傳物質']], () => k.win('對！五大系統一起合作')); }); }, () => on || step >= 6 ? [] : N.map(tag));
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; x.drawImage(I.body, 0, 0, W, H);
         if(on){ const n = N[Q[step][1]]; ring(x, n[3] * PX, n[4] * PX, t, 14); const F = Q[step][3]; if(F) F.forEach(([L, c, o]) => { for(let i = 0; i < 4; i++){ const u = t / 1.9 + (o || 0) * .25 - i * .25; if(u < 0) continue; const w = u % 1; bead(x, along(L, w), c, 3, Math.min(w, 1 - w) * 7); } }); else [[452, 250], [512, 268], [500, 440], [458, 385], [541, 385]].forEach((p, i) => spark(x, along([[500, 58], [500, 190], p], (t / 1.3 + i * .2) % 1))); }
@@ -858,14 +902,14 @@
       const I = k.images('osmosis', ['before', 'after', 'tissue', 'wall', 'body']);
       const U = W / 1000, X = v => (v - 100) * U, Y = v => (v - 57) * U; // 圖上座標（1200 寬）換成畫面座標
       const NEED = 80, sag = v => 46 * Math.max(0, 1 - Math.pow((v - 600) / 352, 2));
-      let stage = 'salt', t = 0, melt = 0, finger = null, auto = 0, due = 0, hint = 0; const grains = [];
+      let stage = 'salt', t = 0, melt = 0, finger = null, auto = 0, due = 0; const grains = [];
       const cx = 170, cy = 98, S = 74 / 267; // 細胞在畫面上的大小
       let size = 1, asked = false; const drops = [], cubes = [];
       const rim = (a, r) => { const q = Math.PI / 4; let m = ((a + q / 2) % q + q) % q - q / 2; return r / Math.cos(m); }; // 八角形邊界
 
       k.say('用手指在蘿蔔上撒鹽');
       k.buttons([['🧂 幫我撒', () => { auto = 1; }]]);
-      k.pointer((px, py, down) => { finger = stage === 'salt' && down ? { x: px, y: py } : null; });
+      k.pointer((px, py, down) => { finger = stage === 'salt' && down ? { x: px, y: py } : null; }, () => stage === 'salt' ? [[X(370), Y(262)], [X(830), Y(262)], [X(370), Y(262)]] : null);
       function sprinkle(px, py){
         const gx = px / U + 100 + rnd(-34, 34), on = gx > 262 && gx < 938;
         const gy = on ? rnd(248, 292) : rnd(410, 455);
@@ -915,10 +959,6 @@
           const al = g.on ? 1 - clamp((melt - .35) / .5, 0, 1) : 1 - clamp((melt - .1) / .5, 0, 1);
           if(al > 0) cube(x, X(g.x), Y(g.y + (g.on && g.y >= g.to ? u * sag(g.x) : 0)), g.r * U, g.a, al);
         });
-        if(!grains.length && stage === 'salt'){ // 手指滑動的提示
-          hint += dt; const hx = X(600 + Math.sin(hint * 2) * 230), hy = Y(262);
-          x.globalAlpha = .9; x.beginPath(); x.arc(hx, hy, 9 + Math.sin(hint * 6), 0, 7); x.strokeStyle = '#e06d47'; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1;
-        }
       }
       function cell(x, dt){
         t += dt;
@@ -982,10 +1022,13 @@
     say.className = 'kwp-say'; say.setAttribute('aria-live', 'polite'); ctl.className = 'kwp-ctl';
     host.replaceChildren(cv, say, ctl);
     const x = cv.getContext('2d'); let paint = null, last = 0, stop = false; const timers = [];
+    // 提示：hint 是點的位置或拖的路線；手一碰就收起來，wake 之後沒人動才再出現
+    let hint = null, wake = 0, shown = 0, from = 0, round = 0, still = false; const rest = ms => { wake = performance.now() + ms; };
+    cv.addEventListener('pointerdown', () => { still = true; }); ['pointerup', 'pointercancel'].forEach(e => cv.addEventListener(e, () => { still = false; rest(2600); })); ['input', 'click'].forEach(e => ctl.addEventListener(e, () => rest(3200)));
     const k = {
       won: false,
       say(m, cls){ say.textContent = m; say.className = 'kwp-say' + (cls ? ' ' + cls : ''); },
-      buttons(list){ ctl.replaceChildren(...list.map(([label, fn, press]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = e => { if(!press || !e.detail) fn(b); }; if(press) b.onpointerdown = () => fn(b); return b; })); },
+      buttons(list){ ctl.replaceChildren(...list.map(([label, fn, press]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = e => { if(!press || !e.detail) fn(b); }; if(press) b.onpointerdown = () => fn(b); return b; })); if(list.length && !list.some(q => q[2])) tip(ctl, 'press'); rest(1100); },
       mark(i){ [...ctl.children].forEach((b, n) => b.classList.toggle('on', n === i)); },
       later(ms, fn){ timers.push(setTimeout(() => { if(!stop && !k.won) fn(); }, ms)); },
       draw(fn){ paint = fn; },
@@ -1001,14 +1044,17 @@
       },
       ready(set){ if(!set.ok) txt(x, set.bad ? '圖片載入失敗，請重新整理' : '圖片載入中…', W / 2, H / 2, 15); return set.ok; },
       down(fn){ cv.onpointerdown = () => { if(!k.won) fn(); }; }, // 一按就算，用在計時
-      tap(fn){ cv.style.cursor = 'pointer'; cv.onclick = e => { const b = cv.getBoundingClientRect(); if(!k.won) fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); }; },
+      // spots：可以點的位置（陣列，或每次回傳陣列的函式），沒給就用 ring 畫的圈
+      tap(fn, spots){ const off = String(fn).replace(/\s/g, '') === '()=>{}'; hint = off ? null : { tap: spots || (() => RINGS) }; rest(1100); cv.style.cursor = 'pointer'; cv.onclick = e => { const b = cv.getBoundingClientRect(); if(!k.won) fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H); }; },
       slider(ends, value, fn){
         const w = document.createElement('label'), a = document.createElement('span'), b = document.createElement('span'), i = document.createElement('input');
         w.className = 'kwp-range'; a.textContent = ends[0]; b.textContent = ends[1]; i.type = 'range'; i.min = 0; i.max = 100; i.value = value; i.setAttribute('aria-label', ends.join('到')); i.oninput = () => fn(+i.value);
-        w.append(a, i, b); ctl.replaceChildren(w);
+        w.append(a, i, b); ctl.replaceChildren(w); tip(w, 'slide'); rest(700);
       },
       // 手指或滑鼠在圖上滑動；傳 null 就把滑動還給頁面捲動
-      pointer(fn){
+      // path：示範拖動的路線（函式，傳入第幾次示範，回傳折線）
+      pointer(fn, path){
+        hint = fn && path ? { drag: path } : null; rest(900);
         cv.style.touchAction = fn ? 'none' : ''; cv.style.cursor = fn ? 'pointer' : '';
         let on = false; const at = (e, d) => { const b = cv.getBoundingClientRect(); fn((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H, d); };
         cv.onpointerdown = fn && (e => { on = true; cv.setPointerCapture(e.pointerId); at(e, true); });
@@ -1017,6 +1063,23 @@
       },
       win(m){ if(k.won) return; k.won = true; k.say(m, 'ok'); k.buttons([['↻ 再玩一次', () => { end(); run(host, game, onWin); }]]); onWin(); }
     };
+    function tip(host, kind){ const t = document.createElement('span'); t.className = 'kwp-tip ' + kind; t.innerHTML = SVG; host.append(t); }
+    // 按鈕、拉桿的手是網頁元素：只有一個按鈕時手點它，很多個時只讓按鈕閃
+    function tipShow(on, busy){
+      const t = ctl.querySelector('.kwp-tip'), i = ctl.querySelector('input'), b = [...ctl.querySelectorAll('button')].filter(q => !q.disabled); on = on && !!t && (!!i || b.length > 0);
+      if(on && !ctl.classList.contains('hint')){
+        if(i){ const r = i.offsetWidth - 16, v = i.value / 100; t.style.left = i.offsetLeft + 8 + r * v + 'px'; t.style.setProperty('--go', (v < .5 ? 1 : -1) * r * .42 + 'px'); }
+        else { t.hidden = busy || b.length > 1; t.style.left = b[0].offsetLeft + b[0].offsetWidth * .8 + 'px'; t.style.top = b[0].offsetTop + b[0].offsetHeight * .5 + 'px'; }
+      }
+      ctl.classList.toggle('hint', on);
+    }
+    function guide(now){
+      const on = now > wake && !still && !k.won; let p = null;
+      if(hint && hint.tap){ p = typeof hint.tap === 'function' ? hint.tap() || RINGS : hint.tap; if(!p.length) p = null; } else if(hint) p = hint.drag(round);
+      tipShow(on, !!p); if(!on || !p){ shown = 0; return; }
+      if(!shown){ shown = now; from = Math.floor(rnd(0, 99)); }
+      const s = (now - shown) / 1000; x.lineCap = 'butt'; if(hint.tap) showTap(x, p, s, from); else { const n = Math.floor(s / 2.5); if(n !== round){ round = n; p = hint.drag(n) || p; } showDrag(x, p, s); }
+    }
     function end(){ stop = true; timers.forEach(clearTimeout); }
     function frame(now){
       if(stop || !cv.isConnected) return;
@@ -1026,8 +1089,8 @@
       const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(b.width * dpr);
       if(cv.width !== w){ cv.width = w; cv.height = Math.round(w * H / W); }
       const dt = Math.min((now - (last || now)) / 1000, .05); last = now;
-      x.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); x.clearRect(0, 0, W, H); x.lineCap = 'butt';
-      if(paint) paint(x, dt);
+      x.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); x.clearRect(0, 0, W, H); x.lineCap = 'butt'; RINGS = [];
+      if(paint) paint(x, dt); guide(now);
     }
     game.start(k); requestAnimationFrame(frame);
   }

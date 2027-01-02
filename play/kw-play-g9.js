@@ -68,7 +68,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       k.say('拿毛皮來回摩擦塑膠棒');
       k.pointer((px, py, d) => { if(stage !== 'rub' || !I.ok || !d) return; const n = clamp(px, 168, 300); rub += Math.min(40, Math.abs(n - fx)) / 600; fx = n;
         if(rub >= 1){ stage = 'ask'; k.pointer(null); k.pick('藍色的電子跑去哪裡？', '塑膠棒', [['毛皮', '看藍點停在哪裡'], ['塑膠棒']], () => {
-          k.say('得到電子，塑膠棒帶負電', 'ok'); k.buttons([]); k.later(2200, () => { stage = 'touch'; t = 0; k.say('再來，用棒子碰金屬球'); k.buttons([['碰一下金屬球', () => { touched = true; k.buttons([]); k.later(1900, () => k.pick('碰過以後，球帶什麼電？', '負電', [['負電'], ['正電', '電子跑到球上了']], () => { k.say('接觸起電，帶同性電', 'ok'); k.buttons([]); k.later(2200, induce); })); }]]); }); }); } });
+          k.say('得到電子，塑膠棒帶負電', 'ok'); k.buttons([]); k.later(2200, () => { stage = 'touch'; t = 0; k.say('再來，用棒子碰金屬球'); k.buttons([['碰一下金屬球', () => { touched = true; k.buttons([]); k.later(1900, () => k.pick('碰過以後，球帶什麼電？', '負電', [['負電'], ['正電', '電子跑到球上了']], () => { k.say('接觸起電，帶同性電', 'ok'); k.buttons([]); k.later(2200, induce); })); }]]); }); }); } }, () => [[fx + 30, 100], [292, 100], [190, 100], [292, 100], [190, 100]]);
       function induce(){
         stage = 'induce'; touched = false; rod = lost = 0; k.say('這次只靠近，不碰到球');
         k.later(1800, () => { let n = 0; const ASK = ['電子被推開了，先做什麼？', '電子跑進手指，再來呢？', '最後一步是什麼？'];
@@ -277,7 +277,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
           if(n === 8) k.later(1600, () => { stage = 'sort'; k.say('點出 4 顆岩石做的行星'); }); }
         else if(stage === 'sort'){ if(b > 3){ k.say(NAME[b] + '是氣體和冰', 'no'); return; } got[b] = 1; const c = Object.keys(got).length; k.say(NAME[b] + '，有堅硬的外殼', 'ok');
           if(c === 4){ stage = 'ask'; k.later(1500, () => k.pick('哪一類的平均密度比較大？', '類地行星', [['類木行星', '氣體和冰比較輕'], ['類地行星']], () => { k.say('岩石和金屬，密度大', 'ok'); k.buttons([]); k.later(2000, () => k.pick('哪一類全都有行星環？', '類木行星', [['類木行星'], ['類地行星', '地球有環嗎？']], () => k.win('內 4 類地，外 4 類木'))); })); } }
-      });
+      }, () => stage === 'order' ? P.filter(p => !p.u).map(p => [p.x, p.y]) : stage === 'sort' ? P.map((p, i) => [slot[i], p.fy || 40]).filter((_, i) => !got[i]) : []);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt; space(x, 0, 0, W, H); const down = stage === 'ask' ? 1 : 0;
         sunGlow(x, 0, 40, 26); globe(x, I.sun, 0, 40, 30); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 1; x.beginPath(); x.moveTo(34, 40); x.lineTo(W, 40); x.stroke();
@@ -305,7 +305,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
         else if(stage === 'small'){ const i = clamp(Math.floor(px / (W / 3)), 0, 2); if(ok[i]) return; const want = ask === '彗星' ? 0 : 2;
           if(i !== want){ k.say(['這是彗星，冰做的', '這是小行星，沒有尾巴', '這是流星，在大氣層裡'][i], 'no'); return; } ok[i] = 1;
           if(ask === '彗星'){ ask = '流星'; k.say('冰做的，長尾巴背著太陽', 'ok'); k.later(2300, () => k.say('哪一個是流星？')); } else { ok[1] = 1; k.say('掉進大氣層，燒得發亮', 'ok'); k.later(2300, () => k.pick('流星沒燒完，掉到地面叫？', '隕石', [['隕石'], ['彗星', '彗星還在太空中']], () => k.win('對！光年量的是距離'))); } }
-      });
+      }, () => stage === 'small' ? [0, 1, 2].filter(i => !ok[i]).map(i => [(i + .5) * W / 3, 98]) : null);
       k.draw((x, dt) => {
         if(!k.ready(I)) return; t += dt;
         if(stage === 'light'){ space(x, 0, 0, W, H); sunGlow(x, 44, 98, 34); globe(x, I.sun, 44, 98, 34); globe(x, I.earth, 306, 98, 11); night(x, 306, 98, 11);
@@ -356,7 +356,7 @@ KW_PLAY.add(({ W, H, PX, INK, clamp, dot, rr, txt, arrow, label, ring, along }) 
       let a = .7, stage = 0, t = 0, tide = false, spin = 0; const deg = () => a / RAD, near = d => { const q = Math.abs(((deg() - d) % 360 + 540) % 360 - 180); return q < 13; };
       const NAMES = [[0, '新月 初一'], [90, '上弦月 初七、八'], [180, '滿月 十五'], [270, '下弦月 廿二、三']];
       const ASK = ['拖動月球，做出滿月', '再做出上弦月']; k.say(ASK[0]);
-      const drag = fn => k.pointer((px, py, d) => { if(!I.ok) return; if(d){ if(px < 190) a = (Math.atan2(py - E.y, -(px - E.x)) + 2 * Math.PI) % (2 * Math.PI); } else fn(); });
+      const drag = fn => k.pointer((px, py, d) => { if(!I.ok) return; if(d){ if(px < 190) a = (Math.atan2(py - E.y, -(px - E.x)) + 2 * Math.PI) % (2 * Math.PI); } else fn(); }, () => [0, .2, .4, .6, .8, 1].map(u => [E.x - Math.cos(a + u) * E.o, E.y + Math.sin(a + u) * E.o]));
       const snap = d => { a = d * RAD; k.pointer(null); };
       const first = () => drag(() => { if(near(180)){ snap(180); k.say('滿月，整面都被照亮', 'ok'); stage = 1; k.later(1900, () => { k.say(ASK[1]); second(); }); } });
       const second = () => drag(() => { if(near(270)) k.say('左邊亮是下弦月，換邊', 'no'); else if(near(90)){ snap(90); k.say('右半邊亮，是上弦月', 'ok'); k.later(2100, () => k.pick('日食可能在哪一天？', '初一', [['十五', '月球要在中間才擋得到'], ['初一']], () => { snap(0); k.say('月球擋住太陽，才有日食', 'ok'); k.buttons([]); k.later(2500, () => { tide = true; a = 90 * RAD; k.say('上弦月，海水升降很小'); k.later(2600, () => { k.say('拖到潮差最大的日子'); third(); }); }); })); } });
